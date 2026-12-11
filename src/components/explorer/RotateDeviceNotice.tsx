@@ -30,7 +30,7 @@ export function RotateDeviceNotice() {
         <p id="rotate-body" className="text-sm leading-6 text-slate-200">
           {r.body}
         </p>
-        <p className="text-xs leading-5 text-slate-400">{r.hint}</p>
+        <p className="text-xs leading-5 text-slate-300">{r.hint}</p>
       </div>
       <Link
         href="/"

@@ -12,11 +12,23 @@ export const EXPLORER = {
     finishing: "Hampir siap…",
     done: "Selamat datang di kampus!",
     slow: "Koneksi agak lambat. Tetap di halaman ini, kampus masih dimuat.",
-    tips: [
-      "Ikuti tur berpemandu: 5 checkpoint, sekitar 10 menit.",
-      "Coba simulasi absen lewat WiFi kampus di dalam kelas.",
-      "Ketuk ikon info di sekitar ruangan untuk penjelasan singkat.",
-    ],
+    /** Tips kontrol sesuai perangkat (F-02), lalu tips umum. */
+    tips: {
+      desktop: [
+        "Klik layar, lalu gerakkan mouse untuk melihat sekeliling. Tekan Esc untuk melepas mouse.",
+        "Pakai W A S D atau tombol panah untuk berjalan.",
+      ],
+      touch: [
+        "Geser joystick di kiri bawah untuk berjalan.",
+        "Geser jari di separuh layar kanan untuk melihat sekeliling.",
+      ],
+      general: [
+        "Ikuti tur berpemandu: 5 checkpoint, sekitar 10 menit.",
+        "Coba simulasi absen lewat WiFi kampus di dalam kelas.",
+      ],
+    },
+    failed: "Kampus gagal dimuat. Periksa koneksi internet, lalu coba lagi.",
+    retry: "Coba lagi",
   },
   zoneLabel: "Zona",
   quality: { high: "Kualitas High", low: "Kualitas Low" },

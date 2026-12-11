@@ -24,7 +24,16 @@ function targetFor(elapsedMs: number): { value: number; phase: Phase } {
  * Layar loading penuh setelah tombol Masuk Kampus (F-01): progress bar,
  * keterangan tahap, tips, lalu memudar saat kampus siap.
  */
-export function LoadingScreen() {
+type LoadingScreenProps = {
+  /** HP/tablet memakai tips kontrol sentuh. */
+  touch: boolean;
+};
+
+export function LoadingScreen({ touch }: LoadingScreenProps) {
+  const tips = [
+    ...EXPLORER.loading.tips[touch ? "touch" : "desktop"],
+    ...EXPLORER.loading.tips.general,
+  ];
   const [progress, setProgress] = useState(0);
   const [phase, setPhase] = useState<Phase>("engine");
   const [slow, setSlow] = useState(false);
@@ -47,7 +56,7 @@ export function LoadingScreen() {
       // "Selamat datang" baru muncul saat bar benar-benar penuh.
       setPhase(target.phase === "done" && shown.current < 100 ? "finishing" : target.phase);
       setSlow(elapsed > LOADING.slowAfterMs && target.phase !== "done");
-      setTip(Math.floor(elapsed / LOADING.tipEveryMs) % EXPLORER.loading.tips.length);
+      setTip(Math.floor(elapsed / LOADING.tipEveryMs));
       if (shown.current >= 100 && elapsed >= LOADING.minVisibleMs) {
         setFading(true);
         fadeTimer = setTimeout(() => setHidden(true), LOADING.fadeMs);
@@ -110,9 +119,9 @@ export function LoadingScreen() {
         {slow ? (
           <p className="text-sm leading-6 text-amber-200">{EXPLORER.loading.slow}</p>
         ) : (
-          <p className="text-sm leading-6 text-slate-300">
+          <p className="min-h-12 text-sm leading-6 text-slate-300">
             <span className="font-semibold text-white">Tips: </span>
-            {EXPLORER.loading.tips[tip]}
+            {tips[tip % tips.length]}
           </p>
         )}
       </div>

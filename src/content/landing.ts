@@ -15,8 +15,7 @@ export const LANDING = {
   cta: "Masuk Kampus",
   duration: "Sekitar 10 menit",
   zonesLabel: "Zona yang bisa dijelajahi",
-  heroImageAlt:
-    "Gedung tinggi kampus BINUS @Alam Sutera dengan pohon palem di depannya",
+  heroImageAlt: "Gedung tinggi kampus BINUS @Alam Sutera dengan pohon palem di depannya",
   heroImageCaption: "Kampus Alam Sutera, Tangerang",
 
   tour: {

@@ -24,13 +24,14 @@ export default function Home() {
                 priority
               />
             </span>
-            <span className="font-brand text-base font-semibold tracking-[0.25em]">
-              BINUSVERSE
-            </span>
+            <span className="font-brand text-base font-semibold tracking-[0.25em]">BINUSVERSE</span>
           </div>
-          <nav aria-label="Bagian halaman" className="hidden items-center gap-7 whitespace-nowrap text-sm text-slate-300 xl:flex">
+          <nav
+            aria-label="Bagian halaman"
+            className="hidden items-center gap-7 whitespace-nowrap text-sm text-slate-300 xl:flex"
+          >
             {LANDING.nav.map((item) => (
-              <a key={item.href} href={item.href} className="transition hover:text-white">
+              <a key={item.href} href={item.href} className="py-1.5 transition hover:text-white">
                 {item.label}
               </a>
             ))}
@@ -72,13 +73,19 @@ export default function Home() {
         </div>
 
         {/* 2. Virtual Campus Tour */}
-        <section id="tur" className={`${section} grid gap-10 border-t border-white/10 lg:grid-cols-2 lg:gap-16`}>
+        <section
+          id="tur"
+          className={`${section} grid gap-10 border-t border-white/10 lg:grid-cols-2 lg:gap-16`}
+        >
           <div className="flex flex-col gap-8">
             <SectionHeading eyebrow={tour.eyebrow} title={tour.title} body={tour.body} />
             <ul className="flex flex-col gap-3 text-sm text-slate-200">
               {tour.points.map((point) => (
                 <li key={point} className="flex gap-3">
-                  <span aria-hidden className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-orange-500" />
+                  <span
+                    aria-hidden
+                    className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-orange-500"
+                  />
                   {point}
                 </li>
               ))}
@@ -97,8 +104,15 @@ export default function Home() {
         </section>
 
         {/* 3. Learning Simulation */}
-        <section id="simulasi" className={`${section} flex flex-col gap-10 border-t border-white/10`}>
-          <SectionHeading eyebrow={simulation.eyebrow} title={simulation.title} body={simulation.body} />
+        <section
+          id="simulasi"
+          className={`${section} flex flex-col gap-10 border-t border-white/10`}
+        >
+          <SectionHeading
+            eyebrow={simulation.eyebrow}
+            title={simulation.title}
+            body={simulation.body}
+          />
           <ol className="grid gap-5 sm:grid-cols-3 lg:gap-6">
             {simulation.steps.map((step, index) => (
               <li key={step.title} className={card}>
@@ -112,8 +126,15 @@ export default function Home() {
         </section>
 
         {/* 4. Student Life */}
-        <section id="student-life" className={`${section} flex flex-col gap-10 border-t border-white/10`}>
-          <SectionHeading eyebrow={studentLife.eyebrow} title={studentLife.title} body={studentLife.body} />
+        <section
+          id="student-life"
+          className={`${section} flex flex-col gap-10 border-t border-white/10`}
+        >
+          <SectionHeading
+            eyebrow={studentLife.eyebrow}
+            title={studentLife.title}
+            body={studentLife.body}
+          />
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
             {studentLife.items.map((item) => (
               <article key={item.title} className={card}>
@@ -125,7 +146,10 @@ export default function Home() {
         </section>
 
         {/* 5. Explore Majors */}
-        <section id="jurusan" className={`${section} flex flex-col gap-10 border-t border-white/10`}>
+        <section
+          id="jurusan"
+          className={`${section} flex flex-col gap-10 border-t border-white/10`}
+        >
           <SectionHeading eyebrow={majors.eyebrow} title={majors.title} body={majors.body} />
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
             {majors.schools.map((school) => (
@@ -133,7 +157,10 @@ export default function Home() {
                 <h3 className="font-bold leading-6">{school.name}</h3>
                 <ul className="mt-4 flex flex-wrap gap-2">
                   {school.majors.map((major) => (
-                    <li key={major} className="rounded-full bg-white/5 px-3 py-1 text-xs text-slate-200 ring-1 ring-white/10">
+                    <li
+                      key={major}
+                      className="rounded-full bg-white/5 px-3 py-1 text-xs text-slate-200 ring-1 ring-white/10"
+                    >
                       {major}
                     </li>
                   ))}
@@ -146,7 +173,7 @@ export default function Home() {
               href={majors.sourceHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="font-semibold text-orange-400 hover:text-orange-200"
+              className="inline-block py-1 font-semibold text-orange-400 hover:text-orange-200"
             >
               {majors.sourceLabel} ↗
             </a>
@@ -178,7 +205,7 @@ export default function Home() {
           <EnterCampus />
         </section>
 
-        <footer className="mt-8 border-t border-white/10 py-6 text-xs leading-6 text-slate-400">
+        <footer className="mt-8 border-t border-white/10 py-6 text-xs leading-6 text-slate-300">
           {LANDING.disclaimer}
         </footer>
       </div>
