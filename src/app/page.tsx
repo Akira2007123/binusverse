@@ -17,10 +17,10 @@ export default function Home() {
           <div className="flex items-center gap-4">
             <span className="flex h-12 shrink-0 items-center drop-shadow-[0_0_3px_rgba(255,255,255,0.9)]">
               <Image
-                src="/images/landing/binus-logo.svg"
+                src="/images/landing/binus-logo.png"
                 alt={LANDING.logoAlt}
                 width={88}
-                height={52}
+                height={50}
                 priority
               />
             </span>
