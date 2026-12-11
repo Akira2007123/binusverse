@@ -15,12 +15,12 @@ export default function Home() {
       <div className="relative mx-auto flex w-full max-w-6xl flex-1 flex-col px-6 py-6 sm:px-10 lg:py-8">
         <header className="flex items-center justify-between gap-6">
           <div className="flex items-center gap-4">
-            <span className="flex h-12 shrink-0 items-center rounded-xl bg-white px-2 shadow-sm">
+            <span className="flex h-12 shrink-0 items-center drop-shadow-[0_0_3px_rgba(255,255,255,0.9)]">
               <Image
                 src="/images/landing/binus-logo.svg"
                 alt={LANDING.logoAlt}
-                width={68}
-                height={40}
+                width={88}
+                height={52}
                 priority
               />
             </span>
