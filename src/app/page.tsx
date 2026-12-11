@@ -150,7 +150,6 @@ export default function Home() {
             >
               {majors.sourceLabel} ↗
             </a>
-            <p className="text-xs text-slate-400">{majors.sourceNote}</p>
           </div>
         </section>
 
@@ -176,7 +175,7 @@ export default function Home() {
             <h2 className="text-3xl font-extrabold leading-tight">{finalCta.title}</h2>
             <p className="text-base leading-7 text-slate-300">{finalCta.body}</p>
           </div>
-          <EnterCampus showDeviceHint={false} />
+          <EnterCampus />
         </section>
 
         <footer className="mt-8 border-t border-white/10 py-6 text-xs leading-6 text-slate-400">

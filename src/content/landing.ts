@@ -113,7 +113,6 @@ export const LANDING = {
     ],
     sourceLabel: "Lihat daftar lengkap di situs resmi BINUS",
     sourceHref: "https://binus.ac.id/program/",
-    sourceNote: "Daftar diambil dari situs resmi BINUS pada Desember 2026. Cek kembali sebelum mendaftar.",
   },
 
   howItWorks: {
@@ -131,11 +130,6 @@ export const LANDING = {
     body: "Sekitar 10 menit, langsung dari browser di HP atau laptop.",
   },
 
-  device: {
-    desktop: "Desktop terdeteksi: kontrol WASD + mouse, kualitas grafis High.",
-    tablet: "Tablet terdeteksi: kontrol joystick + geser layar, kualitas grafis Low.",
-    mobile: "HP terdeteksi: kontrol joystick + geser layar, kualitas grafis Low.",
-  },
   unsupported:
     "Browser ini belum mendukung WebGL2, jadi kampus 3D tidak bisa dibuka. Coba Chrome, Edge, atau Safari versi terbaru.",
   disclaimer:

@@ -34,3 +34,18 @@ export const QUALITY = {
   high: { dpr: [1, 2] as [number, number], shadows: true, antialias: true },
   low: { dpr: [1, 1.25] as [number, number], shadows: false, antialias: false },
 } as const;
+
+/** Loading screen Campus Explorer (F-01). */
+export const LOADING = {
+  /** Bagian progress bar untuk unduhan mesin 3D; sisanya untuk aset dan frame pertama. */
+  engineShare: 0.3,
+  assetShare: 0.6,
+  /** Waktu minimal loading screen tampil, supaya tidak berkedip, dalam milidetik. */
+  minVisibleMs: 700,
+  /** Lama animasi memudar sebelum loading screen hilang, dalam milidetik. */
+  fadeMs: 450,
+  /** Setelah selama ini tampilkan pesan koneksi lambat, dalam milidetik. */
+  slowAfterMs: 15000,
+  /** Ganti tips setiap selang ini, dalam milidetik. */
+  tipEveryMs: 4000,
+} as const;
