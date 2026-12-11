@@ -68,29 +68,50 @@ export const LANDING = {
   majors: {
     eyebrow: "Explore Majors",
     title: "Jurusan di BINUS @Alam Sutera",
-    body: "Beberapa program studi yang tersedia di kampus Alam Sutera.",
+    body: "21 program studi yang tersedia di kampus Alam Sutera.",
     schools: [
       {
         name: "School of Computing and Artificial Intelligence",
-        majors: ["Computer Science", "Artificial Intelligence", "Cyber Security"],
+        majors: [
+          "Computer Science",
+          "Computer Science – Global Class",
+          "Artificial Intelligence",
+          "Cyber Security",
+        ],
       },
       { name: "School of Information Systems", majors: ["Information Systems"] },
       {
         name: "School of Design",
-        majors: ["DKV – Animation", "DKV – New Media", "Fashion", "Film"],
+        majors: ["Visual Communication Design – New Media", "Fashion"],
       },
       {
         name: "Business School",
-        majors: ["Management", "Digital Business", "Business Creation"],
+        majors: [
+          "Management",
+          "International Business Management",
+          "International Business Management – Global Class",
+          "Global Business Marketing",
+          "Digital Business",
+          "Business Creation",
+        ],
       },
       { name: "School of Accounting", majors: ["Accounting", "Finance"] },
+      {
+        name: "Komunikasi, Bahasa & Hubungan Internasional",
+        majors: [
+          "Communication – Marketing Communication",
+          "Digital Media Communication",
+          "Global Business Chinese",
+          "International Relations – Global Class",
+        ],
+      },
       {
         name: "Faculty of Engineering",
         majors: ["Food Technology", "Biotechnology"],
       },
     ],
     sourceLabel: "Lihat daftar lengkap di situs resmi BINUS",
-    sourceHref: "https://gabung.binus.ac.id/?p=67332",
+    sourceHref: "https://binus.ac.id/program/",
     sourceNote: "Daftar diambil dari situs resmi BINUS pada Desember 2026. Cek kembali sebelum mendaftar.",
   },
 
