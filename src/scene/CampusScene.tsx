@@ -7,6 +7,7 @@ import { EXPLORER } from "@/content/explorer";
 import { PlaceholderLobby } from "@/scene/campus/PlaceholderLobby";
 import { AssetProgressReporter, SceneReadySignal } from "@/scene/LoadingTracker";
 import { useExplorerStore } from "@/stores/explorerStore";
+import { PlayerController } from "@/scene/player/PlayerController";
 
 type CampusSceneProps = {
   quality: keyof typeof QUALITY;
@@ -43,8 +44,7 @@ export default function CampusScene({ quality }: CampusSceneProps) {
       shadows={q.shadows ? "percentage" : false}
       gl={{ antialias: q.antialias, powerPreference: "high-performance" }}
       camera={{ fov: CAMERA.fov, near: 0.05, far: 200, position: [0, CAMERA.eyeHeight, 6] }}
-      onCreated={({ camera }) => {
-        camera.lookAt(0, CAMERA.eyeHeight, -10);
+      onCreated={() => {
         sceneBuilt.current = true;
       }}
     >
@@ -57,6 +57,7 @@ export default function CampusScene({ quality }: CampusSceneProps) {
         shadow-mapSize={[1024, 1024]}
       />
       <AssetProgressReporter />
+      <PlayerController />
       <Suspense fallback={null}>
         <PlaceholderLobby />
         <SceneReadySignal />

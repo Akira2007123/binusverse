@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState, type PointerEvent } from "react";
+import { useInputStore } from "@/stores/inputStore";
 import { EXPLORER } from "@/content/explorer";
 import { VirtualJoystick } from "./VirtualJoystick";
 
@@ -11,11 +12,33 @@ import { VirtualJoystick } from "./VirtualJoystick";
  */
 export function TouchControls() {
   const [touched, setTouched] = useState(false);
+  const addLook = useInputStore((s) => s.addLook);
+  const drag = useRef<{ id: number; x: number; y: number } | null>(null);
+
+  const onDown = (e: PointerEvent<HTMLDivElement>) => {
+    setTouched(true);
+    if (drag.current) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
+  };
+  const onMove = (e: PointerEvent<HTMLDivElement>) => {
+    const d = drag.current;
+    if (!d || d.id !== e.pointerId) return;
+    addLook(e.clientX - d.x, e.clientY - d.y);
+    d.x = e.clientX;
+    d.y = e.clientY;
+  };
+  const onUp = (e: PointerEvent<HTMLDivElement>) => {
+    if (drag.current?.id === e.pointerId) drag.current = null;
+  };
   return (
     <>
       <div
         aria-hidden
-        onPointerDown={() => setTouched(true)}
+        onPointerDown={onDown}
+        onPointerMove={onMove}
+        onPointerUp={onUp}
+        onPointerCancel={onUp}
         className="pointer-events-auto absolute right-0 bottom-0 top-24 w-1/2 touch-none"
       >
         {!touched && (

@@ -15,6 +15,13 @@ export const CAMERA = {
 export const MOVEMENT = {
   /** Kecepatan jalan dalam meter per detik (asumsi A-14). */
   walkSpeed: 1.4,
+  /** Jari-jari badan pemain untuk tabrakan, dalam meter. */
+  bodyRadius: 0.3,
+  /** Kepekaan lihat sekeliling, radian per piksel. */
+  mouseSensitivity: 0.0022,
+  touchSensitivity: 0.005,
+  /** Batas menunduk/mendongak, radian. */
+  maxPitch: 1.35,
 } as const;
 
 /** Guided tour (F-06). */

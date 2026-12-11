@@ -1,3 +1,5 @@
+import { LOBBY } from "./lobbyLayout";
+
 /**
  * Lobby sementara dari bentuk sederhana, dipakai sampai kampus placeholder
  * 5 zona (Week 2) dan model Blender siap. Satuan dalam meter.
@@ -25,9 +27,14 @@ export function PlaceholderLobby() {
         <meshStandardMaterial color="#e5e7eb" />
       </mesh>
 
+      <mesh position={[0, 2, 10]} receiveShadow>
+        <boxGeometry args={[20, 4, 0.2]} />
+        <meshStandardMaterial color="#f3f4f6" />
+      </mesh>
+
       {/* Meja resepsionis */}
-      <mesh position={[0, 0.55, -6]} castShadow receiveShadow>
-        <boxGeometry args={[4, 1.1, 1]} />
+      <mesh position={[LOBBY.desk.x, 0.55, LOBBY.desk.z]} castShadow receiveShadow>
+        <boxGeometry args={[LOBBY.desk.width, 1.1, LOBBY.desk.depth]} />
         <meshStandardMaterial color="#003a6b" />
       </mesh>
       {/* Aksen oranye di meja */}
@@ -37,9 +44,9 @@ export function PlaceholderLobby() {
       </mesh>
 
       {/* Pilar */}
-      {[-5, 5].map((x) => (
-        <mesh key={x} position={[x, 2, -3]} castShadow receiveShadow>
-          <cylinderGeometry args={[0.35, 0.35, 4, 24]} />
+      {LOBBY.pillars.map((p) => (
+        <mesh key={p.x} position={[p.x, 2, p.z]} castShadow receiveShadow>
+          <cylinderGeometry args={[p.radius, p.radius, 4, 24]} />
           <meshStandardMaterial color="#cbd5e1" />
         </mesh>
       ))}
