@@ -104,13 +104,12 @@ export const LANDING = {
       },
       { name: "School of Accounting", majors: ["Accounting", "Finance"] },
       {
-        name: "Komunikasi, Bahasa & Hubungan Internasional",
-        majors: [
-          "Communication – Marketing Communication",
-          "Digital Media Communication",
-          "Global Business Chinese",
-          "International Relations – Global Class",
-        ],
+        name: "Faculty of Humanities",
+        majors: ["International Relations – Global Class", "Global Business Chinese"],
+      },
+      {
+        name: "Faculty of Digital Communication and Hotel & Tourism",
+        majors: ["Communication – Marketing Communication", "Digital Media Communication"],
       },
       {
         name: "Faculty of Engineering",
