@@ -19,7 +19,7 @@ export function EnterCampus() {
   }
 
   return (
-    <div className="flex flex-col items-start gap-3">
+    <div className="flex flex-col items-start gap-4">
       <Link
         href="/explore"
         className="inline-flex items-center gap-2 rounded-full bg-cyan-300 px-7 py-3.5 text-base font-semibold text-slate-950 shadow-[0_0_40px_rgba(103,232,249,0.35)] transition hover:bg-cyan-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-200"

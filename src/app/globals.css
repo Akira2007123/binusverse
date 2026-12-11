@@ -1,7 +1,8 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-jakarta);
+  --font-brand: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
@@ -12,7 +13,9 @@ body {
 }
 
 body {
-  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  font-family: var(--font-jakarta), system-ui, sans-serif;
+  /* Plus Jakarta Sans terasa rapat; beri sedikit jarak antar kata. */
+  word-spacing: 0.08em;
 }
 
 /* Latar landing page: cahaya lembut di atas lantai grid berperspektif. */
