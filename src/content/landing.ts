@@ -37,6 +37,15 @@ export const LANDING = {
     title: "Jalan-jalan keliling kampus, seperti datang langsung",
     body: "Ikuti tur berpemandu lima checkpoint atau jalan bebas ke mana saja.",
     cta: "Mulai tur",
+    totalLabel: "Total sekitar 10 menit",
+    /** Ringkasan tiap checkpoint, urut sesuai ZONES. Menit = perkiraan. */
+    stops: {
+      lobby: { minutes: 2, body: "Titik mulai: kenali pintu masuk dan meja informasi." },
+      koridor: { minutes: 1, body: "Ikuti koridor menuju lift lobby dan ruang lain." },
+      perpustakaan: { minutes: 2, body: "Tempat belajar mandiri dan diskusi kelompok." },
+      outdoor: { minutes: 2, body: "Ruang terbuka untuk istirahat di sela kuliah." },
+      kelas: { minutes: 3, body: "Akhir tur: coba simulasi absen lewat WiFi." },
+    },
   },
 
   simulation: {
@@ -49,7 +58,7 @@ export const LANDING = {
       { title: "Check-in", body: "Status Hadir tercatat." },
     ],
     mock: {
-      network: "BINUS-Campus (simulasi)",
+      network: "BINUS-Campus",
       connect: "Connect",
       course: "Algoritma & Pemrograman",
       status: "Hadir",
@@ -61,21 +70,54 @@ export const LANDING = {
     eyebrow: "Student Life",
     title: "Kenali tempat yang akan jadi keseharianmu",
     items: [
-      { icon: "door", title: "Entrance & Lobby", body: "Kesan pertama saat tiba di kampus." },
-      { icon: "book", title: "Perpustakaan", body: "Belajar mandiri dan kerja kelompok." },
+      {
+        icon: "door",
+        title: "Entrance & Lobby",
+        body: "Kesan pertama saat tiba di kampus.",
+        tags: ["Info kampus", "Titik kumpul"],
+        tone: "from-sky-500/50 to-blue-950/60",
+        /** Isi path foto (mis. /images/landing/lobby.jpg) saat foto dari ari tersedia. */
+        photo: "",
+      },
+      {
+        icon: "book",
+        title: "Perpustakaan",
+        body: "Belajar mandiri dan kerja kelompok.",
+        tags: ["Baca", "Diskusi"],
+        tone: "from-amber-400/50 to-orange-950/50",
+        /** Isi path foto (mis. /images/landing/lobby.jpg) saat foto dari ari tersedia. */
+        photo: "",
+      },
       {
         icon: "class",
         title: "Ruang Kelas",
         body: "Tempat kuliah, lengkap dengan simulasi absen.",
+        tags: ["Kuliah", "Absen WiFi"],
+        tone: "from-indigo-400/50 to-blue-950/60",
+        /** Isi path foto (mis. /images/landing/lobby.jpg) saat foto dari ari tersedia. */
+        photo: "",
       },
-      { icon: "tree", title: "Area Outdoor", body: "Istirahat dan nongkrong di sela kuliah." },
+      {
+        icon: "tree",
+        title: "Area Outdoor",
+        body: "Istirahat dan nongkrong di sela kuliah.",
+        tags: ["Santai", "Komunitas"],
+        tone: "from-emerald-400/50 to-teal-950/60",
+        /** Isi path foto (mis. /images/landing/lobby.jpg) saat foto dari ari tersedia. */
+        photo: "",
+      },
     ],
   },
 
   majors: {
     eyebrow: "Explore Majors",
     title: "Jurusan di BINUS @Alam Sutera",
-    body: "21 program studi di kampus Alam Sutera. Pilih fakultas untuk melihat jurusannya.",
+    body: "21 program studi di kampus Alam Sutera. Cari nama jurusan atau pilih fakultas.",
+    searchLabel: "Cari program studi",
+    searchPlaceholder: "Cari jurusan, misalnya Computer Science",
+    all: "Semua",
+    empty: "Tidak ada jurusan yang cocok. Coba kata lain.",
+    count: "program studi",
     schools: [
       {
         name: "School of Computing and Artificial Intelligence",

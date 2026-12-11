@@ -1,66 +1,162 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useMemo, useState } from "react";
 import { LANDING } from "@/content/landing";
 
-/** Tab fakultas: pilih fakultas, jurusannya tampil di panel (F-01 info singkat). */
+/**
+ * Jurusan: pencarian, filter fakultas, dan accordion per fakultas.
+ * Saat mencari, fakultas yang punya hasil otomatis terbuka.
+ */
 export function MajorsExplorer() {
-  const schools = LANDING.majors.schools;
-  const [active, setActive] = useState(0);
-  const school = schools[active] ?? schools[0];
+  const m = LANDING.majors;
+  const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState<string>("");
+  const [open, setOpen] = useState<string>(m.schools[0]?.name ?? "");
+  const searchId = useId();
+
+  const q = query.trim().toLowerCase();
+  const results = useMemo(
+    () =>
+      m.schools
+        .filter((s) => !filter || s.name === filter)
+        .map((s) => ({
+          ...s,
+          hits: s.majors.filter((major) => !q || major.toLowerCase().includes(q)),
+        }))
+        .filter((s) => s.hits.length > 0),
+    [m.schools, filter, q],
+  );
+  const total = results.reduce((n, s) => n + s.hits.length, 0);
+
+  const chip = (on: boolean) =>
+    `rounded-full px-3.5 py-1.5 text-xs font-semibold transition active:scale-95 ${
+      on
+        ? "bg-white text-[#003a6b]"
+        : "bg-white/5 text-slate-200 ring-1 ring-white/15 hover:bg-white/10"
+    }`;
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
-      <div role="tablist" aria-label="Fakultas" className="flex flex-col gap-2">
-        {schools.map((s, i) => {
-          const selected = i === active;
-          return (
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-4">
+        <label htmlFor={searchId} className="sr-only">
+          {m.searchLabel}
+        </label>
+        <div className="relative max-w-xl">
+          <svg
+            aria-hidden
+            viewBox="0 0 24 24"
+            className="pointer-events-none absolute top-1/2 left-4 h-5 w-5 -translate-y-1/2 text-slate-300"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={1.8}
+            strokeLinecap="round"
+          >
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
+          <input
+            id={searchId}
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={m.searchPlaceholder}
+            className="w-full rounded-full bg-white/10 py-3 pr-4 pl-12 text-sm text-white ring-1 ring-white/20 placeholder:text-slate-300 focus:bg-white/15 focus:ring-2 focus:ring-orange-300 focus:outline-none"
+          />
+        </div>
+        <div role="group" aria-label="Filter fakultas" className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            aria-pressed={!filter}
+            onClick={() => setFilter("")}
+            className={chip(!filter)}
+          >
+            {m.all}
+          </button>
+          {m.schools.map((s) => (
             <button
               key={s.name}
               type="button"
-              role="tab"
-              id={`tab-${i}`}
-              aria-selected={selected}
-              aria-controls="panel-jurusan"
-              onClick={() => setActive(i)}
-              className={`flex items-center justify-between gap-4 rounded-xl px-4 py-3 text-left text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-orange-300 ${
-                selected
-                  ? "bg-white text-[#003a6b] shadow-lg"
-                  : "bg-white/5 text-slate-200 ring-1 ring-white/10 hover:bg-white/10"
-              }`}
+              aria-pressed={filter === s.name}
+              onClick={() => {
+                setFilter(filter === s.name ? "" : s.name);
+                setOpen(s.name);
+              }}
+              className={chip(filter === s.name)}
             >
-              <span>{s.name}</span>
-              <span
-                className={`shrink-0 rounded-full px-2 py-0.5 text-xs ${selected ? "bg-orange-500 text-white" : "bg-white/10 text-slate-200"}`}
-              >
-                {s.majors.length}
-              </span>
+              {s.name}
             </button>
-          );
-        })}
-      </div>
-      <div
-        id="panel-jurusan"
-        role="tabpanel"
-        aria-labelledby={`tab-${active}`}
-        className="rounded-2xl bg-slate-900/60 p-6 ring-1 ring-white/10 backdrop-blur lg:p-8"
-      >
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-orange-300">
-          {school?.majors.length} program studi
-        </p>
-        <h3 className="mt-2 text-xl font-bold leading-snug">{school?.name}</h3>
-        <ul className="mt-6 grid gap-3 sm:grid-cols-2">
-          {school?.majors.map((major) => (
-            <li
-              key={major}
-              className="flex items-start gap-3 rounded-xl bg-white/5 px-4 py-3 text-sm text-slate-100 ring-1 ring-white/10"
-            >
-              <span aria-hidden className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-orange-400" />
-              {major}
-            </li>
           ))}
-        </ul>
+        </div>
+        <p aria-live="polite" className="text-sm text-slate-300">
+          {total} {m.count}
+        </p>
       </div>
+
+      {results.length === 0 ? (
+        <p className="rounded-2xl bg-white/5 p-6 text-sm text-slate-200 ring-1 ring-white/10">
+          {m.empty}
+        </p>
+      ) : (
+        <ul className="flex flex-col gap-3">
+          {results.map((s) => {
+            const expanded = q !== "" || filter !== "" || open === s.name;
+            const panelId = `${searchId}-${s.name.replace(/\W+/g, "-")}`;
+            return (
+              <li
+                key={s.name}
+                className={`overflow-hidden rounded-2xl ring-1 transition ${
+                  expanded ? "bg-slate-900/70 ring-orange-400/40" : "bg-slate-900/50 ring-white/10"
+                }`}
+              >
+                <h3>
+                  <button
+                    type="button"
+                    aria-expanded={expanded}
+                    aria-controls={panelId}
+                    onClick={() => setOpen(open === s.name ? "" : s.name)}
+                    className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left font-semibold transition hover:bg-white/5"
+                  >
+                    <span>{s.name}</span>
+                    <span className="flex items-center gap-3">
+                      <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-xs">
+                        {s.hits.length}
+                      </span>
+                      <span
+                        aria-hidden
+                        className={`text-orange-300 transition-transform ${expanded ? "rotate-45" : ""}`}
+                      >
+                        +
+                      </span>
+                    </span>
+                  </button>
+                </h3>
+                {expanded && (
+                  <ul id={panelId} className="grid gap-2 px-5 pb-5 sm:grid-cols-2 lg:grid-cols-3">
+                    {s.hits.map((major) => (
+                      <li key={major}>
+                        <a
+                          href={`https://www.google.com/search?q=${encodeURIComponent(`site:binus.ac.id ${major}`)}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="group flex items-center justify-between gap-3 rounded-xl bg-white/5 px-4 py-3 text-sm text-slate-100 ring-1 ring-white/10 transition hover:bg-white/10 hover:ring-orange-300/50"
+                        >
+                          {major}
+                          <span
+                            aria-hidden
+                            className="text-orange-300 transition group-hover:translate-x-0.5"
+                          >
+                            ↗
+                          </span>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </div>
   );
 }

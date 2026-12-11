@@ -2,6 +2,8 @@ import Image from "next/image";
 import { EnterCampus } from "@/components/landing/EnterCampus";
 import { Icon, type IconName } from "@/components/landing/Icon";
 import { MajorsExplorer } from "@/components/landing/MajorsExplorer";
+import { Reveal } from "@/components/landing/Reveal";
+import { ScrollSpyNav } from "@/components/landing/ScrollSpyNav";
 import { SectionHeading } from "@/components/landing/SectionHeading";
 import { LANDING } from "@/content/landing";
 import { ZONES } from "@/content/zones";
@@ -35,16 +37,7 @@ export default function Home() {
             </span>
             <span className="font-brand text-base font-semibold tracking-[0.25em]">BINUSVERSE</span>
           </a>
-          <nav
-            aria-label="Bagian halaman"
-            className="hidden items-center gap-7 text-sm whitespace-nowrap text-slate-300 lg:flex"
-          >
-            {LANDING.nav.map((item) => (
-              <a key={item.href} href={item.href} className="py-1.5 transition hover:text-white">
-                {item.label}
-              </a>
-            ))}
-          </nav>
+          <ScrollSpyNav />
           <div className="hidden sm:block">
             <EnterCampus size="small" />
           </div>
@@ -89,6 +82,10 @@ export default function Home() {
 
           {/* Preview kampus: foto gedung + cuplikan tampilan di dalam tur */}
           <figure className="relative mx-auto w-full max-w-md lg:max-w-none">
+            <div
+              aria-hidden
+              className="absolute -inset-6 -z-0 rounded-[2.5rem] bg-gradient-to-br from-orange-500/30 via-sky-400/20 to-transparent blur-2xl"
+            />
             <div className="relative aspect-[4/5] overflow-hidden rounded-3xl shadow-[0_30px_80px_rgba(0,20,50,0.6)] ring-1 ring-white/15">
               <Image
                 src="/images/landing/gedung-alam-sutera.jpg"
@@ -105,7 +102,7 @@ export default function Home() {
             </div>
             <div
               aria-hidden
-              className={`${glass} absolute top-6 -left-4 flex items-center gap-3 px-4 py-3 sm:-left-8`}
+              className={`${glass} float-slow absolute top-6 -left-4 flex items-center gap-3 px-4 py-3 sm:-left-8`}
             >
               <span className="flex h-9 w-9 items-center justify-center rounded-full bg-orange-500 text-white">
                 <Icon name="pin" className="h-5 w-5" />
@@ -117,7 +114,7 @@ export default function Home() {
             </div>
             <div
               aria-hidden
-              className={`${glass} absolute top-28 -right-3 px-4 py-3 text-sm font-semibold sm:-right-6`}
+              className={`${glass} float-slow absolute top-28 -right-3 [animation-delay:1.2s] px-4 py-3 text-sm font-semibold sm:-right-6`}
             >
               <span className="mb-2 block">{preview.checkpoint}</span>
               <span className="block h-1.5 w-28 overflow-hidden rounded-full bg-white/15">
@@ -126,7 +123,7 @@ export default function Home() {
             </div>
             <div
               aria-hidden
-              className={`${glass} absolute bottom-16 -left-3 flex items-center gap-3 px-4 py-3 sm:-left-6`}
+              className={`${glass} float-slow absolute bottom-16 -left-3 [animation-delay:2.4s] flex items-center gap-3 px-4 py-3 sm:-left-6`}
             >
               <span className="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-300">
                 <Icon name="wifi" className="h-5 w-5" />
@@ -139,21 +136,44 @@ export default function Home() {
           </figure>
         </div>
 
-        {/* 2. Virtual Campus Tour */}
+        {/* 2. Virtual Campus Tour: timeline 5 checkpoint */}
         <section id="tur" className={`${section} flex flex-col gap-10 border-t border-white/10`}>
-          <SectionHeading eyebrow={tour.eyebrow} title={tour.title} body={tour.body} />
-          <ol aria-label={LANDING.zonesLabel} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-            {ZONES.map((zone, index) => (
-              <li key={zone.id} className={`${interactiveCard} flex flex-col gap-4 !p-5`}>
-                <span className="flex items-center justify-between">
-                  <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-orange-500/15 text-orange-300 transition group-hover:bg-orange-500 group-hover:text-white">
-                    <Icon name={ZONE_ICONS[index] ?? "pin"} />
-                  </span>
-                  <span className="text-xs font-semibold text-slate-300">0{index + 1}</span>
-                </span>
-                <span className="leading-6 font-semibold">{zone.name}</span>
-              </li>
-            ))}
+          <Reveal className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+            <SectionHeading eyebrow={tour.eyebrow} title={tour.title} body={tour.body} />
+            <span className="inline-flex w-fit shrink-0 items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-sm font-semibold ring-1 ring-white/15">
+              <Icon name="clock" className="h-4 w-4 text-orange-300" />
+              {tour.totalLabel}
+            </span>
+          </Reveal>
+          <ol aria-label={LANDING.zonesLabel} className="relative grid gap-4 lg:grid-cols-5">
+            <span
+              aria-hidden
+              className="absolute top-[3.25rem] right-[10%] left-[10%] hidden h-0.5 bg-gradient-to-r from-orange-500 via-orange-400/60 to-sky-400/60 lg:block"
+            />
+            {ZONES.map((zone, index) => {
+              const stop = tour.stops[zone.id];
+              return (
+                <li key={zone.id}>
+                  <Reveal delay={index * 90} className="h-full">
+                    <div className={`${interactiveCard} relative flex h-full flex-col gap-3 !p-5`}>
+                      <span className="flex items-center justify-between">
+                        <span className="relative z-10 flex h-12 w-12 items-center justify-center rounded-full bg-[#003a6b] text-orange-300 ring-2 ring-orange-400 transition group-hover:bg-orange-500 group-hover:text-white">
+                          <Icon name={ZONE_ICONS[index] ?? "pin"} />
+                        </span>
+                        <span className="rounded-full bg-white/10 px-2.5 py-1 text-xs font-semibold text-slate-200">
+                          ±{stop.minutes} menit
+                        </span>
+                      </span>
+                      <span className="mt-2 text-xs font-semibold tracking-[0.15em] text-orange-300 uppercase">
+                        Checkpoint {index + 1}
+                      </span>
+                      <span className="leading-6 font-semibold">{zone.name}</span>
+                      <span className="text-sm leading-6 text-slate-300">{stop.body}</span>
+                    </div>
+                  </Reveal>
+                </li>
+              );
+            })}
           </ol>
         </section>
 
@@ -162,7 +182,7 @@ export default function Home() {
           id="simulasi"
           className={`${section} grid items-center gap-12 border-t border-white/10 lg:grid-cols-2 lg:gap-16`}
         >
-          <div className="flex flex-col gap-8">
+          <Reveal className="flex flex-col gap-8">
             <SectionHeading
               eyebrow={simulation.eyebrow}
               title={simulation.title}
@@ -182,28 +202,47 @@ export default function Home() {
               ))}
             </ol>
             <p className="text-sm text-amber-200">{simulation.note}</p>
-          </div>
+          </Reveal>
 
-          {/* Cuplikan layar simulasi absen */}
-          <div aria-hidden className="mx-auto w-full max-w-sm">
-            <div className="rounded-[2rem] bg-[#00264d] p-3 shadow-[0_30px_80px_rgba(0,20,50,0.6)] ring-1 ring-white/15">
-              <div className="flex flex-col gap-3 rounded-[1.5rem] bg-gradient-to-b from-sky-900/60 to-[#00264d] p-5">
-                <div className="flex items-center gap-3 rounded-2xl bg-white/10 p-4 ring-1 ring-white/10">
-                  <Icon name="wifi" className="h-6 w-6 text-sky-300" />
-                  <span className="flex-1 text-sm">
-                    <span className="block font-semibold">{simulation.mock.network}</span>
-                    <span className="block text-xs text-slate-300">Jaringan tersedia</span>
+          {/* Mockup layar HP simulasi absen */}
+          <Reveal className="mx-auto w-full max-w-[19rem]">
+            <div
+              aria-hidden
+              className="relative rounded-[2.75rem] bg-slate-950 p-3 shadow-[0_40px_90px_rgba(0,10,30,0.7)] ring-1 ring-white/20 motion-safe:transition motion-safe:duration-500 motion-safe:hover:-rotate-1"
+            >
+              <span className="absolute top-5 left-1/2 z-10 h-5 w-24 -translate-x-1/2 rounded-full bg-black" />
+              <div className="flex min-h-[30rem] flex-col gap-3 overflow-hidden rounded-[2.2rem] bg-gradient-to-b from-sky-800 via-[#003a6b] to-[#00264d] px-4 pt-12 pb-6">
+                <div className="flex items-center justify-between px-1 text-[11px] font-semibold text-white/80">
+                  <span>08.00</span>
+                  <span className="flex items-center gap-1">
+                    <Icon name="wifi" className="h-3.5 w-3.5" />
+                    100%
                   </span>
-                  <span className="rounded-full bg-orange-500 px-3 py-1 text-xs font-semibold text-white">
+                </div>
+                <p className="mt-2 px-1 text-xs font-semibold tracking-[0.15em] text-orange-300 uppercase">
+                  Ruang Kelas
+                </p>
+                <div className="flex items-center gap-3 rounded-2xl bg-white/15 p-3.5 ring-1 ring-white/15 backdrop-blur">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-400/20 text-sky-200">
+                    <Icon name="wifi" className="h-5 w-5" />
+                  </span>
+                  <span className="min-w-0 flex-1 text-xs">
+                    <span className="block font-semibold whitespace-nowrap text-white">
+                      {simulation.mock.network}
+                    </span>
+                    <span className="block whitespace-nowrap text-slate-300">Simulasi</span>
+                  </span>
+                  <span className="rounded-full bg-orange-500 px-3 py-1 text-[11px] font-semibold text-white">
                     {simulation.mock.connect}
                   </span>
                 </div>
-                <div className="rounded-2xl bg-white p-5 text-[#003a6b]">
-                  <span className="block text-xs font-semibold text-slate-500">
+                <div className="rounded-2xl bg-white p-4 text-[#003a6b]">
+                  <span className="block text-[11px] font-semibold text-slate-500">
                     Mata kuliah contoh
                   </span>
-                  <span className="mt-1 block font-bold">{simulation.mock.course}</span>
-                  <span className="mt-4 flex items-center justify-between rounded-xl bg-emerald-50 px-3 py-2">
+                  <span className="mt-1 block text-sm font-bold">{simulation.mock.course}</span>
+                  <span className="mt-1 block text-[11px] text-slate-500">Senin · 08.00–09.40</span>
+                  <span className="mt-4 flex items-center justify-between rounded-xl bg-emerald-50 px-3 py-2.5">
                     <span className="flex items-center gap-2 text-sm font-semibold text-emerald-700">
                       <Icon name="check" className="h-5 w-5" />
                       {simulation.mock.status}
@@ -211,10 +250,12 @@ export default function Home() {
                     <span className="text-xs text-emerald-700">08.00</span>
                   </span>
                 </div>
-                <span className="text-center text-[11px] text-slate-300">Demonstrasi</span>
+                <span className="mt-auto text-center text-[11px] text-slate-300">
+                  Demonstrasi, bukan sistem resmi BINUS
+                </span>
               </div>
             </div>
-          </div>
+          </Reveal>
         </section>
 
         {/* 4. Student Life */}
@@ -222,16 +263,56 @@ export default function Home() {
           id="student-life"
           className={`${section} flex flex-col gap-10 border-t border-white/10`}
         >
-          <SectionHeading eyebrow={studentLife.eyebrow} title={studentLife.title} />
+          <Reveal>
+            <SectionHeading eyebrow={studentLife.eyebrow} title={studentLife.title} />
+          </Reveal>
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
-            {studentLife.items.map((item) => (
-              <article key={item.title} className={interactiveCard}>
-                <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-sky-400/15 text-sky-200 transition group-hover:bg-orange-500 group-hover:text-white">
-                  <Icon name={item.icon} />
-                </span>
-                <h3 className="mt-5 text-lg font-bold">{item.title}</h3>
-                <p className="mt-2 text-sm leading-6 text-slate-300">{item.body}</p>
-              </article>
+            {studentLife.items.map((item, index) => (
+              <Reveal key={item.title} delay={index * 90} className="h-full">
+                <article className={`${interactiveCard} flex h-full flex-col overflow-hidden !p-0`}>
+                  {/* Visual fasilitas: ilustrasi sementara, diganti foto bila item.photo diisi */}
+                  <div
+                    className={`relative aspect-[4/3] overflow-hidden bg-gradient-to-br ${item.tone}`}
+                  >
+                    {item.photo ? (
+                      <Image
+                        src={item.photo}
+                        alt={item.title}
+                        fill
+                        sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
+                        className="object-cover transition duration-500 group-hover:scale-105"
+                      />
+                    ) : (
+                      <>
+                        <span
+                          aria-hidden
+                          className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.07)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.07)_1px,transparent_1px)] bg-[size:24px_24px]"
+                        />
+                        <span
+                          aria-hidden
+                          className="absolute inset-0 flex items-center justify-center text-white/85 transition duration-500 motion-safe:group-hover:scale-110"
+                        >
+                          <Icon name={item.icon} className="h-16 w-16" />
+                        </span>
+                      </>
+                    )}
+                  </div>
+                  <div className="flex flex-1 flex-col gap-3 p-6">
+                    <h3 className="text-lg font-bold">{item.title}</h3>
+                    <p className="text-sm leading-6 text-slate-300">{item.body}</p>
+                    <ul className="mt-auto flex flex-wrap gap-2 pt-2">
+                      {item.tags.map((tag) => (
+                        <li
+                          key={tag}
+                          className="rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-slate-100"
+                        >
+                          {tag}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </article>
+              </Reveal>
             ))}
           </div>
         </section>
@@ -241,8 +322,12 @@ export default function Home() {
           id="jurusan"
           className={`${section} flex flex-col gap-10 border-t border-white/10`}
         >
-          <SectionHeading eyebrow={majors.eyebrow} title={majors.title} body={majors.body} />
-          <MajorsExplorer />
+          <Reveal>
+            <SectionHeading eyebrow={majors.eyebrow} title={majors.title} body={majors.body} />
+          </Reveal>
+          <Reveal>
+            <MajorsExplorer />
+          </Reveal>
           <a
             href={majors.sourceHref}
             target="_blank"
@@ -255,7 +340,9 @@ export default function Home() {
 
         {/* 6. How It Works */}
         <section id="cara" className={`${section} flex flex-col gap-12 border-t border-white/10`}>
-          <SectionHeading eyebrow={howItWorks.eyebrow} title={howItWorks.title} center />
+          <Reveal>
+            <SectionHeading eyebrow={howItWorks.eyebrow} title={howItWorks.title} center />
+          </Reveal>
           <ol className="relative grid gap-8 sm:grid-cols-3">
             <span
               aria-hidden
