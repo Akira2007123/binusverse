@@ -14,9 +14,25 @@ export default function Home() {
     <main className="landing-bg relative flex min-h-full flex-1 flex-col overflow-hidden text-slate-100">
       <div className="relative mx-auto flex w-full max-w-6xl flex-1 flex-col px-6 py-6 sm:px-10 lg:py-8">
         <header className="flex items-center justify-between gap-6">
-          <span className="font-brand text-base font-semibold tracking-[0.25em]">
-            BINUSVERSE
-          </span>
+          <div className="flex items-center gap-4">
+            <span className="flex h-12 shrink-0 items-center rounded-xl bg-white px-2 shadow-sm">
+              <Image
+                src="/images/landing/binus-logo.svg"
+                alt={LANDING.logoAlt}
+                width={68}
+                height={40}
+                priority
+              />
+            </span>
+            <div className="flex flex-col gap-0.5">
+              <span className="font-brand text-base font-semibold tracking-[0.25em]">
+                BINUSVERSE
+              </span>
+              <span className="text-[11px] leading-4 text-slate-300">
+                {LANDING.logoNote}
+              </span>
+            </div>
+          </div>
           <nav aria-label="Bagian halaman" className="hidden items-center gap-7 text-sm text-slate-300 lg:flex">
             {LANDING.nav.map((item) => (
               <a key={item.href} href={item.href} className="transition hover:text-white">
@@ -24,7 +40,7 @@ export default function Home() {
               </a>
             ))}
           </nav>
-          <span className="rounded-full px-3 py-1 text-xs text-slate-300 ring-1 ring-white/15">
+          <span className="hidden shrink-0 rounded-full px-3 py-1 text-xs text-slate-300 ring-1 ring-white/15 sm:inline">
             {LANDING.duration}
           </span>
         </header>
