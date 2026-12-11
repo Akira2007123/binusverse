@@ -59,6 +59,15 @@ export function LoadingScreen() {
     return () => {
       cancelAnimationFrame(frame);
       if (fadeTimer) clearTimeout(fadeTimer);
+      // Saat keluar, kembalikan ke awal supaya animasi loading muncul lagi
+      // ketika pengguna masuk kampus berikutnya.
+      shown.current = 0;
+      setProgress(0);
+      setPhase("engine");
+      setSlow(false);
+      setTip(0);
+      setFading(false);
+      setHidden(false);
     };
   }, []);
 
