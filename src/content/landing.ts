@@ -6,6 +6,8 @@ export const LANDING = {
     "Jelajahi lima zona kampus Alam Sutera dari sudut pandang orang pertama, ikut tur berpemandu, dan coba absen lewat WiFi kampus. Tanpa install, tanpa login.",
   cta: "Masuk Kampus",
   duration: "Sekitar 10 menit",
+  heroImageAlt: "Gedung tinggi kampus BINUS @Alam Sutera dengan pohon palem di depannya",
+  heroImageCaption: "Kampus Alam Sutera, Tangerang",
   zonesLabel: "Zona yang bisa dijelajahi",
   features: [
     {
