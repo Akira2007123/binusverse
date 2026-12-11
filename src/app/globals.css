@@ -35,3 +35,19 @@ body {
     scroll-behavior: auto;
   }
 }
+
+/* Animasi ikon HP berputar di peringatan landscape. */
+@keyframes rotate-hint {
+  0%, 20% { transform: translate(-50%, -50%) rotate(0deg); }
+  50%, 80% { transform: translate(-50%, -50%) rotate(-90deg); }
+  100% { transform: translate(-50%, -50%) rotate(0deg); }
+}
+.rotate-hint {
+  animation: rotate-hint 2.4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rotate-hint {
+    animation: none;
+    transform: translate(-50%, -50%) rotate(-90deg);
+  }
+}

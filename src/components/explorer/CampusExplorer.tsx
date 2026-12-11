@@ -9,6 +9,8 @@ import { ZONES } from "@/content/zones";
 import { useClientEnvironment } from "@/hooks/useClientEnvironment";
 import { useExplorerStore } from "@/stores/explorerStore";
 import { LoadingScreen } from "./LoadingScreen";
+import { RotateDeviceNotice } from "./RotateDeviceNotice";
+import { useIsPortrait } from "@/hooks/useIsPortrait";
 import { DesktopControlsHint } from "@/components/controls/DesktopControlsHint";
 import { TouchControls } from "@/components/controls/TouchControls";
 import { isTouchDevice } from "@/lib/environment";
@@ -24,6 +26,9 @@ export function CampusExplorer() {
   const zoneName = ZONES.find((z) => z.id === currentZone)?.name ?? "";
   const quality = env?.device === "desktop" ? "high" : "low";
   const resetLoading = useExplorerStore((s) => s.resetLoading);
+  const portrait = useIsPortrait();
+  // Hanya HP yang wajib landscape; tablet boleh portrait.
+  const mustRotate = env?.device === "mobile" && portrait;
 
   // Mulai dari 0 lagi setiap kali halaman ini dibuka.
   useEffect(() => resetLoading, [resetLoading]);
@@ -59,6 +64,8 @@ export function CampusExplorer() {
       )}
 
       {(!env || env.webgl2) && <LoadingScreen />}
+
+      {mustRotate && <RotateDeviceNotice />}
 
       {/* HUD atas: tombol keluar, judul, zona aktif */}
       <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-3 p-3 sm:p-4">
