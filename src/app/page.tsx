@@ -33,7 +33,7 @@ export default function Home() {
               </span>
             </div>
           </div>
-          <nav aria-label="Bagian halaman" className="hidden items-center gap-7 text-sm text-slate-300 lg:flex">
+          <nav aria-label="Bagian halaman" className="hidden items-center gap-7 whitespace-nowrap text-sm text-slate-300 xl:flex">
             {LANDING.nav.map((item) => (
               <a key={item.href} href={item.href} className="transition hover:text-white">
                 {item.label}
