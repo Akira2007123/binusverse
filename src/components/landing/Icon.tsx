@@ -11,6 +11,8 @@ const PATHS = {
   click: "M9 9l11 4-5 2-2 5-4-11ZM4 4l2 2M9 3v3M3 9h3",
   walk: "M13 4a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3ZM9 22l3-8 3 3v5M7 12l3-5 4 1 3 4",
   spark: "M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2 2-5Z",
+  clock: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 7v5l3 2",
+  play: "M8 5v14l11-7L8 5Z",
 } as const;
 
 export type IconName = keyof typeof PATHS;

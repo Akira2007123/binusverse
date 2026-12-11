@@ -59,3 +59,19 @@ body {
     transform: translate(-50%, -50%) rotate(-90deg);
   }
 }
+
+/* Chip preview di hero melayang pelan. */
+@keyframes float-slow {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .float-slow {
+    animation: float-slow 6s ease-in-out infinite;
+  }
+}
