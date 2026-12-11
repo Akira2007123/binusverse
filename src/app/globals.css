@@ -25,7 +25,7 @@ body {
 /* Latar landing page: cahaya lembut di atas lantai grid berperspektif. */
 .landing-bg {
   background:
-    radial-gradient(60% 50% at 75% 35%, rgba(0, 163, 224, 0.30), transparent 70%),
+    radial-gradient(60% 50% at 75% 35%, rgba(0, 163, 224, 0.3), transparent 70%),
     radial-gradient(45% 40% at 15% 10%, rgba(247, 148, 29, 0.14), transparent 70%),
     linear-gradient(180deg, #004a87 0%, #003466 60%, #00264d 100%);
 }
@@ -38,9 +38,17 @@ body {
 
 /* Animasi ikon HP berputar di peringatan landscape. */
 @keyframes rotate-hint {
-  0%, 20% { transform: translate(-50%, -50%) rotate(0deg); }
-  50%, 80% { transform: translate(-50%, -50%) rotate(-90deg); }
-  100% { transform: translate(-50%, -50%) rotate(0deg); }
+  0%,
+  20% {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  50%,
+  80% {
+    transform: translate(-50%, -50%) rotate(-90deg);
+  }
+  100% {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
 }
 .rotate-hint {
   animation: rotate-hint 2.4s ease-in-out infinite;

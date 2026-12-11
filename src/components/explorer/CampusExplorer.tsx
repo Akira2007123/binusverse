@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { EXPLORER } from "@/content/explorer";
 import { LANDING } from "@/content/landing";
@@ -9,6 +9,7 @@ import { ZONES } from "@/content/zones";
 import { useClientEnvironment } from "@/hooks/useClientEnvironment";
 import { useExplorerStore } from "@/stores/explorerStore";
 import { LoadingScreen } from "./LoadingScreen";
+import { SceneErrorBoundary } from "./SceneErrorBoundary";
 import { RotateDeviceNotice } from "./RotateDeviceNotice";
 import { useIsPortrait } from "@/hooks/useIsPortrait";
 import { DesktopControlsHint } from "@/components/controls/DesktopControlsHint";
@@ -27,6 +28,12 @@ export function CampusExplorer() {
   const quality = env?.device === "desktop" ? "high" : "low";
   const resetLoading = useExplorerStore((s) => s.resetLoading);
   const portrait = useIsPortrait();
+  // Naik setiap kali scene dimuat ulang (Coba lagi atau WebGL context lost).
+  const [attempt, setAttempt] = useState(0);
+  const reloadScene = () => {
+    resetLoading();
+    setAttempt((n) => n + 1);
+  };
   // Hanya HP yang wajib landscape; tablet boleh portrait.
   const mustRotate = env?.device === "mobile" && portrait;
 
@@ -34,10 +41,12 @@ export function CampusExplorer() {
   useEffect(() => resetLoading, [resetLoading]);
 
   return (
-    <main className="fixed inset-0 overflow-hidden bg-[#003a6b] text-white">
+    <main className="fixed inset-0 touch-none overflow-hidden overscroll-none bg-[#003a6b] text-white select-none">
       <div className="absolute inset-0">
         {!env ? null : env.webgl2 ? (
-          <CampusScene quality={quality} />
+          <SceneErrorBoundary onRetry={reloadScene}>
+            <CampusScene key={attempt} quality={quality} onContextLost={reloadScene} />
+          </SceneErrorBoundary>
         ) : (
           <div className="flex h-full items-center justify-center p-6">
             <p
@@ -63,7 +72,9 @@ export function CampusExplorer() {
         </div>
       )}
 
-      {(!env || env.webgl2) && <LoadingScreen />}
+      {(!env || env.webgl2) && (
+        <LoadingScreen key={attempt} touch={env ? isTouchDevice(env.device) : false} />
+      )}
 
       {mustRotate && <RotateDeviceNotice />}
 
@@ -86,9 +97,7 @@ export function CampusExplorer() {
             <span className="sr-only">{EXPLORER.zoneLabel}: </span>
             {zoneName}
           </p>
-          {env && (
-            <p className="text-[11px] text-slate-300">{EXPLORER.quality[quality]}</p>
-          )}
+          {env && <p className="text-[11px] text-slate-300">{EXPLORER.quality[quality]}</p>}
         </div>
       </div>
 

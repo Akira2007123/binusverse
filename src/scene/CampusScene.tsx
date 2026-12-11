@@ -11,10 +11,12 @@ import { PlayerController } from "@/scene/player/PlayerController";
 
 type CampusSceneProps = {
   quality: keyof typeof QUALITY;
+  /** Dipanggil saat WebGL context hilang, supaya scene dimuat ulang (N-10). */
+  onContextLost: () => void;
 };
 
 /** Kanvas 3D Campus Explorer. Hanya dirender di browser. */
-export default function CampusScene({ quality }: CampusSceneProps) {
+export default function CampusScene({ quality, onContextLost }: CampusSceneProps) {
   const q = QUALITY[quality];
   const sceneBuilt = useRef(false);
 
@@ -44,7 +46,15 @@ export default function CampusScene({ quality }: CampusSceneProps) {
       shadows={q.shadows ? "percentage" : false}
       gl={{ antialias: q.antialias, powerPreference: "high-performance" }}
       camera={{ fov: CAMERA.fov, near: 0.05, far: 200, position: [0, CAMERA.eyeHeight, 6] }}
-      onCreated={() => {
+      onCreated={({ gl }) => {
+        gl.domElement.addEventListener(
+          "webglcontextlost",
+          (e) => {
+            e.preventDefault();
+            onContextLost();
+          },
+          { once: true },
+        );
         sceneBuilt.current = true;
       }}
     >

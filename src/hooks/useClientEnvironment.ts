@@ -1,11 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import {
-  detectDevice,
-  hasWebGL2,
-  type ClientEnvironment,
-} from "@/lib/environment";
+import { detectDevice, hasWebGL2, type ClientEnvironment } from "@/lib/environment";
 
 let cached: ClientEnvironment | null = null;
 

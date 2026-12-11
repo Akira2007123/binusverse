@@ -3,8 +3,7 @@
 import { EXPLORER } from "@/content/explorer";
 import { useInputStore } from "@/stores/inputStore";
 
-const panel =
-  "rounded-2xl bg-[#003a6b]/85 text-white shadow-lg ring-1 ring-white/15 backdrop-blur";
+const panel = "rounded-2xl bg-[#003a6b]/85 text-white shadow-lg ring-1 ring-white/15 backdrop-blur";
 
 function Key({ label }: { label: string }) {
   return (
@@ -61,7 +60,7 @@ export function DesktopControlsHint() {
             </span>
             <span className="leading-5 text-slate-200">
               {row.action}
-              {"alt" in row && <span className="block text-xs text-slate-400">{row.alt}</span>}
+              {"alt" in row && <span className="block text-xs text-slate-300">{row.alt}</span>}
             </span>
           </li>
         ))}
