@@ -1,0 +1,33 @@
+/** Ikon garis sederhana untuk landing (tanpa library tambahan). */
+const PATHS = {
+  door: "M6 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17M3 21h18M14 12h.01",
+  book: "M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 14a2 2 0 0 1 2-2h13",
+  class: "M3 5h18v11H3zM8 21h8M12 16v5M7 9h6",
+  tree: "M12 22v-6M8 16h8l-4-13-4 13ZM6 16h12",
+  compass: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm3.5-12.5-2 5-5 2 2-5 5-2Z",
+  wifi: "M2 8.5a15 15 0 0 1 20 0M5.5 12a10 10 0 0 1 13 0M9 15.5a5 5 0 0 1 6 0M12 19h.01",
+  check: "M20 6 9 17l-5-5",
+  pin: "M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11Zm0-8.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z",
+  click: "M9 9l11 4-5 2-2 5-4-11ZM4 4l2 2M9 3v3M3 9h3",
+  walk: "M13 4a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3ZM9 22l3-8 3 3v5M7 12l3-5 4 1 3 4",
+  spark: "M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2 2-5Z",
+} as const;
+
+export type IconName = keyof typeof PATHS;
+
+export function Icon({ name, className = "h-6 w-6" }: { name: IconName; className?: string }) {
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.8}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+    >
+      <path d={PATHS[name]} />
+    </svg>
+  );
+}

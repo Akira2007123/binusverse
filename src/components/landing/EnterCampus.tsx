@@ -4,10 +4,20 @@ import Link from "next/link";
 import { LANDING } from "@/content/landing";
 import { useClientEnvironment } from "@/hooks/useClientEnvironment";
 
-export function EnterCampus() {
+/** Gaya tombol utama, dipakai juga oleh tombol lain di landing. */
+export const PRIMARY_BUTTON =
+  "inline-flex items-center justify-center gap-2 rounded-full bg-orange-500 font-semibold text-white shadow-[0_0_40px_rgba(247,148,29,0.35)] transition hover:bg-orange-400 motion-safe:hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-300";
+
+type EnterCampusProps = {
+  /** "small" untuk header. */
+  size?: "large" | "small";
+};
+
+export function EnterCampus({ size = "large" }: EnterCampusProps) {
   const env = useClientEnvironment();
 
   if (env && !env.webgl2) {
+    if (size === "small") return null;
     return (
       <p
         role="alert"
@@ -19,14 +29,12 @@ export function EnterCampus() {
   }
 
   return (
-    <div className="flex flex-col items-start">
-      <Link
-        href="/explore"
-        className="inline-flex items-center gap-2 rounded-full bg-orange-500 px-7 py-3.5 text-base font-semibold text-white shadow-[0_0_40px_rgba(247,148,29,0.4)] transition hover:bg-orange-400 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-300"
-      >
-        {LANDING.cta}
-        <span aria-hidden>→</span>
-      </Link>
-    </div>
+    <Link
+      href="/explore"
+      className={`${PRIMARY_BUTTON} ${size === "small" ? "px-4 py-2 text-sm" : "px-7 py-3.5 text-base"}`}
+    >
+      {LANDING.cta}
+      <span aria-hidden>→</span>
+    </Link>
   );
 }
