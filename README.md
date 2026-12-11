@@ -24,6 +24,10 @@ Buka http://localhost:3000.
 | `npm run lint` | ESLint |
 | `npm run typecheck` | Cek tipe TypeScript (strict) |
 
+## Struktur folder
+
+Lihat [docs/struktur-folder.md](docs/struktur-folder.md).
+
 ## Stack
 
 Next.js 16 (App Router), React 19, TypeScript strict, Tailwind CSS 4. Three.js, React Three Fiber, Drei, dan Zustand menyusul sesuai Development Checklist.
