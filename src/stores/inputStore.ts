@@ -1,21 +1,35 @@
 import { create } from "zustand";
 
 /**
- * Input pemain dari UI kontrol. Nilai ini akan dipakai controller pemain
- * di Week 3 (WASD, joystick, geser layar). Sekarang baru diisi oleh UI.
+ * Input pemain dari UI kontrol, dibaca controller pemain setiap frame.
  */
 type InputState = {
   /** Arah joystick: x kanan positif, y maju positif, panjang 0 sampai 1. */
   move: { x: number; y: number };
   setMove: (x: number, y: number) => void;
+  /** Geseran layar sentuh yang belum dipakai kamera, dalam piksel. */
+  look: { x: number; y: number };
+  addLook: (dx: number, dy: number) => void;
+  /** Ambil geseran yang terkumpul lalu kosongkan. */
+  takeLook: () => { x: number; y: number };
   /** Petunjuk kontrol desktop sedang tampil. */
   showDesktopHints: boolean;
   setShowDesktopHints: (show: boolean) => void;
 };
 
-export const useInputStore = create<InputState>()((set) => ({
+export const useInputStore = create<InputState>()((set, get) => ({
   move: { x: 0, y: 0 },
   setMove: (x, y) => set({ move: { x, y } }),
+  look: { x: 0, y: 0 },
+  addLook: (dx, dy) => {
+    const { look } = get();
+    set({ look: { x: look.x + dx, y: look.y + dy } });
+  },
+  takeLook: () => {
+    const { look } = get();
+    if (look.x !== 0 || look.y !== 0) set({ look: { x: 0, y: 0 } });
+    return look;
+  },
   showDesktopHints: true,
   setShowDesktopHints: (show) => set({ showDesktopHints: show }),
 }));
