@@ -15,7 +15,7 @@ export default function Home() {
       <div className="relative mx-auto flex w-full max-w-6xl flex-1 flex-col px-6 py-6 sm:px-10 lg:py-8">
         <header className="flex items-center justify-between gap-6">
           <div className="flex items-center gap-4">
-            <span className="flex h-12 shrink-0 items-center drop-shadow-[0_0_3px_rgba(255,255,255,0.9)]">
+            <span className="flex h-12 shrink-0 items-center">
               <Image
                 src="/images/landing/binus-logo.png"
                 alt={LANDING.logoAlt}
@@ -24,14 +24,9 @@ export default function Home() {
                 priority
               />
             </span>
-            <div className="flex flex-col gap-0.5">
-              <span className="font-brand text-base font-semibold tracking-[0.25em]">
-                BINUSVERSE
-              </span>
-              <span className="text-[11px] leading-4 text-slate-300">
-                {LANDING.logoNote}
-              </span>
-            </div>
+            <span className="font-brand text-base font-semibold tracking-[0.25em]">
+              BINUSVERSE
+            </span>
           </div>
           <nav aria-label="Bagian halaman" className="hidden items-center gap-7 whitespace-nowrap text-sm text-slate-300 xl:flex">
             {LANDING.nav.map((item) => (
