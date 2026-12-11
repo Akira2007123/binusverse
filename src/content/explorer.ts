@@ -37,5 +37,10 @@ export const EXPLORER = {
     lookHint: "Geser di sini untuk melihat sekeliling",
     tapHint: "Ketuk lantai untuk berjalan ke sana",
   },
+  rotate: {
+    title: "Putar HP ke posisi landscape",
+    body: "Kampus 3D paling nyaman dijelajahi dengan HP miring. Putar HP kamu, lalu kampus akan langsung tampil.",
+    hint: "Kalau layar tidak ikut berputar, matikan kunci rotasi (auto-rotate) di HP.",
+  },
   canvasLabel: "Tampilan 3D kampus BINUS Alam Sutera",
 } as const;
