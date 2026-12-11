@@ -27,7 +27,7 @@ export function EnterCampus({ showDeviceHint = true }: EnterCampusProps) {
     <div className="flex flex-col items-start gap-4">
       <Link
         href="/explore"
-        className="inline-flex items-center gap-2 rounded-full bg-cyan-300 px-7 py-3.5 text-base font-semibold text-slate-950 shadow-[0_0_40px_rgba(103,232,249,0.35)] transition hover:bg-cyan-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-200"
+        className="inline-flex items-center gap-2 rounded-full bg-orange-500 px-7 py-3.5 text-base font-semibold text-white shadow-[0_0_40px_rgba(247,148,29,0.4)] transition hover:bg-orange-400 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-300"
       >
         {LANDING.cta}
         <span aria-hidden>→</span>

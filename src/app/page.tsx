@@ -32,7 +32,7 @@ export default function Home() {
         {/* 1. Hero */}
         <div className="grid items-center gap-14 py-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)] lg:gap-16 lg:py-20">
           <section className="flex flex-col justify-center gap-6">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-cyan-300">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-orange-400">
               {LANDING.eyebrow}
             </p>
             <h1 className="mt-1 text-4xl font-extrabold leading-[1.15] text-pretty sm:text-[3.4rem]">
@@ -43,7 +43,7 @@ export default function Home() {
           </section>
 
           <figure className="relative mx-auto w-full max-w-md lg:max-w-none">
-            <div className="relative aspect-[4/5] overflow-hidden rounded-3xl shadow-[0_30px_80px_rgba(8,47,73,0.6)] ring-1 ring-white/15">
+            <div className="relative aspect-[4/5] overflow-hidden rounded-3xl shadow-[0_30px_80px_rgba(0,40,80,0.6)] ring-1 ring-white/15">
               <Image
                 src="/images/landing/gedung-alam-sutera.jpg"
                 alt={LANDING.heroImageAlt}
@@ -52,7 +52,7 @@ export default function Home() {
                 sizes="(min-width: 1024px) 40vw, 90vw"
                 className="object-cover object-[50%_35%]"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#071426] via-transparent to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#003a6b] via-transparent to-transparent" />
               <figcaption className="absolute inset-x-0 bottom-0 p-5 text-sm text-slate-200">
                 {LANDING.heroImageCaption}
               </figcaption>
@@ -67,7 +67,7 @@ export default function Home() {
             <ul className="flex flex-col gap-3 text-sm text-slate-200">
               {tour.points.map((point) => (
                 <li key={point} className="flex gap-3">
-                  <span aria-hidden className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-cyan-300" />
+                  <span aria-hidden className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-orange-500" />
                   {point}
                 </li>
               ))}
@@ -76,7 +76,7 @@ export default function Home() {
           <ol aria-label={LANDING.zonesLabel} className="flex flex-col gap-3">
             {ZONES.map((zone, index) => (
               <li key={zone.id} className={`${card} flex items-center gap-5 !py-5`}>
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-cyan-300/15 text-sm font-bold text-cyan-200">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-orange-400/15 text-sm font-bold text-orange-200">
                   {index + 1}
                 </span>
                 <span className="font-semibold">{zone.name}</span>
@@ -91,7 +91,7 @@ export default function Home() {
           <ol className="grid gap-5 sm:grid-cols-3 lg:gap-6">
             {simulation.steps.map((step, index) => (
               <li key={step.title} className={card}>
-                <p className="text-xs font-semibold text-cyan-300">Langkah {index + 1}</p>
+                <p className="text-xs font-semibold text-orange-400">Langkah {index + 1}</p>
                 <h3 className="mt-2 text-lg font-bold">{step.title}</h3>
                 <p className="mt-2 text-sm leading-7 text-slate-300">{step.body}</p>
               </li>
@@ -135,7 +135,7 @@ export default function Home() {
               href={majors.sourceHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="font-semibold text-cyan-300 hover:text-cyan-200"
+              className="font-semibold text-orange-400 hover:text-orange-200"
             >
               {majors.sourceLabel} ↗
             </a>
@@ -149,7 +149,7 @@ export default function Home() {
           <ol className="grid gap-5 sm:grid-cols-3 lg:gap-6">
             {howItWorks.steps.map((step, index) => (
               <li key={step.title} className={`${card} flex flex-col gap-3`}>
-                <span className="flex h-11 w-11 items-center justify-center rounded-full bg-cyan-300 text-base font-extrabold text-slate-950">
+                <span className="flex h-11 w-11 items-center justify-center rounded-full bg-orange-500 text-base font-extrabold text-white">
                   {index + 1}
                 </span>
                 <h3 className="text-lg font-bold">{step.title}</h3>
@@ -160,7 +160,7 @@ export default function Home() {
         </section>
 
         {/* 7. Call to Action */}
-        <section className="my-8 flex flex-col items-start gap-6 rounded-3xl bg-gradient-to-br from-cyan-400/15 via-slate-900/70 to-indigo-500/15 p-8 ring-1 ring-cyan-300/20 sm:p-12 lg:flex-row lg:items-center lg:justify-between">
+        <section className="my-8 flex flex-col items-start gap-6 rounded-3xl bg-gradient-to-br from-orange-500/20 via-slate-900/70 to-sky-600/25 p-8 ring-1 ring-orange-400/25 sm:p-12 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex max-w-xl flex-col gap-3">
             <h2 className="text-3xl font-extrabold leading-tight">{finalCta.title}</h2>
             <p className="text-base leading-7 text-slate-300">{finalCta.body}</p>
