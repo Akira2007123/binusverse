@@ -6,6 +6,10 @@
   --font-mono: var(--font-geist-mono);
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 html,
 body {
   background: #071426;
@@ -26,12 +30,8 @@ body {
     #071426;
 }
 
-.landing-floor {
-  background-image:
-    linear-gradient(rgba(103, 232, 249, 0.22) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(103, 232, 249, 0.22) 1px, transparent 1px);
-  background-size: 72px 72px;
-  transform: perspective(520px) rotateX(62deg);
-  transform-origin: bottom center;
-  mask-image: linear-gradient(to top, black 25%, transparent 95%);
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }

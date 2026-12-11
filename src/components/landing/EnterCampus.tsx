@@ -4,7 +4,12 @@ import Link from "next/link";
 import { LANDING } from "@/content/landing";
 import { useClientEnvironment } from "@/hooks/useClientEnvironment";
 
-export function EnterCampus() {
+type EnterCampusProps = {
+  /** Tampilkan baris "Desktop/HP terdeteksi" di bawah tombol. */
+  showDeviceHint?: boolean;
+};
+
+export function EnterCampus({ showDeviceHint = true }: EnterCampusProps) {
   const env = useClientEnvironment();
 
   if (env && !env.webgl2) {
@@ -27,9 +32,11 @@ export function EnterCampus() {
         {LANDING.cta}
         <span aria-hidden>→</span>
       </Link>
-      <p className="min-h-5 text-sm text-slate-400">
-        {env ? LANDING.device[env.device] : " "}
-      </p>
+      {showDeviceHint && (
+        <p className="min-h-5 text-sm text-slate-400">
+          {env ? LANDING.device[env.device] : " "}
+        </p>
+      )}
     </div>
   );
 }
