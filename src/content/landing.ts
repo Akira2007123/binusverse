@@ -8,7 +8,6 @@ export const LANDING = {
     { href: "#cara", label: "Cara Pakai" },
   ],
   logoAlt: "Logo BINUS University",
-  logoNote: "Proyek independen mahasiswa, bukan situs resmi BINUS",
   eyebrow: "BINUS @Alam Sutera · Tur kampus 3D",
   title: "Rasakan sehari kuliah di BINUS, langsung dari browser.",
   subtitle:
