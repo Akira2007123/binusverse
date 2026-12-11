@@ -9,6 +9,9 @@ import { ZONES } from "@/content/zones";
 import { useClientEnvironment } from "@/hooks/useClientEnvironment";
 import { useExplorerStore } from "@/stores/explorerStore";
 import { LoadingScreen } from "./LoadingScreen";
+import { DesktopControlsHint } from "@/components/controls/DesktopControlsHint";
+import { TouchControls } from "@/components/controls/TouchControls";
+import { isTouchDevice } from "@/lib/environment";
 
 // Three.js membaca window saat diimpor, jadi kanvas dimuat hanya di browser.
 const CampusScene = dynamic(() => import("@/scene/CampusScene"), {
@@ -42,6 +45,19 @@ export function CampusExplorer() {
         )}
       </div>
 
+      {/* UI kontrol (gerak sungguhan menyusul di Week 3) */}
+      {env?.webgl2 && (
+        <div className="pointer-events-none absolute inset-0">
+          {isTouchDevice(env.device) ? <TouchControls /> : <DesktopControlsHint />}
+          {!isTouchDevice(env.device) && (
+            <span
+              aria-hidden
+              className="absolute top-1/2 left-1/2 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white shadow-[0_0_0_2px_rgba(0,58,107,0.6)]"
+            />
+          )}
+        </div>
+      )}
+
       {(!env || env.webgl2) && <LoadingScreen />}
 
       {/* HUD atas: tombol keluar, judul, zona aktif */}
@@ -69,7 +85,7 @@ export function CampusExplorer() {
         </div>
       </div>
 
-      <p className="pointer-events-none absolute inset-x-0 bottom-3 text-center text-xs text-slate-700">
+      <p className="pointer-events-none absolute inset-x-0 top-24 text-center text-xs text-slate-700 sm:top-6">
         {EXPLORER.placeholderNote}
       </p>
     </main>

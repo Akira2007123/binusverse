@@ -21,5 +21,21 @@ export const EXPLORER = {
   zoneLabel: "Zona",
   quality: { high: "Kualitas High", low: "Kualitas Low" },
   placeholderNote: "Tampilan sementara. Model gedung menyusul.",
+  controls: {
+    desktopTitle: "Kontrol",
+    hide: "Sembunyikan petunjuk kontrol",
+    show: "Tampilkan petunjuk kontrol",
+    showShort: "Kontrol",
+    desktop: [
+      { keys: ["W", "A", "S", "D"], alt: "atau tombol panah", action: "Berjalan" },
+      { keys: ["Mouse"], action: "Lihat sekeliling (klik layar dulu)" },
+      { keys: ["Klik"], action: "Jalan ke titik di lantai" },
+      { keys: ["Esc"], action: "Lepas mouse" },
+    ],
+    joystickLabel: "Joystick untuk berjalan",
+    joystickHint: "Geser untuk berjalan",
+    lookHint: "Geser di sini untuk melihat sekeliling",
+    tapHint: "Ketuk lantai untuk berjalan ke sana",
+  },
   canvasLabel: "Tampilan 3D kampus BINUS Alam Sutera",
 } as const;
