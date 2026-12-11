@@ -134,6 +134,7 @@ export const LANDING = {
 
   device: {
     desktop: "Desktop terdeteksi: kontrol WASD + mouse, kualitas grafis High.",
+    tablet: "Tablet terdeteksi: kontrol joystick + geser layar, kualitas grafis Low.",
     mobile: "HP terdeteksi: kontrol joystick + geser layar, kualitas grafis Low.",
   },
   unsupported:
