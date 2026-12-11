@@ -2,73 +2,80 @@
 export const LANDING = {
   nav: [
     { href: "#tur", label: "Campus Tour" },
-    { href: "#simulasi", label: "Simulasi Belajar" },
+    { href: "#simulasi", label: "Simulasi" },
     { href: "#student-life", label: "Student Life" },
     { href: "#jurusan", label: "Jurusan" },
     { href: "#cara", label: "Cara Pakai" },
   ],
   logoAlt: "Logo BINUS University",
   eyebrow: "BINUS @Alam Sutera · Tur kampus 3D",
-  title: "Rasakan sehari kuliah di BINUS, langsung dari browser.",
+  title: "Rasakan kampus masa depanmu,",
+  titleAccent: "sebelum hari pertama kuliah.",
   subtitle:
-    "Jelajahi lima zona kampus Alam Sutera dari sudut pandang orang pertama, ikut tur berpemandu, dan coba absen lewat WiFi kampus. Tanpa install, tanpa login.",
+    "Jelajahi BINUS @Alam Sutera dalam 3D langsung dari browser. Tanpa install, tanpa login.",
   cta: "Masuk Kampus",
+  ctaSecondary: "Lihat cara kerjanya",
   duration: "Sekitar 10 menit",
+  stats: [
+    { value: "5", label: "zona kampus" },
+    { value: "±10", label: "menit tur" },
+    { value: "0", label: "akun atau install" },
+  ],
   zonesLabel: "Zona yang bisa dijelajahi",
   heroImageAlt: "Gedung tinggi kampus BINUS @Alam Sutera dengan pohon palem di depannya",
   heroImageCaption: "Kampus Alam Sutera, Tangerang",
+  preview: {
+    zone: "Entrance & Lobby",
+    zoneLabel: "Kamu di",
+    checkpoint: "Checkpoint 1/5",
+    wifi: "WiFi Kampus",
+    wifiStatus: "Hadir · 08.00",
+  },
 
   tour: {
     eyebrow: "Virtual Campus Tour",
-    title: "Jelajahi gedung kampus secara virtual",
-    body: "Jalan bebas dengan WASD atau joystick, atau klik titik di lantai untuk pindah cepat. Ikuti tur berpemandu lima checkpoint supaya tidak tersesat, dari lobby sampai ruang kelas.",
-    points: [
-      "Sudut pandang orang pertama, setinggi mata 1,6 m",
-      "Minimap dan nama zona selalu terlihat",
-      "Ikon info di tiap fasilitas penting",
-    ],
+    title: "Jalan-jalan keliling kampus, seperti datang langsung",
+    body: "Ikuti tur berpemandu lima checkpoint atau jalan bebas ke mana saja.",
+    cta: "Mulai tur",
   },
 
   simulation: {
     eyebrow: "Learning Simulation",
     title: "Coba absen kuliah lewat WiFi kampus",
-    body: "Masuk ke ruang kelas, sambungkan ke WiFi kampus simulasi, lalu check-in. Begini cara kehadiran dicatat saat kuliah.",
+    body: "Begini cara kehadiran dicatat di kelas BINUS. Cuma tiga ketukan.",
     steps: [
-      { title: "Masuk kelas", body: "Notifikasi WiFi kampus muncul otomatis." },
+      { title: "Masuk kelas", body: "Notifikasi WiFi kampus muncul." },
       { title: "Connect", body: "Sambungkan ke jaringan simulasi." },
-      { title: "Check-in", body: "Status Hadir dan jam tercatat." },
+      { title: "Check-in", body: "Status Hadir tercatat." },
     ],
+    mock: {
+      network: "BINUS-Campus (simulasi)",
+      connect: "Connect",
+      course: "Algoritma & Pemrograman",
+      status: "Hadir",
+    },
     note: "Demonstrasi, bukan sistem absensi resmi BINUS. Tidak meminta login atau data akun.",
   },
 
   studentLife: {
     eyebrow: "Student Life",
-    title: "Kenali fasilitas dan suasana kampus",
-    body: "Lihat tempat yang akan kamu pakai sehari-hari sebagai mahasiswa.",
+    title: "Kenali tempat yang akan jadi keseharianmu",
     items: [
+      { icon: "door", title: "Entrance & Lobby", body: "Kesan pertama saat tiba di kampus." },
+      { icon: "book", title: "Perpustakaan", body: "Belajar mandiri dan kerja kelompok." },
       {
-        title: "Entrance & lobby",
-        body: "Titik awal: suasana pertama saat tiba di kampus.",
+        icon: "class",
+        title: "Ruang Kelas",
+        body: "Tempat kuliah, lengkap dengan simulasi absen.",
       },
-      {
-        title: "Learning space & perpustakaan",
-        body: "Tempat belajar mandiri, kerja kelompok, dan mencari referensi.",
-      },
-      {
-        title: "Ruang kelas",
-        body: "Tempat kuliah berlangsung, lengkap dengan simulasi absen.",
-      },
-      {
-        title: "Area outdoor",
-        body: "Ruang terbuka untuk istirahat dan berkumpul di sela kuliah.",
-      },
+      { icon: "tree", title: "Area Outdoor", body: "Istirahat dan nongkrong di sela kuliah." },
     ],
   },
 
   majors: {
     eyebrow: "Explore Majors",
     title: "Jurusan di BINUS @Alam Sutera",
-    body: "21 program studi yang tersedia di kampus Alam Sutera.",
+    body: "21 program studi di kampus Alam Sutera. Pilih fakultas untuk melihat jurusannya.",
     schools: [
       {
         name: "School of Computing and Artificial Intelligence",
@@ -118,15 +125,23 @@ export const LANDING = {
     eyebrow: "How It Works",
     title: "Mulai dalam tiga langkah",
     steps: [
-      { title: "Masuk", body: "Klik Masuk Kampus. Tanpa daftar akun." },
-      { title: "Jelajahi", body: "Jalan bebas atau ikuti tur lima checkpoint." },
-      { title: "Temukan", body: "Coba absen di kelas dan lihat ringkasan turmu." },
+      { title: "Klik Masuk Kampus", body: "Langsung dari browser HP atau laptop." },
+      { title: "Jelajahi kampus", body: "Ikuti tur atau jalan bebas." },
+      { title: "Coba aktivitasnya", body: "Absen di kelas, lihat fasilitas." },
     ],
   },
 
   finalCta: {
-    title: "Siap melihat kampus masa depanmu?",
-    body: "Sekitar 10 menit, langsung dari browser di HP atau laptop.",
+    eyebrow: "Siap?",
+    title: "Perjalanan kampusmu dimulai di sini.",
+    body: "Sekitar 10 menit, gratis, dan tanpa daftar akun.",
+  },
+
+  footer: {
+    tagline: "Tur kampus 3D BINUS @Alam Sutera untuk calon mahasiswa.",
+    madeBy: "Dibuat oleh mahasiswa BINUS Computer Science",
+    linksTitle: "Jelajahi",
+    year: "2026",
   },
 
   unsupported:
