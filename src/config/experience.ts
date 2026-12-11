@@ -28,3 +28,9 @@ export const INPUT = {
   /** Sentuhan lebih singkat dari ini tanpa geser dianggap tap, dalam milidetik. */
   tapMaxMs: 200,
 } as const;
+
+/** Kualitas grafis otomatis (F-15): desktop High, HP dan tablet Low. */
+export const QUALITY = {
+  high: { dpr: [1, 2] as [number, number], shadows: true, antialias: true },
+  low: { dpr: [1, 1.25] as [number, number], shadows: false, antialias: false },
+} as const;
