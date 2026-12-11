@@ -1,9 +1,11 @@
 "use client";
 
 import { Canvas } from "@react-three/fiber";
+import { Suspense } from "react";
 import { CAMERA, QUALITY } from "@/config/experience";
 import { EXPLORER } from "@/content/explorer";
 import { PlaceholderLobby } from "@/scene/campus/PlaceholderLobby";
+import { AssetProgressReporter, SceneReadySignal } from "@/scene/LoadingTracker";
 
 type CampusSceneProps = {
   quality: keyof typeof QUALITY;
@@ -30,7 +32,11 @@ export default function CampusScene({ quality }: CampusSceneProps) {
         castShadow={q.shadows}
         shadow-mapSize={[1024, 1024]}
       />
-      <PlaceholderLobby />
+      <AssetProgressReporter />
+      <Suspense fallback={null}>
+        <PlaceholderLobby />
+        <SceneReadySignal />
+      </Suspense>
     </Canvas>
   );
 }

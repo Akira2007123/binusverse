@@ -1,25 +1,18 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { useEffect } from "react";
 import Link from "next/link";
 import { EXPLORER } from "@/content/explorer";
 import { LANDING } from "@/content/landing";
 import { ZONES } from "@/content/zones";
 import { useClientEnvironment } from "@/hooks/useClientEnvironment";
 import { useExplorerStore } from "@/stores/explorerStore";
-
-function LoadingFallback() {
-  return (
-    <div className="flex h-full items-center justify-center text-sm text-slate-300">
-      {EXPLORER.loading}
-    </div>
-  );
-}
+import { LoadingScreen } from "./LoadingScreen";
 
 // Three.js membaca window saat diimpor, jadi kanvas dimuat hanya di browser.
 const CampusScene = dynamic(() => import("@/scene/CampusScene"), {
   ssr: false,
-  loading: LoadingFallback,
 });
 
 export function CampusExplorer() {
@@ -27,13 +20,15 @@ export function CampusExplorer() {
   const currentZone = useExplorerStore((s) => s.currentZone);
   const zoneName = ZONES.find((z) => z.id === currentZone)?.name ?? "";
   const quality = env?.device === "desktop" ? "high" : "low";
+  const resetLoading = useExplorerStore((s) => s.resetLoading);
+
+  // Mulai dari 0 lagi setiap kali halaman ini dibuka.
+  useEffect(() => resetLoading, [resetLoading]);
 
   return (
     <main className="fixed inset-0 overflow-hidden bg-[#003a6b] text-white">
       <div className="absolute inset-0">
-        {!env ? (
-          <LoadingFallback />
-        ) : env.webgl2 ? (
+        {!env ? null : env.webgl2 ? (
           <CampusScene quality={quality} />
         ) : (
           <div className="flex h-full items-center justify-center p-6">
@@ -46,6 +41,8 @@ export function CampusExplorer() {
           </div>
         )}
       </div>
+
+      {(!env || env.webgl2) && <LoadingScreen />}
 
       {/* HUD atas: tombol keluar, judul, zona aktif */}
       <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-3 p-3 sm:p-4">
