@@ -1,6 +1,6 @@
 "use client";
 
-import { Environment, Lightformer } from "@react-three/drei";
+import { Environment, Lightformer, Sky } from "@react-three/drei";
 import { Canvas } from "@react-three/fiber";
 import { Suspense, useEffect, useRef } from "react";
 import { CAMERA, QUALITY, type QualityLevel } from "@/config/experience";
@@ -8,6 +8,7 @@ import { EXPLORER } from "@/content/explorer";
 import { CampusModel } from "@/scene/campus/CampusModel";
 import { SPAWN } from "@/scene/campus/layout";
 import { setTextureQuality } from "@/scene/campus/textures";
+import { Effects } from "@/scene/Effects";
 import { AssetProgressReporter, SceneReadySignal } from "@/scene/LoadingTracker";
 import { useExplorerStore } from "@/stores/explorerStore";
 import { PlayerController } from "@/scene/player/PlayerController";
@@ -49,12 +50,14 @@ export default function CampusScene({ quality, onContextLost }: CampusSceneProps
       aria-label={EXPLORER.canvasLabel}
       role="img"
       dpr={q.dpr}
-      shadows={q.shadows ? "soft" : false}
+      shadows={q.shadows ? "percentage" : false}
+      // Dengan efek pasca-proses, tone mapping dikerjakan oleh EffectComposer.
+      flat={Boolean(q.post)}
       gl={{ antialias: q.antialias, powerPreference: "high-performance" }}
       camera={{
         fov: CAMERA.fov,
         near: 0.05,
-        far: 200,
+        far: 420,
         position: [SPAWN.x, CAMERA.eyeHeight, SPAWN.z],
       }}
       onCreated={({ gl }) => {
@@ -70,6 +73,15 @@ export default function CampusScene({ quality, onContextLost }: CampusSceneProps
       }}
     >
       <color attach="background" args={["#bcd7ee"]} />
+      {/* Langit prosedural dan kabut tipis untuk kesan jarak */}
+      <Sky
+        distance={350}
+        sunPosition={[14, 30, 10]}
+        turbidity={5}
+        rayleigh={0.8}
+        mieCoefficient={0.004}
+      />
+      <fog attach="fog" args={["#d6e2ec", 70, 320]} />
       <hemisphereLight args={["#ffffff", "#8f897e", 0.45]} />
       {/* Cahaya lingkungan buatan (tanpa unduhan HDR): panel lampu plafon dan
           jendela, memberi pantulan lembut pada lantai granit dan logam. */}
@@ -127,6 +139,7 @@ export default function CampusScene({ quality, onContextLost }: CampusSceneProps
         <CampusModel shadows={q.shadows} />
         <SceneReadySignal />
       </Suspense>
+      {q.post && <Effects level={q.post} />}
     </Canvas>
   );
 }

@@ -52,6 +52,8 @@ export const QUALITY = {
     /** Kelipatan resolusi tekstur prosedural (512 px x kelipatan). */
     textureScale: 2,
     anisotropy: 16,
+    /** Efek pasca-proses: ambient occlusion, bloom, SMAA. */
+    post: "high" as "high" | "medium" | false,
   },
   medium: {
     dpr: [1, 1.5] as [number, number],
@@ -61,6 +63,7 @@ export const QUALITY = {
     envResolution: 128,
     textureScale: 1,
     anisotropy: 8,
+    post: "medium" as "high" | "medium" | false,
   },
   low: {
     dpr: [1, 1] as [number, number],
@@ -70,6 +73,7 @@ export const QUALITY = {
     envResolution: 64,
     textureScale: 1,
     anisotropy: 2,
+    post: false as "high" | "medium" | false,
   },
 } as const;
 
