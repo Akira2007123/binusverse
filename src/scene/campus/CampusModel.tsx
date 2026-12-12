@@ -4,36 +4,17 @@ import { Instance, Instances } from "@react-three/drei";
 import { useLayoutEffect, useMemo, useRef } from "react";
 import { Color, InstancedMesh, Object3D } from "three";
 import { CLASSROOM, CORRIDOR, LIBRARY, LIFT, LOBBY, type Rect } from "./layout";
+import { C } from "./palette";
 import { surface } from "./textures";
+import { Atrium } from "./Atrium";
+import { Building } from "./Building";
+import { Outdoor } from "./Outdoor";
 
 /**
  * Kampus 3D sementara dari bentuk sederhana, mengikuti foto referensi
  * (docs/referensi-ruangan): lobi utama, lift lobby, koridor poster, ruang
- * kelas, dan perpustakaan. Drop-off, taman, dan atrium menyusul.
+ * kelas, perpustakaan, drop-off, koridor beratap, taman, dan atrium.
  */
-
-// Palet dari foto
-const C = {
-  granite: "#4b4f56",
-  graniteLight: "#b4b9c0",
-  pillar: "#f2f2ef",
-  wallWhite: "#eeeeea",
-  wallGrey: "#d9d9d6",
-  marble: "#c9c2b6",
-  marbleDark: "#8f877b",
-  steel: "#c3c7cc",
-  ceiling: "#f7f7f5",
-  tile: "#e9e3d8",
-  wood: "#b98a55",
-  woodDark: "#6f4a2c",
-  sofa: "#1d1f22",
-  glass: "#bfe3f2",
-  orange: "#f7941d",
-  binusBlue: "#0a5da8",
-  yellow: "#f2c230",
-  screen: "#2d9cdb",
-  green: "#4f9a4a",
-};
 
 const DOOR_H = 2.5;
 
@@ -253,7 +234,7 @@ function Lobby({ shadows }: { shadows: boolean }) {
         floor={C.granite}
         floorMap={{ kind: "granite", tile: 1.2, roughness: 0.32 }}
         wall={C.wallWhite}
-        openings={{ n: [[-2, 2]], s: [[-3, 3]] }}
+        openings={{ n: [[-2, 2]], s: [[-3, 3]], e: [LOBBY.doors.east], w: [LOBBY.doors.west] }}
         glass={["e", "s"]}
         shadows={shadows}
       />
@@ -316,31 +297,6 @@ function Lobby({ shadows }: { shadows: boolean }) {
         <meshStandardMaterial color="#4a4d52" roughness={0.3} />
       </mesh>
       <CeilingLights rect={r} y={LOBBY.height} every={4} size={[2.4, 0.2]} />
-      {/* Taman di balik kaca (dibuat detail setelah foto taman ada) */}
-      <mesh rotation-x={-Math.PI / 2} position={[18, -0.01, 4]}>
-        <planeGeometry args={[16, 30]} />
-        <meshStandardMaterial color={C.green} />
-      </mesh>
-      {(
-        [
-          [13, -1],
-          [15, 4],
-          [13.5, 9],
-          [17, 0],
-          [17.5, 8],
-        ] as const
-      ).map(([x, z]) => (
-        <group key={`${x}:${z}`} position={[x, 0, z]}>
-          <mesh position={[0, 1.2, 0]}>
-            <cylinderGeometry args={[0.12, 0.16, 2.4, 8]} />
-            <meshStandardMaterial color="#6b4f35" />
-          </mesh>
-          <mesh position={[0, 3, 0]}>
-            <sphereGeometry args={[1.3, 12, 10]} />
-            <meshStandardMaterial color="#3f8f3a" />
-          </mesh>
-        </group>
-      ))}
     </group>
   );
 }
@@ -687,14 +643,17 @@ export function CampusModel({ shadows }: { shadows: boolean }) {
     <group>
       {/* Tanah di luar gedung */}
       <mesh rotation-x={-Math.PI / 2} position={[0, -0.02, 0]}>
-        <planeGeometry args={[160, 160]} />
-        <meshStandardMaterial color="#9aa3ad" />
+        <planeGeometry args={[600, 600]} />
+        <meshStandardMaterial color="#a4aa9c" roughness={0.95} />
       </mesh>
       <Lobby shadows={shadows} />
       <LiftLobby shadows={shadows} />
       <PosterCorridor shadows={shadows} />
       <Classroom shadows={shadows} />
       <Library shadows={shadows} />
+      <Outdoor shadows={shadows} />
+      <Atrium shadows={shadows} />
+      <Building />
     </group>
   );
 }

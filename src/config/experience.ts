@@ -13,8 +13,10 @@ export const CAMERA = {
 
 /** Gerak pemain (F-03). */
 export const MOVEMENT = {
-  /** Kecepatan jalan dalam meter per detik (asumsi A-14). */
-  walkSpeed: 1.4,
+  /** Kecepatan jalan dalam meter per detik (dinaikkan atas permintaan ari, 12 Des 2026). */
+  walkSpeed: 2.2,
+  /** Kecepatan lari (Shift di keyboard, tombol Lari di layar sentuh), meter per detik. */
+  runSpeed: 4.8,
   /** Jari-jari badan pemain untuk tabrakan, dalam meter. */
   bodyRadius: 0.3,
   /** Kepekaan lihat sekeliling, radian per piksel. */
@@ -36,11 +38,43 @@ export const INPUT = {
   tapMaxMs: 200,
 } as const;
 
-/** Kualitas grafis otomatis (F-15): desktop High, HP dan tablet Low. */
+/**
+ * Tingkat kualitas grafis (F-15). Default otomatis: desktop High, tablet Medium,
+ * HP Low. Pengguna bisa memilih sendiri lewat tombol kualitas di HUD.
+ */
 export const QUALITY = {
-  high: { dpr: [1, 2] as [number, number], shadows: true, antialias: true },
-  low: { dpr: [1, 1.25] as [number, number], shadows: false, antialias: false },
+  high: {
+    dpr: [1, 2] as [number, number],
+    shadows: true,
+    shadowMap: 4096,
+    antialias: true,
+    envResolution: 256,
+    /** Kelipatan resolusi tekstur prosedural (512 px x kelipatan). */
+    textureScale: 2,
+    anisotropy: 16,
+  },
+  medium: {
+    dpr: [1, 1.5] as [number, number],
+    shadows: true,
+    shadowMap: 2048,
+    antialias: true,
+    envResolution: 128,
+    textureScale: 1,
+    anisotropy: 8,
+  },
+  low: {
+    dpr: [1, 1] as [number, number],
+    shadows: false,
+    shadowMap: 512,
+    antialias: false,
+    envResolution: 64,
+    textureScale: 1,
+    anisotropy: 2,
+  },
 } as const;
+
+export type QualityLevel = keyof typeof QUALITY;
+export const QUALITY_LEVELS: QualityLevel[] = ["high", "medium", "low"];
 
 /** Loading screen Campus Explorer (F-01). */
 export const LOADING = {

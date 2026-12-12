@@ -3,16 +3,17 @@
 import { Environment, Lightformer } from "@react-three/drei";
 import { Canvas } from "@react-three/fiber";
 import { Suspense, useEffect, useRef } from "react";
-import { CAMERA, QUALITY } from "@/config/experience";
+import { CAMERA, QUALITY, type QualityLevel } from "@/config/experience";
 import { EXPLORER } from "@/content/explorer";
 import { CampusModel } from "@/scene/campus/CampusModel";
 import { SPAWN } from "@/scene/campus/layout";
+import { setTextureQuality } from "@/scene/campus/textures";
 import { AssetProgressReporter, SceneReadySignal } from "@/scene/LoadingTracker";
 import { useExplorerStore } from "@/stores/explorerStore";
 import { PlayerController } from "@/scene/player/PlayerController";
 
 type CampusSceneProps = {
-  quality: keyof typeof QUALITY;
+  quality: QualityLevel;
   /** Dipanggil saat WebGL context hilang, supaya scene dimuat ulang (N-10). */
   onContextLost: () => void;
 };
@@ -20,6 +21,9 @@ type CampusSceneProps = {
 /** Kanvas 3D Campus Explorer. Hanya dirender di browser. */
 export default function CampusScene({ quality, onContextLost }: CampusSceneProps) {
   const q = QUALITY[quality];
+  // Scene dibuat ulang setiap kualitas berganti (key di CampusExplorer),
+  // jadi tekstur prosedural ikut dibuat ulang dengan resolusi yang sesuai.
+  setTextureQuality(q.textureScale, q.anisotropy);
   const sceneBuilt = useRef(false);
 
   // Next.js menyimpan halaman yang ditinggalkan (scene tidak dibuat ulang) saat
@@ -45,7 +49,7 @@ export default function CampusScene({ quality, onContextLost }: CampusSceneProps
       aria-label={EXPLORER.canvasLabel}
       role="img"
       dpr={q.dpr}
-      shadows={q.shadows ? "percentage" : false}
+      shadows={q.shadows ? "soft" : false}
       gl={{ antialias: q.antialias, powerPreference: "high-performance" }}
       camera={{
         fov: CAMERA.fov,
@@ -69,7 +73,7 @@ export default function CampusScene({ quality, onContextLost }: CampusSceneProps
       <hemisphereLight args={["#ffffff", "#8f897e", 0.45]} />
       {/* Cahaya lingkungan buatan (tanpa unduhan HDR): panel lampu plafon dan
           jendela, memberi pantulan lembut pada lantai granit dan logam. */}
-      <Environment frames={1} resolution={q.shadows ? 256 : 64} environmentIntensity={0.45}>
+      <Environment frames={1} resolution={q.envResolution} environmentIntensity={0.45}>
         <color attach="background" args={["#d9dde2"]} />
         <Lightformer
           form="rect"
@@ -108,12 +112,14 @@ export default function CampusScene({ quality, onContextLost }: CampusSceneProps
         position={[14, 30, 10]}
         intensity={1.2}
         castShadow={q.shadows}
-        shadow-mapSize={[2048, 2048]}
-        shadow-camera-left={-36}
-        shadow-camera-right={36}
-        shadow-camera-top={36}
-        shadow-camera-bottom={-36}
-        shadow-camera-far={80}
+        shadow-mapSize={[q.shadowMap, q.shadowMap]}
+        shadow-bias={-0.0004}
+        shadow-normalBias={0.03}
+        shadow-camera-left={-45}
+        shadow-camera-right={45}
+        shadow-camera-top={45}
+        shadow-camera-bottom={-45}
+        shadow-camera-far={100}
       />
       <AssetProgressReporter />
       <PlayerController />

@@ -7,12 +7,15 @@ import { VirtualJoystick } from "./VirtualJoystick";
 
 /**
  * Kontrol sentuh HP dan tablet (F-04): joystick kiri bawah, area geser di
- * separuh kanan layar untuk melihat sekeliling. Petunjuk hilang setelah
+ * separuh kanan layar untuk melihat sekeliling, tombol Lari di kanan bawah.
+ * Petunjuk hilang setelah
  * area geser pertama kali disentuh.
  */
 export function TouchControls() {
   const [touched, setTouched] = useState(false);
   const addLook = useInputStore((s) => s.addLook);
+  const run = useInputStore((s) => s.run);
+  const toggleRun = useInputStore((s) => s.toggleRun);
   const drag = useRef<{ id: number; x: number; y: number } | null>(null);
 
   const onDown = (e: PointerEvent<HTMLDivElement>) => {
@@ -55,6 +58,23 @@ export function TouchControls() {
         )}
       </div>
       <VirtualJoystick />
+      {/* Tombol lari (toggle) di kanan bawah, di atas area geser */}
+      <button
+        type="button"
+        aria-pressed={run}
+        aria-label={run ? EXPLORER.controls.runOn : EXPLORER.controls.runOff}
+        onClick={toggleRun}
+        className={`pointer-events-auto absolute right-6 bottom-6 flex h-16 w-16 flex-col items-center justify-center rounded-full text-xs font-bold shadow-lg ring-2 backdrop-blur transition ${
+          run
+            ? "bg-orange-500 text-white ring-orange-200"
+            : "bg-[#003a6b]/60 text-slate-100 ring-white/30"
+        }`}
+      >
+        <span aria-hidden className="text-xl leading-none">
+          🏃
+        </span>
+        {EXPLORER.controls.run}
+      </button>
     </>
   );
 }

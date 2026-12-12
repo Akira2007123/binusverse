@@ -12,6 +12,9 @@ type InputState = {
   addLook: (dx: number, dy: number) => void;
   /** Ambil geseran yang terkumpul lalu kosongkan. */
   takeLook: () => { x: number; y: number };
+  /** Mode lari dari tombol Lari di layar sentuh (toggle). */
+  run: boolean;
+  toggleRun: () => void;
   /** Petunjuk kontrol desktop sedang tampil. */
   showDesktopHints: boolean;
   setShowDesktopHints: (show: boolean) => void;
@@ -30,6 +33,8 @@ export const useInputStore = create<InputState>()((set, get) => ({
     if (look.x !== 0 || look.y !== 0) set({ look: { x: 0, y: 0 } });
     return look;
   },
+  run: false,
+  toggleRun: () => set({ run: !get().run }),
   showDesktopHints: true,
   setShowDesktopHints: (show) => set({ showDesktopHints: show }),
 }));

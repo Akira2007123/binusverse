@@ -7,10 +7,28 @@ import { CanvasTexture, RepeatWrapping, SRGBColorSpace, type Texture } from "thr
  * di-clone per permukaan agar ulangannya (repeat) bisa berbeda.
  */
 
-type Kind = "granite" | "marble" | "tile" | "wood" | "ceiling" | "carpet" | "paving" | "grass";
+type Kind =
+  | "granite"
+  | "marble"
+  | "tile"
+  | "wood"
+  | "ceiling"
+  | "carpet"
+  | "paving"
+  | "grass"
+  | "facade"
+  | "tower";
 
 const SIZE = 512;
-const cache = new Map<Kind, CanvasTexture>();
+const cache = new Map<string, CanvasTexture>();
+
+/** Ketajaman tekstur per kualitas: kelipatan resolusi canvas dan anisotropi. */
+let scale = 1;
+let aniso = 4;
+export function setTextureQuality(resolutionScale: number, anisotropy: number) {
+  scale = resolutionScale;
+  aniso = anisotropy;
+}
 
 let seed = 1;
 const rnd = () => {
@@ -20,8 +38,9 @@ const rnd = () => {
 
 function draw(kind: Kind): HTMLCanvasElement {
   const c = document.createElement("canvas");
-  c.width = c.height = SIZE;
+  c.width = c.height = SIZE * scale;
   const g = c.getContext("2d")!;
+  g.scale(scale, scale);
   seed = kind.length * 7919;
 
   const speckle = (count: number, colors: string[], min: number, max: number) => {
@@ -35,6 +54,41 @@ function draw(kind: Kind): HTMLCanvasElement {
   };
 
   switch (kind) {
+    case "facade": {
+      // Fasad gedung (foto 37, b8): dinding putih, pita jendela gelap per lantai.
+      // Satu tekstur = satu lantai (3,6 m) x 3,6 m.
+      g.fillStyle = "#ecebe6";
+      g.fillRect(0, 0, SIZE, SIZE);
+      speckle(1500, ["#e2e1dc", "#f4f3ef"], 0.5, 1.5);
+      const top = SIZE * 0.22;
+      const h = SIZE * 0.5;
+      const grad = g.createLinearGradient(0, top, 0, top + h);
+      grad.addColorStop(0, "#5f7a8f");
+      grad.addColorStop(1, "#2c3a47");
+      g.fillStyle = grad;
+      g.fillRect(0, top, SIZE, h);
+      // Pantulan langit di kaca
+      g.fillStyle = "rgba(220,235,248,0.18)";
+      g.fillRect(0, top, SIZE, h * 0.25);
+      g.fillStyle = "#cfd3d6";
+      for (let x = 0; x < SIZE; x += SIZE / 4) g.fillRect(x, top, 6, h);
+      g.fillStyle = "#d6d5d0";
+      g.fillRect(0, SIZE - 10, SIZE, 10);
+      break;
+    }
+    case "tower": {
+      // Menara kaca bergrid (foto hero): kisi jendela rapat dengan sirip putih.
+      g.fillStyle = "#e9eaea";
+      g.fillRect(0, 0, SIZE, SIZE);
+      for (let y = 0; y < SIZE; y += SIZE / 2) {
+        for (let x = 0; x < SIZE; x += SIZE / 4) {
+          const shade = 60 + Math.floor(rnd() * 30);
+          g.fillStyle = `rgb(${shade},${shade + 18},${shade + 34})`;
+          g.fillRect(x + 10, y + 26, SIZE / 4 - 20, SIZE / 2 - 52);
+        }
+      }
+      break;
+    }
     case "granite": {
       // Granit abu gelap berbintik (foto 18, 21, 42)
       g.fillStyle = "#4a4e55";
@@ -153,12 +207,13 @@ function draw(kind: Kind): HTMLCanvasElement {
 
 /** Tekstur jenis `kind` yang diulang setiap `tile` meter pada permukaan w x d meter. */
 export function surface(kind: Kind, w: number, d: number, tile: number): Texture {
-  let base = cache.get(kind);
+  const key = `${kind}:${scale}:${aniso}`;
+  let base = cache.get(key);
   if (!base) {
     base = new CanvasTexture(draw(kind));
     base.colorSpace = SRGBColorSpace;
-    base.anisotropy = 4;
-    cache.set(kind, base);
+    base.anisotropy = aniso;
+    cache.set(key, base);
   }
   const t = base.clone();
   t.wrapS = t.wrapT = RepeatWrapping;

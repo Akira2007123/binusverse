@@ -7,7 +7,9 @@ import { EXPLORER } from "@/content/explorer";
 import { LANDING } from "@/content/landing";
 import { ZONES } from "@/content/zones";
 import { useClientEnvironment } from "@/hooks/useClientEnvironment";
-import { useExplorerStore } from "@/stores/explorerStore";
+import { storedQualityChoice, useExplorerStore } from "@/stores/explorerStore";
+import type { QualityLevel } from "@/config/experience";
+import { QualityMenu } from "./QualityMenu";
 import { LoadingScreen } from "./LoadingScreen";
 import { SceneErrorBoundary } from "./SceneErrorBoundary";
 import { RotateDeviceNotice } from "./RotateDeviceNotice";
@@ -24,8 +26,16 @@ const CampusScene = dynamic(() => import("@/scene/CampusScene"), {
 export function CampusExplorer() {
   const env = useClientEnvironment();
   const currentZone = useExplorerStore((s) => s.currentZone);
-  const zoneName = ZONES.find((z) => z.id === currentZone)?.name ?? "";
-  const quality = env?.device === "desktop" ? "high" : "low";
+  const currentArea = useExplorerStore((s) => s.currentArea);
+  const zoneName =
+    (ZONES.find((z) => z.id === currentZone)?.name ?? "") +
+    (currentArea ? ` · ${currentArea}` : "");
+  const pickedQuality = useExplorerStore((s) => s.qualityChoice);
+  // Pilihan tersimpan dibaca hanya setelah env ada (sisi klien), aman untuk hydration.
+  const qualityChoice = pickedQuality ?? (env ? storedQualityChoice() : "auto");
+  const autoQuality: QualityLevel =
+    env?.device === "desktop" ? "high" : env?.device === "tablet" ? "medium" : "low";
+  const quality = qualityChoice === "auto" ? autoQuality : qualityChoice;
   const resetLoading = useExplorerStore((s) => s.resetLoading);
   const portrait = useIsPortrait();
   // Naik setiap kali scene dimuat ulang (Coba lagi atau WebGL context lost).
@@ -45,7 +55,11 @@ export function CampusExplorer() {
       <div className="absolute inset-0">
         {!env ? null : env.webgl2 ? (
           <SceneErrorBoundary onRetry={reloadScene}>
-            <CampusScene key={attempt} quality={quality} onContextLost={reloadScene} />
+            <CampusScene
+              key={`${attempt}-${quality}`}
+              quality={quality}
+              onContextLost={reloadScene}
+            />
           </SceneErrorBoundary>
         ) : (
           <div className="flex h-full items-center justify-center p-6">
@@ -73,7 +87,10 @@ export function CampusExplorer() {
       )}
 
       {(!env || env.webgl2) && (
-        <LoadingScreen key={attempt} touch={env ? isTouchDevice(env.device) : false} />
+        <LoadingScreen
+          key={`${attempt}-${quality}`}
+          touch={env ? isTouchDevice(env.device) : false}
+        />
       )}
 
       {mustRotate && <RotateDeviceNotice />}
@@ -97,7 +114,7 @@ export function CampusExplorer() {
             <span className="sr-only">{EXPLORER.zoneLabel}: </span>
             {zoneName}
           </p>
-          {env && <p className="text-[11px] text-slate-300">{EXPLORER.quality[quality]}</p>}
+          {env && <QualityMenu choice={qualityChoice} active={quality} />}
         </div>
       </div>
 
