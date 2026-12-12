@@ -244,6 +244,7 @@ export const LANDING = {
   howItWorks: {
     eyebrow: "How It Works",
     title: "Mulai dalam tiga langkah",
+    stepLabel: "Langkah",
     steps: [
       {
         icon: "click",
@@ -269,7 +270,7 @@ export const LANDING = {
   finalCta: {
     eyebrow: "Siap?",
     title: "Perjalanan kampusmu dimulai di sini.",
-    body: "Masuk sekarang dan lihat sendiri suasana kampus BINUS @Alam Sutera.",
+    body: "Tinggal satu klik. Lobi, kelas, perpustakaan, dan taman kampus sudah menunggumu.",
     perks: ["Gratis", "Tanpa login", "HP & laptop", "± 10 menit"],
   },
 

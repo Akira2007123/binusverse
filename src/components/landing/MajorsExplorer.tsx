@@ -11,7 +11,7 @@ export function MajorsExplorer() {
   const m = LANDING.majors;
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<string>("");
-  const [open, setOpen] = useState<string>(m.schools[0]?.name ?? "");
+  const [open, setOpen] = useState<string>("");
   const searchId = useId();
 
   const q = query.trim().toLowerCase();
