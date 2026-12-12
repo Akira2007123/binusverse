@@ -34,7 +34,7 @@ export function MobileMenu() {
   }, [open]);
 
   const drawer = (
-    <div aria-hidden={!open}>
+    <div className="landing" aria-hidden={!open}>
       <div
         onClick={() => setOpen(false)}
         className={`fixed inset-0 z-40 bg-[#001a33]/60 backdrop-blur-sm transition-opacity duration-300 ${
@@ -45,8 +45,8 @@ export function MobileMenu() {
         id="menu-hp"
         aria-label="Menu"
         inert={!open}
-        className={`fixed top-0 right-0 z-50 flex h-dvh w-[82%] max-w-sm flex-col bg-[#00336a] px-6 pt-5 pb-8 shadow-[-20px_0_60px_rgba(0,0,0,0.45)] ring-1 ring-white/10 transition-transform duration-300 ease-out motion-reduce:transition-none ${
-          open ? "translate-x-0" : "translate-x-full"
+        className={`fixed top-0 right-0 z-50 flex h-dvh w-[82%] max-w-sm flex-col bg-[#00336a] px-6 pt-5 pb-8 ring-1 ring-white/10 transition-transform duration-300 ease-out motion-reduce:transition-none ${
+          open ? "translate-x-0 shadow-[-20px_0_60px_rgba(0,0,0,0.45)]" : "translate-x-full"
         }`}
       >
         <div className="flex items-center justify-between">

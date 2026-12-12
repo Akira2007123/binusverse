@@ -274,6 +274,11 @@ export const LANDING = {
     perks: ["Gratis", "Tanpa login", "HP & laptop", "± 10 menit"],
   },
 
+  theme: {
+    toLight: "Ganti ke mode terang",
+    toDark: "Ganti ke mode gelap",
+  },
+
   footer: {
     tagline: "Tur kampus 3D BINUS @Alam Sutera untuk calon mahasiswa.",
     madeBy: "Dibuat oleh mahasiswa BINUS Computer Science",

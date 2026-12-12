@@ -4,6 +4,7 @@ import { EnterCampus } from "@/components/landing/EnterCampus";
 import { Icon, type IconName } from "@/components/landing/Icon";
 import { LivelyBackground } from "@/components/landing/LivelyBackground";
 import { MajorsExplorer } from "@/components/landing/MajorsExplorer";
+import { ThemeToggle } from "@/components/landing/ThemeToggle";
 import { MobileMenu } from "@/components/landing/MobileMenu";
 import { Reveal } from "@/components/landing/Reveal";
 import { ScrollSpyNav } from "@/components/landing/ScrollSpyNav";
@@ -26,7 +27,7 @@ export default function Home() {
   const m = simulation.mock;
 
   return (
-    <main className="relative flex min-h-full flex-1 flex-col overflow-x-clip bg-[#00336a] text-slate-100">
+    <main className="landing relative flex min-h-full flex-1 flex-col overflow-x-clip bg-[#00336a] text-slate-100">
       <LivelyBackground />
       {/* Header menempel di atas saat scroll */}
       <AutoHideHeader>
@@ -48,6 +49,7 @@ export default function Home() {
             <div className="hidden sm:block">
               <EnterCampus size="small" />
             </div>
+            <ThemeToggle />
             <MobileMenu />
           </div>
         </div>
@@ -104,7 +106,7 @@ export default function Home() {
           </section>
 
           {/* Preview kampus: foto gedung + cuplikan tampilan di dalam tur */}
-          <figure className="relative mx-auto w-full max-w-sm sm:max-w-md lg:mr-0 lg:max-w-[27rem]">
+          <figure className="keep-dark relative mx-auto w-full max-w-sm sm:max-w-md lg:mr-0 lg:max-w-[27rem]">
             <div
               aria-hidden
               className="absolute -inset-6 -z-0 rounded-[2.5rem] bg-gradient-to-br from-orange-500/30 via-sky-400/20 to-transparent blur-2xl"
@@ -231,7 +233,7 @@ export default function Home() {
           <Reveal className="mx-auto w-full max-w-[19rem]">
             <div
               aria-hidden
-              className="relative rounded-[2.75rem] bg-slate-950 p-3 shadow-[0_40px_90px_rgba(0,10,30,0.7)] ring-1 ring-white/20 motion-safe:transition motion-safe:duration-500 motion-safe:hover:-rotate-1"
+              className="keep-dark relative rounded-[2.75rem] bg-slate-950 p-3 shadow-[0_40px_90px_rgba(0,10,30,0.7)] ring-1 ring-white/20 motion-safe:transition motion-safe:duration-500 motion-safe:hover:-rotate-1"
             >
               <span className="absolute top-5 left-1/2 z-10 h-5 w-24 -translate-x-1/2 rounded-full bg-black" />
               <div className="flex flex-col overflow-hidden rounded-[2.2rem] bg-white">
@@ -354,7 +356,7 @@ export default function Home() {
                 <article className={`${interactiveCard} flex h-full flex-col overflow-hidden !p-0`}>
                   {/* Visual fasilitas: ilustrasi sementara, diganti foto bila item.photo diisi */}
                   <div
-                    className={`relative aspect-[4/3] overflow-hidden bg-gradient-to-br ${item.tone}`}
+                    className={`keep-dark relative aspect-[4/3] overflow-hidden bg-gradient-to-br ${item.tone}`}
                   >
                     {item.photo ? (
                       <Image
@@ -462,7 +464,7 @@ export default function Home() {
         </section>
 
         {/* 7. Call to Action */}
-        <section className="relative my-10 overflow-hidden rounded-3xl bg-gradient-to-br from-[#0a6fc2] via-[#0057a8] to-[#1b2f7a] p-8 shadow-[0_30px_80px_rgba(0,20,60,0.5)] ring-1 ring-white/20 sm:p-14">
+        <section className="keep-dark relative my-10 overflow-hidden rounded-3xl bg-gradient-to-br from-[#0a6fc2] via-[#0057a8] to-[#1b2f7a] p-8 shadow-[0_30px_80px_rgba(0,20,60,0.5)] ring-1 ring-white/20 sm:p-14">
           <Image
             src="/images/landing/gedung-alam-sutera.jpg"
             alt=""
