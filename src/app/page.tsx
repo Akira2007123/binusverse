@@ -443,7 +443,14 @@ export default function Home() {
                     <h3 className="text-xl font-bold">{step.title}</h3>
                     <p className="text-sm leading-6 text-slate-300">{step.body}</p>
                     <span className="mt-auto w-fit rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-slate-100">
-                      {step.hint}
+                      {"hintTouch" in step ? (
+                        <>
+                          <span className="pointer-coarse:hidden">{step.hint}</span>
+                          <span className="hidden pointer-coarse:inline">{step.hintTouch}</span>
+                        </>
+                      ) : (
+                        step.hint
+                      )}
                     </span>
                   </div>
                 </Reveal>

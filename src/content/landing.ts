@@ -250,13 +250,14 @@ export const LANDING = {
         icon: "click",
         title: "Klik Masuk Kampus",
         body: "Buka dari browser HP atau laptop. Tidak perlu daftar akun.",
-        hint: "Memuat beberapa detik",
+        hint: "Waktu pemuatan bergantung pada perangkat dan koneksi",
       },
       {
         icon: "walk",
         title: "Jelajahi kampus",
         body: "Ikuti panah tur lima checkpoint, atau jalan bebas ke mana saja.",
-        hint: "WASD atau joystick",
+        hint: "Laptop: WASD + mouse",
+        hintTouch: "HP: joystick di layar",
       },
       {
         icon: "check",
