@@ -195,6 +195,39 @@ export const LANDING = {
     ],
     sourceLabel: "Lihat daftar lengkap di situs resmi BINUS",
     sourceHref: "https://binus.ac.id/program/",
+    /**
+     * Halaman resmi tiap prodi, diambil dari daftar S1 BINUS @Alam Sutera di
+     * support.binus.ac.id/486-182399 (diperbarui 25 Agu 2026). Prodi yang tidak
+     * ada di daftar itu memakai halaman daftarnya (fallbackHref).
+     */
+    fallbackHref: "https://support.binus.ac.id/486-182399",
+    links: {
+      "Computer Science": "https://binus.ac.id/program/computer-science-2/",
+      "Computer Science – Global Class":
+        "https://binus.ac.id/program/computer-science-global-class/",
+      "Artificial Intelligence": "https://binus.ac.id/program/artificial-intelligence-program/",
+      "Cyber Security": "https://binus.ac.id/program/cyber-security/",
+      "Information Systems": "https://binus.ac.id/program/information-system/",
+      "Visual Communication Design – New Media": "https://binus.ac.id/program/dkv-new-media/",
+      Fashion: "https://binus.ac.id/program/fashion/",
+      Management: "https://binus.ac.id/program/management/",
+      "International Business Management":
+        "https://binus.ac.id/program/international-business-management/",
+      "International Business Management – Global Class":
+        "https://binus.ac.id/program/international-business-management-global-class/",
+      "Global Business Marketing": "https://binus.ac.id/program/global-business-marketing/",
+      "Business Creation": "https://binus.ac.id/program/business-creation/",
+      Accounting: "https://binus.ac.id/program/accounting-2/",
+      Finance: "https://binus.ac.id/program/finance/",
+      "International Relations – Global Class":
+        "https://binus.ac.id/program/international-relations-global-class/",
+      "Global Business Chinese": "https://binus.ac.id/program/chinese/",
+      "Communication – Marketing Communication":
+        "https://binus.ac.id/program/marketing-communication-2/",
+      "Digital Media Communication": "https://binus.ac.id/program/digital-media-communication/",
+      "Food Technology": "https://binus.ac.id/program/food-technology/",
+      Biotechnology: "https://binus.ac.id/program/biotechnology/",
+    } as Record<string, string>,
   },
 
   howItWorks: {

@@ -171,7 +171,7 @@ export function MajorsExplorer() {
                     {s.hits.map((major) => (
                       <li key={major}>
                         <a
-                          href={`https://www.google.com/search?q=${encodeURIComponent(`site:binus.ac.id ${major}`)}`}
+                          href={m.links[major] ?? m.fallbackHref}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="group flex items-center justify-between gap-3 rounded-xl bg-white/5 px-4 py-3 text-sm text-slate-100 ring-1 ring-white/10 transition hover:bg-white/10 hover:ring-orange-300/50"
