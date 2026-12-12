@@ -1,8 +1,10 @@
 "use client";
 
-import { useLayoutEffect, useRef } from "react";
+import { Instance, Instances } from "@react-three/drei";
+import { useLayoutEffect, useMemo, useRef } from "react";
 import { Color, InstancedMesh, Object3D } from "three";
 import { CLASSROOM, CORRIDOR, LIBRARY, LIFT, LOBBY, type Rect } from "./layout";
+import { surface } from "./textures";
 
 /**
  * Kampus 3D sementara dari bentuk sederhana, mengikuti foto referensi
@@ -50,11 +52,14 @@ function Room({
   openings = {},
   open = [],
   glass = [],
+  floorMap,
   shadows,
 }: {
   rect: Rect;
   height: number;
   floor: string;
+  /** Tekstur lantai dan ukuran ulangnya (meter). */
+  floorMap?: { kind: Parameters<typeof surface>[0]; tile: number; roughness?: number };
   wall: string;
   ceiling?: string;
   openings?: Partial<Record<Side, Opening[]>>;
@@ -68,6 +73,11 @@ function Room({
   const d = rect.z1 - rect.z0;
   const cx = (rect.x0 + rect.x1) / 2;
   const cz = (rect.z0 + rect.z1) / 2;
+  const floorTex = useMemo(
+    () => (floorMap ? surface(floorMap.kind, w, d, floorMap.tile) : null),
+    [floorMap, w, d],
+  );
+  const ceilTex = useMemo(() => surface("ceiling", w, d, 1.2), [w, d]);
 
   const walls: {
     pos: [number, number, number];
@@ -105,11 +115,19 @@ function Room({
     <group>
       <mesh rotation-x={-Math.PI / 2} position={[cx, 0, cz]} receiveShadow={shadows}>
         <planeGeometry args={[w, d]} />
-        <meshStandardMaterial color={floor} roughness={0.35} />
+        {floorTex ? (
+          <meshStandardMaterial
+            map={floorTex}
+            roughness={floorMap?.roughness ?? 0.35}
+            envMapIntensity={0.6}
+          />
+        ) : (
+          <meshStandardMaterial color={floor} roughness={0.5} />
+        )}
       </mesh>
       <mesh rotation-x={Math.PI / 2} position={[cx, height, cz]}>
         <planeGeometry args={[w, d]} />
-        <meshStandardMaterial color={ceiling} />
+        <meshStandardMaterial color={ceiling} map={ceilTex} roughness={0.9} />
       </mesh>
       {walls.map((wl, i) =>
         wl.glass ? (
@@ -125,17 +143,26 @@ function Room({
             </mesh>
           </group>
         ) : (
-          <mesh key={i} position={wl.pos} receiveShadow={shadows}>
-            <boxGeometry args={wl.size} />
-            <meshStandardMaterial color={wall} />
-          </mesh>
+          <group key={i}>
+            <mesh position={wl.pos} receiveShadow={shadows}>
+              <boxGeometry args={wl.size} />
+              <meshStandardMaterial color={wall} roughness={0.85} />
+            </mesh>
+            {wl.pos[1] - wl.size[1] / 2 < 0.01 && (
+              /* Plint bawah dinding */
+              <mesh position={[wl.pos[0], 0.06, wl.pos[2]]}>
+                <boxGeometry args={[wl.size[0] + 0.02, 0.12, wl.size[2] + 0.02]} />
+                <meshStandardMaterial color="#6b6f75" roughness={0.6} />
+              </mesh>
+            )}
+          </group>
         ),
       )}
     </group>
   );
 }
 
-/** Lampu panel di plafon (emisif) dalam grid. */
+/** Lampu panel di plafon (emisif) dalam grid, satu draw call per ruangan. */
 function CeilingLights({
   rect,
   y,
@@ -151,32 +178,67 @@ function CeilingLights({
   for (let x = rect.x0 + every / 2; x < rect.x1; x += every)
     for (let z = rect.z0 + every / 2; z < rect.z1; z += every) items.push([x, z]);
   return (
-    <group>
+    <Instances limit={items.length}>
+      <boxGeometry args={[size[0], 0.03, size[1]]} />
+      <meshStandardMaterial
+        color="#ffffff"
+        emissive="#fff8e6"
+        emissiveIntensity={1.6}
+        toneMapped={false}
+      />
       {items.map(([x, z]) => (
-        <mesh key={`${x}:${z}`} position={[x, y - 0.01, z]} rotation-x={Math.PI / 2}>
-          <planeGeometry args={size} />
-          <meshStandardMaterial color="#ffffff" emissive="#fffbe8" emissiveIntensity={1.2} />
-        </mesh>
+        <Instance key={`${x}:${z}`} position={[x, y - 0.02, z]} />
       ))}
-    </group>
+    </Instances>
   );
 }
 
-function Chair({ x, z, rot, color }: { x: number; z: number; rot: number; color: string }) {
+type ChairSpec = { x: number; z: number; rot: number; color: string };
+
+/**
+ * Kursi sebagai instance (dudukan, sandaran, kaki), jadi ratusan kursi tetap
+ * tiga draw call saja.
+ */
+function Chairs({ items }: { items: ChairSpec[] }) {
+  const at = (c: ChairSpec, ox: number, oz: number): [number, number, number] => [
+    c.x + ox * Math.cos(c.rot) + oz * Math.sin(c.rot),
+    0,
+    c.z - ox * Math.sin(c.rot) + oz * Math.cos(c.rot),
+  ];
   return (
-    <group position={[x, 0, z]} rotation-y={rot}>
-      <mesh position={[0, 0.45, 0]}>
-        <boxGeometry args={[0.45, 0.06, 0.45]} />
-        <meshStandardMaterial color={color} />
-      </mesh>
-      <mesh position={[0, 0.75, 0.2]}>
-        <boxGeometry args={[0.45, 0.55, 0.05]} />
-        <meshStandardMaterial color={color} />
-      </mesh>
-      <mesh position={[0, 0.22, 0]}>
-        <cylinderGeometry args={[0.03, 0.03, 0.44, 8]} />
-        <meshStandardMaterial color="#9ca3af" />
-      </mesh>
+    <group>
+      <Instances limit={items.length}>
+        <boxGeometry args={[0.46, 0.07, 0.44]} />
+        <meshStandardMaterial roughness={0.55} />
+        {items.map((c, i) => {
+          const p = at(c, 0, 0);
+          return (
+            <Instance key={i} position={[p[0], 0.46, p[2]]} rotation-y={c.rot} color={c.color} />
+          );
+        })}
+      </Instances>
+      <Instances limit={items.length}>
+        <boxGeometry args={[0.46, 0.5, 0.05]} />
+        <meshStandardMaterial roughness={0.55} />
+        {items.map((c, i) => {
+          const p = at(c, 0, 0.2);
+          return (
+            <Instance
+              key={i}
+              position={[p[0], 0.78, p[2]]}
+              rotation={[-0.12 * 0, c.rot, 0]}
+              color={c.color}
+            />
+          );
+        })}
+      </Instances>
+      <Instances limit={items.length}>
+        <cylinderGeometry args={[0.025, 0.035, 0.44, 8]} />
+        <meshStandardMaterial color="#8b9097" metalness={0.6} roughness={0.35} />
+        {items.map((c, i) => (
+          <Instance key={i} position={[c.x, 0.22, c.z]} />
+        ))}
+      </Instances>
     </group>
   );
 }
@@ -189,6 +251,7 @@ function Lobby({ shadows }: { shadows: boolean }) {
         rect={r}
         height={LOBBY.height}
         floor={C.granite}
+        floorMap={{ kind: "granite", tile: 1.2, roughness: 0.32 }}
         wall={C.wallWhite}
         openings={{ n: [[-2, 2]], s: [[-3, 3]] }}
         glass={["e", "s"]}
@@ -290,6 +353,7 @@ function LiftLobby({ shadows }: { shadows: boolean }) {
         rect={r}
         height={LIFT.height}
         floor={C.marble}
+        floorMap={{ kind: "marble", tile: 2, roughness: 0.2 }}
         wall={C.marble}
         open={["n", "s"]}
         shadows={shadows}
@@ -343,6 +407,7 @@ function PosterCorridor({ shadows }: { shadows: boolean }) {
         rect={r}
         height={CORRIDOR.height}
         floor={C.tile}
+        floorMap={{ kind: "tile", tile: 1.2, roughness: 0.3 }}
         wall={C.wallWhite}
         openings={{
           s: [[-2, 2]],
@@ -381,6 +446,13 @@ function PosterCorridor({ shadows }: { shadows: boolean }) {
 
 const CHAIR_COLORS = [C.orange, "#22c55e", "#3b82f6", "#ef4444", C.yellow];
 
+const CLASS_CHAIRS: ChairSpec[] = CLASSROOM.tables.flatMap((t, ti) =>
+  [-0.7, 0, 0.7].flatMap((dx, ci) => [
+    { x: t.x + dx, z: t.z - 0.9, rot: Math.PI, color: pick(CHAIR_COLORS, ti + ci) },
+    { x: t.x + dx, z: t.z + 0.9, rot: 0, color: pick(CHAIR_COLORS, ti + ci + 2) },
+  ]),
+);
+
 function Classroom({ shadows }: { shadows: boolean }) {
   const r = CLASSROOM.rect;
   return (
@@ -389,6 +461,7 @@ function Classroom({ shadows }: { shadows: boolean }) {
         rect={r}
         height={CLASSROOM.height}
         floor="#e7e5e0"
+        floorMap={{ kind: "tile", tile: 1.2, roughness: 0.35 }}
         wall={C.wallWhite}
         openings={{ s: [[CLASSROOM.door.from, CLASSROOM.door.to]] }}
         shadows={shadows}
@@ -437,24 +510,9 @@ function Classroom({ shadows }: { shadows: boolean }) {
               </mesh>
             )),
           )}
-          {[-0.7, 0, 0.7].flatMap((dx, ci) => [
-            <Chair
-              key={`a${ci}`}
-              x={t.x + dx}
-              z={t.z - 0.9}
-              rot={Math.PI}
-              color={pick(CHAIR_COLORS, ti + ci)}
-            />,
-            <Chair
-              key={`b${ci}`}
-              x={t.x + dx}
-              z={t.z + 0.9}
-              rot={0}
-              color={pick(CHAIR_COLORS, ti + ci + 2)}
-            />,
-          ])}
         </group>
       ))}
+      <Chairs items={CLASS_CHAIRS} />
       <CeilingLights rect={r} y={CLASSROOM.height} every={2.5} size={[1.2, 0.25]} />
     </group>
   );
@@ -514,6 +572,27 @@ function Books() {
   );
 }
 
+const LIBRARY_CHAIRS: ChairSpec[] = [
+  ...LIBRARY.desks.flatMap((d) =>
+    [-1.8, -0.6, 0.6, 1.8].map((dx) => ({ x: d.x + dx, z: d.z + 0.8, rot: 0, color: "#1f2937" })),
+  ),
+  ...Array.from({ length: LIBRARY.booths.count }, (_, i) => ({
+    x: LIBRARY.booths.x - 0.55,
+    z: LIBRARY.booths.z0 + i * LIBRARY.booths.pitch,
+    rot: -Math.PI / 2,
+    color: "#111827",
+  })),
+  ...[0, 1, 2, 3, 4, 5].map((i) => {
+    const a = (i / 6) * Math.PI * 2;
+    return {
+      x: LIBRARY.round.x + Math.sin(a) * 1.5,
+      z: LIBRARY.round.z + Math.cos(a) * 1.5,
+      rot: a,
+      color: "#111827",
+    };
+  }),
+];
+
 function Library({ shadows }: { shadows: boolean }) {
   const r = LIBRARY.rect;
   const b = LIBRARY.booths;
@@ -523,6 +602,7 @@ function Library({ shadows }: { shadows: boolean }) {
         rect={r}
         height={LIBRARY.height}
         floor="#d8d2c6"
+        floorMap={{ kind: "carpet", tile: 2, roughness: 0.95 }}
         wall={C.wallGrey}
         openings={{ s: [[LIBRARY.door.from, LIBRARY.door.to]] }}
         glass={["n"]}
@@ -561,9 +641,6 @@ function Library({ shadows }: { shadows: boolean }) {
             <boxGeometry args={[d.w, 0.72, 0.08]} />
             <meshStandardMaterial color={C.orange} />
           </mesh>
-          {[-1.8, -0.6, 0.6, 1.8].map((dx) => (
-            <Chair key={dx} x={d.x + dx} z={d.z + 0.8} rot={0} color="#1f2937" />
-          ))}
         </group>
       ))}
       {/* Bilik belajar di dinding timur (foto 13) */}
@@ -583,7 +660,6 @@ function Library({ shadows }: { shadows: boolean }) {
             <boxGeometry args={[0.8, 0.04, 1.1]} />
             <meshStandardMaterial color="#9b8b78" />
           </mesh>
-          <Chair x={b.x - 0.55} z={b.z0 + i * b.pitch} rot={-Math.PI / 2} color="#111827" />
         </group>
       ))}
       {/* Meja diskusi bundar (foto 10) */}
@@ -595,23 +671,12 @@ function Library({ shadows }: { shadows: boolean }) {
         <cylinderGeometry args={[0.1, 0.25, 0.72, 12]} />
         <meshStandardMaterial color="#374151" />
       </mesh>
-      {[0, 1, 2, 3, 4, 5].map((i) => {
-        const a = (i / 6) * Math.PI * 2;
-        return (
-          <Chair
-            key={i}
-            x={LIBRARY.round.x + Math.sin(a) * 1.5}
-            z={LIBRARY.round.z + Math.cos(a) * 1.5}
-            rot={a}
-            color="#111827"
-          />
-        );
-      })}
       {/* Langit-langit bundar kuning hangat (foto 10) */}
       <mesh position={[LIBRARY.round.x, LIBRARY.height - 0.15, LIBRARY.round.z]}>
         <cylinderGeometry args={[2, 2, 0.1, 32]} />
         <meshStandardMaterial color="#f3d9a4" emissive="#f3d9a4" emissiveIntensity={0.4} />
       </mesh>
+      <Chairs items={LIBRARY_CHAIRS} />
       <CeilingLights rect={r} y={LIBRARY.height} every={3} size={[1.2, 0.25]} />
     </group>
   );
