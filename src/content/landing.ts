@@ -29,7 +29,7 @@ export const LANDING = {
     zoneLabel: "Kamu di",
     checkpoint: "Checkpoint 1/5",
     wifi: "WiFi Kampus",
-    wifiStatus: "Hadir · 08.00",
+    wifiStatus: "Hadir · 07.25",
   },
 
   tour: {
@@ -67,9 +67,9 @@ export const LANDING = {
       session: "Sesi",
       sessionTitle: "Pertemuan 1: Pengenalan",
       startLabel: "MULAI",
-      start: "1 Sep 2026 · 08.00",
+      start: "1 Sep 2026 · 07.20",
       endLabel: "SELESAI",
-      end: "1 Sep 2026 · 09.40",
+      end: "1 Sep 2026 · 09.00",
       modeLabel: "MODE",
       mode: "Tatap muka (onsite)",
       todo: "Yang perlu dilakukan di sesi ini",

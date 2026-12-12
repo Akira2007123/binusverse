@@ -216,7 +216,7 @@ export default function Home() {
                 {/* Bagian atas biru */}
                 <div className="bg-gradient-to-b from-sky-500 to-indigo-500 px-4 pt-11 pb-4 text-white">
                   <div className="flex items-center justify-between text-[10px] font-semibold text-white/90">
-                    <span>08.05</span>
+                    <span>07.25</span>
                     <span className="flex items-center gap-1">
                       <Icon name="wifi" className="h-3 w-3" />
                       4G
