@@ -8,9 +8,15 @@ import { useClientEnvironment } from "@/hooks/useClientEnvironment";
 export const PRIMARY_BUTTON =
   "inline-flex items-center justify-center gap-2 rounded-full bg-orange-500 font-semibold text-white shadow-[0_0_40px_rgba(247,148,29,0.35)] transition hover:bg-orange-400 motion-safe:hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-300 active:scale-95";
 
+const SIZES = {
+  small: "px-4 py-2 text-sm",
+  large: "px-8 py-4 text-lg ring-4 ring-orange-400/25",
+  xl: "w-full px-10 py-5 text-xl ring-4 ring-orange-300/40 sm:w-auto lg:shrink-0",
+} as const;
+
 type EnterCampusProps = {
   /** "small" untuk header. */
-  size?: "large" | "small";
+  size?: "large" | "small" | "xl";
 };
 
 export function EnterCampus({ size = "large" }: EnterCampusProps) {
@@ -29,10 +35,7 @@ export function EnterCampus({ size = "large" }: EnterCampusProps) {
   }
 
   return (
-    <Link
-      href="/explore"
-      className={`${PRIMARY_BUTTON} ${size === "small" ? "px-4 py-2 text-sm" : "px-8 py-4 text-lg ring-4 ring-orange-400/25"}`}
-    >
+    <Link href="/explore" className={`${PRIMARY_BUTTON} ${SIZES[size]}`}>
       {LANDING.cta}
       <span aria-hidden>→</span>
     </Link>

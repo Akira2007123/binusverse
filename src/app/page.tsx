@@ -64,7 +64,7 @@ export default function Home() {
               <Icon name="spark" className="h-4 w-4" />
               {LANDING.eyebrow}
             </p>
-            <h1 className="text-4xl leading-[1.1] font-extrabold text-balance sm:text-[3.6rem]">
+            <h1 className="text-[2.6rem] leading-[1.05] font-extrabold tracking-tight text-balance sm:text-6xl lg:text-[4.1rem]">
               {LANDING.title}{" "}
               <span className="bg-gradient-to-r from-orange-300 to-orange-500 bg-clip-text text-transparent">
                 {LANDING.titleAccent}
@@ -104,7 +104,7 @@ export default function Home() {
           </section>
 
           {/* Preview kampus: foto gedung + cuplikan tampilan di dalam tur */}
-          <figure className="relative mx-auto w-full max-w-md lg:max-w-none">
+          <figure className="relative mx-auto w-full max-w-sm sm:max-w-md lg:mr-0 lg:max-w-[27rem]">
             <div
               aria-hidden
               className="absolute -inset-6 -z-0 rounded-[2.5rem] bg-gradient-to-br from-orange-500/30 via-sky-400/20 to-transparent blur-2xl"
@@ -125,7 +125,7 @@ export default function Home() {
             </div>
             <div
               aria-hidden
-              className={`${glass} float-slow absolute top-6 -left-4 flex items-center gap-3 px-4 py-3 sm:-left-8`}
+              className={`${glass} absolute top-6 -left-4 flex items-center gap-3 px-4 py-3 sm:-left-8`}
             >
               <span className="flex h-9 w-9 items-center justify-center rounded-full bg-orange-500 text-white">
                 <Icon name="pin" className="h-5 w-5" />
@@ -137,7 +137,7 @@ export default function Home() {
             </div>
             <div
               aria-hidden
-              className={`${glass} float-slow absolute top-28 -right-3 [animation-delay:1.2s] px-4 py-3 text-sm font-semibold sm:-right-6`}
+              className={`${glass} absolute top-28 -right-3 [animation-delay:1.2s] px-4 py-3 text-sm font-semibold sm:-right-6`}
             >
               <span className="mb-2 block">{preview.checkpoint}</span>
               <span className="block h-1.5 w-28 overflow-hidden rounded-full bg-white/15">
@@ -146,7 +146,7 @@ export default function Home() {
             </div>
             <div
               aria-hidden
-              className={`${glass} float-slow absolute bottom-16 -left-3 [animation-delay:2.4s] flex items-center gap-3 px-4 py-3 sm:-left-6`}
+              className={`${glass} absolute bottom-16 -left-3 [animation-delay:2.4s] flex items-center gap-3 px-4 py-3 sm:-left-6`}
             >
               <span className="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-300">
                 <Icon name="wifi" className="h-5 w-5" />
@@ -428,13 +428,15 @@ export default function Home() {
           <ol className="grid gap-5 md:grid-cols-3 md:gap-6">
             {howItWorks.steps.map((step, index) => (
               <li key={step.title} className="relative">
-                <Reveal delay={index * 120} className="h-full">
+                <Reveal delay={index * 80} className="h-full">
                   <div className={`${interactiveCard} flex h-full flex-col gap-4`}>
                     <span className="flex items-center justify-between">
                       <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-orange-500 text-white shadow-[0_10px_30px_rgba(249,115,22,0.35)] transition motion-safe:group-hover:scale-105">
                         <Icon name={step.icon} className="h-7 w-7" />
                       </span>
-                      <span className="text-5xl font-extrabold text-white/10">{index + 1}</span>
+                      <span className="rounded-full bg-white/10 px-3 py-1 text-sm font-bold text-orange-200 ring-1 ring-orange-300/40">
+                        {howItWorks.stepLabel} {index + 1}
+                      </span>
                     </span>
                     <h3 className="text-xl font-bold">{step.title}</h3>
                     <p className="text-sm leading-6 text-slate-300">{step.body}</p>
@@ -494,7 +496,7 @@ export default function Home() {
                 ))}
               </ul>
             </div>
-            <EnterCampus />
+            <EnterCampus size="xl" />
           </div>
         </section>
       </div>
