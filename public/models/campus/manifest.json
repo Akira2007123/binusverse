@@ -1,0 +1,39 @@
+{
+  "version": "mxkmb0uf",
+  "range": 4,
+  "zones": {
+    "atrium": {
+      "size": 2048
+    },
+    "beratap": {
+      "size": 1024
+    },
+    "dropoff": {
+      "size": 2048
+    },
+    "kelas": {
+      "size": 2048
+    },
+    "koridor": {
+      "size": 2048
+    },
+    "lift": {
+      "size": 1024
+    },
+    "lobi": {
+      "size": 2048
+    },
+    "luar": {
+      "size": 2048
+    },
+    "perpus": {
+      "size": 2048
+    },
+    "taman": {
+      "size": 2048
+    },
+    "tanah": {
+      "size": 256
+    }
+  }
+}

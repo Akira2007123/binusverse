@@ -2,6 +2,7 @@
 
 import { Instance, Instances } from "@react-three/drei";
 import { useMemo } from "react";
+import { IcosahedronGeometry, Vector3 } from "three";
 import { DROPOFF, GARDEN, WALKWAY } from "./layout";
 import { C } from "./palette";
 import { FLOOR_H } from "./Building";
@@ -91,6 +92,30 @@ const BUSH_BALLS = GARDEN.bushes.flatMap((b, i) => {
     };
   });
 });
+
+/**
+ * Semak bergelombang (foto b9, c6): bola yang permukaannya diberi tonjolan
+ * acak berlapis, jadi siluetnya tidak bulat sempurna dan cahaya bake
+ * menghasilkan bayangan di sela-sela daun.
+ */
+const BUSH_GEO = (() => {
+  const g = new IcosahedronGeometry(1, 4);
+  const p = g.getAttribute("position");
+  const v = new Vector3();
+  const n = (x: number, y: number, z: number) =>
+    Math.sin(x * 3.1 + Math.sin(z * 2.3)) * Math.cos(y * 2.7 + x) * 0.5 +
+    Math.sin(x * 7.3 + y * 5.1) * Math.sin(z * 6.7 - y * 3.3) * 0.28 +
+    Math.sin(x * 15.1 - z * 13.7) * Math.cos(y * 14.3 + z * 9.1) * 0.12;
+  for (let i = 0; i < p.count; i++) {
+    v.fromBufferAttribute(p, i);
+    const k = 1 + n(v.x, v.y, v.z) * 0.22;
+    v.multiplyScalar(k);
+    if (v.y < -0.35) v.y = -0.35 + (v.y + 0.35) * 0.25;
+    p.setXYZ(i, v.x, v.y, v.z);
+  }
+  g.computeVertexNormals();
+  return g;
+})();
 
 const TREES: [number, number][] = [
   [24, 15],
@@ -295,14 +320,14 @@ export function Outdoor({ shadows }: { shadows: boolean }) {
         <cylinderGeometry args={[0.7, 0.7, 0.05, 24]} />
         <meshStandardMaterial color="#d6cdbc" roughness={0.9} />
       </mesh>
-      <Instances limit={BUSH_BALLS.length}>
-        <icosahedronGeometry args={[1, 3]} />
+      <Instances limit={BUSH_BALLS.length} geometry={BUSH_GEO}>
         <meshStandardMaterial roughness={0.95} />
         {BUSH_BALLS.map((b, i) => (
           <Instance
             key={i}
-            position={[b.x, b.s * 0.55, b.z]}
+            position={[b.x, b.s * 0.5, b.z]}
             scale={[b.s, b.s * 0.75, b.s]}
+            rotation-y={i * 1.7}
             color={b.color}
           />
         ))}

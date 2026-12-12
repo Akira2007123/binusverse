@@ -1,0 +1,72 @@
+# Pipeline bake kampus 3D (Blender)
+
+Kampus di `/explore` memakai **cahaya hasil bake**: Blender (Cycles) menghitung
+cahaya matahari, langit, lampu plafon, dan pantulan antar permukaan (global
+illumination), lalu hasilnya disimpan sebagai lightmap. Di browser cahaya itu
+tinggal ditempel, jadi tampilan realistis tetapi tetap ringan (Low di HP tidak
+perlu bayangan real-time).
+
+Sumber bentuk gedung tetap kode di `src/scene/campus/` (layout, ruangan,
+perabot). Setelah mengubah bentuk/perabot, jalankan ulang pipeline ini.
+
+## Langkah
+
+1. Siapkan Blender sebagai modul Python (sekali saja, butuh Python 3.13):
+
+   ```bash
+   pip install bpy==5.3.1
+   ```
+
+2. Jalankan `npm run dev`, lalu ekspor kampus dari kode ke GLB:
+
+   ```bash
+   node scripts/bake/export.mjs http://localhost:3000 scripts/bake/build/campus-src.glb
+   ```
+
+   Ini membuka `/explore?bake=export` di Chromium (Playwright) dan menyimpan
+   semua mesh dalam koordinat dunia, dikelompokkan per zona bake
+   (`src/scene/bake/zones.ts`) dan per material.
+
+3. Bake di Blender (sekitar 30-45 menit di CPU 4 inti untuk kualitas final):
+
+   ```bash
+   python3 -I scripts/bake/bake_campus.py scripts/bake/build/campus-src.glb scripts/bake/build --samples 64
+   ```
+
+   Uji cepat: tambahkan `--samples 16 --res-scale 0.25` (sekitar 3 menit), atau
+   `--zones kelas` untuk satu zona saja.
+
+   - Permukaan besar (lantai, dinding, plafon) mendapat UV kedua dan lightmap
+     per zona (`lm/<zona>-<ukuran>.webp`, 8-bit sRGB, rentang 0..4).
+   - Benda kecil (kursi, buku, kaki meja, semak) dan benda tipis (poster, TV,
+     pita dinding, plint, garis lantai, kusen kaca) mendapat cahaya per vertex.
+   - Kaca dan lampu tidak di-bake (FX).
+   - Denoise memakai OpenImageDenoise yang ikut dalam paket bpy.
+
+4. Salin hasil ke `public/models/campus` (GLB dikompres meshopt):
+
+   ```bash
+   node scripts/bake/pack.mjs scripts/bake/build
+   ```
+
+   Sebelum dikompres, `smooth_props.py` menghaluskan cahaya per vertex (titik
+   yang terjepit benda lain dan sisa noise), lalu UV pertama dibuang dari benda
+   kecil yang tidak bertekstur supaya unduhan di HP lebih kecil.
+
+## Tekstur HD
+
+`public/textures/<jenis>/{albedo,rough,normal}-{1024,512}.webp` dibuat oleh
+Blender dari pola prosedural yang berulang tanpa sambungan (tanpa unduhan,
+bebas lisensi):
+
+```bash
+python3 -I scripts/bake/make_textures.py public/textures
+```
+
+## Menyetel cahaya
+
+Konstanta di atas `bake_campus.py`: `LAMP_WHITE` (terang lampu plafon),
+`SUN_STRENGTH`, `SKY_STRENGTH`, `SKY_COLOR`, dan arah matahari
+`SUN_POS_THREE` (sama dengan `directionalLight` di `CampusScene.tsx`).
+
+Versi lama dengan cahaya real-time masih bisa dibuka lewat `/explore?live=1`.

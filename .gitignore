@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# keluaran sementara pipeline bake Blender
+/scripts/bake/build/
