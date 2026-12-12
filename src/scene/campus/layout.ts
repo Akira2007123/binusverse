@@ -90,6 +90,25 @@ export const LOBBY = {
   ],
   /** Bukaan pintu kaca di dinding timur dan barat (rentang z). */
   doors: { east: [7, 9] as [number, number], west: [8.5, 10.5] as [number, number] },
+  /** Pouf kulit hitam bundar (foto 21). */
+  poufs: [
+    { x: -6.3, z: 1.2 },
+    { x: -6.3, z: 4.0 },
+    { x: -6.3, z: 6.8 },
+    { x: 6.3, z: 4.6 },
+  ],
+  /** Papan tulis berkaki (foto 21). */
+  easels: [
+    { x: -4.3, z: -2.3, rot: 0.2 },
+    { x: -8.4, z: -1.6, rot: 0.6 },
+  ],
+  /** Papan pengumuman jaring berangka merah (foto 21). */
+  noticeBoards: [{ x: 4.3, z: -2.4, rot: -0.15 }],
+  /** Totem layar digital di depan dinding gelap (foto b20). */
+  totems: [
+    { x: -8.5, z: -3.4 },
+    { x: 8.5, z: -3.4 },
+  ],
 } as const;
 
 /** Drop-off (foto 40, 36): kanopi miring bertanaman gantung, jalan, parkir paving. */
@@ -121,25 +140,72 @@ export const WALKWAY = {
   pots: [-3, 2, 5.5, 11].map((z) => ({ x: 10.7, z })),
 } as const;
 
+/**
+ * Bedeng semak taman (foto b8, b9, c6): pita bergelombang di kedua sisi jalur
+ * batu dan di tepi taman, diisi rumpun rapat berwarna merah, hijau, dan hijau
+ * muda. Tiap rumpun juga menjadi rintangan bundar.
+ */
+function gardenClumps() {
+  let seed = 9177;
+  const r = () => {
+    seed = (seed * 16807) % 2147483647;
+    return seed / 2147483647;
+  };
+  const palette = ["#b0304f", "#4e8f3a", "#a3c94a", "#c2415d", "#2f6b2a", "#8fb33e", "#d06a8a"];
+  const out: { x: number; z: number; r: number; c: string }[] = [];
+  const band = (
+    x0: number,
+    x1: number,
+    zc: (x: number) => number,
+    rows: number[],
+    step: number,
+    size: number,
+  ) => {
+    let color = palette[Math.floor(r() * palette.length)]!;
+    let run = 0;
+    for (let x = x0; x <= x1; x += step) {
+      if (run <= 0) {
+        color = palette[Math.floor(r() * palette.length)]!;
+        run = 2 + Math.floor(r() * 3);
+      }
+      run--;
+      for (const dz of rows) {
+        out.push({
+          x: x + (r() - 0.5) * 0.25,
+          z: zc(x) + dz + (r() - 0.5) * 0.2,
+          r: size * (0.85 + r() * 0.3),
+          c: color,
+        });
+      }
+    }
+  };
+  // Dua sisi jalur batu
+  band(16.6, 29, (x) => -2.3 + 0.6 * Math.sin(x * 0.7), [-0.45, 0.45], 0.85, 0.55);
+  band(16.6, 29, (x) => 4.3 + 0.6 * Math.sin(x * 0.6 + 1), [-0.45, 0.45], 0.85, 0.55);
+  // Tepi utara dan selatan taman
+  band(15.6, 35, (x) => -8.9 + 0.4 * Math.sin(x * 0.5), [0], 0.9, 0.7);
+  band(15.6, 35, (x) => 11.5 + 0.35 * Math.sin(x * 0.55 + 2), [0], 0.9, 0.65);
+  // Pulau semak bundar
+  for (const [cx, cz] of [
+    [22.5, -6.2],
+    [27.2, 8.4],
+  ] as const) {
+    const color = palette[Math.floor(r() * palette.length)]!;
+    out.push({ x: cx, z: cz, r: 0.7, c: color });
+    for (let k = 0; k < 5; k++) {
+      const ang = (k / 5) * Math.PI * 2;
+      out.push({ x: cx + Math.cos(ang) * 0.8, z: cz + Math.sin(ang) * 0.8, r: 0.5, c: "#4e8f3a" });
+    }
+  }
+  return out;
+}
+
 /** Taman (foto 31-34, 41, 49): huruf BINUS, batu pijakan, semak bunga, dinding hijau. */
 export const GARDEN = {
   rect: { x0: 14.5, x1: 36, z0: -10, z1: 12.6 },
   letters: { x: 31.5, z: 1, h: 1.6 },
-  bushes: [
-    { x: 18, z: -5, r: 1.3, c: "#c2415d" },
-    { x: 19.5, z: 7, r: 1.4, c: "#4e8f3a" },
-    { x: 22.5, z: -2.6, r: 1.1, c: "#a3c94a" },
-    { x: 23, z: 5, r: 1.2, c: "#c2415d" },
-    { x: 26.5, z: -5.5, r: 1.5, c: "#4e8f3a" },
-    { x: 27, z: 6.8, r: 1.3, c: "#d9a3b4" },
-    { x: 30, z: -3, r: 1, c: "#a3c94a" },
-    { x: 30.5, z: 6, r: 1.1, c: "#c2415d" },
-    { x: 17, z: 10.5, r: 1, c: "#a3c94a" },
-    { x: 25, z: 10.4, r: 1.2, c: "#4e8f3a" },
-    { x: 21, z: -8, r: 1.2, c: "#a3c94a" },
-    { x: 31, z: -8, r: 1.2, c: "#c2415d" },
-  ],
-} as const;
+  bushes: gardenClumps(),
+};
 
 /** Atrium (foto 56): selasar dengan pagar bilah putih, void bertanaman gantung. */
 export const ATRIUM = {
@@ -213,6 +279,9 @@ export const BOXES: Box[] = [
       : { x: s.x, z: s.z, w: s.w, d: s.d },
   ),
   ...LOBBY.banners.map((b) => ({ x: b.x, z: b.z, w: 0.7, d: 0.4 })),
+  ...LOBBY.easels.map((b) => ({ x: b.x, z: b.z, w: 0.9, d: 0.8 })),
+  ...LOBBY.noticeBoards.map((b) => ({ x: b.x, z: b.z, w: 1.0, d: 0.6 })),
+  ...LOBBY.totems.map((b) => ({ x: b.x, z: b.z, w: 0.75, d: 0.45 })),
   ...CORRIDOR.lockers.map((x) => ({ x, z: CORRIDOR.rect.z0 + 0.3, w: 1.1, d: 0.45 })),
   ...CLASSROOM.tables.map((t) => ({ x: t.x, z: t.z, w: 2.6, d: 1.9 })),
   ...LIBRARY.shelves.map((s) => ({ x: s.x, z: s.z, w: shelfDepth, d: s.len })),
@@ -233,6 +302,7 @@ export const BOXES: Box[] = [
 ];
 
 export const CIRCLES: Circle[] = [
+  ...LOBBY.poufs.map((p) => ({ x: p.x, z: p.z, r: 0.28 })),
   { ...LIBRARY.round, r: LIBRARY.round.r + 0.5 },
   ...WALKWAY.posts.map((p) => ({ x: p.x, z: p.z, r: 0.12 })),
   ...WALKWAY.pots.map((p) => ({ x: p.x, z: p.z, r: 0.35 })),

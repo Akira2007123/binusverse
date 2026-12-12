@@ -39,14 +39,16 @@ ap.add_argument("--no-denoise", action="store_true")
 # Pakai ulang lightmap dari bake sebelumnya (geometri permukaan besar harus sama),
 # hanya benda kecil yang di-bake ulang. Berguna setelah mengubah aturan benda kecil.
 ap.add_argument("--reuse-lightmaps", default="")
+# Bersama --reuse-lightmaps: zona yang lightmap-nya tetap di-bake ulang (mis. "lift").
+ap.add_argument("--rebake", default="")
 args = ap.parse_args(sys.argv[1:])
 
 # Ukuran atlas lightmap per zona (High). Kira-kira 3-7 cm per texel.
 ATLAS = {
-    "lobi": 2048,
+    "lobi": 4096,
     "atrium": 2048,
     "luar": 2048,
-    "perpus": 2048,
+    "perpus": 4096,
     "taman": 2048,
     "koridor": 2048,
     "lift": 1024,
@@ -67,6 +69,10 @@ SURF_AVG = {
     "carpet": (0.35, 0.39, 0.44),
     "paving": (0.54, 0.53, 0.51),
     "grass": (0.3, 0.55, 0.23),
+    "marbleWhite": (0.84, 0.84, 0.83),
+    "steel": (0.45, 0.46, 0.48),
+    "graniteLight": (0.62, 0.64, 0.67),
+    "plaster": (0.85, 0.85, 0.84),
     "facade": (0.62, 0.65, 0.68),
     "tower": (0.55, 0.6, 0.64),
 }
@@ -121,7 +127,7 @@ for mat in bpy.data.materials:
     mat_kind[mat.name] = kind
     if p is None:
         continue
-    for name in ("Base Color", "Alpha", "Roughness", "Emission Strength"):
+    for name in ("Base Color", "Alpha", "Roughness", "Emission Strength", "Metallic"):
         sock = p.inputs[name]
         v = sock.default_value
         original.append((sock, tuple(v) if hasattr(v, "__len__") else v))
@@ -130,7 +136,9 @@ for mat in bpy.data.materials:
         base = p.inputs["Base Color"].default_value
         avg = SURF_AVG[surf]
         p.inputs["Base Color"].default_value = (base[0] * avg[0], base[1] * avg[1], base[2] * avg[2], 1)
-    # Logam: pakai warna dasar sebagai pantulan, cukup untuk bake difus
+    # Logam: saat bake dianggap bukan logam supaya cahaya difus (irradiance)
+    # tetap terhitung; kilau logamnya dikerjakan runtime lewat pantulan.
+    p.inputs["Metallic"].default_value = 0.0
     if kind == "glass":
         # Kaca meneruskan sebagian besar cahaya matahari
         p.inputs["Alpha"].default_value = 0.1
@@ -564,7 +572,7 @@ for zone, o in zone_objs.items():
     if only and zone not in only:
         summary["zones"][zone] = {"size": res, "baked": False}
         continue
-    if args.reuse_lightmaps:
+    if args.reuse_lightmaps and zone not in args.rebake.split(","):
         prev = json.load(open(os.path.join(args.reuse_lightmaps, "bake.json")))["zones"][zone]
         assert prev["size"] == res, f"ukuran lightmap {zone} berbeda"
         for f in os.listdir(os.path.join(args.reuse_lightmaps, "lm")):

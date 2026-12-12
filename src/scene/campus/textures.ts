@@ -19,7 +19,9 @@ type Kind =
   | "facade"
   | "tower"
   | "graniteLight"
-  | "plaster";
+  | "plaster"
+  | "marbleWhite"
+  | "steel";
 
 const SIZE = 512;
 const cache = new Map<string, CanvasTexture>();
@@ -211,6 +213,38 @@ function draw(kind: Kind): HTMLCanvasElement {
       speckle(3000, ["#e6e6e2", "#f3f3f0"], 1, 3);
       break;
     }
+    case "marbleWhite": {
+      // Marmer putih dengan urat abu miring (dinding lift lobby, foto 16)
+      g.fillStyle = "#e9e9e7";
+      g.fillRect(0, 0, SIZE, SIZE);
+      speckle(2500, ["#e2e2df", "#f1f1ef"], 1, 4);
+      for (let v = 0; v < 22; v++) {
+        g.strokeStyle = `rgba(110,112,118,${0.12 + rnd() * 0.3})`;
+        g.lineWidth = 0.5 + rnd() * 2.5;
+        g.beginPath();
+        let x = rnd() * SIZE * 1.6 - SIZE * 0.6;
+        let y = SIZE;
+        g.moveTo(x, y);
+        while (y > 0) {
+          x += 12 + rnd() * 22;
+          y -= 10 + rnd() * 16;
+          g.lineTo(x, y);
+        }
+        g.stroke();
+      }
+      break;
+    }
+    case "steel": {
+      // Baja tahan karat bergaris sikat vertikal (pintu lift, foto 16)
+      g.fillStyle = "#a9adb2";
+      g.fillRect(0, 0, SIZE, SIZE);
+      for (let i = 0; i < 900; i++) {
+        const v = 150 + Math.floor(rnd() * 50);
+        g.fillStyle = `rgba(${v},${v + 3},${v + 7},0.35)`;
+        g.fillRect(rnd() * SIZE, 0, 0.6 + rnd() * 1.2, SIZE);
+      }
+      break;
+    }
     case "grass": {
       g.fillStyle = "#4f8f3c";
       g.fillRect(0, 0, SIZE, SIZE);
@@ -255,6 +289,7 @@ const BUMP: Partial<Record<Kind, number>> = {
   grass: 3,
   wood: 1.5,
   facade: 1.2,
+  marbleWhite: 1.2,
 };
 
 const canvasCache = new Map<string, HTMLCanvasElement>();
@@ -348,6 +383,140 @@ export function signTexture(text: string, fg = "#3d4148", bg = "rgba(0,0,0,0)"):
     t.anisotropy = aniso;
     t.userData = { sign: { text, fg, bg } };
     signCache.set(key, t);
+  }
+  return t;
+}
+
+const posterCache = new Map<string, CanvasTexture>();
+
+/**
+ * Poster cetak di koridor (foto 20): latar warna, bidang aksen miring, judul
+ * besar, baris teks, kotak foto, dan identitas di bawah. Judul unik per poster
+ * supaya material poster tidak tergabung saat bake.
+ */
+export function posterTexture(text: string, fg = "#ffffff", bg = "#0b4f9c"): Texture {
+  const key = `${text}:${fg}:${bg}:${scale}`;
+  let t = posterCache.get(key);
+  if (!t) {
+    const W = 384;
+    const H = 512;
+    const c = document.createElement("canvas");
+    c.width = W * scale;
+    c.height = H * scale;
+    const g = c.getContext("2d")!;
+    g.scale(scale, scale);
+    seed = text.length * 131 + text.charCodeAt(0);
+    g.fillStyle = bg;
+    g.fillRect(0, 0, W, H);
+    // Bidang aksen miring
+    g.fillStyle = "rgba(255,255,255,0.12)";
+    g.beginPath();
+    g.moveTo(0, H * 0.62);
+    g.lineTo(W, H * 0.42);
+    g.lineTo(W, H);
+    g.lineTo(0, H);
+    g.fill();
+    g.fillStyle = "#f7941d";
+    g.fillRect(28, 40, 70, 8);
+    // Judul besar
+    g.fillStyle = fg;
+    g.font = "800 44px 'Plus Jakarta Sans', Arial, sans-serif";
+    g.textBaseline = "top";
+    const words = text.split(" ");
+    let line = "";
+    let y = 62;
+    for (const w of words) {
+      const test = line ? `${line} ${w}` : w;
+      if (g.measureText(test).width > W - 56 && line) {
+        g.fillText(line, 28, y);
+        y += 50;
+        line = w;
+      } else line = test;
+    }
+    g.fillText(line, 28, y);
+    y += 66;
+    // Baris teks kecil
+    g.fillStyle = "rgba(255,255,255,0.75)";
+    for (let i = 0; i < 4; i++) g.fillRect(28, y + i * 16, (W - 56) * (0.55 + rnd() * 0.45), 7);
+    // Kotak foto (gradasi)
+    const py = y + 84;
+    const grad = g.createLinearGradient(0, py, 0, H - 70);
+    grad.addColorStop(0, "#9fc3e6");
+    grad.addColorStop(1, "#4a6f93");
+    g.fillStyle = grad;
+    g.fillRect(28, py, W - 56, H - 70 - py);
+    g.save();
+    g.beginPath();
+    g.rect(28, py, W - 56, H - 70 - py);
+    g.clip();
+    g.fillStyle = "rgba(255,255,255,0.85)";
+    g.beginPath();
+    g.arc(W * 0.5, py + (H - 70 - py) * 0.42, 34, 0, Math.PI * 2);
+    g.fill();
+    g.fillRect(W * 0.5 - 60, py + (H - 70 - py) * 0.42 + 40, 120, H - 70 - py);
+    g.restore();
+    // Identitas bawah
+    g.fillStyle = "#ffffff";
+    g.fillRect(0, H - 56, W, 56);
+    g.fillStyle = "#0b4f9c";
+    g.font = "700 20px 'Plus Jakarta Sans', Arial, sans-serif";
+    g.fillText("BINUS UNIVERSITY", 28, H - 40);
+    t = new CanvasTexture(c);
+    t.colorSpace = SRGBColorSpace;
+    t.anisotropy = aniso;
+    t.userData = { sign: { text, fg, bg, kind: "poster" } };
+    posterCache.set(key, t);
+  }
+  return t;
+}
+
+const screenCache = new Map<string, CanvasTexture>();
+
+/**
+ * Layar info digital (TV di lift lobby dan lobi, foto 16 dan b20): latar biru
+ * bergradasi, bilah atas, judul, dan tiga kartu info. Dipakai sebagai map dan
+ * emissiveMap sehingga layar tampak menyala.
+ */
+export function screenTexture(text: string, fg = "#ffffff", bg = "#1565c0"): Texture {
+  const key = `${text}:${fg}:${bg}:${scale}`;
+  let t = screenCache.get(key);
+  if (!t) {
+    const W = 512;
+    const H = 288;
+    const c = document.createElement("canvas");
+    c.width = W * scale;
+    c.height = H * scale;
+    const g = c.getContext("2d")!;
+    g.scale(scale, scale);
+    const grad = g.createLinearGradient(0, 0, W, H);
+    grad.addColorStop(0, "#5fb4f5");
+    grad.addColorStop(1, bg);
+    g.fillStyle = grad;
+    g.fillRect(0, 0, W, H);
+    g.fillStyle = "rgba(255,255,255,0.92)";
+    g.fillRect(0, 0, W, 30);
+    g.fillStyle = "#0b4f9c";
+    g.font = "700 15px 'Plus Jakarta Sans', Arial, sans-serif";
+    g.textBaseline = "middle";
+    g.fillText("BINUS UNIVERSITY", 18, 16);
+    g.fillStyle = fg;
+    g.font = "800 28px 'Plus Jakarta Sans', Arial, sans-serif";
+    g.fillText(text, 24, 66);
+    const accents = ["#f7941d", "#2fae4a", "#e5397a"];
+    for (let i = 0; i < 3; i++) {
+      const x = 24 + i * 160;
+      g.fillStyle = "rgba(255,255,255,0.95)";
+      g.fillRect(x, 96, 144, 150);
+      g.fillStyle = accents[i]!;
+      g.fillRect(x + 14, 110, 44, 44);
+      g.fillStyle = "#9aa7b5";
+      for (let k = 0; k < 4; k++) g.fillRect(x + 14, 170 + k * 16, 110 - k * 18, 7);
+    }
+    t = new CanvasTexture(c);
+    t.colorSpace = SRGBColorSpace;
+    t.anisotropy = aniso;
+    t.userData = { sign: { text, fg, bg, kind: "screen" } };
+    screenCache.set(key, t);
   }
   return t;
 }

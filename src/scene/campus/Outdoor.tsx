@@ -2,7 +2,7 @@
 
 import { Instance, Instances } from "@react-three/drei";
 import { useMemo } from "react";
-import { IcosahedronGeometry, Vector3 } from "three";
+import { Color, IcosahedronGeometry, Vector3 } from "three";
 import { DROPOFF, GARDEN, WALKWAY } from "./layout";
 import { C } from "./palette";
 import { FLOOR_H } from "./Building";
@@ -78,39 +78,43 @@ const LETTER_BLOCKS: Block[] = "BINUS".split("").flatMap((ch, li) => {
 const STONES: { x: number; z: number }[] = [];
 for (let x = 15.2; x < GARDEN.letters.x - 1.2; x += 0.85) STONES.push({ x, z: GARDEN.letters.z });
 
-// Semak: tiap semak = 3 bola dengan warna dari data taman.
+// Semak: tiap rumpun = 3 gumpal daun kecil yang saling tumpang, warna utama
+// rumpun dengan sedikit variasi terang-gelap dan satu gumpal hijau (foto b9).
 const BUSH_BALLS = GARDEN.bushes.flatMap((b, i) => {
   const r = rng(100 + i);
   return [0, 1, 2].map((k) => {
-    const a = (k / 3) * Math.PI * 2 + r();
-    const s = b.r * (0.6 + r() * 0.3);
+    const a = (k / 3) * Math.PI * 2 + r() * 1.2;
+    const s = b.r * (0.55 + r() * 0.25);
+    // Tiga tingkat terang saja, supaya jumlah material saat bake tetap sedikit.
+    const tone = [0.88, 1, 1.12][Math.floor(r() * 3)]!;
+    const base = new Color(k === 2 && r() < 0.6 ? "#4e8f3a" : b.c).multiplyScalar(tone);
     return {
-      x: b.x + Math.cos(a) * b.r * 0.4,
-      z: b.z + Math.sin(a) * b.r * 0.4,
+      x: b.x + Math.cos(a) * b.r * 0.38,
+      z: b.z + Math.sin(a) * b.r * 0.38,
       s,
-      color: k === 2 ? "#4e8f3a" : b.c,
+      h: 0.7 + r() * 0.35,
+      color: `#${base.getHexString()}`,
     };
   });
 });
 
 /**
- * Semak bergelombang (foto b9, c6): bola yang permukaannya diberi tonjolan
- * acak berlapis, jadi siluetnya tidak bulat sempurna dan cahaya bake
- * menghasilkan bayangan di sela-sela daun.
+ * Gumpal daun (foto b9, c6): bola yang permukaannya diberi tonjolan acak
+ * berlapis, jadi siluetnya tidak bulat dan cahaya bake menghasilkan bayangan
+ * di sela-sela daun. Detail rendah karena jumlahnya ratusan.
  */
 const BUSH_GEO = (() => {
-  const g = new IcosahedronGeometry(1, 4);
+  const g = new IcosahedronGeometry(1, 2);
   const p = g.getAttribute("position");
   const v = new Vector3();
   const n = (x: number, y: number, z: number) =>
     Math.sin(x * 3.1 + Math.sin(z * 2.3)) * Math.cos(y * 2.7 + x) * 0.5 +
-    Math.sin(x * 7.3 + y * 5.1) * Math.sin(z * 6.7 - y * 3.3) * 0.28 +
-    Math.sin(x * 15.1 - z * 13.7) * Math.cos(y * 14.3 + z * 9.1) * 0.12;
+    Math.sin(x * 7.3 + y * 5.1) * Math.sin(z * 6.7 - y * 3.3) * 0.35;
   for (let i = 0; i < p.count; i++) {
     v.fromBufferAttribute(p, i);
-    const k = 1 + n(v.x, v.y, v.z) * 0.22;
+    const k = 1 + n(v.x, v.y, v.z) * 0.2;
     v.multiplyScalar(k);
-    if (v.y < -0.35) v.y = -0.35 + (v.y + 0.35) * 0.25;
+    if (v.y < -0.3) v.y = -0.3 + (v.y + 0.3) * 0.25;
     p.setXYZ(i, v.x, v.y, v.z);
   }
   g.computeVertexNormals();
@@ -325,8 +329,8 @@ export function Outdoor({ shadows }: { shadows: boolean }) {
         {BUSH_BALLS.map((b, i) => (
           <Instance
             key={i}
-            position={[b.x, b.s * 0.5, b.z]}
-            scale={[b.s, b.s * 0.75, b.s]}
+            position={[b.x, b.s * b.h * 0.42, b.z]}
+            scale={[b.s, b.s * b.h, b.s]}
             rotation-y={i * 1.7}
             color={b.color}
           />

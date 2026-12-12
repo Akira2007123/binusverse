@@ -23,7 +23,7 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import type { QualityLevel } from "@/config/experience";
 import { CLASSROOM, CORRIDOR, LIBRARY, LIFT, LOBBY, type Rect } from "@/scene/campus/layout";
-import { signTexture, surfaceMaps } from "@/scene/campus/textures";
+import { posterTexture, screenTexture, signTexture, surfaceMaps } from "@/scene/campus/textures";
 import { applyBakedPatch } from "./bakedMaterial";
 import { type HdKind, type HdMaps, hdMapsFrom, hdUrls, isHdKind } from "./hdTextures";
 import { BAKED } from "./manifest";
@@ -31,13 +31,13 @@ import { BAKED } from "./manifest";
 /**
  * Kampus hasil bake Blender (scripts/bake): geometri dari GLB, cahaya dari
  * lightmap (permukaan besar) dan warna vertex (benda kecil). Material dan
- * tekstur HD dipasang ulang di sini dari extras tiap material. Di High dan
- * Medium, tiap ruangan juga mendapat probe pantulan (cube map) sendiri.
+ * tekstur HD dipasang ulang di sini dari extras tiap material. Tiap ruangan
+ * juga mendapat probe pantulan (cube map) sendiri (Low: 64 px).
  */
 
 type Extras = {
   surf?: string | null;
-  sign?: { text: string; fg: string; bg: string } | null;
+  sign?: { text: string; fg: string; bg: string; kind?: "poster" | "screen" } | null;
   envMapIntensity?: number;
   emissiveIntensity?: number;
 };
@@ -115,8 +115,16 @@ function buildMaterial(
     if (maps.normalMap && !low) m.normalMap = maps.normalMap;
   }
   if (x.sign) {
-    m.map = signTexture(x.sign.text, x.sign.fg, x.sign.bg);
-    m.transparent = true;
+    const k = x.sign.kind;
+    m.map =
+      k === "poster"
+        ? posterTexture(x.sign.text, x.sign.fg, x.sign.bg)
+        : k === "screen"
+          ? screenTexture(x.sign.text, x.sign.fg, x.sign.bg)
+          : signTexture(x.sign.text, x.sign.fg, x.sign.bg);
+    m.transparent = !k;
+    // Layar menyala: gambar yang sama sebagai cahaya.
+    if (m.emissive.getHex() !== 0) m.emissiveMap = m.map;
   }
   if (src.transparent) {
     m.depthWrite = false;
@@ -221,11 +229,11 @@ export function BakedCampus({
       (window as unknown as { __baked: Object3D }).__baked = root;
   }, [root]);
 
-  // Probe pantulan per ruangan (High dan Medium), dibuat sekali setelah tekstur termuat.
+  // Probe pantulan per ruangan, dibuat sekali setelah tekstur termuat. Low (HP)
+  // memakai probe kecil 64 px: lantai granit dan baja tetap memantulkan ruangan.
   useEffect(() => {
-    if (quality === "low") return;
     let cancelled = false;
-    const size = quality === "high" ? 256 : 128;
+    const size = quality === "high" ? 256 : quality === "medium" ? 128 : 64;
     const pmrem = new PMREMGenerator(gl);
     const made: { dispose: () => void }[] = [];
     // Tunggu dua frame: scene sudah tergambar sekali dengan semua tekstur.
