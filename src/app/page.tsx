@@ -19,6 +19,7 @@ const ZONE_ICONS: IconName[] = ["door", "walk", "book", "tree", "class"];
 
 export default function Home() {
   const { tour, simulation, studentLife, majors, howItWorks, finalCta, footer, preview } = LANDING;
+  const m = simulation.mock;
 
   return (
     <main className="landing-bg relative flex min-h-full flex-1 flex-col overflow-hidden text-slate-100">
@@ -204,55 +205,114 @@ export default function Home() {
             <p className="text-sm text-amber-200">{simulation.note}</p>
           </Reveal>
 
-          {/* Mockup layar HP simulasi absen */}
+          {/* Mockup layar kelas di HP: semua data dummy, tanpa foto atau logo asli */}
           <Reveal className="mx-auto w-full max-w-[19rem]">
             <div
               aria-hidden
               className="relative rounded-[2.75rem] bg-slate-950 p-3 shadow-[0_40px_90px_rgba(0,10,30,0.7)] ring-1 ring-white/20 motion-safe:transition motion-safe:duration-500 motion-safe:hover:-rotate-1"
             >
               <span className="absolute top-5 left-1/2 z-10 h-5 w-24 -translate-x-1/2 rounded-full bg-black" />
-              <div className="flex min-h-[30rem] flex-col gap-3 overflow-hidden rounded-[2.2rem] bg-gradient-to-b from-sky-800 via-[#003a6b] to-[#00264d] px-4 pt-12 pb-6">
-                <div className="flex items-center justify-between px-1 text-[11px] font-semibold text-white/80">
-                  <span>08.00</span>
-                  <span className="flex items-center gap-1">
-                    <Icon name="wifi" className="h-3.5 w-3.5" />
-                    100%
-                  </span>
-                </div>
-                <p className="mt-2 px-1 text-xs font-semibold tracking-[0.15em] text-orange-300 uppercase">
-                  Ruang Kelas
-                </p>
-                <div className="flex items-center gap-3 rounded-2xl bg-white/15 p-3.5 ring-1 ring-white/15 backdrop-blur">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-400/20 text-sky-200">
-                    <Icon name="wifi" className="h-5 w-5" />
-                  </span>
-                  <span className="min-w-0 flex-1 text-xs">
-                    <span className="block font-semibold whitespace-nowrap text-white">
-                      {simulation.mock.network}
+              <div className="flex flex-col overflow-hidden rounded-[2.2rem] bg-white">
+                {/* Bagian atas biru */}
+                <div className="bg-gradient-to-b from-sky-500 to-indigo-500 px-4 pt-11 pb-4 text-white">
+                  <div className="flex items-center justify-between text-[10px] font-semibold text-white/90">
+                    <span>08.05</span>
+                    <span className="flex items-center gap-1">
+                      <Icon name="wifi" className="h-3 w-3" />
+                      4G
                     </span>
-                    <span className="block whitespace-nowrap text-slate-300">Simulasi</span>
-                  </span>
-                  <span className="rounded-full bg-orange-500 px-3 py-1 text-[11px] font-semibold text-white">
-                    {simulation.mock.connect}
+                  </div>
+                  <p className="mt-3 text-sm">‹ {m.back}</p>
+                  <p className="mt-3 text-[11px] font-bold">{m.classCode}</p>
+                  <p className="text-lg leading-tight">{m.course}</p>
+                  <p className="mt-3 border-t border-white/30 pt-2 text-[11px] font-bold">
+                    {m.facilitators}
+                  </p>
+                  <div className="mt-2 flex gap-1.5">
+                    {[0, 1, 2, 3, 4].map((i) => (
+                      <span
+                        key={i}
+                        className="flex h-7 w-7 items-end justify-center overflow-hidden rounded-full bg-slate-300"
+                      >
+                        <span className="h-3.5 w-5 rounded-t-full bg-slate-100" />
+                      </span>
+                    ))}
+                  </div>
+                </div>
+                {/* Menu oranye */}
+                <div className="-mt-1 bg-indigo-500 px-3 pb-3">
+                  <div className="grid grid-cols-4 gap-1 rounded-lg bg-white px-1 py-2 shadow">
+                    {m.actions.map((label, i) => (
+                      <span key={label} className="flex flex-col items-center gap-1">
+                        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-orange-500 text-white">
+                          <Icon
+                            name={(["class", "clock", "book", "spark"] as const)[i] ?? "spark"}
+                            className="h-4 w-4"
+                          />
+                        </span>
+                        <span className="text-[9px] text-slate-700">{label}</span>
+                      </span>
+                    ))}
+                  </div>
+                </div>
+                {/* Sesi */}
+                <div className="flex flex-col gap-2.5 px-3 pt-3 pb-5">
+                  <p className="text-sm text-slate-800">{m.session}</p>
+                  <div className="flex gap-1.5">
+                    {[1, 2, 3, 4, 5].map((n) => (
+                      <span
+                        key={n}
+                        className={`flex h-9 flex-1 items-center justify-center rounded-md text-base ${
+                          n === 1 ? "bg-orange-500 text-white" : "bg-slate-200 text-slate-500"
+                        }`}
+                      >
+                        {n}
+                      </span>
+                    ))}
+                  </div>
+                  <div className="rounded-lg bg-gradient-to-b from-orange-400 to-orange-600 p-3 text-white">
+                    <p className="text-sm leading-snug">{m.sessionTitle}</p>
+                    <div className="mt-2 grid grid-cols-2 gap-2 text-[9px] leading-tight">
+                      <span>
+                        <span className="block font-bold">{m.startLabel}</span>
+                        {m.start}
+                      </span>
+                      <span>
+                        <span className="block font-bold">{m.endLabel}</span>
+                        {m.end}
+                      </span>
+                      <span className="col-span-2">
+                        <span className="block font-bold">{m.modeLabel}</span>
+                        {m.mode}
+                      </span>
+                    </div>
+                    <p className="mt-2 border-t border-white/40 pt-2 text-[10px]">{m.todo}</p>
+                    <div className="mt-2 flex items-center gap-2.5 border-t border-white/40 pt-2">
+                      <span className="relative flex h-8 w-8 items-center justify-center rounded-md bg-white text-slate-500">
+                        <Icon name="wifi" className="h-4 w-4" />
+                        <span className="absolute -top-1 -left-1 flex h-3.5 w-3.5 items-center justify-center rounded-sm bg-emerald-500 text-white">
+                          <Icon name="check" className="h-2.5 w-2.5" />
+                        </span>
+                      </span>
+                      <span className="text-[11px] leading-tight">
+                        <span className="block font-semibold">{m.wifi}</span>
+                        {m.wifiStatus}
+                      </span>
+                    </div>
+                    <div className="mt-2 flex items-center gap-2.5 border-t border-white/40 pt-2">
+                      <span className="flex h-8 w-8 items-center justify-center rounded-md bg-white text-slate-500">
+                        <Icon name="book" className="h-4 w-4" />
+                      </span>
+                      <span className="text-[11px] leading-tight">
+                        <span className="block font-semibold">{m.task}</span>
+                        {m.taskDue}
+                      </span>
+                    </div>
+                  </div>
+                  <span className="text-center text-[10px] text-slate-500">
+                    Demonstrasi, data contoh
                   </span>
                 </div>
-                <div className="rounded-2xl bg-white p-4 text-[#003a6b]">
-                  <span className="block text-[11px] font-semibold text-slate-500">
-                    Mata kuliah contoh
-                  </span>
-                  <span className="mt-1 block text-sm font-bold">{simulation.mock.course}</span>
-                  <span className="mt-1 block text-[11px] text-slate-500">Senin · 08.00–09.40</span>
-                  <span className="mt-4 flex items-center justify-between rounded-xl bg-emerald-50 px-3 py-2.5">
-                    <span className="flex items-center gap-2 text-sm font-semibold text-emerald-700">
-                      <Icon name="check" className="h-5 w-5" />
-                      {simulation.mock.status}
-                    </span>
-                    <span className="text-xs text-emerald-700">08.00</span>
-                  </span>
-                </div>
-                <span className="mt-auto text-center text-[11px] text-slate-300">
-                  Demonstrasi, bukan sistem resmi BINUS
-                </span>
               </div>
             </div>
           </Reveal>
