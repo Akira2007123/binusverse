@@ -1,6 +1,6 @@
 # Referensi ruangan BINUS @Alam Sutera
 
-Foto diambil sendiri oleh pemilik proyek (12 Des 2026; 01–15 batch pertama, 16–24 batch kedua, 25–43 batch ketiga; foto duplikat tidak disimpan). Dipakai sebagai acuan
+Foto diambil sendiri oleh pemilik proyek (12 Des 2026; 01–15 batch pertama, 16–24 batch kedua, 25–55 batch ketiga; foto duplikat tidak disimpan). Dipakai sebagai acuan
 tata letak, warna, dan furnitur saat membangun zona 3D. Tidak dipasang di
 landing page. File ada di folder ini (di luar `public/`, jadi tidak ikut
 di-deploy).
@@ -23,14 +23,17 @@ di-deploy).
 | 07, 23 | Auditorium kursi biru |
 | 12 | Dapur praktik |
 
-## Batch ketiga (25–43)
+## Batch ketiga (25–55)
 
 | Area | Foto | Catatan untuk 3D |
 | --- | --- | --- |
-| Lobi utama | 42, 43 | Sofa hitam berderet, lantai granit hitam dengan garis putih, dinding gelap dengan logo, layar info |
-| Perpustakaan / Knowledge Center | 25, 26, 27 | Meja kayu + kursi hitam di antara rak tinggi, pintu kaca "Knowledge Center" |
+| Lobi utama | 42, 43, 53, 52 | Sofa hitam berderet, lantai granit hitam dengan garis putih, dinding gelap dengan logo, layar info |
+| Perpustakaan / Knowledge Center | 25, 26, 27, 44, 45, 46, 47 | Meja kayu + kursi hitam di antara rak tinggi, pintu kaca "Knowledge Center" |
 | Lounge Knowledge Center | 28, 29, 30 | Ruang kaca berbingkai kuning, sofa oranye, bean bag, meja bundar putih, tangga putih |
-| Taman (outdoor) | 32, 33, 31, 34, 41 | Huruf BINUS warna-warni, jalur batu pijakan di rumput, semak bunga merah-hijau, dinding tanaman gantung hijau di gedung |
+| Taman (outdoor) | 32, 33, 49, 31, 34, 41 | Huruf BINUS warna-warni, jalur batu pijakan di rumput, semak bunga merah-hijau, dinding tanaman gantung hijau di gedung |
 | Koridor beratap (covered walkway) | 35, 38, 37 | Atap datar gelap dengan pilar ramping, lantai granit bergaris, pintu kaca masuk dengan pot tanaman |
 | Drop-off dan parkir | 40, 36 | Kanopi miring dengan tanaman gantung; parkir paving dengan pohon |
-| Etalase kaca (kemungkinan BINUS Support) | 39 | Dinding kaca, interior biru-oranye |
+| BINUS Support / lounge | 39, 50, 54 | Ruang kaca interior biru-oranye, kursi kotak toska |
+| Koridor kantor kaca | 48 | Dinding abu bermotif garis putih, ruang berdinding kaca |
+| Rooftop garden | 51 | Dek atap dengan taman, pemandangan kota |
+| Lab komputer | 55 | Meja partisi merah-kayu, dinding biru |
