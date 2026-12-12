@@ -147,13 +147,51 @@ body {
   }
 }
 
-/* Label sidebar di HP/tablet: tampil sebentar lalu menghilang */
-@keyframes sidebar-label {
-  0%,
-  70% {
-    opacity: 1;
-  }
-  100% {
+/* Sidebar kanan masuk dari samping (kanan ke kiri), bukan dari atas */
+.sidebar-in {
+  animation: sidebar-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.3s both;
+}
+@keyframes sidebar-in {
+  from {
     opacity: 0;
+    transform: translateX(140%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Label bagian aktif meluncur dari kanan ke kiri; di HP/tablet lalu menghilang */
+.label-in {
+  animation: label-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@media (max-width: 1279px) {
+  .label-in {
+    animation:
+      label-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both,
+      label-out 0.5s ease 2s forwards;
+  }
+}
+@keyframes label-in {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+@keyframes label-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-in,
+  .label-in {
+    animation: none;
   }
 }

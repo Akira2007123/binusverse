@@ -20,7 +20,7 @@ export function SectionSidebar() {
       aria-label="Navigasi samping"
       className="fixed top-1/2 right-1 z-20 opacity-80 sm:opacity-100 -translate-y-1/2 sm:right-3 xl:right-6"
     >
-      <div className="relative flex flex-col items-end gap-3.5 rounded-full bg-[#00264d]/60 px-1.5 py-3.5 sm:gap-5 sm:px-3 sm:py-5 ring-1 ring-white/10 backdrop-blur-md">
+      <div className="sidebar-in relative flex flex-col items-end gap-3.5 rounded-full bg-[#00264d]/60 px-1.5 py-3.5 sm:gap-5 sm:px-3 sm:py-5 ring-1 ring-white/10 backdrop-blur-md">
         <span
           aria-hidden
           className="absolute top-7 right-[0.68rem] bottom-7 sm:right-[1.05rem] w-px bg-white/15"
@@ -43,7 +43,7 @@ export function SectionSidebar() {
                 key={on ? "on" : "off"}
                 className={`pointer-events-none absolute right-7 hidden rounded-full sm:block px-3 py-1 text-xs font-semibold whitespace-nowrap transition ${
                   on
-                    ? "bg-orange-500 text-white opacity-100 max-xl:animate-[sidebar-label_2.4s_ease_forwards]"
+                    ? "label-in bg-orange-500 text-white opacity-100"
                     : "bg-[#00264d] text-slate-100 opacity-0 ring-1 ring-white/15 group-hover:opacity-100 group-focus-visible:opacity-100"
                 }`}
               >
