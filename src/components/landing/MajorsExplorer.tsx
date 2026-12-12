@@ -157,12 +157,18 @@ export function MajorsExplorer() {
                       <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-xs whitespace-nowrap">
                         {s.hits.length} {m.perSchool}
                       </span>
-                      <span
+                      <svg
                         aria-hidden
-                        className={`text-orange-300 transition-transform ${expanded ? "rotate-45" : ""}`}
+                        viewBox="0 0 24 24"
+                        className={`h-5 w-5 text-orange-300 transition-transform ${expanded ? "rotate-180" : ""}`}
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth={2}
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
                       >
-                        +
-                      </span>
+                        <path d="m6 9 6 6 6-6" />
+                      </svg>
                     </span>
                   </button>
                 </h3>
