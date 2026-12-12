@@ -1,5 +1,6 @@
 "use client";
 
+import { Environment, Lightformer } from "@react-three/drei";
 import { Canvas } from "@react-three/fiber";
 import { Suspense, useEffect, useRef } from "react";
 import { CAMERA, QUALITY } from "@/config/experience";
@@ -65,11 +66,47 @@ export default function CampusScene({ quality, onContextLost }: CampusSceneProps
       }}
     >
       <color attach="background" args={["#bcd7ee"]} />
-      <hemisphereLight args={["#ffffff", "#b8b2a6", 1.1]} />
-      <ambientLight intensity={0.35} />
+      <hemisphereLight args={["#ffffff", "#8f897e", 0.45]} />
+      {/* Cahaya lingkungan buatan (tanpa unduhan HDR): panel lampu plafon dan
+          jendela, memberi pantulan lembut pada lantai granit dan logam. */}
+      <Environment frames={1} resolution={q.shadows ? 256 : 64} environmentIntensity={0.45}>
+        <color attach="background" args={["#d9dde2"]} />
+        <Lightformer
+          form="rect"
+          intensity={2.4}
+          position={[0, 6, 0]}
+          rotation-x={Math.PI / 2}
+          scale={[14, 14, 1]}
+          color="#fff7e8"
+        />
+        <Lightformer
+          form="rect"
+          intensity={1.4}
+          position={[10, 3, 0]}
+          rotation-y={-Math.PI / 2}
+          scale={[20, 4, 1]}
+          color="#dff1ff"
+        />
+        <Lightformer
+          form="rect"
+          intensity={0.8}
+          position={[-10, 3, 0]}
+          rotation-y={Math.PI / 2}
+          scale={[20, 4, 1]}
+          color="#ffffff"
+        />
+        <Lightformer
+          form="rect"
+          intensity={0.6}
+          position={[0, 3, 10]}
+          rotation-y={Math.PI}
+          scale={[20, 4, 1]}
+          color="#ffffff"
+        />
+      </Environment>
       <directionalLight
         position={[14, 30, 10]}
-        intensity={1.6}
+        intensity={1.2}
         castShadow={q.shadows}
         shadow-mapSize={[2048, 2048]}
         shadow-camera-left={-36}

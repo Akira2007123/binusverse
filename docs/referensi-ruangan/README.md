@@ -1,6 +1,6 @@
 # Referensi ruangan BINUS @Alam Sutera
 
-Foto diambil sendiri oleh pemilik proyek (12 Des 2026; 01–15 batch pertama, 16–24 batch kedua, 25–55 batch ketiga; foto duplikat tidak disimpan). Dipakai sebagai acuan
+Foto diambil sendiri oleh pemilik proyek (12 Des 2026; 01–15 batch pertama, 16–24 batch kedua, 25–55 batch ketiga, 56 tambahan; foto duplikat tidak disimpan). Dipakai sebagai acuan
 tata letak, warna, dan furnitur saat membangun zona 3D. Tidak dipasang di
 landing page. File ada di folder ini (di luar `public/`, jadi tidak ikut
 di-deploy).
@@ -37,3 +37,4 @@ di-deploy).
 | Koridor kantor kaca | 48 | Dinding abu bermotif garis putih, ruang berdinding kaca |
 | Rooftop garden | 51 | Dek atap dengan taman, pemandangan kota |
 | Lab komputer | 55 | Meja partisi merah-kayu, dinding biru |
+| Atrium (lantai atas) | 56 | Selasar atas dengan pagar bilah putih, tanaman gantung, cahaya dari atap |
