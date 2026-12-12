@@ -31,7 +31,7 @@ export function EnterCampus({ size = "large" }: EnterCampusProps) {
   return (
     <Link
       href="/explore"
-      className={`${PRIMARY_BUTTON} ${size === "small" ? "px-4 py-2 text-sm" : "px-7 py-3.5 text-base"}`}
+      className={`${PRIMARY_BUTTON} ${size === "small" ? "px-4 py-2 text-sm" : "px-8 py-4 text-lg ring-4 ring-orange-400/25"}`}
     >
       {LANDING.cta}
       <span aria-hidden>→</span>
