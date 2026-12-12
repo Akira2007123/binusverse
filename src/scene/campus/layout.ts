@@ -141,60 +141,149 @@ export const WALKWAY = {
 } as const;
 
 /**
- * Bedeng semak taman (foto b8, b9, c6): pita bergelombang di kedua sisi jalur
- * batu dan di tepi taman, diisi rumpun rapat berwarna merah, hijau, dan hijau
- * muda. Tiap rumpun juga menjadi rintangan bundar.
+ * Bedeng semak taman (foto 33, b8, c6): pita bergelombang di kedua sisi jalur
+ * batu dan di tepi taman. Tiap bedeng = tanah gelap di bawah semak, lalu jalur
+ * kerikil krem di sisi yang menghadap rumput (`gravel`: +1 ke arah z positif).
  */
+export type GardenBed = {
+  x0: number;
+  x1: number;
+  /** Garis tengah: z = a + amp * sin(f * x + ph). */
+  a: number;
+  amp: number;
+  f: number;
+  ph: number;
+  rows: number[];
+  step: number;
+  size: number;
+  /** Setengah lebar tanah bedeng. */
+  half: number;
+  gravel: 1 | -1;
+};
+
+export const bedZ = (b: GardenBed, x: number) => b.a + b.amp * Math.sin(b.f * x + b.ph);
+
+const BEDS: GardenBed[] = [
+  // Dua sisi jalur batu
+  {
+    x0: 16.6,
+    x1: 29,
+    a: -2.3,
+    amp: 0.6,
+    f: 0.7,
+    ph: 0,
+    rows: [-0.45, 0.45],
+    step: 0.85,
+    size: 0.55,
+    half: 0.9,
+    gravel: 1,
+  },
+  {
+    x0: 16.6,
+    x1: 29,
+    a: 4.3,
+    amp: 0.6,
+    f: 0.6,
+    ph: 1,
+    rows: [-0.45, 0.45],
+    step: 0.85,
+    size: 0.55,
+    half: 0.9,
+    gravel: -1,
+  },
+  // Tepi utara dan selatan taman
+  {
+    x0: 15.6,
+    x1: 35,
+    a: -8.9,
+    amp: 0.4,
+    f: 0.5,
+    ph: 0,
+    rows: [0],
+    step: 0.9,
+    size: 0.7,
+    half: 0.75,
+    gravel: 1,
+  },
+  {
+    x0: 15.6,
+    x1: 35,
+    a: 11.5,
+    amp: 0.35,
+    f: 0.55,
+    ph: 2,
+    rows: [0],
+    step: 0.9,
+    size: 0.65,
+    half: 0.7,
+    gravel: -1,
+  },
+];
+
+/** Pulau semak bundar (pusat x, z). */
+const ISLANDS: [number, number][] = [
+  [22.5, -6.2],
+  [27.2, 8.4],
+];
+
+/**
+ * Warna daun dari foto 33: merah marun dan ungu tua paling banyak, hijau tua,
+ * hijau muda kekuningan, dan daun belang krem. Warna ini dikali
+ * tekstur daun abu-abu (rata-rata ~0.36 linear), jadi sengaja terang.
+ */
+const LEAF = {
+  maroon: "#a0384b",
+  plum: "#7a3050",
+  dark: "#4f8a3c",
+  green: "#6aa548",
+  lime: "#aae150",
+  cream: "#c8c878",
+};
+export const LEAF_GREEN = LEAF.dark;
+
 function gardenClumps() {
   let seed = 9177;
   const r = () => {
     seed = (seed * 16807) % 2147483647;
     return seed / 2147483647;
   };
-  const palette = ["#b0304f", "#4e8f3a", "#a3c94a", "#c2415d", "#2f6b2a", "#8fb33e", "#d06a8a"];
+  const palette = [
+    LEAF.maroon,
+    LEAF.dark,
+    LEAF.lime,
+    LEAF.plum,
+    LEAF.dark,
+    LEAF.cream,
+    LEAF.maroon,
+    LEAF.green,
+    LEAF.cream,
+  ];
   const out: { x: number; z: number; r: number; c: string }[] = [];
-  const band = (
-    x0: number,
-    x1: number,
-    zc: (x: number) => number,
-    rows: number[],
-    step: number,
-    size: number,
-  ) => {
+  for (const b of BEDS) {
     let color = palette[Math.floor(r() * palette.length)]!;
     let run = 0;
-    for (let x = x0; x <= x1; x += step) {
+    for (let x = b.x0; x <= b.x1; x += b.step) {
       if (run <= 0) {
         color = palette[Math.floor(r() * palette.length)]!;
         run = 2 + Math.floor(r() * 3);
       }
       run--;
-      for (const dz of rows) {
+      for (const dz of b.rows) {
         out.push({
           x: x + (r() - 0.5) * 0.25,
-          z: zc(x) + dz + (r() - 0.5) * 0.2,
-          r: size * (0.85 + r() * 0.3),
+          z: bedZ(b, x) + dz + (r() - 0.5) * 0.2,
+          r: b.size * (0.85 + r() * 0.3),
           c: color,
         });
       }
     }
-  };
-  // Dua sisi jalur batu
-  band(16.6, 29, (x) => -2.3 + 0.6 * Math.sin(x * 0.7), [-0.45, 0.45], 0.85, 0.55);
-  band(16.6, 29, (x) => 4.3 + 0.6 * Math.sin(x * 0.6 + 1), [-0.45, 0.45], 0.85, 0.55);
-  // Tepi utara dan selatan taman
-  band(15.6, 35, (x) => -8.9 + 0.4 * Math.sin(x * 0.5), [0], 0.9, 0.7);
-  band(15.6, 35, (x) => 11.5 + 0.35 * Math.sin(x * 0.55 + 2), [0], 0.9, 0.65);
-  // Pulau semak bundar
-  for (const [cx, cz] of [
-    [22.5, -6.2],
-    [27.2, 8.4],
-  ] as const) {
+  }
+  for (const [cx, cz] of ISLANDS) {
     const color = palette[Math.floor(r() * palette.length)]!;
     out.push({ x: cx, z: cz, r: 0.7, c: color });
     for (let k = 0; k < 5; k++) {
       const ang = (k / 5) * Math.PI * 2;
-      out.push({ x: cx + Math.cos(ang) * 0.8, z: cz + Math.sin(ang) * 0.8, r: 0.5, c: "#4e8f3a" });
+      out.push({ x: cx + Math.cos(ang) * 0.8, z: cz + Math.sin(ang) * 0.8, r: 0.5, c: LEAF.dark });
     }
   }
   return out;
@@ -205,6 +294,8 @@ export const GARDEN = {
   rect: { x0: 14.5, x1: 36, z0: -10, z1: 12.6 },
   letters: { x: 31.5, z: 1, h: 1.6 },
   bushes: gardenClumps(),
+  beds: BEDS,
+  islands: ISLANDS,
 };
 
 /** Atrium (foto 56): selasar dengan pagar bilah putih, void bertanaman gantung. */

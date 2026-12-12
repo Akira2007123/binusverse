@@ -2,8 +2,8 @@
 
 import { Instance, Instances } from "@react-three/drei";
 import { useMemo } from "react";
-import { Color, IcosahedronGeometry, Vector3 } from "three";
-import { DROPOFF, GARDEN, WALKWAY } from "./layout";
+import { BufferAttribute, BufferGeometry, Color, SphereGeometry, Vector3 } from "three";
+import { bedZ, DROPOFF, GARDEN, LEAF_GREEN, WALKWAY } from "./layout";
 import { C } from "./palette";
 import { FLOOR_H } from "./Building";
 import { surfaceMaps } from "./textures";
@@ -78,8 +78,8 @@ const LETTER_BLOCKS: Block[] = "BINUS".split("").flatMap((ch, li) => {
 const STONES: { x: number; z: number }[] = [];
 for (let x = 15.2; x < GARDEN.letters.x - 1.2; x += 0.85) STONES.push({ x, z: GARDEN.letters.z });
 
-// Semak: tiap rumpun = 3 gumpal daun kecil yang saling tumpang, warna utama
-// rumpun dengan sedikit variasi terang-gelap dan satu gumpal hijau (foto b9).
+// Semak: tiap rumpun = 3 gumpal daun yang saling tumpang, warna utama rumpun
+// dengan sedikit variasi terang-gelap dan kadang satu gumpal hijau (foto 33).
 const BUSH_BALLS = GARDEN.bushes.flatMap((b, i) => {
   const r = rng(100 + i);
   return [0, 1, 2].map((k) => {
@@ -87,24 +87,24 @@ const BUSH_BALLS = GARDEN.bushes.flatMap((b, i) => {
     const s = b.r * (0.55 + r() * 0.25);
     // Tiga tingkat terang saja, supaya jumlah material saat bake tetap sedikit.
     const tone = [0.88, 1, 1.12][Math.floor(r() * 3)]!;
-    const base = new Color(k === 2 && r() < 0.6 ? "#4e8f3a" : b.c).multiplyScalar(tone);
+    const base = new Color(k === 2 && r() < 0.6 ? LEAF_GREEN : b.c).multiplyScalar(tone);
     return {
       x: b.x + Math.cos(a) * b.r * 0.38,
       z: b.z + Math.sin(a) * b.r * 0.38,
       s,
-      h: 0.7 + r() * 0.35,
+      h: 0.85 + r() * 0.4,
       color: `#${base.getHexString()}`,
     };
   });
 });
 
 /**
- * Gumpal daun (foto b9, c6): bola yang permukaannya diberi tonjolan acak
- * berlapis, jadi siluetnya tidak bulat dan cahaya bake menghasilkan bayangan
- * di sela-sela daun. Detail rendah karena jumlahnya ratusan.
+ * Gumpal daun: bola halus (normal dirata-rata, tanpa sisi bersegi) dengan
+ * tonjolan acak supaya siluetnya tidak bulat. Daunnya datang dari tekstur
+ * "foliage" (UV bola, diulang 3 x 1.5 kali), dasar gumpal dipipihkan.
  */
 const BUSH_GEO = (() => {
-  const g = new IcosahedronGeometry(1, 2);
+  const g = new SphereGeometry(1, 14, 9);
   const p = g.getAttribute("position");
   const v = new Vector3();
   const n = (x: number, y: number, z: number) =>
@@ -118,8 +118,115 @@ const BUSH_GEO = (() => {
     p.setXYZ(i, v.x, v.y, v.z);
   }
   g.computeVertexNormals();
+  // Titik kembar di sambungan UV dan kutub: samakan normalnya supaya mulus.
+  const nor = g.getAttribute("normal");
+  const sum = new Map<string, Vector3>();
+  const key = (i: number) =>
+    `${p.getX(i).toFixed(4)},${p.getY(i).toFixed(4)},${p.getZ(i).toFixed(4)}`;
+  for (let i = 0; i < p.count; i++) {
+    const kk = key(i);
+    const acc = sum.get(kk) ?? new Vector3();
+    acc.add(v.fromBufferAttribute(nor, i));
+    sum.set(kk, acc);
+  }
+  for (let i = 0; i < p.count; i++) {
+    const acc = sum.get(key(i))!;
+    v.copy(acc).normalize();
+    nor.setXYZ(i, v.x, v.y, v.z);
+  }
   return g;
 })();
+
+/**
+ * Pita datar mengikuti garis tengah bedeng, dari offset `o0` ke `o1` (meter,
+ * arah z). UV dalam meter supaya tekstur kerikil/tanah berukuran sama.
+ */
+function ribbon(
+  x0: number,
+  x1: number,
+  zc: (x: number) => number,
+  o0: number,
+  o1: number,
+  y: number,
+) {
+  const n = Math.max(2, Math.ceil((x1 - x0) / 0.25));
+  const pos: number[] = [];
+  const uv: number[] = [];
+  const idx: number[] = [];
+  for (let i = 0; i <= n; i++) {
+    const x = x0 + ((x1 - x0) * i) / n;
+    const z = zc(x);
+    pos.push(x, y, z + o0, x, y, z + o1);
+    uv.push(x, -(z + o0), x, -(z + o1));
+    if (i < n) {
+      const a = i * 2;
+      // Urutan segitiga dibalik bila o1 < o0 supaya selalu menghadap atas.
+      if (o1 > o0) idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
+      else idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3);
+    }
+  }
+  return { pos, uv, idx };
+}
+
+function disc(cx: number, cz: number, r: number, y: number) {
+  const pos: number[] = [cx, y, cz];
+  const uv: number[] = [cx, -cz];
+  const idx: number[] = [];
+  const seg = 28;
+  for (let i = 0; i <= seg; i++) {
+    const a = (i / seg) * Math.PI * 2;
+    const rr = r * (1 + 0.08 * Math.sin(a * 3 + cx));
+    pos.push(cx + Math.cos(a) * rr, y, cz + Math.sin(a) * rr);
+    uv.push(cx + Math.cos(a) * rr, -(cz + Math.sin(a) * rr));
+    if (i < seg) idx.push(0, i + 2, i + 1);
+  }
+  return { pos, uv, idx };
+}
+
+function mergeFlat(parts: { pos: number[]; uv: number[]; idx: number[] }[]) {
+  const pos: number[] = [];
+  const uv: number[] = [];
+  const idx: number[] = [];
+  for (const p of parts) {
+    const base = pos.length / 3;
+    pos.push(...p.pos);
+    uv.push(...p.uv);
+    idx.push(...p.idx.map((i) => i + base));
+  }
+  const g = new BufferGeometry();
+  g.setAttribute("position", new BufferAttribute(new Float32Array(pos), 3));
+  g.setAttribute(
+    "normal",
+    new BufferAttribute(
+      new Float32Array((pos.length / 3) * 3).map((_, i) => (i % 3 === 1 ? 1 : 0)),
+      3,
+    ),
+  );
+  g.setAttribute("uv", new BufferAttribute(new Float32Array(uv), 2));
+  g.setIndex(idx);
+  return g;
+}
+
+// Tanah gelap di bawah semak dan kerikil krem di tepi bedeng (foto 33). Beda
+// tinggi >= 6 mm dari rumput supaya tidak berkedip setelah kompresi meshopt.
+const SOIL_GEO = mergeFlat([
+  ...GARDEN.beds.map((b) =>
+    ribbon(b.x0 - 0.5, b.x1 + 0.5, (x) => bedZ(b, x), -b.half, b.half, 0.01),
+  ),
+  ...GARDEN.islands.map(([x, z]) => disc(x, z, 1.3, 0.016)),
+]);
+const GRAVEL_GEO = mergeFlat(
+  GARDEN.beds.map((b) =>
+    ribbon(
+      b.x0 - 0.5,
+      b.x1 + 0.5,
+      (x) => bedZ(b, x),
+      b.gravel * (b.half - 0.02),
+      b.gravel * (b.half + 0.4),
+      0.022,
+    ),
+  ),
+);
 
 const TREES: [number, number][] = [
   [24, 15],
@@ -170,6 +277,9 @@ export function Outdoor({ shadows }: { shadows: boolean }) {
       ),
     [],
   );
+  const leafTex = useMemo(() => surfaceMaps("foliage", 3, 1.5, 1), []);
+  const gravelTex = useMemo(() => surfaceMaps("gravel", 1, 1, 0.8), []);
+  const soilTex = useMemo(() => surfaceMaps("gravel", 1, 1, 0.5), []);
   const slope = Math.atan2(canopy.high - canopy.low, canopy.z1 - canopy.z0);
   const canopyDepth = Math.hypot(canopy.high - canopy.low, canopy.z1 - canopy.z0);
   const w = WALKWAY.rect;
@@ -324,8 +434,14 @@ export function Outdoor({ shadows }: { shadows: boolean }) {
         <cylinderGeometry args={[0.7, 0.7, 0.05, 24]} />
         <meshStandardMaterial color="#d6cdbc" roughness={0.9} />
       </mesh>
+      <mesh geometry={SOIL_GEO} receiveShadow={shadows}>
+        <meshStandardMaterial {...soilTex} color="#5b4a3a" roughness={1} />
+      </mesh>
+      <mesh geometry={GRAVEL_GEO} receiveShadow={shadows}>
+        <meshStandardMaterial {...gravelTex} color="#dccbb0" roughness={0.9} />
+      </mesh>
       <Instances limit={BUSH_BALLS.length} geometry={BUSH_GEO}>
-        <meshStandardMaterial roughness={0.95} />
+        <meshStandardMaterial {...leafTex} roughness={0.8} />
         {BUSH_BALLS.map((b, i) => (
           <Instance
             key={i}

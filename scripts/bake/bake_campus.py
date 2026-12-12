@@ -75,6 +75,8 @@ SURF_AVG = {
     "plaster": (0.85, 0.85, 0.84),
     "facade": (0.62, 0.65, 0.68),
     "tower": (0.55, 0.6, 0.64),
+    "foliage": (0.357, 0.357, 0.357),
+    "gravel": (0.432, 0.377, 0.291),
 }
 
 # Kecerahan lampu untuk bake (radiance). Lampu putih jadi sumber cahaya utama

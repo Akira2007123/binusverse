@@ -19,6 +19,8 @@ export const HD_KINDS = [
   "plaster",
   "marbleWhite",
   "steel",
+  "foliage",
+  "gravel",
 ] as const;
 export type HdKind = (typeof HD_KINDS)[number];
 
