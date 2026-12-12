@@ -1,0 +1,22 @@
+/** Palet warna kampus, diambil dari foto referensi. */
+export const C = {
+  granite: "#4b4f56",
+  graniteLight: "#b4b9c0",
+  pillar: "#f2f2ef",
+  wallWhite: "#eeeeea",
+  wallGrey: "#d9d9d6",
+  marble: "#c9c2b6",
+  marbleDark: "#8f877b",
+  steel: "#c3c7cc",
+  ceiling: "#f7f7f5",
+  tile: "#e9e3d8",
+  wood: "#b98a55",
+  woodDark: "#6f4a2c",
+  sofa: "#1d1f22",
+  glass: "#bfe3f2",
+  orange: "#f7941d",
+  binusBlue: "#0a5da8",
+  yellow: "#f2c230",
+  screen: "#2d9cdb",
+  green: "#4f9a4a",
+};

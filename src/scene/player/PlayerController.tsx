@@ -4,7 +4,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useRef } from "react";
 import { CAMERA, MOVEMENT } from "@/config/experience";
 import { useInputStore } from "@/stores/inputStore";
-import { zoneAt } from "@/scene/campus/layout";
+import { areaAt, zoneAt } from "@/scene/campus/layout";
 import { useExplorerStore } from "@/stores/explorerStore";
 import { resolveCollision } from "./collision";
 
@@ -29,10 +29,25 @@ export function PlayerController() {
   const yaw = useRef(0);
   const pitch = useRef(0);
   const pressed = useRef({ forward: false, back: false, left: false, right: false });
+  /** Shift ditahan = lari. */
+  const running = useRef(false);
+  /** Kamera bebas dari ?cam= (tampilan atas seluruh gedung), tanpa gerak jalan. */
+  const free = useRef(false);
 
   // Posisi awal opsional lewat URL (?pos=x,z,arahDerajat), untuk uji dan screenshot.
   const camera = useThree((s) => s.camera);
   useEffect(() => {
+    // ?cam=x,y,z,arahDerajat,dongakDerajat: kamera melayang untuk screenshot gedung.
+    const cam = new URLSearchParams(window.location.search).get("cam");
+    const c = (cam ?? "").split(",").map(Number);
+    if (c.length === 5 && c.every((n) => !Number.isNaN(n))) {
+      const [cx = 0, cy = 0, cz = 0, cyaw = 0, cpitch = 0] = c;
+      free.current = true;
+      yaw.current = (cyaw * Math.PI) / 180;
+      pitch.current = (cpitch * Math.PI) / 180;
+      queueMicrotask(() => camera.position.set(cx, cy, cz));
+      return;
+    }
     const raw = new URLSearchParams(window.location.search).get("pos");
     const [x, z, deg] = (raw ?? "").split(",").map(Number);
     if (x === undefined || z === undefined || Number.isNaN(x) || Number.isNaN(z)) return;
@@ -41,13 +56,19 @@ export function PlayerController() {
     queueMicrotask(() => {
       camera.position.set(p.x, CAMERA.eyeHeight, p.z);
       const zone = zoneAt(p.x, p.z);
-      if (zone) useExplorerStore.getState().setCurrentZone(zone);
+      const store = useExplorerStore.getState();
+      if (zone) store.setCurrentZone(zone);
+      store.setCurrentArea(areaAt(p.x, p.z));
     });
   }, [camera]);
 
   // Keyboard
   useEffect(() => {
     const set = (e: KeyboardEvent, down: boolean) => {
+      if (e.code === "ShiftLeft" || e.code === "ShiftRight") {
+        running.current = down;
+        return;
+      }
       const dir = KEYS[e.code];
       if (!dir) return;
       pressed.current[dir] = down;
@@ -57,6 +78,7 @@ export function PlayerController() {
     const onUp = (e: KeyboardEvent) => set(e, false);
     const clear = () => {
       pressed.current = { forward: false, back: false, left: false, right: false };
+      running.current = false;
     };
     window.addEventListener("keydown", onDown);
     window.addEventListener("keyup", onUp);
@@ -100,6 +122,7 @@ export function PlayerController() {
       Math.min(MOVEMENT.maxPitch, pitch.current - look.y * sens),
     );
     camera.rotation.set(pitch.current, yaw.current, 0, "YXZ");
+    if (free.current) return;
 
     const k = pressed.current;
     let forward = (k.forward ? 1 : 0) - (k.back ? 1 : 0) + input.move.y;
@@ -110,7 +133,8 @@ export function PlayerController() {
       strafe /= len;
     }
     if (len > 0.001) {
-      const step = MOVEMENT.walkSpeed * delta;
+      const run = running.current || input.run;
+      const step = (run ? MOVEMENT.runSpeed : MOVEMENT.walkSpeed) * delta;
       const sin = Math.sin(yaw.current);
       const cos = Math.cos(yaw.current);
       const nx = camera.position.x + (-sin * forward + cos * strafe) * step;
@@ -120,6 +144,8 @@ export function PlayerController() {
       const zone = zoneAt(p.x, p.z);
       const store = useExplorerStore.getState();
       if (zone && zone !== store.currentZone) store.setCurrentZone(zone);
+      const area = areaAt(p.x, p.z);
+      if (area !== store.currentArea) store.setCurrentArea(area);
     }
   });
 

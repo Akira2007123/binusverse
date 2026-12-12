@@ -8,12 +8,13 @@ import type { ZoneId } from "@/content/zones";
  *            [Kelas]                     [Perpustakaan]
  *               |                              |
  *   ==========  Koridor poster  =========================
- *                       |
- *                  Lift lobby
- *                       |
- *                 Lobi utama  ||kaca|| (taman, menyusul)
- *                       |
- *                 (drop-off, menyusul)
+ *                       |                  (gedung hijau)
+ *                  Lift lobby              . . . . . . .
+ *                       |               ||  Taman      BINUS
+ *   [Atrium] ==== Lobi utama ======= ||beratap . . . .
+ *                       |               ||
+ *            ==== Drop-off (kanopi) ================
+ *                  jalan + parkir
  */
 
 export type Rect = { x0: number; x1: number; z0: number; z1: number };
@@ -28,7 +29,36 @@ export const WALKABLE: { rect: Rect; zone: ZoneId }[] = [
   { rect: { x0: 10, x1: 12, z0: -20, z1: -18 }, zone: "koridor" },
   { rect: { x0: -16, x1: -6, z0: -29, z1: -19.2 }, zone: "kelas" },
   { rect: { x0: 6, x1: 18, z0: -31, z1: -19.2 }, zone: "perpustakaan" },
+  // Pintu kaca lobi: selatan ke drop-off, timur ke koridor beratap, barat ke atrium
+  { rect: { x0: -3, x1: 3, z0: 11, z1: 13.3 }, zone: "lobby" },
+  { rect: { x0: 9, x1: 11.3, z0: 7, z1: 9 }, zone: "lobby" },
+  { rect: { x0: -11.3, x1: -9, z0: 8.5, z1: 10.5 }, zone: "lobby" },
+  // Luar gedung
+  { rect: { x0: -10, x1: 22, z0: 12.3, z1: 24 }, zone: "outdoor" },
+  { rect: { x0: 10.3, x1: 14.5, z0: -9.5, z1: 13.3 }, zone: "outdoor" },
+  { rect: { x0: 13.6, x1: 34, z0: -9.5, z1: 13.3 }, zone: "outdoor" },
+  // Atrium: selasar mengelilingi void (lantai bawah terlihat dari pagar)
+  { rect: { x0: -28, x1: -10.3, z0: 10, z1: 13.7 }, zone: "lobby" },
+  { rect: { x0: -28, x1: -10.3, z0: -3.7, z1: 0 }, zone: "lobby" },
+  { rect: { x0: -27.7, x1: -24, z0: -3.7, z1: 13.7 }, zone: "lobby" },
+  { rect: { x0: -14, x1: -10.3, z0: -3.7, z1: 13.7 }, zone: "lobby" },
 ];
+
+/** Nama area di dalam zona, ditampilkan di HUD (zona · area). */
+export const AREAS: { rect: Rect; name: string }[] = [
+  { rect: { x0: -28, x1: -10.3, z0: -4, z1: 14 }, name: "Atrium" },
+  { rect: { x0: 10.3, x1: 14.5, z0: -9.5, z1: 12.3 }, name: "Koridor beratap" },
+  { rect: { x0: 14.5, x1: 34, z0: -9.5, z1: 12.3 }, name: "Taman BINUS" },
+  { rect: { x0: -10, x1: 22, z0: 12.3, z1: 24 }, name: "Drop-off" },
+];
+
+export function areaAt(x: number, z: number): string | null {
+  for (const a of AREAS) {
+    const r = a.rect;
+    if (x >= r.x0 && x <= r.x1 && z >= r.z0 && z <= r.z1) return a.name;
+  }
+  return null;
+}
 
 /** Posisi awal pemain: dekat pintu masuk lobi, menghadap utara. */
 export const SPAWN = { x: 0, z: 9.5 };
@@ -57,6 +87,75 @@ export const LOBBY = {
   banners: [
     { x: -3, z: -2.6 },
     { x: 3.4, z: 8.6 },
+  ],
+  /** Bukaan pintu kaca di dinding timur dan barat (rentang z). */
+  doors: { east: [7, 9] as [number, number], west: [8.5, 10.5] as [number, number] },
+} as const;
+
+/** Drop-off (foto 40, 36): kanopi miring bertanaman gantung, jalan, parkir paving. */
+export const DROPOFF = {
+  canopy: { x0: -10, x1: 10, z0: 12, z1: 18, low: 4.4, high: 5.4 },
+  canopyPosts: [-8, -3, 3, 8].map((x) => ({ x, z: 17.4 })),
+  road: { z0: 18.5, z1: 23.5 },
+  cars: [
+    { x: -9, z: 26, color: "#f4f4f2" },
+    { x: -5.6, z: 26, color: "#2b2f36" },
+    { x: 1.2, z: 26, color: "#c9ccd1" },
+    { x: 8, z: 26, color: "#f4f4f2" },
+    { x: 11.4, z: 26, color: "#7a1f24" },
+  ],
+  cones: [
+    { x: -12, z: 18.6 },
+    { x: 14, z: 18.6 },
+    { x: 18, z: 18.6 },
+  ],
+} as const;
+
+/** Koridor beratap (foto 35, 37, 38): atap datar gelap, pilar ramping, granit bergaris. */
+export const WALKWAY = {
+  rect: { x0: 10, x1: 14.5, z0: -10, z1: 18 },
+  roofY: 3.6,
+  posts: [-4, 0, 4, 8, 12, 16].map((z) => ({ x: 14.2, z })),
+  pots: [-3, 2, 5.5, 11].map((z) => ({ x: 10.7, z })),
+} as const;
+
+/** Taman (foto 31-34, 41, 49): huruf BINUS, batu pijakan, semak bunga, dinding hijau. */
+export const GARDEN = {
+  rect: { x0: 14.5, x1: 36, z0: -10, z1: 12.6 },
+  letters: { x: 31.5, z: 1, h: 1.6 },
+  bushes: [
+    { x: 18, z: -5, r: 1.3, c: "#c2415d" },
+    { x: 19.5, z: 7, r: 1.4, c: "#4e8f3a" },
+    { x: 22.5, z: -2.6, r: 1.1, c: "#a3c94a" },
+    { x: 23, z: 5, r: 1.2, c: "#c2415d" },
+    { x: 26.5, z: -5.5, r: 1.5, c: "#4e8f3a" },
+    { x: 27, z: 6.8, r: 1.3, c: "#d9a3b4" },
+    { x: 30, z: -3, r: 1, c: "#a3c94a" },
+    { x: 30.5, z: 6, r: 1.1, c: "#c2415d" },
+    { x: 17, z: 10.5, r: 1, c: "#a3c94a" },
+    { x: 25, z: 10.4, r: 1.2, c: "#4e8f3a" },
+    { x: 21, z: -8, r: 1.2, c: "#a3c94a" },
+    { x: 31, z: -8, r: 1.2, c: "#c2415d" },
+  ],
+} as const;
+
+/** Atrium (foto 56): selasar dengan pagar bilah putih, void bertanaman gantung. */
+export const ATRIUM = {
+  rect: { x0: -28, x1: -10, z0: -4, z1: 14 },
+  void: { x0: -24, x1: -14, z0: 0, z1: 10 },
+  height: 3.6,
+  lowerY: -4.5,
+  floors: 3,
+  benches: [
+    { x: -19, z: 13 },
+    { x: -26.8, z: 6 },
+    { x: -19, z: -3 },
+  ],
+  pillars: [
+    { x: -24.5, z: -0.5 },
+    { x: -13.5, z: -0.5 },
+    { x: -24.5, z: 10.5 },
+    { x: -13.5, z: 10.5 },
   ],
 } as const;
 
@@ -122,13 +221,25 @@ export const BOXES: Box[] = [
     w: 1.2,
     d: LIBRARY.booths.count * LIBRARY.booths.pitch,
   },
+  ...DROPOFF.canopyPosts.map((p) => ({ x: p.x, z: p.z, w: 0.3, d: 0.3 })),
+  { x: GARDEN.letters.x, z: GARDEN.letters.z, w: 1.2, d: 8 },
+  ...ATRIUM.benches.map((b) =>
+    b.x < -26 ? { x: b.x, z: b.z, w: 1.6, d: 2 } : { x: b.x, z: b.z, w: 2, d: 1.6 },
+  ),
+  ...ATRIUM.pillars.map((p) => ({ x: p.x, z: p.z, w: 0.8, d: 0.8 })),
 ];
 
-export const CIRCLES: Circle[] = [{ ...LIBRARY.round, r: LIBRARY.round.r + 0.5 }];
+export const CIRCLES: Circle[] = [
+  { ...LIBRARY.round, r: LIBRARY.round.r + 0.5 },
+  ...WALKWAY.posts.map((p) => ({ x: p.x, z: p.z, r: 0.12 })),
+  ...WALKWAY.pots.map((p) => ({ x: p.x, z: p.z, r: 0.35 })),
+  ...DROPOFF.cones.map((c) => ({ x: c.x, z: c.z, r: 0.2 })),
+  ...GARDEN.bushes.map((b) => ({ x: b.x, z: b.z, r: b.r * 0.9 })),
+];
 
 export function zoneAt(x: number, z: number): ZoneId | null {
   // Ruangan dulu (lebih spesifik), lalu koridor dan pintu.
-  for (const zone of ["kelas", "perpustakaan", "lobby", "koridor"] as const) {
+  for (const zone of ["kelas", "perpustakaan", "lobby", "koridor", "outdoor"] as const) {
     for (const w of WALKABLE) {
       if (w.zone !== zone) continue;
       const r = w.rect;
