@@ -4,7 +4,8 @@ import { Canvas } from "@react-three/fiber";
 import { Suspense, useEffect, useRef } from "react";
 import { CAMERA, QUALITY } from "@/config/experience";
 import { EXPLORER } from "@/content/explorer";
-import { PlaceholderLobby } from "@/scene/campus/PlaceholderLobby";
+import { CampusModel } from "@/scene/campus/CampusModel";
+import { SPAWN } from "@/scene/campus/layout";
 import { AssetProgressReporter, SceneReadySignal } from "@/scene/LoadingTracker";
 import { useExplorerStore } from "@/stores/explorerStore";
 import { PlayerController } from "@/scene/player/PlayerController";
@@ -45,7 +46,12 @@ export default function CampusScene({ quality, onContextLost }: CampusSceneProps
       dpr={q.dpr}
       shadows={q.shadows ? "percentage" : false}
       gl={{ antialias: q.antialias, powerPreference: "high-performance" }}
-      camera={{ fov: CAMERA.fov, near: 0.05, far: 200, position: [0, CAMERA.eyeHeight, 6] }}
+      camera={{
+        fov: CAMERA.fov,
+        near: 0.05,
+        far: 200,
+        position: [SPAWN.x, CAMERA.eyeHeight, SPAWN.z],
+      }}
       onCreated={({ gl }) => {
         gl.domElement.addEventListener(
           "webglcontextlost",
@@ -59,17 +65,23 @@ export default function CampusScene({ quality, onContextLost }: CampusSceneProps
       }}
     >
       <color attach="background" args={["#bcd7ee"]} />
-      <hemisphereLight args={["#ffffff", "#9aa4b2", 0.9]} />
+      <hemisphereLight args={["#ffffff", "#b8b2a6", 1.1]} />
+      <ambientLight intensity={0.35} />
       <directionalLight
-        position={[6, 10, 4]}
+        position={[14, 30, 10]}
         intensity={1.6}
         castShadow={q.shadows}
-        shadow-mapSize={[1024, 1024]}
+        shadow-mapSize={[2048, 2048]}
+        shadow-camera-left={-36}
+        shadow-camera-right={36}
+        shadow-camera-top={36}
+        shadow-camera-bottom={-36}
+        shadow-camera-far={80}
       />
       <AssetProgressReporter />
       <PlayerController />
       <Suspense fallback={null}>
-        <PlaceholderLobby />
+        <CampusModel shadows={q.shadows} />
         <SceneReadySignal />
       </Suspense>
     </Canvas>

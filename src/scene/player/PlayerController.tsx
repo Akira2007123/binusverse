@@ -4,6 +4,8 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useRef } from "react";
 import { CAMERA, MOVEMENT } from "@/config/experience";
 import { useInputStore } from "@/stores/inputStore";
+import { zoneAt } from "@/scene/campus/layout";
+import { useExplorerStore } from "@/stores/explorerStore";
 import { resolveCollision } from "./collision";
 
 const KEYS: Record<string, "forward" | "back" | "left" | "right"> = {
@@ -27,6 +29,21 @@ export function PlayerController() {
   const yaw = useRef(0);
   const pitch = useRef(0);
   const pressed = useRef({ forward: false, back: false, left: false, right: false });
+
+  // Posisi awal opsional lewat URL (?pos=x,z,arahDerajat), untuk uji dan screenshot.
+  const camera = useThree((s) => s.camera);
+  useEffect(() => {
+    const raw = new URLSearchParams(window.location.search).get("pos");
+    const [x, z, deg] = (raw ?? "").split(",").map(Number);
+    if (x === undefined || z === undefined || Number.isNaN(x) || Number.isNaN(z)) return;
+    const p = resolveCollision(x, z, x, z, MOVEMENT.bodyRadius);
+    yaw.current = ((deg ?? 0) * Math.PI) / 180;
+    queueMicrotask(() => {
+      camera.position.set(p.x, CAMERA.eyeHeight, p.z);
+      const zone = zoneAt(p.x, p.z);
+      if (zone) useExplorerStore.getState().setCurrentZone(zone);
+    });
+  }, [camera]);
 
   // Keyboard
   useEffect(() => {
@@ -98,8 +115,11 @@ export function PlayerController() {
       const cos = Math.cos(yaw.current);
       const nx = camera.position.x + (-sin * forward + cos * strafe) * step;
       const nz = camera.position.z + (-cos * forward - sin * strafe) * step;
-      const p = resolveCollision(nx, nz, MOVEMENT.bodyRadius);
+      const p = resolveCollision(camera.position.x, camera.position.z, nx, nz, MOVEMENT.bodyRadius);
       camera.position.set(p.x, CAMERA.eyeHeight, p.z);
+      const zone = zoneAt(p.x, p.z);
+      const store = useExplorerStore.getState();
+      if (zone && zone !== store.currentZone) store.setCurrentZone(zone);
     }
   });
 
