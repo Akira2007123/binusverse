@@ -79,3 +79,70 @@ body {
     animation: float-slow 6s ease-in-out infinite;
   }
 }
+
+/* Cahaya bergerak di latar landing (LivelyBackground). */
+.aurora {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(90px);
+  will-change: transform;
+}
+.aurora-a {
+  width: 55vw;
+  height: 55vw;
+  top: -20vw;
+  right: -12vw;
+}
+.aurora-b {
+  width: 38vw;
+  height: 38vw;
+  top: 18vh;
+  left: -14vw;
+}
+.aurora-c {
+  width: 45vw;
+  height: 45vw;
+  bottom: -18vw;
+  right: 5vw;
+}
+.aurora-d {
+  width: 30vw;
+  height: 30vw;
+  top: 45vh;
+  left: 35vw;
+}
+.aurora-e {
+  width: 50vw;
+  height: 50vw;
+  bottom: -25vw;
+  left: -10vw;
+}
+@keyframes aurora-drift-1 {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(-6vw, 5vh) scale(1.12);
+  }
+}
+@keyframes aurora-drift-2 {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(8vw, -6vh) scale(0.9);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .aurora-a,
+  .aurora-c {
+    animation: aurora-drift-1 18s ease-in-out infinite;
+  }
+  .aurora-b,
+  .aurora-d,
+  .aurora-e {
+    animation: aurora-drift-2 22s ease-in-out infinite;
+  }
+}

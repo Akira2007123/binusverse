@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { EnterCampus } from "@/components/landing/EnterCampus";
 import { Icon, type IconName } from "@/components/landing/Icon";
+import { LivelyBackground } from "@/components/landing/LivelyBackground";
 import { MajorsExplorer } from "@/components/landing/MajorsExplorer";
 import { Reveal } from "@/components/landing/Reveal";
 import { ScrollSpyNav } from "@/components/landing/ScrollSpyNav";
@@ -23,7 +24,8 @@ export default function Home() {
   const m = simulation.mock;
 
   return (
-    <main className="landing-bg relative flex min-h-full flex-1 flex-col overflow-hidden text-slate-100">
+    <main className="relative flex min-h-full flex-1 flex-col overflow-hidden bg-[#00336a] text-slate-100">
+      <LivelyBackground />
       {/* Header menempel di atas saat scroll */}
       <header className="sticky top-0 z-30 border-b border-white/10 bg-[#003a6b]/80 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-6 px-6 py-3 sm:px-10">
@@ -46,7 +48,7 @@ export default function Home() {
         </div>
       </header>
 
-      <div className="relative mx-auto flex w-full max-w-6xl flex-1 flex-col px-6 sm:px-10">
+      <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col px-6 sm:px-10">
         {/* 1. Hero */}
         <div
           id="beranda"
@@ -455,7 +457,7 @@ export default function Home() {
       <SectionSidebar />
 
       {/* Footer: identitas proyek */}
-      <footer className="border-t border-white/10 bg-[#00213f]/70">
+      <footer className="relative z-10 border-t border-white/10 bg-[#00213f]/80 backdrop-blur">
         <div className="mx-auto grid max-w-6xl gap-10 px-6 py-12 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] sm:px-10">
           <div className="flex flex-col gap-4">
             <span className="font-brand text-base font-semibold tracking-[0.25em]">BINUSVERSE</span>
