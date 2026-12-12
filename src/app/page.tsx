@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { AutoHideHeader } from "@/components/landing/AutoHideHeader";
 import { EnterCampus } from "@/components/landing/EnterCampus";
 import { Icon, type IconName } from "@/components/landing/Icon";
 import { LivelyBackground } from "@/components/landing/LivelyBackground";
@@ -25,10 +26,10 @@ export default function Home() {
   const m = simulation.mock;
 
   return (
-    <main className="relative flex min-h-full flex-1 flex-col overflow-hidden bg-[#00336a] text-slate-100">
+    <main className="relative flex min-h-full flex-1 flex-col overflow-x-clip bg-[#00336a] text-slate-100">
       <LivelyBackground />
       {/* Header menempel di atas saat scroll */}
-      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#003a6b]/80 backdrop-blur-md">
+      <AutoHideHeader>
         <div className="relative mx-auto flex max-w-6xl items-center justify-between gap-6 px-6 py-3 sm:px-10">
           <a href="#" className="flex items-center gap-4" aria-label="BINUSVERSE, ke atas halaman">
             <span className="flex h-11 shrink-0 items-center">
@@ -50,7 +51,7 @@ export default function Home() {
             <MobileMenu />
           </div>
         </div>
-      </header>
+      </AutoHideHeader>
 
       <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col px-6 sm:px-10">
         {/* 1. Hero */}
