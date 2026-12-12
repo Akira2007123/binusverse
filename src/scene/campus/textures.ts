@@ -17,7 +17,9 @@ type Kind =
   | "paving"
   | "grass"
   | "facade"
-  | "tower";
+  | "tower"
+  | "graniteLight"
+  | "plaster";
 
 const SIZE = 512;
 const cache = new Map<string, CanvasTexture>();
@@ -195,6 +197,20 @@ function draw(kind: Kind): HTMLCanvasElement {
         }
       break;
     }
+    case "graniteLight": {
+      // Granit abu terang (petak di lantai lobi, foto 18, 21)
+      g.fillStyle = "#b4b9c0";
+      g.fillRect(0, 0, SIZE, SIZE);
+      speckle(8000, ["#a3a8b0", "#c6cad0", "#8f949b", "#d8dbdf"], 0.6, 1.8);
+      break;
+    }
+    case "plaster": {
+      // Cat dinding: hampir rata
+      g.fillStyle = "#ededea";
+      g.fillRect(0, 0, SIZE, SIZE);
+      speckle(3000, ["#e6e6e2", "#f3f3f0"], 1, 3);
+      break;
+    }
     case "grass": {
       g.fillStyle = "#4f8f3c";
       g.fillRect(0, 0, SIZE, SIZE);
@@ -223,6 +239,7 @@ export function surface(kind: Kind, w: number, d: number, tile: number): Texture
   const t = base.clone();
   t.wrapS = t.wrapT = RepeatWrapping;
   t.repeat.set(w / tile, d / tile);
+  t.userData = { surf: kind };
   t.needsUpdate = true;
   return t;
 }
@@ -329,6 +346,7 @@ export function signTexture(text: string, fg = "#3d4148", bg = "rgba(0,0,0,0)"):
     t = new CanvasTexture(c);
     t.colorSpace = SRGBColorSpace;
     t.anisotropy = aniso;
+    t.userData = { sign: { text, fg, bg } };
     signCache.set(key, t);
   }
   return t;

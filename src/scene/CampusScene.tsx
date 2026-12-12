@@ -9,6 +9,8 @@ import { CampusModel } from "@/scene/campus/CampusModel";
 import { SPAWN } from "@/scene/campus/layout";
 import { setTextureQuality } from "@/scene/campus/textures";
 import { Effects } from "@/scene/Effects";
+import { BakeExportHook } from "@/scene/bake/BakeExportHook";
+import { BakedCampus } from "@/scene/baked/BakedCampus";
 import { AssetProgressReporter, SceneReadySignal } from "@/scene/LoadingTracker";
 import { useExplorerStore } from "@/stores/explorerStore";
 import { PlayerController } from "@/scene/player/PlayerController";
@@ -26,6 +28,11 @@ export default function CampusScene({ quality, onContextLost }: CampusSceneProps
   // jadi tekstur prosedural ikut dibuat ulang dengan resolusi yang sesuai.
   setTextureQuality(q.textureScale, q.anisotropy);
   const sceneBuilt = useRef(false);
+  const params = typeof window !== "undefined" ? new URLSearchParams(window.location.search) : null;
+  const bakeExport = params?.get("bake") === "export";
+  // Kampus hasil bake (cahaya nyata dari Blender) kecuali ?live=1: versi dari kode
+  // dengan cahaya real-time, dipakai untuk ekspor bake dan perbandingan.
+  const baked = !bakeExport && params?.get("live") !== "1";
 
   // Next.js menyimpan halaman yang ditinggalkan (scene tidak dibuat ulang) saat
   // pengguna keluar lalu masuk lagi. Kanvas punya renderer React sendiri, jadi
@@ -82,7 +89,7 @@ export default function CampusScene({ quality, onContextLost }: CampusSceneProps
         mieCoefficient={0.004}
       />
       <fog attach="fog" args={["#d6e2ec", 70, 320]} />
-      <hemisphereLight args={["#ffffff", "#8f897e", 0.45]} />
+      {!baked && <hemisphereLight args={["#ffffff", "#8f897e", 0.45]} />}
       {/* Cahaya lingkungan buatan (tanpa unduhan HDR): panel lampu plafon dan
           jendela, memberi pantulan lembut pada lantai granit dan logam. */}
       <Environment frames={1} resolution={q.envResolution} environmentIntensity={0.45}>
@@ -120,26 +127,33 @@ export default function CampusScene({ quality, onContextLost }: CampusSceneProps
           color="#ffffff"
         />
       </Environment>
-      <directionalLight
-        position={[14, 30, 10]}
-        intensity={1.2}
-        castShadow={q.shadows}
-        shadow-mapSize={[q.shadowMap, q.shadowMap]}
-        shadow-bias={-0.0004}
-        shadow-normalBias={0.03}
-        shadow-camera-left={-45}
-        shadow-camera-right={45}
-        shadow-camera-top={45}
-        shadow-camera-bottom={-45}
-        shadow-camera-far={100}
-      />
+      {!baked && (
+        <directionalLight
+          position={[14, 30, 10]}
+          intensity={1.2}
+          castShadow={q.shadows}
+          shadow-mapSize={[q.shadowMap, q.shadowMap]}
+          shadow-bias={-0.0004}
+          shadow-normalBias={0.03}
+          shadow-camera-left={-45}
+          shadow-camera-right={45}
+          shadow-camera-top={45}
+          shadow-camera-bottom={-45}
+          shadow-camera-far={100}
+        />
+      )}
       <AssetProgressReporter />
       <PlayerController />
       <Suspense fallback={null}>
-        <CampusModel shadows={q.shadows} />
+        {baked ? (
+          <BakedCampus quality={quality} anisotropy={q.anisotropy} />
+        ) : (
+          <CampusModel shadows={q.shadows} />
+        )}
         <SceneReadySignal />
+        {bakeExport && <BakeExportHook />}
       </Suspense>
-      {q.post && <Effects level={q.post} />}
+      {q.post && <Effects level={q.post} baked={baked} />}
     </Canvas>
   );
 }
