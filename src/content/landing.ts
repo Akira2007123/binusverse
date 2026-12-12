@@ -133,7 +133,7 @@ export const LANDING = {
   majors: {
     eyebrow: "Explore Majors",
     title: "Jurusan di BINUS @Alam Sutera",
-    body: "21 program studi di kampus Alam Sutera. Cari nama jurusan atau fakultas, atau pilih fakultas di bawah.",
+    body: "23 program studi di kampus Alam Sutera. Cari nama jurusan atau fakultas, atau pilih fakultas di bawah.",
     searchLabel: "Cari program studi",
     searchPlaceholder: "Cari jurusan atau fakultas, misalnya Design",
     all: "Semua",
@@ -162,7 +162,12 @@ export const LANDING = {
       {
         name: "School of Design",
         short: "Design",
-        majors: ["Visual Communication Design – New Media", "Fashion"],
+        majors: [
+          "Visual Communication Design – Animation",
+          "Visual Communication Design – New Media",
+          "Film",
+          "Fashion",
+        ],
       },
       {
         name: "Business School",
@@ -172,7 +177,6 @@ export const LANDING = {
           "International Business Management",
           "International Business Management – Global Class",
           "Global Business Marketing",
-          "Digital Business",
           "Business Creation",
         ],
       },
@@ -185,7 +189,11 @@ export const LANDING = {
       {
         name: "Faculty of Digital Communication and Hotel & Tourism",
         short: "Communication & Tourism",
-        majors: ["Communication – Marketing Communication", "Digital Media Communication"],
+        majors: [
+          "Communication – Marketing Communication",
+          "Communication – Mass Communication",
+          "Digital Media Communication",
+        ],
       },
       {
         name: "Faculty of Engineering",
@@ -209,6 +217,8 @@ export const LANDING = {
       "Cyber Security": "https://binus.ac.id/program/cyber-security/",
       "Information Systems": "https://binus.ac.id/program/information-system/",
       "Visual Communication Design – New Media": "https://binus.ac.id/program/dkv-new-media/",
+      "Visual Communication Design – Animation": "https://binus.ac.id/program/dkv-animation/",
+      Film: "https://binus.ac.id/program/film/",
       Fashion: "https://binus.ac.id/program/fashion/",
       Management: "https://binus.ac.id/program/management/",
       "International Business Management":
@@ -224,6 +234,7 @@ export const LANDING = {
       "Global Business Chinese": "https://binus.ac.id/program/chinese/",
       "Communication – Marketing Communication":
         "https://binus.ac.id/program/marketing-communication-2/",
+      "Communication – Mass Communication": "https://binus.ac.id/program/mass-communication/",
       "Digital Media Communication": "https://binus.ac.id/program/digital-media-communication/",
       "Food Technology": "https://binus.ac.id/program/food-technology/",
       Biotechnology: "https://binus.ac.id/program/biotechnology/",
