@@ -4,6 +4,7 @@ import { Icon, type IconName } from "@/components/landing/Icon";
 import { MajorsExplorer } from "@/components/landing/MajorsExplorer";
 import { Reveal } from "@/components/landing/Reveal";
 import { ScrollSpyNav } from "@/components/landing/ScrollSpyNav";
+import { SectionSidebar } from "@/components/landing/SectionSidebar";
 import { SectionHeading } from "@/components/landing/SectionHeading";
 import { LANDING } from "@/content/landing";
 import { ZONES } from "@/content/zones";
@@ -47,7 +48,10 @@ export default function Home() {
 
       <div className="relative mx-auto flex w-full max-w-6xl flex-1 flex-col px-6 sm:px-10">
         {/* 1. Hero */}
-        <div className="grid items-center gap-14 py-14 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-16 lg:py-20">
+        <div
+          id="beranda"
+          className="scroll-mt-24 grid items-center gap-14 py-14 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-16 lg:py-20"
+        >
           <section className="flex flex-col justify-center gap-7">
             <p className="inline-flex w-fit items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold tracking-[0.15em] text-orange-200 uppercase ring-1 ring-white/15">
               <Icon name="spark" className="h-4 w-4" />
@@ -447,6 +451,8 @@ export default function Home() {
           </div>
         </section>
       </div>
+
+      <SectionSidebar />
 
       {/* Footer: identitas proyek */}
       <footer className="border-t border-white/10 bg-[#00213f]/70">

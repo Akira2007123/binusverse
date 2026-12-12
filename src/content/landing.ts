@@ -50,7 +50,7 @@ export const LANDING = {
 
   simulation: {
     eyebrow: "Learning Simulation",
-    title: "Coba absen kuliah lewat WiFi kampus",
+    title: "Yuk, coba sendiri absen kuliah lewat WiFi kampus!",
     body: "Begini cara kehadiran dicatat di kelas BINUS. Cuma tiga ketukan.",
     steps: [
       { title: "Masuk kelas", body: "Notifikasi WiFi kampus muncul." },
