@@ -195,3 +195,109 @@ body {
     animation: none;
   }
 }
+
+/* ===== Mode terang (landing) =====
+ * Kelas .light di <html> dipasang ThemeToggle / skrip di layout. Warna gelap
+ * landing dipetakan ke versi terang; elemen .keep-dark (foto, mockup HP, CTA
+ * akhir) tetap gelap. Aturan ini di luar @layer sehingga menang atas utilitas.
+ */
+html.light {
+  color-scheme: light;
+}
+html.light
+  .landing
+  .text-white:not(.keep-dark, .keep-dark *, [class*="bg-orange"], [class*="bg-emerald"]),
+html.light .landing .text-slate-100:not(.keep-dark, .keep-dark *) {
+  color: #0b2545;
+}
+html.light .landing .text-slate-200:not(.keep-dark, .keep-dark *) {
+  color: #1e3a5f;
+}
+html.light .landing .text-slate-300:not(.keep-dark, .keep-dark *) {
+  color: #3d5a80;
+}
+html.light .landing .text-orange-300:not(.keep-dark, .keep-dark *),
+html.light .landing .text-orange-200:not(.keep-dark, .keep-dark *) {
+  color: #c2410c;
+}
+html.light .landing .text-emerald-300:not(.keep-dark, .keep-dark *) {
+  color: #047857;
+}
+html.light .landing .text-amber-200:not(.keep-dark, .keep-dark *) {
+  color: #92400e;
+}
+html.light .landing .bg-white\/5:not(.keep-dark, .keep-dark *) {
+  background-color: rgba(0, 58, 107, 0.04);
+}
+html.light .landing .bg-white\/10:not(.keep-dark, .keep-dark *) {
+  background-color: rgba(0, 58, 107, 0.07);
+}
+html.light .landing .bg-white\/15:not(.keep-dark, .keep-dark *) {
+  background-color: rgba(0, 58, 107, 0.1);
+}
+html.light .landing .bg-white\/50:not(.keep-dark, .keep-dark *) {
+  background-color: rgba(0, 58, 107, 0.35);
+}
+html.light .landing .hover\:bg-white\/10:hover:not(.keep-dark, .keep-dark *),
+html.light .landing .hover\:bg-white\/15:hover:not(.keep-dark, .keep-dark *),
+html.light .landing .hover\:bg-white\/5:hover:not(.keep-dark, .keep-dark *) {
+  background-color: rgba(0, 58, 107, 0.1);
+}
+html.light .landing [class*="ring-white"]:not(.keep-dark, .keep-dark *) {
+  --tw-ring-color: rgba(0, 58, 107, 0.16);
+}
+html.light .landing [class*="border-white"]:not(.keep-dark, .keep-dark *) {
+  border-color: rgba(0, 58, 107, 0.12);
+}
+html.light .landing .bg-slate-900\/50:not(.keep-dark, .keep-dark *),
+html.light .landing .bg-slate-900\/60:not(.keep-dark, .keep-dark *),
+html.light .landing .bg-slate-900\/70:not(.keep-dark, .keep-dark *),
+html.light .landing .bg-slate-900\/80:not(.keep-dark, .keep-dark *),
+html.light .landing .hover\:bg-slate-900\/80:hover:not(.keep-dark, .keep-dark *) {
+  background-color: rgba(255, 255, 255, 0.85);
+}
+html.light .landing .bg-\[\#003a6b\]\/80:not(.keep-dark, .keep-dark *) {
+  background-color: rgba(255, 255, 255, 0.85);
+}
+html.light .landing .bg-\[\#00213f\]\/80:not(.keep-dark, .keep-dark *) {
+  background-color: rgba(255, 255, 255, 0.7);
+}
+html.light .landing .bg-\[\#00264d\]\/60:not(.keep-dark, .keep-dark *),
+html.light .landing .bg-\[\#00264d\]\/80:not(.keep-dark, .keep-dark *),
+html.light .landing .bg-\[\#00264d\]:not(.keep-dark, .keep-dark *),
+html.light .landing .bg-\[\#00336a\]:not(.keep-dark, .keep-dark *),
+html.light .landing .bg-\[\#00336a\]\/95:not(.keep-dark, .keep-dark *) {
+  background-color: #ffffff;
+}
+html.light .landing .placeholder\:text-slate-300::placeholder {
+  color: #5b7390;
+}
+html.light .landing .from-orange-300:not(.keep-dark, .keep-dark *) {
+  --tw-gradient-from: #f97316;
+}
+html.light .landing .to-orange-500:not(.keep-dark, .keep-dark *) {
+  --tw-gradient-to: #c2410c;
+}
+html.light .landing.relative,
+html.light .lively-bg {
+  background-color: #eef4fb;
+}
+html.light .lively-bg .aurora {
+  opacity: 0.22;
+}
+html.light .lively-shade {
+  display: none;
+}
+html.light .landing button[aria-pressed="true"] {
+  background-color: #003a6b;
+  color: #ffffff;
+}
+html.light .landing {
+  color: #0b2545;
+}
+html.light .landing .keep-dark {
+  color: #f1f5f9;
+}
+html.light .lively-bg .aurora-e {
+  display: none;
+}
