@@ -5,52 +5,13 @@ import { useMemo } from "react";
 import { DROPOFF, GARDEN, WALKWAY } from "./layout";
 import { C } from "./palette";
 import { FLOOR_H } from "./Building";
-import { surface } from "./textures";
+import { surfaceMaps } from "./textures";
+import { rng, type Vine, vineLine, Vines } from "./vines";
 
 /**
  * Area luar gedung: drop-off dengan kanopi (foto 40, 36), koridor beratap
  * (foto 35, 37, 38), dan taman dengan huruf BINUS (foto 31-34, 41, 49).
  */
-
-/** Acak tetap (seeded), supaya tanaman selalu sama di setiap kunjungan. */
-function rng(seed: number) {
-  let s = seed;
-  return () => {
-    s = (s * 16807) % 2147483647;
-    return s / 2147483647;
-  };
-}
-
-type Vine = { x: number; y: number; z: number; len: number; shade: string };
-const VINE_SHADES = ["#4f8a32", "#6aa53d", "#3d7428", "#86b94b"];
-
-/** Tanaman gantung sepanjang garis (x0,z0)-(x1,z1) di ketinggian y. */
-function vineLine(
-  seed: number,
-  x0: number,
-  z0: number,
-  x1: number,
-  z1: number,
-  y: number,
-  step: number,
-  min: number,
-  max: number,
-): Vine[] {
-  const r = rng(seed);
-  const len = Math.hypot(x1 - x0, z1 - z0);
-  const out: Vine[] = [];
-  for (let t = 0; t < len; t += step / 2) {
-    const k = t / len;
-    out.push({
-      x: x0 + (x1 - x0) * k + (r() - 0.5) * 0.15,
-      y,
-      z: z0 + (z1 - z0) * k + (r() - 0.5) * 0.15,
-      len: min + r() * (max - min),
-      shade: VINE_SHADES[Math.floor(r() * VINE_SHADES.length)] ?? "#4f8a32",
-    });
-  }
-  return out;
-}
 
 const { canopy } = DROPOFF;
 const LIGHT_CANOPY = "#8a8f95";
@@ -86,26 +47,6 @@ const VINES: Vine[] = [
     ),
   ]),
 ];
-
-export function Vines({ items }: { items: Vine[] }) {
-  return (
-    <Instances limit={items.length}>
-      <boxGeometry args={[0.07, 1, 0.03]} />
-      <meshStandardMaterial roughness={0.8} />
-      {items.map((v, i) => (
-        <Instance
-          key={i}
-          position={[v.x, v.y - v.len / 2, v.z]}
-          scale={[1, v.len, 1]}
-          rotation-y={(i * 0.7) % Math.PI}
-          color={v.shade}
-        />
-      ))}
-    </Instances>
-  );
-}
-
-export { vineLine, type Vine };
 
 // Huruf BINUS dari kotak 3x5 (foto 32, 33): baris atas ke bawah, kolom kiri ke kanan.
 const GLYPHS: Record<string, string[]> = {
@@ -185,14 +126,19 @@ function Car({ x, z, color }: { x: number; z: number; color: string }) {
 }
 
 export function Outdoor({ shadows }: { shadows: boolean }) {
-  const pavingTex = useMemo(() => surface("paving", 42, 20, 1.6), []);
+  const pavingTex = useMemo(() => surfaceMaps("paving", 42, 20, 1.6), []);
   const grassTex = useMemo(
-    () => surface("grass", GARDEN.rect.x1 - GARDEN.rect.x0, GARDEN.rect.z1 - GARDEN.rect.z0, 3),
+    () => surfaceMaps("grass", GARDEN.rect.x1 - GARDEN.rect.x0, GARDEN.rect.z1 - GARDEN.rect.z0, 3),
     [],
   );
   const walkTex = useMemo(
     () =>
-      surface("granite", WALKWAY.rect.x1 - WALKWAY.rect.x0, WALKWAY.rect.z1 - WALKWAY.rect.z0, 1.2),
+      surfaceMaps(
+        "granite",
+        WALKWAY.rect.x1 - WALKWAY.rect.x0,
+        WALKWAY.rect.z1 - WALKWAY.rect.z0,
+        1.2,
+      ),
     [],
   );
   const slope = Math.atan2(canopy.high - canopy.low, canopy.z1 - canopy.z0);
@@ -205,7 +151,7 @@ export function Outdoor({ shadows }: { shadows: boolean }) {
       {/* Drop-off: paving, jalan aspal, marka */}
       <mesh rotation-x={-Math.PI / 2} position={[5, 0.002, 22]} receiveShadow={shadows}>
         <planeGeometry args={[42, 20]} />
-        <meshStandardMaterial map={pavingTex} roughness={0.85} />
+        <meshStandardMaterial {...pavingTex} roughness={0.85} />
       </mesh>
       <mesh
         rotation-x={-Math.PI / 2}
@@ -240,6 +186,15 @@ export function Outdoor({ shadows }: { shadows: boolean }) {
           <meshStandardMaterial color="#d8dadc" metalness={0.5} roughness={0.4} />
         </mesh>
       ))}
+      {/* Kolom miring di sudut pintu masuk (foto b17) */}
+      <mesh
+        position={[DROPOFF.slant.x, DROPOFF.slant.h / 2 - 0.2, DROPOFF.slant.z]}
+        rotation-x={DROPOFF.slant.tilt}
+        castShadow={shadows}
+      >
+        <boxGeometry args={[0.7, DROPOFF.slant.h, 1.3]} />
+        <meshStandardMaterial color="#8d9196" roughness={0.6} metalness={0.2} />
+      </mesh>
       {DROPOFF.cars.map((c) => (
         <Car key={c.x} {...c} />
       ))}
@@ -269,7 +224,7 @@ export function Outdoor({ shadows }: { shadows: boolean }) {
         receiveShadow={shadows}
       >
         <planeGeometry args={[w.x1 - w.x0, w.z1 - w.z0]} />
-        <meshStandardMaterial map={walkTex} roughness={0.35} envMapIntensity={0.6} />
+        <meshStandardMaterial {...walkTex} roughness={0.35} envMapIntensity={0.6} />
       </mesh>
       {Array.from({ length: 14 }, (_, i) => (
         <mesh
@@ -327,7 +282,7 @@ export function Outdoor({ shadows }: { shadows: boolean }) {
         receiveShadow={shadows}
       >
         <planeGeometry args={[g.x1 - g.x0, g.z1 - g.z0]} />
-        <meshStandardMaterial map={grassTex} roughness={0.95} />
+        <meshStandardMaterial {...grassTex} roughness={0.95} />
       </mesh>
       <Instances limit={STONES.length}>
         <boxGeometry args={[0.5, 0.05, 1.1]} />

@@ -3,8 +3,8 @@
 import { Instance, Instances } from "@react-three/drei";
 import { useMemo } from "react";
 import { ATRIUM, type Rect } from "./layout";
-import { Vines, vineLine, type Vine } from "./Outdoor";
-import { surface } from "./textures";
+import { Vines, vineLine, type Vine } from "./vines";
+import { surfaceMaps } from "./textures";
 
 /**
  * Atrium (foto 56): selasar berlantai keramik putih mengelilingi void.
@@ -124,14 +124,14 @@ function Railings({ y }: { y: number }) {
 
 export function Atrium({ shadows }: { shadows: boolean }) {
   const ringTex = useMemo(
-    () => RING.map((r) => surface("tile", r.x1 - r.x0, r.z1 - r.z0, 0.8)),
+    () => RING.map((r) => surfaceMaps("tile", r.x1 - r.x0, r.z1 - r.z0, 0.8)),
     [],
   );
   const ceilTex = useMemo(
-    () => RING.map((r) => surface("ceiling", r.x1 - r.x0, r.z1 - r.z0, 1.2)),
+    () => RING.map((r) => surfaceMaps("ceiling", r.x1 - r.x0, r.z1 - r.z0, 1.2)),
     [],
   );
-  const lowerTex = useMemo(() => surface("tile", V.x1 - V.x0, V.z1 - V.z0, 0.8), []);
+  const lowerTex = useMemo(() => surfaceMaps("tile", V.x1 - V.x0, V.z1 - V.z0, 0.8), []);
   const lights = useMemo(() => {
     const out: [number, number][] = [];
     for (const r of RING)
@@ -151,14 +151,14 @@ export function Atrium({ shadows }: { shadows: boolean }) {
             receiveShadow={shadows}
           >
             <planeGeometry args={[r.x1 - r.x0, r.z1 - r.z0]} />
-            <meshStandardMaterial map={ringTex[i]} roughness={0.3} envMapIntensity={0.6} />
+            <meshStandardMaterial {...ringTex[i]} roughness={0.3} envMapIntensity={0.6} />
           </mesh>
           <mesh
             rotation-x={Math.PI / 2}
             position={[(r.x0 + r.x1) / 2, H - 0.01, (r.z0 + r.z1) / 2]}
           >
             <planeGeometry args={[r.x1 - r.x0, r.z1 - r.z0]} />
-            <meshStandardMaterial map={ceilTex[i]} roughness={0.9} />
+            <meshStandardMaterial {...ceilTex[i]} roughness={0.9} />
           </mesh>
         </group>
       ))}
@@ -218,7 +218,7 @@ export function Atrium({ shadows }: { shadows: boolean }) {
       {/* Lantai bawah yang terlihat dari pagar */}
       <mesh rotation-x={-Math.PI / 2} position={[(V.x0 + V.x1) / 2, lowerY, (V.z0 + V.z1) / 2]}>
         <planeGeometry args={[V.x1 - V.x0, V.z1 - V.z0]} />
-        <meshStandardMaterial map={lowerTex} roughness={0.35} />
+        <meshStandardMaterial {...lowerTex} roughness={0.35} />
       </mesh>
       {(
         [

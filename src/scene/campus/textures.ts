@@ -1,4 +1,4 @@
-import { CanvasTexture, RepeatWrapping, SRGBColorSpace, type Texture } from "three";
+import { CanvasTexture, NoColorSpace, RepeatWrapping, SRGBColorSpace, type Texture } from "three";
 
 /**
  * Tekstur prosedural (digambar di canvas, tanpa unduhan) supaya permukaan
@@ -210,7 +210,12 @@ export function surface(kind: Kind, w: number, d: number, tile: number): Texture
   const key = `${kind}:${scale}:${aniso}`;
   let base = cache.get(key);
   if (!base) {
-    base = new CanvasTexture(draw(kind));
+    let src = canvasCache.get(key);
+    if (!src) {
+      src = draw(kind);
+      canvasCache.set(key, src);
+    }
+    base = new CanvasTexture(src);
     base.colorSpace = SRGBColorSpace;
     base.anisotropy = aniso;
     cache.set(key, base);
@@ -219,5 +224,112 @@ export function surface(kind: Kind, w: number, d: number, tile: number): Texture
   t.wrapS = t.wrapT = RepeatWrapping;
   t.repeat.set(w / tile, d / tile);
   t.needsUpdate = true;
+  return t;
+}
+
+/** Kekuatan relief per jenis permukaan (0 = rata). */
+const BUMP: Partial<Record<Kind, number>> = {
+  granite: 2.2,
+  marble: 1.6,
+  tile: 2.6,
+  ceiling: 1.8,
+  carpet: 3,
+  paving: 4,
+  grass: 3,
+  wood: 1.5,
+  facade: 1.2,
+};
+
+const canvasCache = new Map<string, HTMLCanvasElement>();
+const normalCache = new Map<string, CanvasTexture>();
+
+/** Normal map dari kecerahan tekstur warna (Sobel): nat jadi cekung, bintik timbul. */
+function normalFrom(src: HTMLCanvasElement, strength: number): HTMLCanvasElement {
+  const w = src.width;
+  const h = src.height;
+  const data = src.getContext("2d")!.getImageData(0, 0, w, h).data;
+  const lum = new Float32Array(w * h);
+  for (let i = 0; i < w * h; i++) {
+    lum[i] = (data[i * 4]! * 0.299 + data[i * 4 + 1]! * 0.587 + data[i * 4 + 2]! * 0.114) / 255;
+  }
+  const out = document.createElement("canvas");
+  out.width = w;
+  out.height = h;
+  const g = out.getContext("2d")!;
+  const img = g.createImageData(w, h);
+  const at = (x: number, y: number) => lum[((y + h) % h) * w + ((x + w) % w)]!;
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const dx = (at(x + 1, y) - at(x - 1, y)) * strength;
+      const dy = (at(x, y + 1) - at(x, y - 1)) * strength;
+      const len = Math.hypot(dx, dy, 1);
+      const o = (y * w + x) * 4;
+      img.data[o] = ((-dx / len) * 0.5 + 0.5) * 255;
+      img.data[o + 1] = ((dy / len) * 0.5 + 0.5) * 255;
+      img.data[o + 2] = ((1 / len) * 0.5 + 0.5) * 255;
+      img.data[o + 3] = 255;
+    }
+  }
+  g.putImageData(img, 0, 0);
+  return out;
+}
+
+/** Normal map yang cocok dengan surface() untuk ukuran dan ulangan yang sama. */
+export function surfaceNormal(kind: Kind, w: number, d: number, tile: number): Texture | null {
+  const strength = BUMP[kind];
+  if (!strength) return null;
+  const key = `${kind}:${scale}:${aniso}`;
+  let base = normalCache.get(key);
+  if (!base) {
+    let src = canvasCache.get(key);
+    if (!src) {
+      src = draw(kind);
+      canvasCache.set(key, src);
+    }
+    base = new CanvasTexture(normalFrom(src, strength));
+    base.colorSpace = NoColorSpace;
+    base.anisotropy = aniso;
+    normalCache.set(key, base);
+  }
+  const t = base.clone();
+  t.wrapS = t.wrapT = RepeatWrapping;
+  t.repeat.set(w / tile, d / tile);
+  t.needsUpdate = true;
+  return t;
+}
+
+/** Tekstur warna + normal map sekaligus, untuk di-spread ke material. */
+export function surfaceMaps(kind: Kind, w: number, d: number, tile: number) {
+  return {
+    map: surface(kind, w, d, tile),
+    normalMap: surfaceNormal(kind, w, d, tile) ?? undefined,
+  };
+}
+
+const signCache = new Map<string, CanvasTexture>();
+
+/** Papan nama dengan teks (misalnya "KNOWLEDGE CENTER"), digambar di canvas. */
+export function signTexture(text: string, fg = "#3d4148", bg = "rgba(0,0,0,0)"): Texture {
+  const key = `${text}:${fg}:${bg}:${scale}`;
+  let t = signCache.get(key);
+  if (!t) {
+    const c = document.createElement("canvas");
+    c.width = 1024 * scale;
+    c.height = 128 * scale;
+    const g = c.getContext("2d")!;
+    g.scale(scale, scale);
+    g.fillStyle = bg;
+    g.fillRect(0, 0, 1024, 128);
+    g.fillStyle = fg;
+    g.font = "600 64px 'Plus Jakarta Sans', Arial, sans-serif";
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.letterSpacing = "10px";
+    g.fillText(text, 512, 66);
+    t = new CanvasTexture(c);
+    t.colorSpace = SRGBColorSpace;
+    t.anisotropy = aniso;
+    signCache.set(key, t);
+  }
   return t;
 }

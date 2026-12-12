@@ -104,6 +104,8 @@ export const DROPOFF = {
     { x: 8, z: 26, color: "#f4f4f2" },
     { x: 11.4, z: 26, color: "#7a1f24" },
   ],
+  /** Kolom miring abu di sudut pintu masuk (foto b17). */
+  slant: { x: 11, z: 14.8, h: 6.2, tilt: 0.42 },
   cones: [
     { x: -12, z: 18.6 },
     { x: 14, z: 18.6 },
@@ -222,6 +224,7 @@ export const BOXES: Box[] = [
     d: LIBRARY.booths.count * LIBRARY.booths.pitch,
   },
   ...DROPOFF.canopyPosts.map((p) => ({ x: p.x, z: p.z, w: 0.3, d: 0.3 })),
+  { x: DROPOFF.slant.x, z: DROPOFF.slant.z + 1.2, w: 0.8, d: 1.6 },
   { x: GARDEN.letters.x, z: GARDEN.letters.z, w: 1.2, d: 8 },
   ...ATRIUM.benches.map((b) =>
     b.x < -26 ? { x: b.x, z: b.z, w: 1.6, d: 2 } : { x: b.x, z: b.z, w: 2, d: 1.6 },

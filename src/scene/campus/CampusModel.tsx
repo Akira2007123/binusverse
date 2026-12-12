@@ -1,11 +1,11 @@
 "use client";
 
-import { Instance, Instances } from "@react-three/drei";
+import { Instance, Instances, RoundedBox } from "@react-three/drei";
 import { useLayoutEffect, useMemo, useRef } from "react";
 import { Color, InstancedMesh, Object3D } from "three";
 import { CLASSROOM, CORRIDOR, LIBRARY, LIFT, LOBBY, type Rect } from "./layout";
 import { C } from "./palette";
-import { surface } from "./textures";
+import { signTexture, surfaceMaps } from "./textures";
 import { Atrium } from "./Atrium";
 import { Building } from "./Building";
 import { Outdoor } from "./Outdoor";
@@ -40,7 +40,7 @@ function Room({
   height: number;
   floor: string;
   /** Tekstur lantai dan ukuran ulangnya (meter). */
-  floorMap?: { kind: Parameters<typeof surface>[0]; tile: number; roughness?: number };
+  floorMap?: { kind: Parameters<typeof surfaceMaps>[0]; tile: number; roughness?: number };
   wall: string;
   ceiling?: string;
   openings?: Partial<Record<Side, Opening[]>>;
@@ -55,10 +55,10 @@ function Room({
   const cx = (rect.x0 + rect.x1) / 2;
   const cz = (rect.z0 + rect.z1) / 2;
   const floorTex = useMemo(
-    () => (floorMap ? surface(floorMap.kind, w, d, floorMap.tile) : null),
+    () => (floorMap ? surfaceMaps(floorMap.kind, w, d, floorMap.tile) : null),
     [floorMap, w, d],
   );
-  const ceilTex = useMemo(() => surface("ceiling", w, d, 1.2), [w, d]);
+  const ceilTex = useMemo(() => surfaceMaps("ceiling", w, d, 1.2), [w, d]);
 
   const walls: {
     pos: [number, number, number];
@@ -98,7 +98,7 @@ function Room({
         <planeGeometry args={[w, d]} />
         {floorTex ? (
           <meshStandardMaterial
-            map={floorTex}
+            {...floorTex}
             roughness={floorMap?.roughness ?? 0.35}
             envMapIntensity={0.6}
           />
@@ -108,7 +108,7 @@ function Room({
       </mesh>
       <mesh rotation-x={Math.PI / 2} position={[cx, height, cz]}>
         <planeGeometry args={[w, d]} />
-        <meshStandardMaterial color={ceiling} map={ceilTex} roughness={0.9} />
+        <meshStandardMaterial color={ceiling} {...ceilTex} roughness={0.9} />
       </mesh>
       {walls.map((wl, i) =>
         wl.glass ? (
@@ -121,6 +121,32 @@ function Room({
             <mesh position={[wl.pos[0], wl.size[1] - 0.05, wl.pos[2]]}>
               <boxGeometry args={[wl.size[0] + 0.02, 0.1, wl.size[2] + 0.02]} />
               <meshStandardMaterial color="#5b6168" />
+            </mesh>
+            {/* Tiang rangka vertikal tiap 1,5 m dan lis tengah (foto 17, 18) */}
+            {Array.from(
+              { length: Math.floor(Math.max(wl.size[0], wl.size[2]) / 1.5) + 1 },
+              (_, k) => {
+                const alongX = wl.size[0] > wl.size[2];
+                const len = Math.max(wl.size[0], wl.size[2]);
+                const off = -len / 2 + (k * len) / Math.floor(len / 1.5 || 1);
+                return (
+                  <mesh
+                    key={k}
+                    position={[
+                      wl.pos[0] + (alongX ? off : 0),
+                      wl.pos[1],
+                      wl.pos[2] + (alongX ? 0 : off),
+                    ]}
+                  >
+                    <boxGeometry args={[0.06, wl.size[1], 0.06]} />
+                    <meshStandardMaterial color="#4b5057" metalness={0.6} roughness={0.35} />
+                  </mesh>
+                );
+              },
+            )}
+            <mesh position={[wl.pos[0], 2.4, wl.pos[2]]}>
+              <boxGeometry args={[wl.size[0] + 0.02, 0.05, wl.size[2] + 0.02]} />
+              <meshStandardMaterial color="#4b5057" metalness={0.6} roughness={0.35} />
             </mesh>
           </group>
         ) : (
@@ -224,6 +250,22 @@ function Chairs({ items }: { items: ChairSpec[] }) {
   );
 }
 
+/** Petak granit terang acak (tetap sama tiap kunjungan). */
+const LOBBY_PATCHES = (() => {
+  let seed = 4242;
+  const r = () => {
+    seed = (seed * 16807) % 2147483647;
+    return seed / 2147483647;
+  };
+  const out: { x: number; z: number; w: number; d: number }[] = [];
+  for (let z = -3; z < 11.5; z += 1.6 + r() * 1.2) {
+    const w = 3 + r() * 7;
+    const x = -9 + w / 2 + r() * (18 - w);
+    out.push({ x, z, w, d: 0.5 + r() * 0.9 });
+  }
+  return out;
+})();
+
 function Lobby({ shadows }: { shadows: boolean }) {
   const r = LOBBY.rect;
   return (
@@ -232,17 +274,17 @@ function Lobby({ shadows }: { shadows: boolean }) {
         rect={r}
         height={LOBBY.height}
         floor={C.granite}
-        floorMap={{ kind: "granite", tile: 1.2, roughness: 0.32 }}
+        floorMap={{ kind: "granite", tile: 1.2, roughness: 0.2 }}
         wall={C.wallWhite}
         openings={{ n: [[-2, 2]], s: [[-3, 3]], e: [LOBBY.doors.east], w: [LOBBY.doors.west] }}
         glass={["e", "s"]}
         shadows={shadows}
       />
-      {/* Garis granit terang di lantai (foto 18, 21) */}
-      {[-7, -2.5, 2, 6.5, 10].map((z, i) => (
-        <mesh key={z} rotation-x={-Math.PI / 2} position={[i % 2 ? 1.5 : -1.5, 0.003, z]}>
-          <planeGeometry args={[14, 0.6]} />
-          <meshStandardMaterial color={C.graniteLight} roughness={0.3} />
+      {/* Petak granit abu terang tak beraturan di lantai hitam (foto 18, 21, 22) */}
+      {LOBBY_PATCHES.map((p, i) => (
+        <mesh key={i} rotation-x={-Math.PI / 2} position={[p.x, 0.003, p.z]}>
+          <planeGeometry args={[p.w, p.d]} />
+          <meshStandardMaterial color={C.graniteLight} roughness={0.22} envMapIntensity={0.8} />
         </mesh>
       ))}
       {/* Pilar besar putih */}
@@ -260,14 +302,24 @@ function Lobby({ shadows }: { shadows: boolean }) {
       {/* Sofa hitam */}
       {LOBBY.sofas.map((s, i) => (
         <group key={i} position={[s.x, 0, s.z]} rotation-y={s.rot}>
-          <mesh position={[0, 0.22, 0]} castShadow={shadows}>
-            <boxGeometry args={[s.w, 0.44, s.d]} />
-            <meshStandardMaterial color={C.sofa} roughness={0.6} />
-          </mesh>
-          <mesh position={[0, 0.6, s.d / 2 - 0.1]} castShadow={shadows}>
-            <boxGeometry args={[s.w, 0.5, 0.2]} />
-            <meshStandardMaterial color={C.sofa} roughness={0.6} />
-          </mesh>
+          <RoundedBox
+            args={[s.w, 0.44, s.d]}
+            radius={0.08}
+            smoothness={3}
+            position={[0, 0.22, 0]}
+            castShadow={shadows}
+          >
+            <meshStandardMaterial color={C.sofa} roughness={0.75} />
+          </RoundedBox>
+          <RoundedBox
+            args={[s.w, 0.55, 0.22]}
+            radius={0.08}
+            smoothness={3}
+            position={[0, 0.62, s.d / 2 - 0.11]}
+            castShadow={shadows}
+          >
+            <meshStandardMaterial color={C.sofa} roughness={0.75} />
+          </RoundedBox>
         </group>
       ))}
       {/* Banner berdiri */}
@@ -287,16 +339,47 @@ function Lobby({ shadows }: { shadows: boolean }) {
           </mesh>
         </group>
       ))}
-      {/* Dinding aksen gelap di sekitar pintu lift lobby (foto 22) */}
-      <mesh position={[-5.5, 2.5, r.z0 + 0.1]}>
-        <boxGeometry args={[7, 5, 0.05]} />
-        <meshStandardMaterial color="#4a4d52" roughness={0.3} />
+      {/* Dinding kaca gelap dengan lis baja di sekitar pintu lift lobby (foto 17, 22) */}
+      {[-5.5, 5.5].map((x) => (
+        <group key={x}>
+          <mesh position={[x, 2.5, r.z0 + 0.1]}>
+            <boxGeometry args={[7, 5, 0.05]} />
+            <meshStandardMaterial color="#2f3236" roughness={0.12} metalness={0.3} />
+          </mesh>
+          <mesh position={[x, 2.2, r.z0 + 0.14]}>
+            <boxGeometry args={[7, 0.06, 0.03]} />
+            <meshStandardMaterial color="#c9ccd0" metalness={0.8} roughness={0.25} />
+          </mesh>
+          {[-1.75, 0, 1.75].map((dx) => (
+            <mesh key={dx} position={[x + dx, 2.5, r.z0 + 0.14]}>
+              <boxGeometry args={[0.03, 5, 0.03]} />
+              <meshStandardMaterial color="#5a5e63" metalness={0.6} roughness={0.3} />
+            </mesh>
+          ))}
+        </group>
+      ))}
+      {/* Portal kayu di pintu menuju lift lobby (foto 22) */}
+      <mesh position={[-2.15, 1.45, r.z0 + 0.15]}>
+        <boxGeometry args={[0.3, 2.9, 0.4]} />
+        <meshStandardMaterial color={C.wood} roughness={0.55} />
       </mesh>
-      <mesh position={[5.5, 2.5, r.z0 + 0.1]}>
-        <boxGeometry args={[7, 5, 0.05]} />
-        <meshStandardMaterial color="#4a4d52" roughness={0.3} />
+      <mesh position={[2.15, 1.45, r.z0 + 0.15]}>
+        <boxGeometry args={[0.3, 2.9, 0.4]} />
+        <meshStandardMaterial color={C.wood} roughness={0.55} />
       </mesh>
-      <CeilingLights rect={r} y={LOBBY.height} every={4} size={[2.4, 0.2]} />
+      <mesh position={[0, 2.95, r.z0 + 0.15]}>
+        <boxGeometry args={[4.6, 0.3, 0.4]} />
+        <meshStandardMaterial color={C.wood} roughness={0.55} />
+      </mesh>
+      {/* Lampu garis panjang di plafon (foto 18, 21) */}
+      <CeilingLights rect={r} y={LOBBY.height} every={2.6} size={[0.12, 5]} />
+      {/* Bulkhead plafon di atas pilar */}
+      {[-5, 5].map((x) => (
+        <mesh key={x} position={[x, LOBBY.height - 0.25, (r.z0 + r.z1) / 2]}>
+          <boxGeometry args={[1.4, 0.5, r.z1 - r.z0]} />
+          <meshStandardMaterial color="#f4f4f1" roughness={0.9} />
+        </mesh>
+      ))}
     </group>
   );
 }
@@ -552,8 +635,24 @@ const LIBRARY_CHAIRS: ChairSpec[] = [
 function Library({ shadows }: { shadows: boolean }) {
   const r = LIBRARY.rect;
   const b = LIBRARY.booths;
+  const sign = useMemo(() => signTexture("KNOWLEDGE CENTER"), []);
+  const doorX = (LIBRARY.door.from + LIBRARY.door.to) / 2;
   return (
     <group>
+      {/* Papan "Knowledge Center" di atas pintu kaca (foto 27 / b3) */}
+      <mesh position={[doorX, 2.85, r.z1 + 0.1]}>
+        <planeGeometry args={[4.4, 0.55]} />
+        <meshStandardMaterial map={sign} transparent roughness={0.4} metalness={0.5} />
+      </mesh>
+      <mesh position={[doorX, 2.85, r.z1 + 0.08]}>
+        <boxGeometry args={[4.8, 0.7, 0.04]} />
+        <meshStandardMaterial color="#e7e8ea" metalness={0.3} roughness={0.3} />
+      </mesh>
+      {/* Keset hitam di depan pintu */}
+      <mesh rotation-x={-Math.PI / 2} position={[doorX, 0.006, r.z1 + 0.8]}>
+        <planeGeometry args={[1.8, 1.1]} />
+        <meshStandardMaterial color="#1f2124" roughness={1} />
+      </mesh>
       <Room
         rect={r}
         height={LIBRARY.height}
@@ -561,7 +660,7 @@ function Library({ shadows }: { shadows: boolean }) {
         floorMap={{ kind: "carpet", tile: 2, roughness: 0.95 }}
         wall={C.wallGrey}
         openings={{ s: [[LIBRARY.door.from, LIBRARY.door.to]] }}
-        glass={["n"]}
+        glass={["n", "s"]}
         shadows={shadows}
       />
       {/* Rak buku (foto 08) */}

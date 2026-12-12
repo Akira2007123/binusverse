@@ -1,8 +1,10 @@
 "use client";
 
 import { useMemo } from "react";
+import { Instance, Instances } from "@react-three/drei";
 import { DoubleSide } from "three";
-import { surface } from "./textures";
+import { type Vine, vineLine, Vines } from "./vines";
+import { surfaceMaps } from "./textures";
 
 /**
  * Kulit luar gedung: semua zona berada dalam satu gedung kampus.
@@ -41,8 +43,9 @@ function Face({
   const len = Math.hypot(dx, dz);
   const h = y1 - y0;
   const tex = useMemo(() => {
-    const t = surface(kind, len, h, tile);
-    t.offset.set(0, (y0 % tile) / tile);
+    const t = surfaceMaps(kind, len, h, tile);
+    t.map.offset.set(0, (y0 % tile) / tile);
+    t.normalMap?.offset.set(0, (y0 % tile) / tile);
     return t;
   }, [kind, len, h, tile, y0]);
   return (
@@ -51,7 +54,7 @@ function Face({
       rotation-y={Math.atan2(-dz, dx)}
     >
       <planeGeometry args={[len, h]} />
-      <meshStandardMaterial map={tex} roughness={0.75} envMapIntensity={0.5} />
+      <meshStandardMaterial {...tex} roughness={0.75} envMapIntensity={0.5} />
     </mesh>
   );
 }
@@ -98,6 +101,55 @@ function Roof({
 
 // Menara di atas blok lift (ciri khas kampus Alam Sutera di foto hero).
 const TOWER = { x0: -8, x1: 8, z0: -15, z1: -5, top: ROOF_Y + FLOOR_H * 13 };
+
+/** Sirip putih vertikal di keempat sisi menara (fasad menara di foto hero). */
+const FINS: { x: number; z: number; alongX: boolean }[] = [];
+for (let x = TOWER.x0; x <= TOWER.x1 + 0.01; x += 2) {
+  FINS.push({ x, z: TOWER.z1 + 0.3, alongX: true }, { x, z: TOWER.z0 - 0.3, alongX: true });
+}
+for (let z = TOWER.z0 + 2; z < TOWER.z1; z += 2) {
+  FINS.push({ x: TOWER.x0 - 0.3, z, alongX: false }, { x: TOWER.x1 + 0.3, z, alongX: false });
+}
+
+/**
+ * Planter hijau di tiap lantai (foto b8, b9, 37): lis putih + tanaman gantung
+ * di fasad selatan lobi, sisi timur lobi, dan sisi selatan atrium.
+ */
+const PLANTERS: { a: [number, number]; b: [number, number]; y: number; out: [number, number] }[] = [
+  2, 3,
+].flatMap((f) => [
+  {
+    a: [-10, 12] as [number, number],
+    b: [10, 12] as [number, number],
+    y: f * FLOOR_H,
+    out: [0, 0.45] as [number, number],
+  },
+  {
+    a: [10, -4] as [number, number],
+    b: [10, 12] as [number, number],
+    y: f * FLOOR_H,
+    out: [0.45, 0] as [number, number],
+  },
+  {
+    a: [-28, 14.11] as [number, number],
+    b: [-10, 14.11] as [number, number],
+    y: f * FLOOR_H,
+    out: [0, 0.45] as [number, number],
+  },
+]);
+const PLANTER_VINES: Vine[] = PLANTERS.flatMap((p, i) =>
+  vineLine(
+    200 + i,
+    p.a[0] + p.out[0] * 1.6,
+    p.a[1] + p.out[1] * 1.6,
+    p.b[0] + p.out[0] * 1.6,
+    p.b[1] + p.out[1] * 1.6,
+    p.y,
+    0.22,
+    0.8,
+    2.4,
+  ),
+);
 
 export function Building() {
   const R = ROOF_Y;
@@ -176,6 +228,52 @@ export function Building() {
         tile={7.2}
       />
       <Roof x0={TOWER.x0} x1={TOWER.x1} z0={TOWER.z0} z1={TOWER.z1} y={TOWER.top} />
+      <Instances limit={FINS.length}>
+        <boxGeometry args={[0.22, TOWER.top - R, 0.6]} />
+        <meshStandardMaterial color="#f3f3f0" roughness={0.6} />
+        {FINS.map((f, i) => (
+          <Instance
+            key={i}
+            position={[f.x, (R + TOWER.top) / 2, f.z]}
+            rotation-y={f.alongX ? 0 : Math.PI / 2}
+          />
+        ))}
+      </Instances>
+      {/* Mahkota menara */}
+      <mesh position={[0, TOWER.top + 2, (TOWER.z0 + TOWER.z1) / 2]}>
+        <boxGeometry args={[TOWER.x1 - TOWER.x0 - 3, 4, TOWER.z1 - TOWER.z0 - 3]} />
+        <meshStandardMaterial color="#e9e9e6" roughness={0.7} />
+      </mesh>
+      {/* Planter tiap lantai */}
+      {PLANTERS.map((p, i) => {
+        const len = Math.hypot(p.b[0] - p.a[0], p.b[1] - p.a[1]);
+        const alongX = p.a[1] === p.b[1];
+        return (
+          <group key={i}>
+            <mesh
+              position={[
+                (p.a[0] + p.b[0]) / 2 + p.out[0],
+                p.y + 0.25,
+                (p.a[1] + p.b[1]) / 2 + p.out[1],
+              ]}
+            >
+              <boxGeometry args={alongX ? [len, 0.5, 0.9] : [0.9, 0.5, len]} />
+              <meshStandardMaterial color="#f1f1ee" roughness={0.8} />
+            </mesh>
+            <mesh
+              position={[
+                (p.a[0] + p.b[0]) / 2 + p.out[0] * 1.2,
+                p.y + 0.6,
+                (p.a[1] + p.b[1]) / 2 + p.out[1] * 1.2,
+              ]}
+            >
+              <boxGeometry args={alongX ? [len, 0.35, 0.6] : [0.6, 0.35, len]} />
+              <meshStandardMaterial color="#4f8a32" roughness={0.95} />
+            </mesh>
+          </group>
+        );
+      })}
+      <Vines items={PLANTER_VINES} />
     </group>
   );
 }
