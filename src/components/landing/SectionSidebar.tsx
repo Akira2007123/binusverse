@@ -7,8 +7,9 @@ const ITEMS = [{ href: "#beranda", label: "Beranda" }, ...LANDING.nav];
 const IDS = ITEMS.map((n) => n.href.slice(1));
 
 /**
- * Sidebar kanan (layar lebar saja): titik per bagian halaman dengan garis
- * progres. Label muncul saat disorot atau saat bagiannya aktif.
+ * Sidebar kanan di semua perangkat: titik per bagian halaman dengan garis
+ * progres. Di layar lebar label muncul saat disorot atau aktif; di HP dan
+ * tablet bentuknya ringkas, label hanya muncul sebentar untuk bagian aktif.
  */
 export function SectionSidebar() {
   const active = useActiveSection(IDS);
@@ -17,13 +18,16 @@ export function SectionSidebar() {
   return (
     <nav
       aria-label="Navigasi samping"
-      className="fixed top-1/2 right-6 z-20 hidden -translate-y-1/2 xl:block"
+      className="fixed top-1/2 right-1 z-20 opacity-80 sm:opacity-100 -translate-y-1/2 sm:right-3 xl:right-6"
     >
-      <div className="relative flex flex-col items-end gap-5 rounded-full bg-[#00264d]/50 px-3 py-5 ring-1 ring-white/10 backdrop-blur-md">
-        <span aria-hidden className="absolute top-7 right-[1.05rem] bottom-7 w-px bg-white/15" />
+      <div className="relative flex flex-col items-end gap-3.5 rounded-full bg-[#00264d]/60 px-1.5 py-3.5 sm:gap-5 sm:px-3 sm:py-5 ring-1 ring-white/10 backdrop-blur-md">
         <span
           aria-hidden
-          className="absolute top-7 right-[1.05rem] w-px bg-gradient-to-b from-orange-400 to-sky-300 transition-all duration-500"
+          className="absolute top-7 right-[0.68rem] bottom-7 sm:right-[1.05rem] w-px bg-white/15"
+        />
+        <span
+          aria-hidden
+          className="absolute top-7 right-[0.68rem] w-px sm:right-[1.05rem] bg-gradient-to-b from-orange-400 to-sky-300 transition-all duration-500"
           style={{ height: `calc((100% - 3.5rem) * ${index / (IDS.length - 1)})` }}
         />
         {ITEMS.map((item) => {
@@ -36,9 +40,10 @@ export function SectionSidebar() {
               className="group relative flex items-center gap-3"
             >
               <span
-                className={`pointer-events-none absolute right-7 rounded-full px-3 py-1 text-xs font-semibold whitespace-nowrap transition ${
+                key={on ? "on" : "off"}
+                className={`pointer-events-none absolute right-7 hidden rounded-full sm:block px-3 py-1 text-xs font-semibold whitespace-nowrap transition ${
                   on
-                    ? "bg-orange-500 text-white opacity-100"
+                    ? "bg-orange-500 text-white opacity-100 max-xl:animate-[sidebar-label_2.4s_ease_forwards]"
                     : "bg-[#00264d] text-slate-100 opacity-0 ring-1 ring-white/15 group-hover:opacity-100 group-focus-visible:opacity-100"
                 }`}
               >
@@ -47,8 +52,8 @@ export function SectionSidebar() {
               <span
                 className={`relative z-10 block rounded-full transition-all ${
                   on
-                    ? "h-3.5 w-3.5 bg-orange-400 shadow-[0_0_12px_rgba(251,146,60,0.9)]"
-                    : "h-2.5 w-2.5 bg-white/40 group-hover:bg-white"
+                    ? "h-3 w-3 bg-orange-400 sm:h-3.5 sm:w-3.5 shadow-[0_0_12px_rgba(251,146,60,0.9)]"
+                    : "h-2 w-2 bg-white/50 sm:h-2.5 sm:w-2.5 group-hover:bg-white"
                 }`}
               />
             </a>

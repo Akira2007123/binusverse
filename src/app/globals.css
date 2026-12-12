@@ -146,3 +146,14 @@ body {
     animation: aurora-drift-2 22s ease-in-out infinite;
   }
 }
+
+/* Label sidebar di HP/tablet: tampil sebentar lalu menghilang */
+@keyframes sidebar-label {
+  0%,
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}

@@ -3,6 +3,7 @@ import { EnterCampus } from "@/components/landing/EnterCampus";
 import { Icon, type IconName } from "@/components/landing/Icon";
 import { LivelyBackground } from "@/components/landing/LivelyBackground";
 import { MajorsExplorer } from "@/components/landing/MajorsExplorer";
+import { MobileMenu } from "@/components/landing/MobileMenu";
 import { Reveal } from "@/components/landing/Reveal";
 import { ScrollSpyNav } from "@/components/landing/ScrollSpyNav";
 import { SectionSidebar } from "@/components/landing/SectionSidebar";
@@ -28,7 +29,7 @@ export default function Home() {
       <LivelyBackground />
       {/* Header menempel di atas saat scroll */}
       <header className="sticky top-0 z-30 border-b border-white/10 bg-[#003a6b]/80 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-6 px-6 py-3 sm:px-10">
+        <div className="relative mx-auto flex max-w-6xl items-center justify-between gap-6 px-6 py-3 sm:px-10">
           <a href="#" className="flex items-center gap-4" aria-label="BINUSVERSE, ke atas halaman">
             <span className="flex h-11 shrink-0 items-center">
               <Image
@@ -42,8 +43,11 @@ export default function Home() {
             <span className="font-brand text-base font-semibold tracking-[0.25em]">BINUSVERSE</span>
           </a>
           <ScrollSpyNav />
-          <div className="hidden sm:block">
-            <EnterCampus size="small" />
+          <div className="flex items-center gap-3">
+            <div className="hidden sm:block">
+              <EnterCampus size="small" />
+            </div>
+            <MobileMenu />
           </div>
         </div>
       </header>
@@ -65,7 +69,18 @@ export default function Home() {
                 {LANDING.titleAccent}
               </span>
             </h1>
-            <p className="max-w-lg text-lg leading-8 text-slate-200">{LANDING.subtitle}</p>
+            <p className="max-w-xl text-lg leading-8 text-slate-100">{LANDING.subtitle}</p>
+            <ul className="flex flex-wrap gap-2.5">
+              {LANDING.highlights.map((h) => (
+                <li
+                  key={h.label}
+                  className="flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-2 text-sm font-semibold ring-1 ring-white/15"
+                >
+                  <Icon name={h.icon} className="h-4 w-4 text-orange-300" />
+                  {h.label}
+                </li>
+              ))}
+            </ul>
             <div className="flex flex-wrap items-center gap-4">
               <EnterCampus />
               <a
@@ -409,24 +424,38 @@ export default function Home() {
           <Reveal>
             <SectionHeading eyebrow={howItWorks.eyebrow} title={howItWorks.title} center />
           </Reveal>
-          <ol className="relative grid gap-8 sm:grid-cols-3">
-            <span
-              aria-hidden
-              className="absolute top-7 right-[16%] left-[16%] hidden h-px bg-gradient-to-r from-orange-500/0 via-orange-400/60 to-orange-500/0 sm:block"
-            />
+          <ol className="grid gap-5 md:grid-cols-3 md:gap-6">
             {howItWorks.steps.map((step, index) => (
-              <li
-                key={step.title}
-                className="relative flex flex-col items-center gap-3 text-center"
-              >
-                <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[#003a6b] text-xl font-extrabold text-orange-300 ring-2 ring-orange-400">
-                  {index + 1}
-                </span>
-                <h3 className="mt-2 text-lg font-bold">{step.title}</h3>
-                <p className="max-w-56 text-sm leading-6 text-slate-300">{step.body}</p>
+              <li key={step.title} className="relative">
+                <Reveal delay={index * 120} className="h-full">
+                  <div className={`${interactiveCard} flex h-full flex-col gap-4`}>
+                    <span className="flex items-center justify-between">
+                      <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-orange-500 text-white shadow-[0_10px_30px_rgba(249,115,22,0.35)] transition motion-safe:group-hover:scale-105">
+                        <Icon name={step.icon} className="h-7 w-7" />
+                      </span>
+                      <span className="text-5xl font-extrabold text-white/10">{index + 1}</span>
+                    </span>
+                    <h3 className="text-xl font-bold">{step.title}</h3>
+                    <p className="text-sm leading-6 text-slate-300">{step.body}</p>
+                    <span className="mt-auto w-fit rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-slate-100">
+                      {step.hint}
+                    </span>
+                  </div>
+                </Reveal>
+                {index < howItWorks.steps.length - 1 && (
+                  <span
+                    aria-hidden
+                    className="absolute top-1/2 -right-5 z-10 hidden h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-[#00336a] text-orange-300 ring-1 ring-orange-400/50 md:flex"
+                  >
+                    →
+                  </span>
+                )}
               </li>
             ))}
           </ol>
+          <Reveal className="flex justify-center">
+            <EnterCampus />
+          </Reveal>
         </section>
 
         {/* 7. Call to Action */}
@@ -448,6 +477,17 @@ export default function Home() {
                 {finalCta.title}
               </h2>
               <p className="text-base leading-7 text-slate-200">{finalCta.body}</p>
+              <ul className="mt-2 flex flex-wrap gap-2">
+                {finalCta.perks.map((perk) => (
+                  <li
+                    key={perk}
+                    className="flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold ring-1 ring-white/15"
+                  >
+                    <Icon name="check" className="h-3.5 w-3.5 text-emerald-300" />
+                    {perk}
+                  </li>
+                ))}
+              </ul>
             </div>
             <EnterCampus />
           </div>
@@ -460,7 +500,12 @@ export default function Home() {
       <footer className="relative z-10 border-t border-white/10 bg-[#00213f]/80 backdrop-blur">
         <div className="mx-auto grid max-w-6xl gap-10 px-6 py-12 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] sm:px-10">
           <div className="flex flex-col gap-4">
-            <span className="font-brand text-base font-semibold tracking-[0.25em]">BINUSVERSE</span>
+            <span className="flex items-center gap-4">
+              <Image src="/images/landing/binus-logo.png" alt="" width={72} height={41} />
+              <span className="font-brand text-base font-semibold tracking-[0.25em]">
+                BINUSVERSE
+              </span>
+            </span>
             <p className="max-w-sm text-sm leading-6 text-slate-300">{footer.tagline}</p>
             <p className="max-w-md text-xs leading-6 text-slate-300">{LANDING.disclaimer}</p>
           </div>
@@ -480,9 +525,14 @@ export default function Home() {
           </nav>
         </div>
         <div className="border-t border-white/10">
-          <p className="mx-auto max-w-6xl px-6 py-5 text-xs text-slate-300 sm:px-10">
-            © {footer.year} BINUSVERSE · {footer.madeBy}
-          </p>
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-6 py-5 text-xs text-slate-300 sm:px-10">
+            <p>
+              © {footer.year} BINUSVERSE · {footer.madeBy}
+            </p>
+            <a href="#beranda" className="font-semibold hover:text-white">
+              ↑ {footer.backToTop}
+            </a>
+          </div>
         </div>
       </footer>
     </main>
