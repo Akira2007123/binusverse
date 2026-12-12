@@ -1,0 +1,18 @@
+"use client";
+
+import type { ReactNode } from "react";
+import { useShowOnScrollUp } from "@/hooks/useShowOnScrollUp";
+
+/** Navbar yang bersembunyi saat scroll ke bawah dan muncul lagi saat scroll ke atas. */
+export function AutoHideHeader({ children }: { children: ReactNode }) {
+  const visible = useShowOnScrollUp();
+  return (
+    <header
+      className={`sticky top-0 z-30 border-b border-white/10 bg-[#003a6b]/80 backdrop-blur-md transition-transform duration-300 ease-out motion-reduce:transition-none ${
+        visible ? "translate-y-0" : "-translate-y-full"
+      }`}
+    >
+      {children}
+    </header>
+  );
+}
