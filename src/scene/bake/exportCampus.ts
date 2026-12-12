@@ -37,7 +37,7 @@ type MatInfo = {
   doubleSide: boolean;
   surf?: string;
   normal?: boolean;
-  sign?: { text: string; fg: string; bg: string };
+  sign?: { text: string; fg: string; bg: string; kind?: "poster" | "screen" };
   envMapIntensity: number;
 };
 

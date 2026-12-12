@@ -320,6 +320,32 @@ def plaster(g):
     g.finish(col, g.add(0.82, g.mul(a, 0.1)), g.add(g.mul(b, 0.6), a), strength=0.12, distance=0.01)
 
 
+def marble_white(g):
+    # Marmer putih bervena abu miring panjang (dinding lift lobby, foto 16 dan 21).
+    across = g.mul(g.math("SUBTRACT", g.u, g.v), 4.0)
+    along = g.add(g.u, g.v)
+    warp = g.noise(1.0, scale=1.0, detail=3, rough=0.5)
+    n1 = g.noise(0.45, scale=1.0, detail=3, rough=0.5, distortion=0.25, u=across, v=along)
+    n2 = g.noise(0.7, scale=1.0, detail=2, rough=0.5, distortion=0.15, u=across, v=along)
+    thin = g.math("POWER", g.math("SUBTRACT", 1.0, g.mul(g.math("ABSOLUTE", g.math("SUBTRACT", n1, 0.5)), 28.0), clamp=True), 2.0)
+    soft = g.math("POWER", g.math("SUBTRACT", 1.0, g.mul(g.math("ABSOLUTE", g.math("SUBTRACT", n2, 0.5)), 5.0), clamp=True), 2.5)
+    col = g.ramp(warp, [(0.3, "#e6e6e4"), (0.7, "#f4f4f2")])
+    col = g.mix(g.mul(soft, 0.4), col, "#c6c8cc")
+    col = g.mix(g.mul(thin, 0.55), col, "#80848b")
+    mask, tid = g.tiles(1, 0.002)
+    col = g.mix(g.mul(tid, 0.04), col, "#d8d9db")
+    col = g.mix(mask, col, "#9a9da2")
+    g.finish(col, g.add(0.12, g.mul(mask, 0.4)), g.math("SUBTRACT", 1.0, mask), strength=0.15, distance=0.01)
+
+
+def steel(g):
+    # Baja tahan karat bergaris sikat vertikal (pintu lift, foto 16).
+    streak = g.noise(3, scale=1.0, detail=6, rough=0.7, u=g.mul(g.u, 40.0), v=g.v)
+    fine = g.noise(6, scale=1.0, detail=3, u=g.mul(g.u, 90.0), v=g.v)
+    col = g.ramp(g.add(g.mul(streak, 0.7), g.mul(fine, 0.3)), [(0.25, "#959a9f"), (0.75, "#c0c4c8")])
+    g.finish(col, g.add(0.26, g.mul(streak, 0.12)), g.add(streak, fine), strength=0.08, distance=0.005)
+
+
 RECIPES = {
     "granite": lambda g: granite(g, True),
     "graniteLight": lambda g: granite(g, False),
@@ -331,6 +357,8 @@ RECIPES = {
     "paving": paving,
     "grass": grass,
     "plaster": plaster,
+    "marbleWhite": marble_white,
+    "steel": steel,
 }
 
 # ------------------------------------------------------------------ bake

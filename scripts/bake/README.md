@@ -36,6 +36,11 @@ perabot). Setelah mengubah bentuk/perabot, jalankan ulang pipeline ini.
    Uji cepat: tambahkan `--samples 16 --res-scale 0.25` (sekitar 3 menit), atau
    `--zones kelas` untuk satu zona saja.
 
+   Kalau hanya benda kecil atau satu-dua zona yang berubah, pakai lagi lightmap
+   bake sebelumnya (UV kedua selalu sama untuk geometri yang sama):
+   `--reuse-lightmaps <folder bake lama> --rebake lift,koridor` (sekitar 5-12
+   menit, bukan 45). Tanpa `--rebake` hanya cahaya per vertex yang dihitung ulang.
+
    - Permukaan besar (lantai, dinding, plafon) mendapat UV kedua dan lightmap
      per zona (`lm/<zona>-<ukuran>.webp`, 8-bit sRGB, rentang 0..4).
    - Benda kecil (kursi, buku, kaki meja, semak) dan benda tipis (poster, TV,

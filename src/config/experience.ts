@@ -66,7 +66,9 @@ export const QUALITY = {
     post: "medium" as "high" | "medium" | false,
   },
   low: {
-    dpr: [1, 1] as [number, number],
+    // Sedikit lebih tajam di layar HP; turun ke 1 bila FPS tidak kuat
+    // (PerformanceMonitor di CampusScene).
+    dpr: [1, 1.5] as [number, number],
     shadows: false,
     shadowMap: 512,
     antialias: false,

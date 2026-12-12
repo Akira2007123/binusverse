@@ -1,8 +1,8 @@
 "use client";
 
-import { Environment, Lightformer, Sky } from "@react-three/drei";
+import { Environment, Lightformer, PerformanceMonitor, Sky } from "@react-three/drei";
 import { Canvas } from "@react-three/fiber";
-import { Suspense, useEffect, useRef } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { CAMERA, QUALITY, type QualityLevel } from "@/config/experience";
 import { EXPLORER } from "@/content/explorer";
 import { CampusModel } from "@/scene/campus/CampusModel";
@@ -28,6 +28,8 @@ export default function CampusScene({ quality, onContextLost }: CampusSceneProps
   // jadi tekstur prosedural ikut dibuat ulang dengan resolusi yang sesuai.
   setTextureQuality(q.textureScale, q.anisotropy);
   const sceneBuilt = useRef(false);
+  // Resolusi turun ke 1x bila perangkat tidak kuat menjaga FPS.
+  const [dprDown, setDprDown] = useState(false);
   const params = typeof window !== "undefined" ? new URLSearchParams(window.location.search) : null;
   const bakeExport = params?.get("bake") === "export";
   // Kampus hasil bake (cahaya nyata dari Blender) kecuali ?live=1: versi dari kode
@@ -56,7 +58,7 @@ export default function CampusScene({ quality, onContextLost }: CampusSceneProps
     <Canvas
       aria-label={EXPLORER.canvasLabel}
       role="img"
-      dpr={q.dpr}
+      dpr={dprDown ? 1 : q.dpr}
       shadows={q.shadows ? "percentage" : false}
       // Dengan efek pasca-proses, tone mapping dikerjakan oleh EffectComposer.
       flat={Boolean(q.post)}
@@ -144,6 +146,7 @@ export default function CampusScene({ quality, onContextLost }: CampusSceneProps
       )}
       <AssetProgressReporter />
       <PlayerController />
+      {q.dpr[1] > 1 && !dprDown && <PerformanceMonitor onDecline={() => setDprDown(true)} />}
       <Suspense fallback={null}>
         {baked ? (
           <BakedCampus quality={quality} anisotropy={q.anisotropy} />
