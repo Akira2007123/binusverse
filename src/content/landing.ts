@@ -12,7 +12,13 @@ export const LANDING = {
   title: "Rasakan kampus masa depanmu,",
   titleAccent: "sebelum hari pertama kuliah.",
   subtitle:
-    "Jelajahi BINUS @Alam Sutera dalam 3D langsung dari browser. Tanpa install, tanpa login.",
+    "BINUSVERSE adalah tur kampus 3D BINUS @Alam Sutera untuk calon mahasiswa. Buka di browser, lalu jalan-jalan keliling kampus. Tanpa install, tanpa login.",
+  /** Tiga hal yang bisa dilakukan, supaya jelas dalam sekejap. */
+  highlights: [
+    { icon: "walk", label: "Jalan bebas di kampus 3D" },
+    { icon: "pin", label: "Tur 5 checkpoint" },
+    { icon: "wifi", label: "Simulasi absen WiFi" },
+  ],
   cta: "Masuk Kampus",
   ctaSecondary: "Lihat cara kerjanya",
   duration: "Sekitar 10 menit",
@@ -136,6 +142,7 @@ export const LANDING = {
     schools: [
       {
         name: "School of Computing and Artificial Intelligence",
+        short: "Computing & AI",
         majors: [
           "Computer Science",
           "Computer Science – Global Class",
@@ -143,13 +150,19 @@ export const LANDING = {
           "Cyber Security",
         ],
       },
-      { name: "School of Information Systems", majors: ["Information Systems"] },
+      {
+        name: "School of Information Systems",
+        short: "Information Systems",
+        majors: ["Information Systems"],
+      },
       {
         name: "School of Design",
+        short: "Design",
         majors: ["Visual Communication Design – New Media", "Fashion"],
       },
       {
         name: "Business School",
+        short: "Business",
         majors: [
           "Management",
           "International Business Management",
@@ -159,17 +172,20 @@ export const LANDING = {
           "Business Creation",
         ],
       },
-      { name: "School of Accounting", majors: ["Accounting", "Finance"] },
+      { name: "School of Accounting", short: "Accounting", majors: ["Accounting", "Finance"] },
       {
         name: "Faculty of Humanities",
+        short: "Humanities",
         majors: ["International Relations – Global Class", "Global Business Chinese"],
       },
       {
         name: "Faculty of Digital Communication and Hotel & Tourism",
+        short: "Communication & Tourism",
         majors: ["Communication – Marketing Communication", "Digital Media Communication"],
       },
       {
         name: "Faculty of Engineering",
+        short: "Engineering",
         majors: ["Food Technology", "Biotechnology"],
       },
     ],
@@ -181,22 +197,41 @@ export const LANDING = {
     eyebrow: "How It Works",
     title: "Mulai dalam tiga langkah",
     steps: [
-      { title: "Klik Masuk Kampus", body: "Langsung dari browser HP atau laptop." },
-      { title: "Jelajahi kampus", body: "Ikuti tur atau jalan bebas." },
-      { title: "Coba aktivitasnya", body: "Absen di kelas, lihat fasilitas." },
+      {
+        icon: "click",
+        title: "Klik Masuk Kampus",
+        body: "Buka dari browser HP atau laptop. Tidak perlu daftar akun.",
+        hint: "± 5 detik memuat",
+      },
+      {
+        icon: "walk",
+        title: "Jelajahi kampus",
+        body: "Ikuti panah tur lima checkpoint, atau jalan bebas ke mana saja.",
+        hint: "WASD atau joystick",
+      },
+      {
+        icon: "check",
+        title: "Coba aktivitasnya",
+        body: "Absen lewat WiFi di kelas dan lihat info tiap fasilitas.",
+        hint: "Selesai ± 10 menit",
+      },
     ],
   },
 
   finalCta: {
     eyebrow: "Siap?",
     title: "Perjalanan kampusmu dimulai di sini.",
-    body: "Sekitar 10 menit, gratis, dan tanpa daftar akun.",
+    body: "Masuk sekarang dan lihat sendiri suasana kampus BINUS @Alam Sutera.",
+    perks: ["Gratis", "Tanpa login", "HP & laptop", "± 10 menit"],
   },
 
   footer: {
     tagline: "Tur kampus 3D BINUS @Alam Sutera untuk calon mahasiswa.",
     madeBy: "Dibuat oleh mahasiswa BINUS Computer Science",
     linksTitle: "Jelajahi",
+    backToTop: "Kembali ke atas",
+    menu: "Menu",
+    closeMenu: "Tutup menu",
     year: "2026",
   },
 

@@ -63,12 +63,16 @@ export function MajorsExplorer() {
             className="w-full rounded-full bg-white/10 py-3 pr-4 pl-12 text-sm text-white ring-1 ring-white/20 placeholder:text-slate-300 focus:bg-white/15 focus:ring-2 focus:ring-orange-300 focus:outline-none"
           />
         </div>
-        <div role="group" aria-label="Filter fakultas" className="flex flex-wrap gap-2">
+        <div
+          role="group"
+          aria-label="Filter fakultas"
+          className="-mx-6 flex snap-x gap-2 overflow-x-auto px-6 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
+        >
           <button
             type="button"
             aria-pressed={!filter}
             onClick={() => setFilter("")}
-            className={chip(!filter)}
+            className={`${chip(!filter)} shrink-0 snap-start`}
           >
             {m.all}
           </button>
@@ -81,9 +85,10 @@ export function MajorsExplorer() {
                 setFilter(filter === s.name ? "" : s.name);
                 setOpen(s.name);
               }}
-              className={chip(filter === s.name)}
+              title={s.name}
+              className={`${chip(filter === s.name)} shrink-0 snap-start`}
             >
-              {s.name}
+              {s.short}
             </button>
           ))}
         </div>
