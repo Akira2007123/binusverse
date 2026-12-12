@@ -8,7 +8,7 @@ import { LANDING } from "@/content/landing";
 const noop = () => () => {};
 
 /**
- * Menu navigasi untuk HP dan tablet (di bawah lebar lg): panel samping yang
+ * Menu navigasi untuk semua ukuran layar: panel samping yang
  * meluncur dari kanan ke kiri. Dirender lewat portal ke body karena header
  * memakai backdrop-blur, yang mengurung elemen fixed di dalamnya.
  */
@@ -34,7 +34,7 @@ export function MobileMenu() {
   }, [open]);
 
   const drawer = (
-    <div className="lg:hidden" aria-hidden={!open}>
+    <div aria-hidden={!open}>
       <div
         onClick={() => setOpen(false)}
         className={`fixed inset-0 z-40 bg-[#001a33]/60 backdrop-blur-sm transition-opacity duration-300 ${
@@ -100,7 +100,7 @@ export function MobileMenu() {
   );
 
   return (
-    <div className="lg:hidden">
+    <div>
       <button
         type="button"
         aria-expanded={open}
