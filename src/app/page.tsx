@@ -460,15 +460,19 @@ export default function Home() {
         </section>
 
         {/* 7. Call to Action */}
-        <section className="relative my-10 overflow-hidden rounded-3xl p-8 ring-1 ring-orange-400/30 sm:p-14">
+        <section className="relative my-10 overflow-hidden rounded-3xl bg-gradient-to-br from-[#0a6fc2] via-[#0057a8] to-[#1b2f7a] p-8 shadow-[0_30px_80px_rgba(0,20,60,0.5)] ring-1 ring-white/20 sm:p-14">
           <Image
             src="/images/landing/gedung-alam-sutera.jpg"
             alt=""
             fill
             sizes="100vw"
-            className="object-cover object-[50%_40%] opacity-25"
+            className="object-cover object-[50%_40%] opacity-20 mix-blend-luminosity"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#00264d] via-[#00264d]/90 to-[#003a6b]/60" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#00336a]/90 via-[#00336a]/50 to-transparent" />
+          <div
+            aria-hidden
+            className="absolute -top-24 -right-20 h-72 w-72 rounded-full bg-orange-500/40 blur-3xl"
+          />
           <div className="relative flex flex-col items-start gap-6 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex max-w-xl flex-col gap-3">
               <p className="text-xs font-semibold tracking-[0.2em] text-orange-300 uppercase">

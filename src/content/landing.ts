@@ -12,7 +12,7 @@ export const LANDING = {
   title: "Rasakan kampus masa depanmu,",
   titleAccent: "sebelum hari pertama kuliah.",
   subtitle:
-    "BINUSVERSE adalah tur kampus 3D BINUS @Alam Sutera untuk calon mahasiswa. Buka di browser, lalu jalan-jalan keliling kampus. Tanpa install, tanpa login.",
+    "Jelajahi BINUS @Alam Sutera secara virtual. Kenali lingkungan kampus dan rasakan pengalaman perkuliahan sebelum menjadi mahasiswa.",
   /** Tiga hal yang bisa dilakukan, supaya jelas dalam sekejap. */
   highlights: [
     { icon: "walk", label: "Jalan bebas di kampus 3D" },
@@ -133,11 +133,15 @@ export const LANDING = {
   majors: {
     eyebrow: "Explore Majors",
     title: "Jurusan di BINUS @Alam Sutera",
-    body: "21 program studi di kampus Alam Sutera. Cari nama jurusan atau pilih fakultas.",
+    body: "21 program studi di kampus Alam Sutera. Cari nama jurusan atau fakultas, atau pilih fakultas di bawah.",
     searchLabel: "Cari program studi",
-    searchPlaceholder: "Cari jurusan, misalnya Computer Science",
+    searchPlaceholder: "Cari jurusan atau fakultas, misalnya Design",
     all: "Semua",
-    empty: "Tidak ada jurusan yang cocok. Coba kata lain.",
+    empty: "Belum ada jurusan yang cocok dengan",
+    emptyHint: "Coba kata lain, misalnya:",
+    emptySuggestions: ["Computer Science", "Business", "Design"],
+    reset: "Tampilkan semua jurusan",
+    perSchool: "prodi",
     count: "program studi",
     schools: [
       {

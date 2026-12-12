@@ -21,7 +21,10 @@ export function MajorsExplorer() {
         .filter((s) => !filter || s.name === filter)
         .map((s) => ({
           ...s,
-          hits: s.majors.filter((major) => !q || major.toLowerCase().includes(q)),
+          hits:
+            q && `${s.name} ${s.short}`.toLowerCase().includes(q)
+              ? s.majors
+              : s.majors.filter((major) => !q || major.toLowerCase().includes(q)),
         }))
         .filter((s) => s.hits.length > 0),
     [m.schools, filter, q],
@@ -98,9 +101,37 @@ export function MajorsExplorer() {
       </div>
 
       {results.length === 0 ? (
-        <p className="rounded-2xl bg-white/5 p-6 text-sm text-slate-200 ring-1 ring-white/10">
-          {m.empty}
-        </p>
+        <div className="flex flex-col items-start gap-4 rounded-2xl bg-white/5 p-6 text-sm text-slate-200 ring-1 ring-white/10 sm:p-8">
+          <p className="text-base font-semibold text-white">
+            {m.empty} &ldquo;{query.trim()}&rdquo;.
+          </p>
+          <p className="flex flex-wrap items-center gap-2">
+            {m.emptyHint}
+            {m.emptySuggestions.map((word) => (
+              <button
+                key={word}
+                type="button"
+                onClick={() => {
+                  setQuery(word);
+                  setFilter("");
+                }}
+                className="rounded-full bg-white/10 px-3 py-1 text-xs font-semibold ring-1 ring-white/15 transition hover:bg-white/15"
+              >
+                {word}
+              </button>
+            ))}
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              setQuery("");
+              setFilter("");
+            }}
+            className="rounded-full bg-orange-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-orange-400 active:scale-95"
+          >
+            {m.reset}
+          </button>
+        </div>
       ) : (
         <ul className="flex flex-col gap-3">
           {results.map((s) => {
@@ -123,8 +154,8 @@ export function MajorsExplorer() {
                   >
                     <span>{s.name}</span>
                     <span className="flex items-center gap-3">
-                      <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-xs">
-                        {s.hits.length}
+                      <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-xs whitespace-nowrap">
+                        {s.hits.length} {m.perSchool}
                       </span>
                       <span
                         aria-hidden
