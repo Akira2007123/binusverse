@@ -1,26 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { LANDING } from "@/content/landing";
+import { useActiveSection } from "@/hooks/useActiveSection";
+
+// "beranda" ikut dipantau supaya tidak ada menu yang menyala saat di hero.
+const IDS = ["beranda", ...LANDING.nav.map((n) => n.href.slice(1))];
 
 /** Navigasi header yang menandai bagian yang sedang dibaca. */
 export function ScrollSpyNav() {
-  const [active, setActive] = useState("");
-
-  useEffect(() => {
-    const ids = LANDING.nav.map((n) => n.href.slice(1));
-    const els = ids.map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
-    const io = new IntersectionObserver(
-      (entries) => {
-        const visible = entries.filter((e) => e.isIntersecting);
-        const top = visible.sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
-        if (top) setActive(top.target.id);
-      },
-      { rootMargin: "-40% 0px -55% 0px" },
-    );
-    els.forEach((el) => io.observe(el));
-    return () => io.disconnect();
-  }, []);
+  const active = useActiveSection(IDS);
 
   return (
     <nav
