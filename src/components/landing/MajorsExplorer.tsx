@@ -172,28 +172,31 @@ export function MajorsExplorer() {
                     </span>
                   </button>
                 </h3>
-                {expanded && (
-                  <ul id={panelId} className="grid gap-2 px-5 pb-5 sm:grid-cols-2 lg:grid-cols-3">
-                    {s.hits.map((major) => (
-                      <li key={major}>
-                        <a
-                          href={m.links[major] ?? m.fallbackHref}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="group flex items-center justify-between gap-3 rounded-xl bg-white/5 px-4 py-3 text-sm text-slate-100 ring-1 ring-white/10 transition hover:bg-white/10 hover:ring-orange-300/50"
+                {/* Isi selalu dirender (terbaca mesin pencari), disembunyikan saat tertutup */}
+                <ul
+                  id={panelId}
+                  hidden={!expanded}
+                  className="grid gap-2 px-5 pb-5 sm:grid-cols-2 lg:grid-cols-3"
+                >
+                  {s.hits.map((major) => (
+                    <li key={major}>
+                      <a
+                        href={m.links[major] ?? m.fallbackHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="group flex items-center justify-between gap-3 rounded-xl bg-white/5 px-4 py-3 text-sm text-slate-100 ring-1 ring-white/10 transition hover:bg-white/10 hover:ring-orange-300/50"
+                      >
+                        {major}
+                        <span
+                          aria-hidden
+                          className="text-orange-300 transition group-hover:translate-x-0.5"
                         >
-                          {major}
-                          <span
-                            aria-hidden
-                            className="text-orange-300 transition group-hover:translate-x-0.5"
-                          >
-                            ↗
-                          </span>
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                )}
+                          ↗
+                        </span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
               </li>
             );
           })}
