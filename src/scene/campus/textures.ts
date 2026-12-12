@@ -21,7 +21,9 @@ type Kind =
   | "graniteLight"
   | "plaster"
   | "marbleWhite"
-  | "steel";
+  | "steel"
+  | "foliage"
+  | "gravel";
 
 const SIZE = 512;
 const cache = new Map<string, CanvasTexture>();
@@ -251,6 +253,37 @@ function draw(kind: Kind): HTMLCanvasElement {
       speckle(16000, ["#467f35", "#5da046", "#3d7230", "#68aa4f"], 0.6, 1.6);
       break;
     }
+    case "foliage": {
+      // Daun semak (foto 33): ribuan daun lonjong abu-abu terang di atas sela
+      // gelap. Abu-abu supaya warna semak dari material tetap terlihat.
+      g.fillStyle = "#3a3a3a";
+      g.fillRect(0, 0, SIZE, SIZE);
+      for (let i = 0; i < 2600; i++) {
+        const x = rnd() * SIZE;
+        const y = rnd() * SIZE;
+        const len = 9 + rnd() * 9;
+        const a = rnd() * Math.PI;
+        const v = 150 + Math.floor(rnd() * 100);
+        g.fillStyle = `rgb(${v},${v},${v})`;
+        for (const ox of [-SIZE, 0, SIZE]) {
+          for (const oy of [-SIZE, 0, SIZE]) {
+            if (x + ox < -20 || x + ox > SIZE + 20 || y + oy < -20 || y + oy > SIZE + 20) continue;
+            g.beginPath();
+            g.ellipse(x + ox, y + oy, len, len * 0.42, a, 0, Math.PI * 2);
+            g.fill();
+          }
+        }
+      }
+      break;
+    }
+    case "gravel": {
+      // Kerikil krem di tepi bedeng taman (foto 33).
+      g.fillStyle = "#a99c86";
+      g.fillRect(0, 0, SIZE, SIZE);
+      speckle(9000, ["#cbbfa8", "#bfb29a", "#d8cfbd", "#9a8d78", "#e2dccf"], 1.2, 3.2);
+      speckle(2500, ["#7d705e", "#8c7f6b"], 0.6, 1.4);
+      break;
+    }
   }
   return c;
 }
@@ -290,6 +323,8 @@ const BUMP: Partial<Record<Kind, number>> = {
   wood: 1.5,
   facade: 1.2,
   marbleWhite: 1.2,
+  foliage: 3,
+  gravel: 3,
 };
 
 const canvasCache = new Map<string, HTMLCanvasElement>();

@@ -68,6 +68,11 @@ bebas lisensi):
 python3 -I scripts/bake/make_textures.py public/textures
 ```
 
+Daun semak (`foliage`) dilukis daun per daun dengan numpy (pola Voronoi
+Blender terlihat seperti batu). Teksturnya abu-abu; warna tiap rumpun datang
+dari material, jadi warna di `layout.ts` sengaja terang (rata-rata tekstur
+sekitar 0.36 linear).
+
 ## Menyetel cahaya
 
 Konstanta di atas `bake_campus.py`: `LAMP_WHITE` (terang lampu plafon),

@@ -346,6 +346,16 @@ def steel(g):
     g.finish(col, g.add(0.26, g.mul(streak, 0.12)), g.add(streak, fine), strength=0.08, distance=0.005)
 
 
+def gravel(g):
+    # Kerikil krem di tepi bedeng taman (foto 33).
+    edge = g.voronoi(12, out="Distance", feature="DISTANCE_TO_EDGE")
+    cell = g.voronoi(12, out="Color")
+    col = g.ramp(cell, [(0.0, "#8f8270"), (0.5, "#c4b8a2"), (1.0, "#e0d8c8")])
+    gap = g.ramp(edge, [(0.0, 1.0), (0.07, 0.0)])
+    col = g.mix(gap, col, "#5e5446")
+    g.finish(col, 0.9, edge, strength=0.8, distance=0.02)
+
+
 RECIPES = {
     "granite": lambda g: granite(g, True),
     "graniteLight": lambda g: granite(g, False),
@@ -359,7 +369,90 @@ RECIPES = {
     "plaster": plaster,
     "marbleWhite": marble_white,
     "steel": steel,
+    "gravel": gravel,
 }
+
+# ------------------------------------------------------------------ dilukis (numpy)
+def paint_foliage(size, seed=7):
+    """
+    Daun semak (foto 33) dilukis daun per daun, karena pola Voronoi terlihat
+    seperti batu. Daun lonjong runcing bertumpuk dengan uji kedalaman: daun
+    yang lebih "dalam" lebih gelap. Abu-abu supaya warna tiap rumpun datang
+    dari material. Ujung gambar menyambung (koordinat dibungkus).
+    """
+    rng = np.random.default_rng(seed)
+    H = np.zeros((size, size), np.float32)
+    A = np.full((size, size), 0.04, np.float32)
+    k = size / 1024
+    for _ in range(int(5200 * k * k)):
+        L = rng.uniform(16, 30) * k
+        W = L * rng.uniform(0.32, 0.45)
+        a = rng.uniform(0, math.pi)
+        cx, cy = rng.uniform(0, size, 2)
+        depth = rng.uniform(0.0, 1.0)
+        tone = rng.uniform(0.7, 1.0)
+        r = int(L) + 2
+        ys = np.arange(int(cy) - r, int(cy) + r + 1)
+        xs = np.arange(int(cx) - r, int(cx) + r + 1)
+        X, Y = np.meshgrid(xs - cx, ys - cy)
+        ca, sa = math.cos(a), math.sin(a)
+        s_ = (X * ca + Y * sa) / L
+        t_ = (-X * sa + Y * ca) / W
+        half = np.clip(1 - s_ * s_, 0, 1) ** 0.75
+        inside = (np.abs(s_) < 1) & (np.abs(t_) < half)
+        dome = np.where(inside, 1 - (t_ / np.maximum(half, 1e-3)) ** 2, 0)
+        h = depth + 0.25 * dome - 0.08 * s_
+        iy = ys % size
+        ix = xs % size
+        sub_h = H[np.ix_(iy, ix)]
+        win = inside & (h > sub_h)
+        if not win.any():
+            continue
+        shade = (0.18 + 0.82 * depth * depth) * tone * (0.8 + 0.2 * dome) * (0.9 + 0.1 * s_)
+        rib = np.abs(t_) < 0.07
+        shade = np.where(rib, shade * 0.82, shade)
+        sub_a = A[np.ix_(iy, ix)]
+        H[np.ix_(iy, ix)] = np.where(win, h, sub_h)
+        A[np.ix_(iy, ix)] = np.where(win, shade, sub_a)
+    # Bayangan besar antar-rumpun daun (gelombang dengan frekuensi bulat, tetap menyambung).
+    u = np.arange(size) / size
+    U, V = np.meshgrid(u, u)
+    blot = np.sin(math.tau * (2 * U + V)) * np.cos(math.tau * (U - 3 * V)) + 0.5 * np.sin(math.tau * (5 * U - 2 * V))
+    A *= 0.82 + 0.18 * np.clip(blot, -1, 1)
+    gx = (np.roll(H, -1, 1) - np.roll(H, 1, 1)) * 0.5
+    gy = (np.roll(H, -1, 0) - np.roll(H, 1, 0)) * 0.5
+    st = 6.0 / k
+    n = np.stack([-gx * st, gy * st, np.ones_like(H)], -1)
+    n /= np.linalg.norm(n, axis=-1, keepdims=True)
+    lin = np.clip(A, 0, 1)
+    rough = np.clip(0.58 + 0.25 * (1 - lin), 0, 1)
+    return lin, rough, n
+
+
+def save_painted(name, lin, rough, n, size):
+    d = os.path.join(args.out, name)
+    os.makedirs(d, exist_ok=True)
+    srgb = np.where(lin <= 0.0031308, 12.92 * lin, 1.055 * np.power(np.maximum(lin, 0), 1 / 2.4) - 0.055)
+    imgs = {
+        "albedo": np.repeat(srgb[:, :, None], 3, -1),
+        "rough": np.repeat(rough[:, :, None], 3, -1),
+        "normal": n * 0.5 + 0.5,
+    }
+    for kind, px in imgs.items():
+        im = Image.fromarray((np.clip(px, 0, 1) * 255 + 0.5).astype(np.uint8), "RGB")
+        for s in (size, size // 2):
+            o = im if s == size else im.resize((s, s), Image.LANCZOS)
+            o.save(os.path.join(d, f"{kind}-{s}.webp"), quality=86 if kind == "albedo" else 90, method=6)
+
+
+PAINTERS = {"foliage": paint_foliage}
+
+for name, painter in PAINTERS.items():
+    if only and name not in only:
+        continue
+    save_painted(name, *painter(args.size), args.size)
+    print("[tex]", name)
+
 
 # ------------------------------------------------------------------ bake
 bpy.ops.wm.read_factory_settings(use_empty=True)
