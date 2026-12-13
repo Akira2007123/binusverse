@@ -15,6 +15,11 @@ type InputState = {
   /** Mode lari dari tombol Lari di layar sentuh (toggle). */
   run: boolean;
   toggleRun: () => void;
+  /** Permintaan lompat dari tombol Lompat atau Spasi, dipakai sekali oleh controller. */
+  jumpQueued: boolean;
+  queueJump: () => void;
+  /** Ambil permintaan lompat lalu kosongkan. */
+  takeJump: () => boolean;
   /** Petunjuk kontrol desktop sedang tampil. */
   showDesktopHints: boolean;
   setShowDesktopHints: (show: boolean) => void;
@@ -35,6 +40,13 @@ export const useInputStore = create<InputState>()((set, get) => ({
   },
   run: false,
   toggleRun: () => set({ run: !get().run }),
+  jumpQueued: false,
+  queueJump: () => set({ jumpQueued: true }),
+  takeJump: () => {
+    if (!get().jumpQueued) return false;
+    set({ jumpQueued: false });
+    return true;
+  },
   showDesktopHints: true,
   setShowDesktopHints: (show) => set({ showDesktopHints: show }),
 }));

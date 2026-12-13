@@ -3,19 +3,21 @@
 import { useRef, useState, type PointerEvent } from "react";
 import { useInputStore } from "@/stores/inputStore";
 import { EXPLORER } from "@/content/explorer";
+import { JumpIcon } from "@/components/phone/icons";
 import { VirtualJoystick } from "./VirtualJoystick";
 
 /**
  * Kontrol sentuh HP dan tablet (F-04): joystick kiri bawah, area geser di
- * separuh kanan layar untuk melihat sekeliling, tombol Lari di kanan bawah.
- * Petunjuk hilang setelah
- * area geser pertama kali disentuh.
+ * separuh kanan layar untuk melihat sekeliling, tombol Lompat di pojok kanan
+ * bawah dan tombol Lari di sebelah kirinya. Petunjuk hilang setelah area
+ * geser pertama kali disentuh.
  */
 export function TouchControls() {
   const [touched, setTouched] = useState(false);
   const addLook = useInputStore((s) => s.addLook);
   const run = useInputStore((s) => s.run);
   const toggleRun = useInputStore((s) => s.toggleRun);
+  const queueJump = useInputStore((s) => s.queueJump);
   const drag = useRef<{ id: number; x: number; y: number } | null>(null);
 
   const onDown = (e: PointerEvent<HTMLDivElement>) => {
@@ -45,7 +47,7 @@ export function TouchControls() {
         className="pointer-events-auto absolute right-0 bottom-0 top-24 w-1/2 touch-none"
       >
         {!touched && (
-          <div className="absolute inset-x-4 bottom-10 flex flex-col items-center gap-2 text-center">
+          <div className="absolute inset-x-4 bottom-32 flex flex-col items-center gap-2 text-center">
             <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#003a6b]/60 text-xl text-white ring-1 ring-white/25">
               ⇆
             </span>
@@ -58,19 +60,36 @@ export function TouchControls() {
         )}
       </div>
       <VirtualJoystick />
-      {/* Tombol lari (toggle) di kanan bawah, di atas area geser */}
+      {/* Tombol lompat di pojok kanan bawah: langsung saat jari menyentuh. */}
+      <button
+        type="button"
+        aria-label={EXPLORER.controls.jumpLabel}
+        onPointerDown={(e) => {
+          e.preventDefault();
+          queueJump();
+        }}
+        onClick={(e) => {
+          // Klik dari keyboard/pembaca layar (tanpa sentuhan).
+          if (e.detail === 0) queueJump();
+        }}
+        className="pointer-events-auto absolute right-5 bottom-5 flex h-[4.5rem] w-[4.5rem] touch-none flex-col items-center justify-center gap-0.5 rounded-full bg-[#003a6b]/65 text-xs font-bold text-slate-100 shadow-lg ring-2 ring-white/35 backdrop-blur transition active:scale-95 active:bg-orange-500 active:ring-orange-200"
+      >
+        <JumpIcon className="h-6 w-6" />
+        {EXPLORER.controls.jump}
+      </button>
+      {/* Tombol lari (toggle) di kiri tombol lompat, di atas area geser */}
       <button
         type="button"
         aria-pressed={run}
         aria-label={run ? EXPLORER.controls.runOn : EXPLORER.controls.runOff}
         onClick={toggleRun}
-        className={`pointer-events-auto absolute right-6 bottom-6 flex h-16 w-16 flex-col items-center justify-center rounded-full text-xs font-bold shadow-lg ring-2 backdrop-blur transition ${
+        className={`pointer-events-auto absolute right-[6.75rem] bottom-6 flex h-14 w-14 flex-col items-center justify-center rounded-full text-[11px] font-bold shadow-lg ring-2 backdrop-blur transition ${
           run
             ? "bg-orange-500 text-white ring-orange-200"
             : "bg-[#003a6b]/60 text-slate-100 ring-white/30"
         }`}
       >
-        <span aria-hidden className="text-xl leading-none">
+        <span aria-hidden className="text-lg leading-none">
           🏃
         </span>
         {EXPLORER.controls.run}

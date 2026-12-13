@@ -24,6 +24,14 @@ export const MOVEMENT = {
   touchSensitivity: 0.005,
   /** Batas menunduk/mendongak, radian. */
   maxPitch: 1.35,
+  /** Tinggi lompatan (Spasi, tombol Lompat), dalam meter. */
+  jumpHeight: 0.6,
+  /** Gravitasi saat lompat, meter per detik kuadrat (lebih besar dari 9,8 supaya terasa sigap). */
+  gravity: 18,
+  /** Tekan lompat sedikit sebelum mendarat tetap dihitung, dalam detik. */
+  jumpBuffer: 0.15,
+  /** Kamera turun sedikit saat mendarat, dalam meter. */
+  landingDip: 0.07,
 } as const;
 
 /** Guided tour (F-06). */
