@@ -77,12 +77,30 @@ export const LOBBY = {
     { x: 5, z: 6 },
   ],
   pillarSize: 1.1,
+  /**
+   * Sofa kulit hitam (foto 21, 42): dua pasang saling berhadapan di tengah
+   * aula dengan jalan 2,8 m di antaranya, dua menghadap dinding kaca timur.
+   * Sofa oranye di sudut timur laut (foto 43, 53). rot 0 = duduk menghadap
+   * utara (-z), PI = selatan, -PI/2 = timur.
+   */
   sofas: [
-    { x: -7.6, z: 2.5, w: 2.2, d: 0.9, rot: Math.PI / 2 },
-    { x: -7.6, z: 5.5, w: 2.2, d: 0.9, rot: Math.PI / 2 },
-    { x: 7.4, z: 3, w: 2.2, d: 0.9, rot: -Math.PI / 2 },
-    { x: 2.7, z: 3, w: 2.2, d: 0.9, rot: 0 },
-    { x: -2.7, z: 3, w: 2.2, d: 0.9, rot: 0 },
+    { x: -2.6, z: 2.0, w: 2.4, d: 0.9, rot: Math.PI, color: "#1d1f22" },
+    { x: 2.6, z: 2.0, w: 2.4, d: 0.9, rot: Math.PI, color: "#1d1f22" },
+    { x: -2.6, z: 4.0, w: 2.4, d: 0.9, rot: 0, color: "#1d1f22" },
+    { x: 2.6, z: 4.0, w: 2.4, d: 0.9, rot: 0, color: "#1d1f22" },
+    { x: 8.3, z: 2.4, w: 2.4, d: 0.9, rot: -Math.PI / 2, color: "#1d1f22" },
+    { x: 8.3, z: 5.0, w: 2.4, d: 0.9, rot: -Math.PI / 2, color: "#1d1f22" },
+    { x: 6.6, z: -1.9, w: 1.6, d: 0.85, rot: -Math.PI / 2, color: "#d9662a" },
+    { x: 8.9, z: -1.9, w: 1.6, d: 0.85, rot: Math.PI / 2, color: "#d9662a" },
+  ],
+  /** Meja kopi putih di antara sofa oranye. */
+  coffeeTable: { x: 7.75, z: -1.9, r: 0.38 },
+  /** Meja informasi putih di sisi barat (foto 53). */
+  counter: { x: -8.9, z: 3.6, w: 0.75, d: 3.2 },
+  /** Kotak lampu poster di muka selatan pilar baris utara (foto 43, 53). */
+  lightboxes: [
+    { x: -5, z: 0.63 },
+    { x: 5, z: 0.63 },
   ],
   banners: [
     { x: -3, z: -2.6 },
@@ -92,10 +110,9 @@ export const LOBBY = {
   doors: { east: [7, 9] as [number, number], west: [8.5, 10.5] as [number, number] },
   /** Pouf kulit hitam bundar (foto 21). */
   poufs: [
-    { x: -6.3, z: 1.2 },
-    { x: -6.3, z: 4.0 },
-    { x: -6.3, z: 6.8 },
-    { x: 6.3, z: 4.6 },
+    { x: -6.4, z: 1.6 },
+    { x: -6.4, z: 4.4 },
+    { x: 6.4, z: 7.6 },
   ],
   /** Papan tulis berkaki (foto 21). */
   easels: [
@@ -105,10 +122,7 @@ export const LOBBY = {
   /** Papan pengumuman jaring berangka merah (foto 21). */
   noticeBoards: [{ x: 4.3, z: -2.4, rot: -0.15 }],
   /** Totem layar digital di depan dinding gelap (foto b20). */
-  totems: [
-    { x: -8.5, z: -3.4 },
-    { x: 8.5, z: -3.4 },
-  ],
+  totems: [{ x: -8.5, z: -3.4 }],
 } as const;
 
 /** Drop-off (foto 40, 36): kanopi miring bertanaman gantung, jalan, parkir paving. */
@@ -138,6 +152,10 @@ export const WALKWAY = {
   roofY: 3.6,
   posts: [-4, 0, 4, 8, 12, 16].map((z) => ({ x: 14.2, z })),
   pots: [-3, 2, 5.5, 11].map((z) => ({ x: 10.7, z })),
+  /** Mesin minuman merah-biru di depan kaca (foto 38). */
+  vending: { x: 10.55, z: -7.4 },
+  /** Bangku logam menghadap taman (foto 35). */
+  benches: [-5.6, 8.4].map((z) => ({ x: 13.7, z })),
 } as const;
 
 /**
@@ -330,12 +348,17 @@ export const CORRIDOR = {
   rect: { x0: -16, x1: 18, z0: -19, z1: -16 },
   height: 3.2,
   lockers: [-5, -3.8, 2.6, 3.8],
+  /** Bangku kayu berkaki baja di dinding utara (foto 15). */
+  benches: [-7.8, -0.6],
+  /** Kios info layar miring di dekat lift lobby (foto 19). */
+  kiosk: { x: -3.2, z: -16.45 },
 } as const;
 
 /** Ruang kelas kolaboratif (foto 03, 14, 05): meja putih, kursi warna-warni. */
 export const CLASSROOM = {
   rect: { x0: -16, x1: -6, z0: -29, z1: -19 },
-  height: 3.2,
+  /** Plafon terbuka (balok, saluran AC, lampu gantung) seperti foto 03 dan 14. */
+  height: 3.5,
   door: { from: -12, to: -10 },
   tables: [
     { x: -13.2, z: -22.6 },
@@ -345,18 +368,35 @@ export const CLASSROOM = {
   ],
 } as const;
 
-/** Perpustakaan & learning space (foto 08, 13, 09, 10). */
+/**
+ * Perpustakaan / Knowledge Center (foto 25, 26, 44, 08, 45, 47, 13): rak tinggi
+ * berangka gelap di sisi barat, bilik belajar berpanel oranye menghadap kaca
+ * utara, meja belajar besar dengan kursi kantor hitam, meja sirkulasi di dekat
+ * pintu, bilik kayu di dinding timur.
+ */
 export const LIBRARY = {
   rect: { x0: 6, x1: 18, z0: -31, z1: -19 },
   height: 3.4,
   door: { from: 10, to: 12 },
   shelves: [
-    { x: 8.2, z: -26, len: 5 },
-    { x: 10.2, z: -26, len: 5 },
+    { x: 7.4, z: -25.4, len: 5.6 },
+    { x: 9.4, z: -25.4, len: 5.6 },
+    { x: 11.4, z: -25.4, len: 5.6 },
   ],
-  desks: [{ x: 14, z: -22.2, w: 5, d: 1 }],
+  /** Deret bilik belajar menghadap kaca utara (foto 44). */
+  desks: [{ x: 10.8, z: -30.3, w: 8.4, d: 0.7 }],
   booths: { x: 17.2, z0: -30, count: 5, pitch: 1.2 },
-  round: { x: 13.2, z: -27.2, r: 1.1 },
+  /** Meja belajar besar 2,4 x 1,2 m, enam kursi (foto 25, 26). */
+  tables: [
+    { x: 14.6, z: -27.2 },
+    { x: 14.6, z: -23.8 },
+  ],
+  /** Meja sirkulasi: daun meja hitam, muka kayu abu (foto 45, 47). */
+  circulation: { x: 16.95, z: -21.2, w: 0.75, d: 2.8 },
+  /** Bangku batu biru bertumpuk (foto 47). */
+  pebbles: [{ x: 13.5, z: -20.5 }],
+  /** Troli buku hijau merapat ke dinding barat (foto 08). */
+  trolley: { x: 6.4, z: -22.3 },
 } as const;
 
 const shelfDepth = 0.5;
@@ -373,10 +413,24 @@ export const BOXES: Box[] = [
   ...LOBBY.easels.map((b) => ({ x: b.x, z: b.z, w: 0.9, d: 0.8 })),
   ...LOBBY.noticeBoards.map((b) => ({ x: b.x, z: b.z, w: 1.0, d: 0.6 })),
   ...LOBBY.totems.map((b) => ({ x: b.x, z: b.z, w: 0.75, d: 0.45 })),
+  ...LOBBY.lightboxes.map((b) => ({ x: b.x, z: b.z, w: 1.0, d: 0.2 })),
+  { x: LOBBY.counter.x, z: LOBBY.counter.z, w: LOBBY.counter.w, d: LOBBY.counter.d },
   ...CORRIDOR.lockers.map((x) => ({ x, z: CORRIDOR.rect.z0 + 0.3, w: 1.1, d: 0.45 })),
+  ...CORRIDOR.benches.map((x) => ({ x, z: CORRIDOR.rect.z0 + 0.28, w: 1.7, d: 0.5 })),
+  { x: CORRIDOR.kiosk.x, z: CORRIDOR.kiosk.z, w: 0.6, d: 0.6 },
+  { x: WALKWAY.vending.x, z: WALKWAY.vending.z, w: 0.85, d: 0.95 },
+  ...WALKWAY.benches.map((b) => ({ x: b.x, z: b.z, w: 0.55, d: 1.7 })),
   ...CLASSROOM.tables.map((t) => ({ x: t.x, z: t.z, w: 2.6, d: 1.9 })),
   ...LIBRARY.shelves.map((s) => ({ x: s.x, z: s.z, w: shelfDepth, d: s.len })),
   ...LIBRARY.desks.map((d) => ({ x: d.x, z: d.z, w: d.w, d: d.d + 0.9 })),
+  ...LIBRARY.tables.map((t) => ({ x: t.x, z: t.z, w: 2.5, d: 1.3 })),
+  { x: LIBRARY.trolley.x, z: LIBRARY.trolley.z, w: 0.5, d: 0.95 },
+  {
+    x: LIBRARY.circulation.x,
+    z: LIBRARY.circulation.z,
+    w: LIBRARY.circulation.w,
+    d: LIBRARY.circulation.d,
+  },
   {
     x: LIBRARY.booths.x,
     z: LIBRARY.booths.z0 + ((LIBRARY.booths.count - 1) * LIBRARY.booths.pitch) / 2,
@@ -394,7 +448,8 @@ export const BOXES: Box[] = [
 
 export const CIRCLES: Circle[] = [
   ...LOBBY.poufs.map((p) => ({ x: p.x, z: p.z, r: 0.28 })),
-  { ...LIBRARY.round, r: LIBRARY.round.r + 0.5 },
+  { x: LOBBY.coffeeTable.x, z: LOBBY.coffeeTable.z, r: LOBBY.coffeeTable.r + 0.05 },
+  ...LIBRARY.pebbles.map((p) => ({ x: p.x, z: p.z, r: 0.45 })),
   ...WALKWAY.posts.map((p) => ({ x: p.x, z: p.z, r: 0.12 })),
   ...WALKWAY.pots.map((p) => ({ x: p.x, z: p.z, r: 0.35 })),
   ...DROPOFF.cones.map((c) => ({ x: c.x, z: c.z, r: 0.2 })),

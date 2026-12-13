@@ -2,11 +2,20 @@
 
 import { Instance, Instances, RoundedBox } from "@react-three/drei";
 import { useLayoutEffect, useMemo, useRef } from "react";
-import { Color, CylinderGeometry, Euler, InstancedMesh, Object3D } from "three";
+import {
+  BoxGeometry,
+  Color,
+  CylinderGeometry,
+  Euler,
+  ExtrudeGeometry,
+  InstancedMesh,
+  Object3D,
+  Shape,
+} from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { CLASSROOM, CORRIDOR, LIBRARY, LIFT, LOBBY, type Rect } from "./layout";
 import { C } from "./palette";
-import { posterTexture, screenTexture, signTexture, surfaceMaps } from "./textures";
+import { muralTexture, posterTexture, screenTexture, signTexture, surfaceMaps } from "./textures";
 import { Atrium } from "./Atrium";
 import { Building } from "./Building";
 import { Outdoor } from "./Outdoor";
@@ -50,7 +59,15 @@ function Room({
   height: number;
   floor: string;
   /** Tekstur lantai dan ukuran ulangnya (meter). */
-  floorMap?: { kind: Parameters<typeof surfaceMaps>[0]; tile: number; roughness?: number };
+  floorMap?: {
+    kind: Parameters<typeof surfaceMaps>[0];
+    tile: number;
+    roughness?: number;
+    /** Warna pengali tekstur lantai (default putih). */
+    tint?: string;
+    /** Ubin memanjang searah x: panjang = aspect x lebar (foto 24). */
+    aspect?: number;
+  };
   wall: string;
   ceiling?: string;
   openings?: Partial<Record<Side, Opening[]>>;
@@ -65,7 +82,8 @@ function Room({
   const cx = (rect.x0 + rect.x1) / 2;
   const cz = (rect.z0 + rect.z1) / 2;
   const floorTex = useMemo(
-    () => (floorMap ? surfaceMaps(floorMap.kind, w, d, floorMap.tile) : null),
+    () =>
+      floorMap ? surfaceMaps(floorMap.kind, w / (floorMap.aspect ?? 1), d, floorMap.tile) : null,
     [floorMap, w, d],
   );
   const ceilTex = useMemo(() => surfaceMaps("ceiling", w, d, 1.2), [w, d]);
@@ -101,7 +119,8 @@ function Room({
       walls.push({
         pos: alongX ? [mid, s.y0 + h / 2, fixed] : [fixed, s.y0 + h / 2, mid],
         size: alongX ? [len, h, 0.15] : [0.15, h, len],
-        glass: glass.includes(side) && s.y0 === 0,
+        // Di atas pintu kaca tetap kaca (foto 18), dengan ambang rangka.
+        glass: glass.includes(side),
       });
     }
   });
@@ -113,6 +132,7 @@ function Room({
         {floorTex ? (
           <meshStandardMaterial
             {...floorTex}
+            color={floorMap?.tint ?? "#ffffff"}
             roughness={floorMap?.roughness ?? 0.35}
             envMapIntensity={0.6}
           />
@@ -136,10 +156,14 @@ function Room({
               <meshStandardMaterial color={C.glass} transparent opacity={0.28} roughness={0.05} />
             </mesh>
             {/* Rangka kaca */}
-            <mesh position={[wl.pos[0], wl.size[1] - 0.05, wl.pos[2]]}>
-              <boxGeometry args={[wl.size[0] + 0.02, 0.1, wl.size[2] + 0.02]} />
-              <meshStandardMaterial color="#5b6168" />
-            </mesh>
+            {[wl.pos[1] + wl.size[1] / 2 - 0.05, wl.pos[1] - wl.size[1] / 2 + 0.05]
+              .filter((y) => y > 0.1)
+              .map((y) => (
+                <mesh key={`f${y}`} position={[wl.pos[0], y, wl.pos[2]]}>
+                  <boxGeometry args={[wl.size[0] + 0.02, 0.1, wl.size[2] + 0.02]} />
+                  <meshStandardMaterial color="#5b6168" />
+                </mesh>
+              ))}
             {/* Tiang rangka vertikal tiap 1,5 m dan lis tengah (foto 17, 18) */}
             {Array.from(
               { length: Math.floor(Math.max(wl.size[0], wl.size[2]) / 1.5) + 1 },
@@ -162,10 +186,16 @@ function Room({
                 );
               },
             )}
-            <mesh position={[wl.pos[0], 2.4, wl.pos[2]]}>
-              <boxGeometry args={[wl.size[0] + 0.02, 0.05, wl.size[2] + 0.02]} />
-              <meshStandardMaterial color="#4b5057" metalness={0.6} roughness={0.35} />
-            </mesh>
+            {[2.4, 4.2]
+              .filter(
+                (y) => y > wl.pos[1] - wl.size[1] / 2 + 0.2 && y < wl.pos[1] + wl.size[1] / 2 - 0.2,
+              )
+              .map((y) => (
+                <mesh key={y} position={[wl.pos[0], y, wl.pos[2]]}>
+                  <boxGeometry args={[wl.size[0] + 0.02, 0.05, wl.size[2] + 0.02]} />
+                  <meshStandardMaterial color="#4b5057" metalness={0.6} roughness={0.35} />
+                </mesh>
+              ))}
           </group>
         ) : (
           <group key={i}>
@@ -288,23 +318,286 @@ function Chairs({ items }: { items: ChairSpec[] }) {
   );
 }
 
-/** Petak granit terang acak (tetap sama tiap kunjungan). */
-const LOBBY_PATCHES = (() => {
+/**
+ * Pola lantai lobi (foto 21, 22, 43, 53): granit hitam dengan pita abu terang
+ * melintang aula yang patah-patah (tiap potong bergeser sedikit), pita abu
+ * sedang, dan pita memanjang ke pintu lift lobby. Tetap sama tiap kunjungan.
+ */
+const LOBBY_BANDS = (() => {
   let seed = 4242;
   const r = () => {
     seed = (seed * 16807) % 2147483647;
     return seed / 2147483647;
   };
-  const out: { x: number; z: number; w: number; d: number; mid: boolean }[] = [];
-  let i = 0;
-  for (let z = -3; z < 11.5; z += 1.1 + r() * 0.9) {
-    const w = 2.5 + r() * 7;
-    const x = -9 + w / 2 + r() * (18 - w);
-    // Pita abu terang dan abu sedang berselang (foto 21)
-    out.push({ x, z, w, d: 0.45 + r() * 0.6, mid: i++ % 3 === 2 });
+  const out: { x: number; z: number; w: number; d: number; mid: boolean; y: number }[] = [];
+  // Pita melintang (sepanjang x), dipotong 2-3 bagian dengan geser z.
+  [-2.3, 1.0, 5.0, 8.4, 11.0].forEach((z0, row) => {
+    const cuts = [-9.8, -9.8 + 4 + r() * 5, 2 + r() * 4, 9.8].sort((p, q) => p - q);
+    for (let k = 0; k < cuts.length - 1; k++) {
+      const x0 = cuts[k]!;
+      const x1 = cuts[k + 1]!;
+      if (x1 - x0 < 1.2) continue;
+      const d = row % 2 ? 0.6 + r() * 0.35 : 0.9 + r() * 0.4;
+      out.push({
+        x: (x0 + x1) / 2,
+        z: z0 + (r() - 0.5) * 0.8,
+        w: x1 - x0 - 0.05,
+        d,
+        mid: (row + k) % 3 === 1,
+        y: 0.004,
+      });
+    }
+  });
+  // Pita memanjang: satu di tengah menuju portal kayu, dua putus-putus di samping.
+  out.push({ x: 0, z: 4, w: 0.7, d: 15.9, mid: false, y: 0.009 });
+  for (const x of [-7.2, 7.2]) {
+    out.push({ x, z: -1.2, w: 0.5, d: 5.2, mid: true, y: 0.009 });
+    out.push({ x: x * 0.97, z: 8.6, w: 0.5, d: 4.6, mid: true, y: 0.009 });
   }
   return out;
 })();
+
+/**
+ * Plafon lobi bertingkat (foto 18, 21, 43, 53): balok besar di garis pilar dan
+ * melintang di atas pilar, pita plafon turun bertingkat sejajar aula dengan
+ * celah diffuser AC di tepinya, lampu panel di bibir bawah, downlight di balok
+ * besar, dan kisi AC persegi di plafon atas.
+ */
+function LobbyCeiling() {
+  const r = LOBBY.rect;
+  const H = LOBBY.height;
+  const len = r.z1 - r.z0;
+  const cz = (r.z0 + r.z1) / 2;
+  const STRIPS = [-8.4, -1.6, 1.6, 8.4];
+  const troffers: [number, number][] = [];
+  // Posisi z menghindari balok melintang di z = 0 dan z = 6.
+  for (const x of STRIPS) for (const z of [-2.6, 1.9, 4.1, 8.2, 10.6]) troffers.push([x, z]);
+  const downs: [number, number][] = [];
+  for (const x of [-5, 5]) for (let z = r.z0 + 0.8; z < r.z1; z += 1.6) downs.push([x, z]);
+  const slots: [number, number, number][] = [];
+  for (const x of STRIPS) for (const dx of [-0.4, 0.4]) slots.push([x + dx, H - 0.8 - 0.006, cz]);
+  for (const x of [-5, 5]) for (const dx of [-0.6, 0.6]) slots.push([x + dx, 4.5 - 0.006, cz]);
+  const grilles: [number, number][] = [];
+  for (const x of [-6.7, -3.3, 3.3, 6.7]) for (const z of [-2.2, 3.0, 9.0]) grilles.push([x, z]);
+  return (
+    <group>
+      {/* Balok besar sepanjang garis pilar dan melintang di atas pilar */}
+      {[-5, 5].map((x) => (
+        <mesh key={`bx${x}`} position={[x, (4.5 + H) / 2, cz]}>
+          <boxGeometry args={[1.5, H - 4.5, len]} />
+          <meshStandardMaterial color="#f3f3f0" roughness={0.9} />
+        </mesh>
+      ))}
+      {[0, 6].map((z) => (
+        <mesh key={`bz${z}`} position={[0, (4.62 + H) / 2, z]}>
+          <boxGeometry args={[r.x1 - r.x0, H - 4.62, 1.3]} />
+          <meshStandardMaterial color="#f3f3f0" roughness={0.9} />
+        </mesh>
+      ))}
+      {/* Pita plafon turun dengan bibir bawah (profil bertingkat) */}
+      {STRIPS.map((x) => (
+        <group key={`s${x}`}>
+          <mesh position={[x, H - 0.4, cz]}>
+            <boxGeometry args={[1.0, 0.8, len]} />
+            <meshStandardMaterial color="#f5f5f2" roughness={0.9} />
+          </mesh>
+          <mesh position={[x, H - 0.9, cz]}>
+            <boxGeometry args={[0.5, 0.2, len]} />
+            <meshStandardMaterial color="#f5f5f2" roughness={0.9} />
+          </mesh>
+        </group>
+      ))}
+      {/* Celah diffuser AC memanjang (gelap) */}
+      <Instances limit={slots.length}>
+        <boxGeometry args={[0.06, 0.012, len - 0.2]} />
+        <meshStandardMaterial color="#3a3e44" roughness={0.7} />
+        {slots.map(([x, y, z]) => (
+          <Instance key={`${x}:${y}`} position={[x, y, z]} />
+        ))}
+      </Instances>
+      {/* Kisi AC persegi di plafon atas */}
+      <Instances limit={grilles.length}>
+        <boxGeometry args={[0.6, 0.012, 0.6]} />
+        <meshStandardMaterial color="#9aa0a7" roughness={0.6} />
+        {grilles.map(([x, z]) => (
+          <Instance key={`${x}:${z}`} position={[x, H - 0.008, z]} />
+        ))}
+      </Instances>
+      {/* Lampu panel di bibir pita plafon */}
+      <Instances limit={troffers.length}>
+        <boxGeometry args={[0.32, 0.03, 1.2]} />
+        <meshStandardMaterial
+          color="#ffffff"
+          emissive="#fff6e4"
+          emissiveIntensity={7}
+          toneMapped={false}
+        />
+        {troffers.map(([x, z]) => (
+          <Instance key={`${x}:${z}`} position={[x, H - 1.0 - 0.012, z]} />
+        ))}
+      </Instances>
+      {/* Downlight bundar di balok besar */}
+      <Instances limit={downs.length}>
+        <cylinderGeometry args={[0.09, 0.09, 0.03, 20]} />
+        <meshStandardMaterial
+          color="#ffffff"
+          emissive="#fff1d6"
+          emissiveIntensity={10}
+          toneMapped={false}
+        />
+        {downs.map(([x, z]) => (
+          <Instance key={`${x}:${z}`} position={[x, 4.5 - 0.012, z]} />
+        ))}
+      </Instances>
+    </group>
+  );
+}
+
+/**
+ * Detail lobi dari foto 43 dan 53: tulisan BINUS UNIVERSITY di dinding gelap,
+ * kotak lampu poster di pilar, meja informasi, meja kopi, tanda EXIT di atas
+ * pintu, kotak hidran dan APAR, kamera CCTV.
+ */
+function LobbyDetails({ shadows }: { shadows: boolean }) {
+  const r = LOBBY.rect;
+  const tex = useMemo(
+    () => ({
+      logo: signTexture("BINUS UNIVERSITY", "#e4e7eb"),
+      logoSub: signTexture("Alam Sutera", "#c9cdd2"),
+      boxes: [
+        posterTexture("Open House BINUS", "#13294b", "#f6c21c"),
+        posterTexture("Beasiswa BINUS 2027", "#ffffff", "#1497de"),
+      ],
+      info: signTexture("INFORMASI", "#ffffff", "#0b4f9c"),
+      exit: signTexture("EXIT", "#ffffff", "#0d8a3a"),
+      hydrant: signTexture("HYDRANT", "#ffffff", "#c62828"),
+    }),
+    [],
+  );
+  const c = LOBBY.counter;
+  const exits: { p: [number, number, number]; ry: number }[] = [
+    { p: [r.x1 - 0.1, 2.75, (LOBBY.doors.east[0] + LOBBY.doors.east[1]) / 2], ry: -Math.PI / 2 },
+    { p: [r.x0 + 0.1, 2.75, (LOBBY.doors.west[0] + LOBBY.doors.west[1]) / 2], ry: Math.PI / 2 },
+    { p: [0, 2.75, r.z1 - 0.1], ry: Math.PI },
+  ];
+  return (
+    <group>
+      {/* Tulisan BINUS UNIVERSITY Alam Sutera di dinding kaca gelap, kiri portal lift */}
+      <mesh position={[-3.85, 3.05, r.z0 + 0.165]}>
+        <planeGeometry args={[3.0, 0.375]} />
+        <meshStandardMaterial map={tex.logo} transparent roughness={0.3} metalness={0.4} />
+      </mesh>
+      <mesh position={[-3.85, 2.7, r.z0 + 0.165]}>
+        <planeGeometry args={[2.0, 0.25]} />
+        <meshStandardMaterial map={tex.logoSub} transparent roughness={0.3} metalness={0.4} />
+      </mesh>
+      {/* Kotak lampu poster di muka pilar */}
+      {LOBBY.lightboxes.map((b, i) => (
+        <group key={`lb${b.x}`} position={[b.x, 0, b.z]}>
+          <mesh position={[0, 1.45, 0]} castShadow={shadows}>
+            <boxGeometry args={[1.0, 2.2, 0.14]} />
+            <meshStandardMaterial color="#d7dade" roughness={0.35} metalness={0.3} />
+          </mesh>
+          <mesh position={[0, 1.45, 0.078]}>
+            <planeGeometry args={[0.86, 2.04]} />
+            <meshStandardMaterial
+              map={tex.boxes[i % 2]}
+              emissiveMap={tex.boxes[i % 2]}
+              color="#1a1a1a"
+              emissive="#ffffff"
+              emissiveIntensity={0.9}
+            />
+          </mesh>
+        </group>
+      ))}
+      {/* Meja informasi putih dengan daun meja gelap */}
+      <group position={[c.x, 0, c.z]}>
+        <mesh position={[0, 0.52, 0]} castShadow={shadows}>
+          <boxGeometry args={[c.w, 1.04, c.d]} />
+          <meshStandardMaterial color="#f2f2ef" roughness={0.4} />
+        </mesh>
+        <mesh position={[0, 1.065, 0]}>
+          <boxGeometry args={[c.w + 0.08, 0.05, c.d + 0.08]} />
+          <meshStandardMaterial color="#2a2c30" roughness={0.3} />
+        </mesh>
+        <mesh position={[c.w / 2 + 0.01, 0.06, 0]}>
+          <boxGeometry args={[0.02, 0.12, c.d]} />
+          <meshStandardMaterial color="#2a2c30" roughness={0.4} />
+        </mesh>
+        <mesh position={[c.w / 2 + 0.008, 0.72, 0]} rotation-y={Math.PI / 2}>
+          <planeGeometry args={[1.6, 0.2]} />
+          <meshStandardMaterial map={tex.info} roughness={0.5} />
+        </mesh>
+        {/* Monitor di atas meja */}
+        <mesh position={[-0.1, 1.3, -0.8]} rotation-y={Math.PI / 2}>
+          <boxGeometry args={[0.55, 0.34, 0.03]} />
+          <meshStandardMaterial color="#17191c" roughness={0.3} />
+        </mesh>
+        <mesh position={[-0.1, 1.12, -0.8]}>
+          <boxGeometry args={[0.05, 0.06, 0.05]} />
+          <meshStandardMaterial color="#17191c" />
+        </mesh>
+      </group>
+      {/* Meja kopi bundar putih di antara sofa oranye */}
+      <mesh position={[LOBBY.coffeeTable.x, 0.2, LOBBY.coffeeTable.z]} castShadow={shadows}>
+        <cylinderGeometry args={[LOBBY.coffeeTable.r, LOBBY.coffeeTable.r * 0.9, 0.4, 32]} />
+        <meshStandardMaterial color="#f4f4f2" roughness={0.35} />
+      </mesh>
+      {/* Tanda EXIT hijau menyala di atas pintu */}
+      {exits.map((e, i) => (
+        <group key={`ex${i}`} position={e.p} rotation-y={e.ry}>
+          <mesh>
+            <boxGeometry args={[0.4, 0.16, 0.06]} />
+            <meshStandardMaterial color="#e9ecef" roughness={0.4} />
+          </mesh>
+          <mesh position={[0, 0, 0.038]}>
+            <planeGeometry args={[0.36, 0.12]} />
+            <meshStandardMaterial
+              map={tex.exit}
+              emissiveMap={tex.exit}
+              color="#222222"
+              emissive="#ffffff"
+              emissiveIntensity={0.9}
+            />
+          </mesh>
+        </group>
+      ))}
+      {/* Kotak hidran merah dan APAR di dinding barat */}
+      <group position={[r.x0 + 0.17, 0, 6.6]} rotation-y={Math.PI / 2}>
+        <mesh position={[0, 1.25, 0]}>
+          <boxGeometry args={[0.75, 0.95, 0.18]} />
+          <meshStandardMaterial color="#c62828" roughness={0.4} />
+        </mesh>
+        <mesh position={[0, 1.52, 0.098]}>
+          <planeGeometry args={[0.6, 0.075]} />
+          <meshStandardMaterial map={tex.hydrant} roughness={0.5} />
+        </mesh>
+        <mesh position={[0, 1.15, 0.098]}>
+          <planeGeometry args={[0.6, 0.5]} />
+          <meshStandardMaterial color="#9bb5c4" roughness={0.1} metalness={0.2} />
+        </mesh>
+        <mesh position={[0.62, 0.3, 0.02]}>
+          <cylinderGeometry args={[0.085, 0.085, 0.5, 20]} />
+          <meshStandardMaterial color="#d32f2f" roughness={0.35} />
+        </mesh>
+        <mesh position={[0.62, 0.6, 0.02]}>
+          <boxGeometry args={[0.06, 0.12, 0.06]} />
+          <meshStandardMaterial color="#222428" />
+        </mesh>
+      </group>
+      {/* Kamera CCTV kubah di balok */}
+      {[
+        [-5, -3.2],
+        [5, 11.2],
+      ].map(([x, z]) => (
+        <mesh key={`cc${x}`} position={[x!, 4.5, z!]} rotation-x={Math.PI}>
+          <sphereGeometry args={[0.08, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2]} />
+          <meshStandardMaterial color="#25282c" roughness={0.15} />
+        </mesh>
+      ))}
+    </group>
+  );
+}
 
 function Lobby({ shadows }: { shadows: boolean }) {
   const r = LOBBY.rect;
@@ -325,11 +618,12 @@ function Lobby({ shadows }: { shadows: boolean }) {
         wall={C.wallWhite}
         openings={{ n: [[-2, 2]], s: [[-3, 3]], e: [LOBBY.doors.east], w: [LOBBY.doors.west] }}
         glass={["e", "s"]}
+        plainCeiling
         shadows={shadows}
       />
-      {/* Petak granit abu terang tak beraturan di lantai hitam (foto 18, 21, 22) */}
-      {LOBBY_PATCHES.map((p, i) => (
-        <mesh key={i} rotation-x={-Math.PI / 2} position={[p.x, 0.003, p.z]}>
+      {/* Pita granit abu terang dan abu sedang di lantai hitam (foto 21, 22, 43, 53) */}
+      {LOBBY_BANDS.map((p, i) => (
+        <mesh key={i} rotation-x={-Math.PI / 2} position={[p.x, p.y, p.z]}>
           <planeGeometry args={[p.w, p.d]} />
           <meshStandardMaterial
             {...surfaceMaps("graniteLight", p.w, p.d, 1.2)}
@@ -362,7 +656,7 @@ function Lobby({ shadows }: { shadows: boolean }) {
             position={[0, 0.13, 0]}
             castShadow={shadows}
           >
-            <meshStandardMaterial color={C.sofa} roughness={0.6} />
+            <meshStandardMaterial color={s.color} roughness={0.6} />
           </RoundedBox>
           {Array.from({ length: Math.max(1, Math.round(s.w / 0.75)) }, (_, k) => {
             const cw = s.w / Math.max(1, Math.round(s.w / 0.75));
@@ -375,7 +669,7 @@ function Lobby({ shadows }: { shadows: boolean }) {
                 position={[-s.w / 2 + cw * (k + 0.5), 0.33, -0.1]}
                 castShadow={shadows}
               >
-                <meshStandardMaterial color={C.sofa} roughness={0.55} />
+                <meshStandardMaterial color={s.color} roughness={0.55} />
               </RoundedBox>
             );
           })}
@@ -386,7 +680,7 @@ function Lobby({ shadows }: { shadows: boolean }) {
             position={[0, 0.62, s.d / 2 - 0.11]}
             castShadow={shadows}
           >
-            <meshStandardMaterial color={C.sofa} roughness={0.75} />
+            <meshStandardMaterial color={s.color} roughness={0.75} />
           </RoundedBox>
         </group>
       ))}
@@ -546,28 +840,8 @@ function Lobby({ shadows }: { shadows: boolean }) {
           </mesh>
         </group>
       ))}
-      {/* Kisi AC memanjang di plafon (foto 21) */}
-      {[-7.4, -2.2, 3.0, 8.2].flatMap((x) =>
-        [-1, 3, 7, 11].map((z) => (
-          <mesh
-            key={`ac${x}:${z}`}
-            rotation-x={Math.PI / 2}
-            position={[x, LOBBY.height - 0.012, z]}
-          >
-            <planeGeometry args={[0.18, 1.4]} />
-            <meshStandardMaterial color="#8a8f96" roughness={0.6} />
-          </mesh>
-        )),
-      )}
-      {/* Lampu garis panjang di plafon (foto 18, 21) */}
-      <CeilingLights rect={r} y={LOBBY.height} every={2.6} size={[0.12, 5]} />
-      {/* Bulkhead plafon di atas pilar */}
-      {[-5, 5].map((x) => (
-        <mesh key={x} position={[x, LOBBY.height - 0.25, (r.z0 + r.z1) / 2]}>
-          <boxGeometry args={[1.4, 0.5, r.z1 - r.z0]} />
-          <meshStandardMaterial color="#f4f4f1" roughness={0.9} />
-        </mesh>
-      ))}
+      <LobbyCeiling />
+      <LobbyDetails shadows={shadows} />
     </group>
   );
 }
@@ -770,16 +1044,31 @@ const POSTER_TITLES = [
 
 function PosterCorridor({ shadows }: { shadows: boolean }) {
   const r = CORRIDOR.rect;
+  const H = CORRIDOR.height;
   const posters: number[] = [];
-  for (let x = r.x0 + 1.5; x < r.x1 - 1; x += 2.6) posters.push(x);
+  // Dinding selatan: grafis dinding lebar di barat (foto 20), poster di sisanya.
+  for (let x = -7.4; x < r.x1 - 1; x += 2.6) posters.push(x);
+  const tex = useMemo(
+    () => ({
+      mural: muralTexture("Bergabunglah dengan Komunitas Berkelas Dunia"),
+      kiosk: screenTexture("Peta Kampus", "#ffffff", "#0b4f9c"),
+      exit: signTexture("EXIT", "#ffffff", "#0d8a3a"),
+      hydrant: signTexture("HYDRANT", "#ffffff", "#c62828"),
+    }),
+    [],
+  );
+  const downs: number[] = [];
+  for (let x = r.x0 + 0.85; x < r.x1; x += 1.7) downs.push(x);
+  const cz = (r.z0 + r.z1) / 2;
   return (
     <group>
       <Room
         rect={r}
-        height={CORRIDOR.height}
+        height={H}
         floor={C.tile}
-        floorMap={{ kind: "tile", tile: 1.2, roughness: 0.3 }}
+        floorMap={{ kind: "tile", tile: 0.6, roughness: 0.3, aspect: 2 }}
         wall={C.wallWhite}
+        plainCeiling
         openings={{
           s: [[-2, 2]],
           // Depan perpustakaan seluruhnya kaca (foto b3): dinding koridor
@@ -791,6 +1080,17 @@ function PosterCorridor({ shadows }: { shadows: boolean }) {
         }}
         shadows={shadows}
       />
+      {/* Grafis dinding lebar (foto 20) */}
+      <group position={[-12.2, 1.55, r.z1 - 0.085]} rotation-y={Math.PI}>
+        <mesh position={[0, 0, -0.01]}>
+          <boxGeometry args={[6.3, 2.15, 0.02]} />
+          <meshStandardMaterial color="#c7cbd0" metalness={0.5} roughness={0.35} />
+        </mesh>
+        <mesh position={[0, 0, 0.006]}>
+          <planeGeometry args={[6.2, 2.05]} />
+          <meshStandardMaterial map={tex.mural} roughness={0.35} />
+        </mesh>
+      </group>
       {/* Poster di dinding selatan (foto 20) */}
       {posters
         .filter((x) => Math.abs(x) > 2.6)
@@ -811,118 +1111,539 @@ function PosterCorridor({ shadows }: { shadows: boolean }) {
           </group>
         ))}
       {/* Garis kuning penanda di lantai */}
-      <mesh rotation-x={-Math.PI / 2} position={[(r.x0 + r.x1) / 2, 0.003, r.z0 + 0.4]}>
+      <mesh rotation-x={-Math.PI / 2} position={[(r.x0 + r.x1) / 2, 0.006, r.z0 + 0.4]}>
         <planeGeometry args={[r.x1 - r.x0, 0.08]} />
         <meshStandardMaterial color={C.yellow} />
       </mesh>
-      {/* Loker kayu (foto 15) */}
+      {/* Loker kayu berpintu dengan pegangan (foto 15) */}
       {CORRIDOR.lockers.map((x) => (
-        <mesh key={x} position={[x, 0.9, r.z0 + 0.3]} castShadow={shadows}>
-          <boxGeometry args={[1.1, 1.8, 0.45]} />
-          <meshStandardMaterial color={C.wood} />
-        </mesh>
+        <group key={x} position={[x, 0, r.z0 + 0.3]}>
+          <mesh position={[0, 0.9, 0]} castShadow={shadows}>
+            <boxGeometry args={[1.1, 1.8, 0.45]} />
+            <meshStandardMaterial color={C.wood} />
+          </mesh>
+          {[0, 1, 2].flatMap((row) =>
+            [-0.27, 0.27].map((dx) => (
+              <mesh key={`${row}:${dx}`} position={[dx, 0.35 + row * 0.6, 0.232]}>
+                <boxGeometry args={[0.03, 0.1, 0.02]} />
+                <meshStandardMaterial color="#2b2d31" metalness={0.5} roughness={0.4} />
+              </mesh>
+            )),
+          )}
+          {[0.6, 1.2].map((y) => (
+            <mesh key={y} position={[0, y, 0.228]}>
+              <boxGeometry args={[1.1, 0.008, 0.01]} />
+              <meshStandardMaterial color="#6f4a2c" />
+            </mesh>
+          ))}
+          <mesh position={[0, 0.9, 0.228]}>
+            <boxGeometry args={[0.008, 1.8, 0.01]} />
+            <meshStandardMaterial color="#6f4a2c" />
+          </mesh>
+        </group>
       ))}
-      <CeilingLights rect={r} y={CORRIDOR.height} every={3} size={[0.4, 0.4]} />
+      {/* Bangku kayu berkaki baja (foto 15) */}
+      {CORRIDOR.benches.map((x) => (
+        <group key={`b${x}`} position={[x, 0, r.z0 + 0.28]}>
+          <mesh position={[0, 0.45, 0]} castShadow={shadows}>
+            <boxGeometry args={[1.6, 0.05, 0.42]} />
+            <meshStandardMaterial color={C.wood} roughness={0.5} />
+          </mesh>
+          {[-0.7, 0.7].map((dx) => (
+            <mesh key={dx} position={[dx, 0.22, 0]}>
+              <boxGeometry args={[0.05, 0.44, 0.38]} />
+              <meshStandardMaterial color="#2b2d31" metalness={0.5} roughness={0.4} />
+            </mesh>
+          ))}
+        </group>
+      ))}
+      {/* Kios info layar miring (foto 19) */}
+      <group position={[CORRIDOR.kiosk.x, 0, CORRIDOR.kiosk.z]} rotation-y={Math.PI}>
+        <mesh position={[0, 0.02, 0]}>
+          <boxGeometry args={[0.5, 0.04, 0.5]} />
+          <meshStandardMaterial color="#2b2d31" roughness={0.4} />
+        </mesh>
+        <mesh position={[0, 0.48, -0.05]} rotation-x={0.12}>
+          <boxGeometry args={[0.1, 0.92, 0.08]} />
+          <meshStandardMaterial color="#2b2d31" roughness={0.4} />
+        </mesh>
+        <group position={[0, 0.98, 0.02]} rotation-x={-0.9}>
+          <mesh>
+            <boxGeometry args={[0.6, 0.42, 0.04]} />
+            <meshStandardMaterial color="#1c1d20" roughness={0.3} />
+          </mesh>
+          <mesh position={[0, 0, 0.022]}>
+            <planeGeometry args={[0.54, 0.36]} />
+            <meshStandardMaterial
+              map={tex.kiosk}
+              emissiveMap={tex.kiosk}
+              color="#111111"
+              emissive="#ffffff"
+              emissiveIntensity={0.8}
+            />
+          </mesh>
+        </group>
+      </group>
+      {/* Tempat sampah putih di dekat lift lobby (foto 24) */}
+      <mesh position={[2.6, 0.33, r.z1 - 0.3]} castShadow={shadows}>
+        <boxGeometry args={[0.36, 0.66, 0.3]} />
+        <meshStandardMaterial color="#f1f2f3" roughness={0.4} />
+      </mesh>
+      {/* Hidran dan APAR di dinding utara */}
+      <group position={[5.2, 0, r.z0 + 0.1]}>
+        <mesh position={[0, 1.25, 0]}>
+          <boxGeometry args={[0.75, 0.95, 0.18]} />
+          <meshStandardMaterial color="#c62828" roughness={0.4} />
+        </mesh>
+        <mesh position={[0, 1.52, 0.098]}>
+          <planeGeometry args={[0.6, 0.075]} />
+          <meshStandardMaterial map={tex.hydrant} roughness={0.5} />
+        </mesh>
+        <mesh position={[0.62, 0.3, 0.05]}>
+          <cylinderGeometry args={[0.085, 0.085, 0.5, 20]} />
+          <meshStandardMaterial color="#d32f2f" roughness={0.35} />
+        </mesh>
+      </group>
+      {/* Tanda EXIT gantung di kedua ujung koridor */}
+      {[r.x0 + 1.2, r.x1 - 1.2].map((x) => (
+        <group
+          key={`ex${x}`}
+          position={[x, H - 0.3, cz]}
+          rotation-y={x < 0 ? -Math.PI / 2 : Math.PI / 2}
+        >
+          <mesh>
+            <boxGeometry args={[0.42, 0.17, 0.05]} />
+            <meshStandardMaterial color="#e9ecef" roughness={0.4} />
+          </mesh>
+          {[1, -1].map((side) => (
+            <mesh key={side} position={[0, 0, side * 0.033]} rotation-y={side > 0 ? 0 : Math.PI}>
+              <planeGeometry args={[0.38, 0.13]} />
+              <meshStandardMaterial
+                map={tex.exit}
+                emissiveMap={tex.exit}
+                color="#222222"
+                emissive="#ffffff"
+                emissiveIntensity={0.9}
+              />
+            </mesh>
+          ))}
+          <mesh position={[0, 0.17, 0]}>
+            <boxGeometry args={[0.01, 0.18, 0.01]} />
+            <meshStandardMaterial color="#8a8f96" />
+          </mesh>
+        </group>
+      ))}
+      {/* Plafon rata: downlight bundar dan detektor asap (foto 24) */}
+      <Instances limit={downs.length}>
+        <cylinderGeometry args={[0.1, 0.1, 0.03, 20]} />
+        <meshStandardMaterial
+          color="#ffffff"
+          emissive="#fff4df"
+          emissiveIntensity={5}
+          toneMapped={false}
+        />
+        {downs.map((x) => (
+          <Instance key={x} position={[x, H - 0.012, cz]} />
+        ))}
+      </Instances>
+      <Instances limit={6}>
+        <cylinderGeometry args={[0.06, 0.06, 0.04, 16]} />
+        <meshStandardMaterial color="#f7f7f5" roughness={0.5} />
+        {[-12, -6, 0, 6, 12, 16].map((x) => (
+          <Instance key={x} position={[x, H - 0.02, cz + 0.6]} />
+        ))}
+      </Instances>
     </group>
   );
 }
 
-const CHAIR_COLORS = [C.orange, "#22c55e", "#3b82f6", "#ef4444", C.yellow];
+/** Warna jok kursi kelas (foto 03, 14): merah, oranye, hijau muda, biru. */
+const CHAIR_COLORS = ["#d62d2d", "#f07a1a", "#7cc242", "#2f8fd8", "#f07a1a"];
 
-const CLASS_CHAIRS: ChairSpec[] = CLASSROOM.tables.flatMap((t, ti) =>
-  [-0.7, 0, 0.7].flatMap((dx, ci) => [
-    { x: t.x + dx, z: t.z - 0.9, rot: Math.PI, color: pick(CHAIR_COLORS, ti + ci) },
-    { x: t.x + dx, z: t.z + 0.9, rot: 0, color: pick(CHAIR_COLORS, ti + ci + 2) },
+/** Kursi kerja beroda: 3 di tiap sisi panjang meja, 1 di tiap ujung. */
+const CLASS_CHAIRS: ChairSpec[] = CLASSROOM.tables.flatMap((t, ti) => [
+  ...[-0.75, 0, 0.75].flatMap((dx, ci) => [
+    { x: t.x + dx, z: t.z - 0.95, rot: Math.PI, color: pick(CHAIR_COLORS, ti + ci) },
+    { x: t.x + dx, z: t.z + 0.95, rot: 0, color: pick(CHAIR_COLORS, ti + ci + 2) },
   ]),
-);
+  { x: t.x - 1.55, z: t.z, rot: -Math.PI / 2, color: pick(CHAIR_COLORS, ti + 1) },
+  { x: t.x + 1.55, z: t.z, rot: Math.PI / 2, color: pick(CHAIR_COLORS, ti + 3) },
+]);
+
+const TASK_SEAT = new RoundedBoxGeometry(0.48, 0.09, 0.46, 3, 0.04);
+const TASK_BACK = new RoundedBoxGeometry(0.44, 0.44, 0.07, 3, 0.035);
+const TASK_COL = new CylinderGeometry(0.025, 0.025, 0.3, 10);
+const TASK_SPOKE = new BoxGeometry(0.3, 0.03, 0.045);
+const TASK_WHEEL = new CylinderGeometry(0.028, 0.028, 0.03, 10);
+
+/**
+ * Kursi kerja beroda (foto 03, 14): jok dan sandaran berwarna, tiang gas,
+ * kaki bintang lima hitam dengan roda. Semua instance, beberapa draw call.
+ */
+function TaskChairs({ items }: { items: ChairSpec[] }) {
+  const at = (c: ChairSpec, ox: number, oz: number): [number, number] => [
+    c.x + ox * Math.cos(c.rot) + oz * Math.sin(c.rot),
+    c.z - ox * Math.sin(c.rot) + oz * Math.cos(c.rot),
+  ];
+  const spokes = items.flatMap((c, i) =>
+    [0, 1, 2, 3, 4].map((k) => {
+      const a = c.rot + i * 0.4 + (k / 5) * Math.PI * 2;
+      return { x: c.x + Math.cos(a) * 0.15, z: c.z - Math.sin(a) * 0.15, a };
+    }),
+  );
+  return (
+    <group>
+      <Instances limit={items.length} geometry={TASK_SEAT}>
+        <meshStandardMaterial roughness={0.75} />
+        {items.map((c, i) => (
+          <Instance key={i} position={[c.x, 0.47, c.z]} rotation-y={c.rot} color={c.color} />
+        ))}
+      </Instances>
+      <Instances limit={items.length} geometry={TASK_BACK}>
+        <meshStandardMaterial roughness={0.75} />
+        {items.map((c, i) => {
+          const [x, z] = at(c, 0, 0.25);
+          return (
+            <Instance
+              key={i}
+              position={[x, 0.84, z]}
+              rotation={new Euler(-0.12, c.rot, 0, "YXZ")}
+              color={c.color}
+            />
+          );
+        })}
+      </Instances>
+      {/* Tiang penyangga sandaran dari belakang jok */}
+      <Instances limit={items.length}>
+        <boxGeometry args={[0.06, 0.34, 0.025]} />
+        <meshStandardMaterial color="#1f2124" roughness={0.5} />
+        {items.map((c, i) => {
+          const [x, z] = at(c, 0, 0.27);
+          return (
+            <Instance
+              key={i}
+              position={[x, 0.62, z]}
+              rotation={new Euler(-0.12, c.rot, 0, "YXZ")}
+            />
+          );
+        })}
+      </Instances>
+      <Instances limit={items.length} geometry={TASK_COL}>
+        <meshStandardMaterial color="#2b2e33" metalness={0.5} roughness={0.35} />
+        {items.map((c, i) => (
+          <Instance key={i} position={[c.x, 0.27, c.z]} />
+        ))}
+      </Instances>
+      <Instances limit={spokes.length} geometry={TASK_SPOKE}>
+        <meshStandardMaterial color="#1f2124" roughness={0.5} />
+        {spokes.map((s, i) => (
+          <Instance key={i} position={[s.x, 0.09, s.z]} rotation-y={s.a} />
+        ))}
+      </Instances>
+      <Instances limit={spokes.length} geometry={TASK_WHEEL}>
+        <meshStandardMaterial color="#141518" roughness={0.5} />
+        {spokes.map((s, i) => (
+          <Instance
+            key={i}
+            position={[s.x + Math.cos(s.a) * 0.15, 0.03, s.z - Math.sin(s.a) * 0.15]}
+            rotation-x={Math.PI / 2}
+          />
+        ))}
+      </Instances>
+    </group>
+  );
+}
+
+/** Daun meja kelompok segi enam memanjang bersudut bulat (meja modular foto 14). */
+const HEX_TOP = (() => {
+  const sh = new Shape();
+  const pts: [number, number][] = [
+    [-1.25, 0],
+    [-0.85, -0.62],
+    [0.85, -0.62],
+    [1.25, 0],
+    [0.85, 0.62],
+    [-0.85, 0.62],
+  ];
+  sh.moveTo(pts[0]![0], pts[0]![1]);
+  for (const [x, y] of pts.slice(1)) sh.lineTo(x, y);
+  sh.closePath();
+  const g = new ExtrudeGeometry(sh, {
+    depth: 0.035,
+    bevelEnabled: true,
+    bevelSize: 0.012,
+    bevelThickness: 0.008,
+    bevelSegments: 2,
+  });
+  g.rotateX(Math.PI / 2);
+  return g;
+})();
+
+/**
+ * Plafon terbuka kelas (foto 03, 14): pelat dicat putih, balok beton
+ * melintang, saluran AC persegi dengan kisi, pipa, lampu TL gantung,
+ * proyektor gantung, dan speaker.
+ */
+function ClassroomCeiling() {
+  const r = CLASSROOM.rect;
+  const H = CLASSROOM.height;
+  const len = r.z1 - r.z0;
+  const cz = (r.z0 + r.z1) / 2;
+  const lights: [number, number][] = [];
+  for (const x of [-14.5, -10.6, -7.4])
+    for (const z of [-27.6, -25, -22.9, -20.3]) lights.push([x, z]);
+  const grilles: [number, number][] = [];
+  for (const z of [-28, -24, -20]) grilles.push([-12.5, z]);
+  for (const z of [-27, -23]) grilles.push([-9.2, z]);
+  return (
+    <group>
+      {/* Balok beton melintang */}
+      {[-26.3, -21.6].map((z) => (
+        <mesh key={z} position={[(r.x0 + r.x1) / 2, H - 0.2, z]}>
+          <boxGeometry args={[r.x1 - r.x0, 0.4, 0.4]} />
+          <meshStandardMaterial color="#ecebe7" roughness={0.9} />
+        </mesh>
+      ))}
+      {/* Saluran AC putih di bawah balok */}
+      <mesh position={[-12.5, H - 0.6, cz]}>
+        <boxGeometry args={[0.7, 0.4, len]} />
+        <meshStandardMaterial color="#f1f1ee" roughness={0.6} metalness={0.1} />
+      </mesh>
+      <mesh position={[-9.2, H - 0.55, cz]}>
+        <boxGeometry args={[0.5, 0.3, len]} />
+        <meshStandardMaterial color="#f1f1ee" roughness={0.6} metalness={0.1} />
+      </mesh>
+      <Instances limit={grilles.length}>
+        <boxGeometry args={[0.36, 0.012, 0.9]} />
+        <meshStandardMaterial color="#5d636b" roughness={0.7} />
+        {grilles.map(([x, z]) => (
+          <Instance key={`${x}:${z}`} position={[x, x < -12 ? H - 0.806 : H - 0.706, z]} />
+        ))}
+      </Instances>
+      {/* Pipa sprinkler dan listrik */}
+      {[
+        [-15.2, 0.05, "#d9dbde"],
+        [-14.85, 0.035, "#c62828"],
+        [-6.8, 0.04, "#d9dbde"],
+      ].map(([x, rr, col]) => (
+        <mesh key={x as number} position={[x as number, H - 0.5, cz]} rotation-x={Math.PI / 2}>
+          <cylinderGeometry args={[rr as number, rr as number, len, 10]} />
+          <meshStandardMaterial color={col as string} roughness={0.5} />
+        </mesh>
+      ))}
+      {/* Lampu TL gantung: rumah putih, diffuser menyala, dua kawat */}
+      <Instances limit={lights.length}>
+        <boxGeometry args={[0.14, 0.07, 1.26]} />
+        <meshStandardMaterial color="#f4f4f2" roughness={0.5} />
+        {lights.map(([x, z]) => (
+          <Instance key={`${x}:${z}`} position={[x, 2.66, z]} />
+        ))}
+      </Instances>
+      <Instances limit={lights.length}>
+        <boxGeometry args={[0.1, 0.02, 1.2]} />
+        <meshStandardMaterial
+          color="#ffffff"
+          emissive="#fff8ea"
+          emissiveIntensity={5}
+          toneMapped={false}
+        />
+        {lights.map(([x, z]) => (
+          <Instance key={`${x}:${z}`} position={[x, 2.62, z]} />
+        ))}
+      </Instances>
+      <Instances limit={lights.length * 2}>
+        <boxGeometry args={[0.006, H - 2.7, 0.006]} />
+        <meshStandardMaterial color="#8a8f96" />
+        {lights.flatMap(([x, z]) =>
+          [-0.5, 0.5].map((dz) => (
+            <Instance key={`${x}:${z}:${dz}`} position={[x, (H + 2.7) / 2, z + dz]} />
+          )),
+        )}
+      </Instances>
+      {/* Proyektor gantung */}
+      <group position={[-11, 0, -25.6]}>
+        <mesh position={[0, H - 0.35, 0]}>
+          <boxGeometry args={[0.04, 0.7, 0.04]} />
+          <meshStandardMaterial color="#d9dbde" />
+        </mesh>
+        <mesh position={[0, H - 0.76, 0]}>
+          <boxGeometry args={[0.38, 0.13, 0.32]} />
+          <meshStandardMaterial color="#f2f2f0" roughness={0.4} />
+        </mesh>
+        <mesh position={[0, H - 0.76, -0.162]}>
+          <circleGeometry args={[0.04, 16]} />
+          <meshStandardMaterial color="#1c1d20" roughness={0.1} />
+        </mesh>
+      </group>
+      {/* Speaker di sudut depan */}
+      {[r.x0 + 0.3, r.x1 - 0.3].map((x) => (
+        <mesh key={x} position={[x, 2.75, r.z0 + 0.25]}>
+          <boxGeometry args={[0.24, 0.34, 0.22]} />
+          <meshStandardMaterial color="#f4f4f2" roughness={0.5} />
+        </mesh>
+      ))}
+    </group>
+  );
+}
 
 function Classroom({ shadows }: { shadows: boolean }) {
   const r = CLASSROOM.rect;
+  const H = CLASSROOM.height;
+  const tv = useMemo(() => screenTexture("Selamat Datang di Kelas"), []);
+  // Panel papan tulis putih mengilap di dinding samping di bawah pita kuning (foto 03, 14).
+  const boards: { x: number; z: number; ry: number; w: number }[] = [];
+  for (const z of [-27.6, -25.2, -22.8, -20.4]) {
+    boards.push({ x: r.x0 + 0.1, z, ry: Math.PI / 2, w: 2.3 });
+    boards.push({ x: r.x1 - 0.1, z, ry: -Math.PI / 2, w: 2.3 });
+  }
   return (
     <group>
       <Room
         rect={r}
-        height={CLASSROOM.height}
-        floor="#e7e5e0"
-        floorMap={{ kind: "tile", tile: 1.2, roughness: 0.35 }}
+        height={H}
+        floor="#efeeea"
+        floorMap={{ kind: "tile", tile: 0.6, roughness: 0.3, tint: "#fbfbfa" }}
         wall={C.wallWhite}
+        plainCeiling
+        ceiling="#e9e7e3"
         // Dinding selatan = dinding koridor (berpintu), jangan digambar dua kali.
         open={["s"]}
         shadows={shadows}
       />
+      {/* Dinding koridor hanya setinggi 3,2 m: tutup celah sampai plafon kelas */}
+      <mesh position={[(r.x0 + r.x1) / 2, (3.2 + H) / 2, r.z1]}>
+        <boxGeometry args={[r.x1 - r.x0, H - 3.2, 0.15]} />
+        <meshStandardMaterial color={C.wallWhite} roughness={0.85} />
+      </mesh>
       {/* Pita kuning di dinding (foto 14) */}
       {[
-        { pos: [(r.x0 + r.x1) / 2, 2.2, r.z0 + 0.09] as const, size: [r.x1 - r.x0, 0.25, 0.02] },
-        { pos: [r.x0 + 0.09, 2.2, (r.z0 + r.z1) / 2] as const, size: [0.02, 0.25, r.z1 - r.z0] },
-        { pos: [r.x1 - 0.09, 2.2, (r.z0 + r.z1) / 2] as const, size: [0.02, 0.25, r.z1 - r.z0] },
+        { pos: [(r.x0 + r.x1) / 2, 2.3, r.z0 + 0.09] as const, size: [r.x1 - r.x0, 0.25, 0.02] },
+        { pos: [r.x0 + 0.09, 2.3, (r.z0 + r.z1) / 2] as const, size: [0.02, 0.25, r.z1 - r.z0] },
+        { pos: [r.x1 - 0.09, 2.3, (r.z0 + r.z1) / 2] as const, size: [0.02, 0.25, r.z1 - r.z0] },
       ].map((b, i) => (
         <mesh key={i} position={[...b.pos]}>
           <boxGeometry args={b.size as [number, number, number]} />
           <meshStandardMaterial color={C.yellow} />
         </mesh>
       ))}
-      {/* Papan tulis, layar proyektor, dan TV di dinding depan */}
-      <mesh position={[-11, 1.5, r.z0 + 0.1]}>
-        <boxGeometry args={[3.6, 1.2, 0.05]} />
-        <meshStandardMaterial color="#ffffff" roughness={0.2} />
+      {boards.map((b, i) => (
+        <group key={`wb${i}`} position={[b.x, 1.5, b.z]} rotation-y={b.ry}>
+          <mesh>
+            <boxGeometry args={[b.w, 1.15, 0.02]} />
+            <meshStandardMaterial color="#fbfbfa" roughness={0.12} />
+          </mesh>
+          <mesh position={[0, -0.6, 0.03]}>
+            <boxGeometry args={[b.w, 0.03, 0.06]} />
+            <meshStandardMaterial color="#b8bcc2" metalness={0.6} roughness={0.3} />
+          </mesh>
+        </group>
+      ))}
+      {/* Layar proyektor tarik di tengah dinding depan, TV di kiri-kanan */}
+      <mesh position={[-11, 3.05, r.z0 + 0.16]}>
+        <boxGeometry args={[2.7, 0.12, 0.12]} />
+        <meshStandardMaterial color="#2b2d31" roughness={0.4} />
       </mesh>
-      <mesh position={[-14.2, 1.6, r.z0 + 0.12]}>
-        <boxGeometry args={[1.4, 0.8, 0.06]} />
-        <meshStandardMaterial color="#111827" emissive="#1e3a8a" emissiveIntensity={0.3} />
+      <mesh position={[-11, 2.15, r.z0 + 0.14]}>
+        <boxGeometry args={[2.5, 1.65, 0.01]} />
+        <meshStandardMaterial color="#f7f7f5" roughness={0.8} />
       </mesh>
-      <mesh position={[-7.8, 1.6, r.z0 + 0.12]}>
-        <boxGeometry args={[1.4, 0.8, 0.06]} />
-        <meshStandardMaterial color="#111827" emissive="#1e3a8a" emissiveIntensity={0.3} />
-      </mesh>
-      {/* Meja dosen */}
-      <mesh position={[-11, 0.4, r.z0 + 1.6]} castShadow={shadows}>
-        <boxGeometry args={[1.6, 0.8, 0.7]} />
-        <meshStandardMaterial color={C.wood} />
-      </mesh>
-      {/* Kelompok meja putih dengan kursi warna-warni (foto 03, 14) */}
+      {[-14.2, -7.8].map((x) => (
+        <group key={x} position={[x, 1.6, r.z0 + 0.12]}>
+          <mesh>
+            <boxGeometry args={[1.4, 0.8, 0.06]} />
+            <meshStandardMaterial color="#111318" roughness={0.3} />
+          </mesh>
+          <mesh position={[0, 0, 0.038]}>
+            <planeGeometry args={[1.32, 0.72]} />
+            <meshStandardMaterial
+              map={tv}
+              emissiveMap={tv}
+              color="#111111"
+              emissive="#ffffff"
+              emissiveIntensity={0.8}
+            />
+          </mesh>
+        </group>
+      ))}
+      {/* Meja dosen putih dengan monitor */}
+      <group position={[-13.6, 0, r.z0 + 1.3]}>
+        <mesh position={[0, 0.74, 0]} castShadow={shadows}>
+          <boxGeometry args={[1.6, 0.04, 0.7]} />
+          <meshStandardMaterial color="#f4f4f2" roughness={0.35} />
+        </mesh>
+        <mesh position={[0, 0.37, -0.32]}>
+          <boxGeometry args={[1.56, 0.72, 0.03]} />
+          <meshStandardMaterial color="#d9dbde" roughness={0.5} />
+        </mesh>
+        {[-0.76, 0.76].map((x) => (
+          <mesh key={x} position={[x, 0.37, 0]}>
+            <boxGeometry args={[0.04, 0.72, 0.66]} />
+            <meshStandardMaterial color="#d9dbde" roughness={0.5} />
+          </mesh>
+        ))}
+        <mesh position={[0.2, 1.0, -0.12]} rotation-y={Math.PI}>
+          <boxGeometry args={[0.52, 0.32, 0.025]} />
+          <meshStandardMaterial color="#141518" roughness={0.3} />
+        </mesh>
+      </group>
+      {/* Meja kelompok segi enam putih berkaki krom (foto 14) */}
       {CLASSROOM.tables.map((t, ti) => (
-        <group key={ti}>
-          <RoundedBox
-            args={[2.4, 0.04, 1.2]}
-            radius={0.018}
-            smoothness={2}
-            position={[t.x, 0.74, t.z]}
-            castShadow={shadows}
-            receiveShadow={shadows}
-          >
-            <meshStandardMaterial color="#f4f4f2" roughness={0.35} />
-          </RoundedBox>
-          {[-0.9, 0.9].flatMap((dx) =>
-            [-0.45, 0.45].map((dz) => (
-              <mesh key={`${dx}:${dz}`} position={[t.x + dx, 0.36, t.z + dz]}>
-                <cylinderGeometry args={[0.025, 0.025, 0.72, 6]} />
-                <meshStandardMaterial color="#9ca3af" />
+        <group key={ti} position={[t.x, 0, t.z]}>
+          <mesh geometry={HEX_TOP} position={[0, 0.765, 0]} castShadow={shadows}>
+            <meshStandardMaterial color="#f5f5f3" roughness={0.3} />
+          </mesh>
+          {[-0.85, 0.85].flatMap((dx) =>
+            [-0.5, 0.5].map((dz) => (
+              <mesh key={`${dx}:${dz}`} position={[dx, 0.36, dz]}>
+                <cylinderGeometry args={[0.022, 0.022, 0.72, 8]} />
+                <meshStandardMaterial color="#b9bdc3" metalness={0.6} roughness={0.3} />
               </mesh>
             )),
           )}
+          <mesh position={[0, 0.7, 0]}>
+            <boxGeometry args={[1.7, 0.04, 0.04]} />
+            <meshStandardMaterial color="#b9bdc3" metalness={0.6} roughness={0.3} />
+          </mesh>
         </group>
       ))}
-      <Chairs items={CLASS_CHAIRS} />
-      <CeilingLights rect={r} y={CLASSROOM.height} every={2.5} size={[1.2, 0.25]} />
+      <TaskChairs items={CLASS_CHAIRS} />
+      <ClassroomCeiling />
     </group>
   );
 }
 
-/** Susunan buku acak tetap (seed) di setiap rak. */
+/** Tinggi papan rak ke-k (6 papan, rak 2,1 m, foto 25/44). */
+const SHELF_BOARD = (k: number) => 0.08 + k * 0.4;
+
+/**
+ * Susunan buku acak tetap (seed) di setiap rak: punggung buku akademik
+ * berwarna kalem, kebanyakan putih, abu, biru tua, dan krem (foto 25, 44).
+ */
 function makeBooks() {
   const out: { x: number; y: number; z: number; h: number; c: string }[] = [];
-  const palette = ["#7f1d1d", "#1e3a8a", "#065f46", "#92400e", "#334155", "#a16207", "#6d28d9"];
+  const palette = [
+    "#ece9e2",
+    "#d5d8dc",
+    "#2f5d7c",
+    "#9fb7c9",
+    "#f3efe6",
+    "#1f3b5a",
+    "#c8b99a",
+    "#7a8a99",
+    "#4a6b5d",
+    "#e0d2b4",
+  ];
   let seed = 7;
   const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
   for (const s of LIBRARY.shelves)
     for (const side of [-1, 1])
-      for (let level = 0; level < 4; level++)
-        for (let z = s.z - s.len / 2 + 0.1; z < s.z + s.len / 2 - 0.1; z += 0.07) {
-          if (rnd() < 0.12) continue;
+      for (let level = 0; level < 5; level++)
+        for (let z = s.z - s.len / 2 + 0.1; z < s.z + s.len / 2 - 0.1; z += 0.075) {
+          if (rnd() < 0.14) continue;
           const h = 0.22 + rnd() * 0.1;
           out.push({
-            x: s.x + side * 0.15,
-            y: 0.12 + level * 0.45 + h / 2,
+            x: s.x + side * 0.13,
+            y: SHELF_BOARD(level) + 0.015 + h / 2,
             z,
             h,
             c: pick(palette, Math.floor(rnd() * palette.length)),
@@ -964,7 +1685,12 @@ function Books() {
 
 const LIBRARY_CHAIRS: ChairSpec[] = [
   ...LIBRARY.desks.flatMap((d) =>
-    [-1.8, -0.6, 0.6, 1.8].map((dx) => ({ x: d.x + dx, z: d.z + 0.8, rot: 0, color: "#1f2937" })),
+    Array.from({ length: Math.round(d.w / 1.2) }, (_, k) => ({
+      x: d.x - d.w / 2 + 0.6 + k * 1.2,
+      z: d.z + 0.75,
+      rot: 0,
+      color: "#1f2124",
+    })),
   ),
   ...Array.from({ length: LIBRARY.booths.count }, (_, i) => ({
     x: LIBRARY.booths.x - 0.55,
@@ -972,16 +1698,122 @@ const LIBRARY_CHAIRS: ChairSpec[] = [
     rot: -Math.PI / 2,
     color: "#111827",
   })),
-  ...[0, 1, 2, 3, 4, 5].map((i) => {
-    const a = (i / 6) * Math.PI * 2;
-    return {
-      x: LIBRARY.round.x + Math.sin(a) * 1.5,
-      z: LIBRARY.round.z + Math.cos(a) * 1.5,
-      rot: a,
-      color: "#111827",
-    };
-  }),
+  ...LIBRARY.tables.flatMap((t) =>
+    [-0.8, 0, 0.8].flatMap((dx) => [
+      { x: t.x + dx, z: t.z - 0.85, rot: Math.PI, color: "#1f2124" },
+      { x: t.x + dx, z: t.z + 0.85, rot: 0, color: "#1f2124" },
+    ]),
+  ),
+  {
+    x: LIBRARY.circulation.x + 0.75,
+    z: LIBRARY.circulation.z - 0.5,
+    rot: Math.PI / 2,
+    color: "#1f2124",
+  },
 ];
+
+/**
+ * Detail Knowledge Center: meja sirkulasi berdaun hitam dengan tulisan emas
+ * (foto 45, 47), bangku batu biru (foto 47), tiang gerbang keamanan di pintu
+ * (foto 27), jam dinding (foto 26), dan troli buku hijau (foto 08).
+ */
+function LibraryDetails({ shadows }: { shadows: boolean }) {
+  const r = LIBRARY.rect;
+  const c = LIBRARY.circulation;
+  const circ = useMemo(() => signTexture("CIRCULATION", "#e9b934"), []);
+  return (
+    <group>
+      <group position={[c.x, 0, c.z]}>
+        <mesh position={[0, 0.52, 0]} castShadow={shadows}>
+          <boxGeometry args={[c.w, 1.04, c.d]} />
+          <meshStandardMaterial color="#8a7a69" roughness={0.5} />
+        </mesh>
+        <mesh position={[-0.04, 1.065, 0]}>
+          <boxGeometry args={[c.w + 0.12, 0.05, c.d + 0.1]} />
+          <meshStandardMaterial color="#1c1d20" roughness={0.25} />
+        </mesh>
+        <mesh position={[-c.w / 2 - 0.008, 0.7, 0]} rotation-y={-Math.PI / 2}>
+          <planeGeometry args={[1.9, 0.2375]} />
+          <meshStandardMaterial map={circ} transparent roughness={0.3} metalness={0.6} />
+        </mesh>
+        <mesh position={[0.1, 1.3, -0.5]} rotation-y={-Math.PI / 2}>
+          <boxGeometry args={[0.52, 0.32, 0.025]} />
+          <meshStandardMaterial color="#141518" roughness={0.3} />
+        </mesh>
+      </group>
+      {/* Bangku batu biru bertumpuk */}
+      {LIBRARY.pebbles.map((p) => (
+        <group key={p.x} position={[p.x, 0, p.z]}>
+          <mesh position={[0, 0.2, 0]} scale={[0.46, 0.2, 0.4]} castShadow={shadows}>
+            <sphereGeometry args={[1, 24, 12]} />
+            <meshStandardMaterial color="#5b86b8" roughness={0.8} />
+          </mesh>
+          <mesh position={[0.05, 0.5, -0.03]} scale={[0.38, 0.17, 0.33]} castShadow={shadows}>
+            <sphereGeometry args={[1, 24, 12]} />
+            <meshStandardMaterial color="#6a93c2" roughness={0.8} />
+          </mesh>
+        </group>
+      ))}
+      {/* Tiang gerbang keamanan di sisi pintu */}
+      {[LIBRARY.door.from + 0.15, LIBRARY.door.to - 0.15].map((x) => (
+        <group key={x} position={[x, 0, r.z1 - 0.62]}>
+          <mesh position={[0, 0.5, 0]}>
+            <boxGeometry args={[0.18, 1.0, 0.8]} />
+            <meshStandardMaterial color="#c3c7cc" metalness={0.5} roughness={0.3} />
+          </mesh>
+          <mesh position={[0, 1.005, 0]}>
+            <boxGeometry args={[0.16, 0.01, 0.74]} />
+            <meshStandardMaterial color="#1c1d20" roughness={0.3} />
+          </mesh>
+        </group>
+      ))}
+      {/* Jam dinding di dinding barat */}
+      <group position={[r.x0 + 0.09, 2.55, -21.4]} rotation-y={Math.PI / 2}>
+        <mesh rotation-x={Math.PI / 2}>
+          <cylinderGeometry args={[0.2, 0.2, 0.04, 32]} />
+          <meshStandardMaterial color="#1c1d20" />
+        </mesh>
+        <mesh position={[0, 0, 0.021]}>
+          <circleGeometry args={[0.18, 32]} />
+          <meshStandardMaterial color="#f7f7f5" />
+        </mesh>
+        <mesh position={[0.03, 0.05, 0.03]} rotation-z={-0.6}>
+          <boxGeometry args={[0.012, 0.13, 0.004]} />
+          <meshStandardMaterial color="#1c1d20" />
+        </mesh>
+        <mesh position={[-0.04, -0.01, 0.03]} rotation-z={1.3}>
+          <boxGeometry args={[0.012, 0.09, 0.004]} />
+          <meshStandardMaterial color="#1c1d20" />
+        </mesh>
+      </group>
+      {/* Troli buku hijau di ujung rak */}
+      <group position={[LIBRARY.trolley.x, 0, LIBRARY.trolley.z]} rotation-y={Math.PI / 2}>
+        {[0.25, 0.6, 0.95].map((y) => (
+          <mesh key={y} position={[0, y, 0]}>
+            <boxGeometry args={[0.85, 0.02, 0.42]} />
+            <meshStandardMaterial color="#7d9157" roughness={0.5} metalness={0.3} />
+          </mesh>
+        ))}
+        {[-0.41, 0.41].flatMap((x) =>
+          [-0.2, 0.2].map((z) => (
+            <mesh key={`${x}:${z}`} position={[x, 0.55, z]}>
+              <boxGeometry args={[0.025, 1.0, 0.025]} />
+              <meshStandardMaterial color="#7d9157" roughness={0.5} metalness={0.3} />
+            </mesh>
+          )),
+        )}
+        {[0.25, 0.6].flatMap((y, row) =>
+          [0, 1, 2, 3, 4, 5, 6, 7, 8].map((k) => (
+            <mesh key={`${y}:${k}`} position={[-0.36 + k * 0.09, y + 0.13, 0]}>
+              <boxGeometry args={[0.05, 0.24 - ((k + row) % 3) * 0.02, 0.18]} />
+              <meshStandardMaterial color={pick(["#ece9e2", "#2f5d7c", "#c8b99a"], k + row)} />
+            </mesh>
+          )),
+        )}
+      </group>
+    </group>
+  );
+}
 
 function Library({ shadows }: { shadows: boolean }) {
   const r = LIBRARY.rect;
@@ -1007,8 +1839,8 @@ function Library({ shadows }: { shadows: boolean }) {
       <Room
         rect={r}
         height={LIBRARY.height}
-        floor="#e9e6e0"
-        floorMap={{ kind: "tile", tile: 1.2, roughness: 0.14 }}
+        floor="#f4f2ee"
+        floorMap={{ kind: "tile", tile: 1.2, roughness: 0.14, tint: "#f7f9fc" }}
         wall={C.wallGrey}
         open={["s"]}
         glass={["n"]}
@@ -1037,40 +1869,52 @@ function Library({ shadows }: { shadows: boolean }) {
           </group>
         );
       })}
-      {/* Rak buku (foto 08) */}
+      {/* Rak tinggi berangka abu gelap, panel ujung kayu, label (foto 25, 44) */}
       {LIBRARY.shelves.map((s) => (
         <group key={s.x}>
-          <mesh position={[s.x, 0.95, s.z]} castShadow={shadows}>
-            <boxGeometry args={[0.04, 1.9, s.len]} />
-            <meshStandardMaterial color={C.woodDark} />
+          <mesh position={[s.x, 1.08, s.z]} castShadow={shadows}>
+            <boxGeometry args={[0.03, 2.16, s.len]} />
+            <meshStandardMaterial color="#3f4247" roughness={0.6} />
           </mesh>
-          {[0, 1, 2, 3, 4].map((lv) => (
-            <mesh key={lv} position={[s.x, 0.1 + lv * 0.45, s.z]}>
+          {[0, 1, 2, 3, 4, 5].map((lv) => (
+            <mesh key={lv} position={[s.x, SHELF_BOARD(lv), s.z]}>
               <boxGeometry args={[0.5, 0.03, s.len]} />
-              <meshStandardMaterial color={C.woodDark} />
+              <meshStandardMaterial color="#45484e" roughness={0.55} />
             </mesh>
           ))}
           {[-1, 1].map((e) => (
-            <mesh key={e} position={[s.x, 0.95, s.z + (e * s.len) / 2]}>
-              <boxGeometry args={[0.5, 1.9, 0.04]} />
-              <meshStandardMaterial color={C.woodDark} />
-            </mesh>
+            <group key={e}>
+              <mesh position={[s.x, 1.08, s.z + e * (s.len / 2 + 0.02)]} castShadow={shadows}>
+                <boxGeometry args={[0.54, 2.16, 0.045]} />
+                <meshStandardMaterial color="#8a7a69" roughness={0.5} />
+              </mesh>
+              {/* Label klasifikasi buku */}
+              <mesh
+                position={[s.x, 1.65, s.z + e * (s.len / 2 + 0.051)]}
+                rotation-y={e > 0 ? 0 : Math.PI}
+              >
+                <planeGeometry args={[0.32, 0.16]} />
+                <meshStandardMaterial color="#f4f4f2" roughness={0.6} />
+              </mesh>
+            </group>
           ))}
         </group>
       ))}
       <Books />
-      {/* Garis hitam di lantai putih mengilap (foto b1, c1) */}
-      {[9.2, 11.6, 15.6].map((x) => (
-        <mesh key={x} rotation-x={-Math.PI / 2} position={[x, 0.004, -27.2]}>
-          <planeGeometry args={[0.1, 6.8]} />
+      {/* Garis hitam di lantai putih mengilap, mengikuti lorong rak (foto 25, 26, 44) */}
+      {[
+        [8.4, -25.4, 0.08, 6.2],
+        [10.4, -25.4, 0.08, 6.2],
+        [12.6, -24.4, 0.08, 9.4],
+        [11.1, -28.9, 9.8, 0.08],
+        [15.2, -21.6, 4.6, 0.08],
+      ].map(([x, z, w, d]) => (
+        <mesh key={`${x}:${z}`} rotation-x={-Math.PI / 2} position={[x!, 0.004, z!]}>
+          <planeGeometry args={[w!, d!]} />
           <meshStandardMaterial color="#1b1c1f" roughness={0.2} />
         </mesh>
       ))}
-      <mesh rotation-x={-Math.PI / 2} position={[12, 0.004, -23.4]}>
-        <planeGeometry args={[11.2, 0.1]} />
-        <meshStandardMaterial color="#1b1c1f" roughness={0.2} />
-      </mesh>
-      {/* Meja belajar berpanel oranye dengan sekat tinggi (foto 08, c1) */}
+      {/* Bilik belajar berpanel oranye menghadap kaca, dengan monitor (foto 44, 08) */}
       {LIBRARY.desks.map((d) => (
         <group key={d.x}>
           <mesh position={[d.x, 0.74, d.z]} castShadow={shadows}>
@@ -1081,12 +1925,8 @@ function Library({ shadows }: { shadows: boolean }) {
             <boxGeometry args={[d.w, 1.16, 0.06]} />
             <meshStandardMaterial color="#e8741a" roughness={0.55} />
           </mesh>
-          {Array.from({ length: Math.round(d.w / 1.25) + 1 }, (_, k) => (
-            <mesh
-              key={k}
-              position={[d.x - d.w / 2 + (k * d.w) / Math.round(d.w / 1.25), 0.95, d.z]}
-              castShadow={shadows}
-            >
+          {Array.from({ length: Math.round(d.w / 1.2) + 1 }, (_, k) => (
+            <mesh key={k} position={[d.x - d.w / 2 + k * 1.2, 0.95, d.z]} castShadow={shadows}>
               <boxGeometry args={[0.05, 0.46, d.d]} />
               <meshStandardMaterial color="#e8741a" roughness={0.55} />
             </mesh>
@@ -1097,9 +1937,42 @@ function Library({ shadows }: { shadows: boolean }) {
               <meshStandardMaterial color="#e8741a" roughness={0.55} />
             </mesh>
           ))}
+          {Array.from({ length: Math.round(d.w / 1.2) }, (_, k) => (
+            <group key={`m${k}`} position={[d.x - d.w / 2 + 0.6 + k * 1.2, 0, d.z - 0.12]}>
+              <mesh position={[0, 1.0, 0]}>
+                <boxGeometry args={[0.52, 0.32, 0.025]} />
+                <meshStandardMaterial color="#141518" roughness={0.3} />
+              </mesh>
+              <mesh position={[0, 0.8, -0.02]}>
+                <boxGeometry args={[0.05, 0.12, 0.05]} />
+                <meshStandardMaterial color="#141518" roughness={0.4} />
+              </mesh>
+              <mesh position={[0, 0.765, 0.18]}>
+                <boxGeometry args={[0.42, 0.015, 0.14]} />
+                <meshStandardMaterial color="#2b2d31" roughness={0.5} />
+              </mesh>
+            </group>
+          ))}
         </group>
       ))}
-      {/* Bilik belajar di dinding timur (foto 13) */}
+      {/* Meja belajar besar krem berkaki krom (foto 25, 26) */}
+      {LIBRARY.tables.map((t) => (
+        <group key={t.z} position={[t.x, 0, t.z]}>
+          <mesh position={[0, 0.74, 0]} castShadow={shadows}>
+            <boxGeometry args={[2.4, 0.04, 1.2]} />
+            <meshStandardMaterial color="#ece6da" roughness={0.35} />
+          </mesh>
+          {[-1.12, 1.12].flatMap((x) =>
+            [-0.52, 0.52].map((z) => (
+              <mesh key={`${x}:${z}`} position={[x, 0.36, z]}>
+                <boxGeometry args={[0.05, 0.72, 0.05]} />
+                <meshStandardMaterial color="#c3c7cc" metalness={0.6} roughness={0.3} />
+              </mesh>
+            )),
+          )}
+        </group>
+      ))}
+      {/* Bilik kayu di dinding timur (foto 13) */}
       {Array.from({ length: b.count + 1 }, (_, i) => (
         <mesh
           key={`p${i}`}
@@ -1118,20 +1991,7 @@ function Library({ shadows }: { shadows: boolean }) {
           </mesh>
         </group>
       ))}
-      {/* Meja diskusi bundar (foto 10) */}
-      <mesh position={[LIBRARY.round.x, 0.74, LIBRARY.round.z]} castShadow={shadows}>
-        <cylinderGeometry args={[LIBRARY.round.r, LIBRARY.round.r, 0.05, 32]} />
-        <meshStandardMaterial color={C.wood} />
-      </mesh>
-      <mesh position={[LIBRARY.round.x, 0.37, LIBRARY.round.z]}>
-        <cylinderGeometry args={[0.1, 0.25, 0.72, 12]} />
-        <meshStandardMaterial color="#374151" />
-      </mesh>
-      {/* Langit-langit bundar kuning hangat (foto 10) */}
-      <mesh position={[LIBRARY.round.x, LIBRARY.height - 0.15, LIBRARY.round.z]}>
-        <cylinderGeometry args={[2, 2, 0.1, 32]} />
-        <meshStandardMaterial color="#f3d9a4" emissive="#f3d9a4" emissiveIntensity={0.4} />
-      </mesh>
+      <LibraryDetails shadows={shadows} />
       <Chairs items={LIBRARY_CHAIRS} />
       <CeilingLights rect={r} y={LIBRARY.height} every={3} size={[1.2, 0.25]} />
     </group>

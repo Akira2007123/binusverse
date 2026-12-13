@@ -82,6 +82,7 @@ SURF_AVG = {
 # Kecerahan lampu untuk bake (radiance). Lampu putih jadi sumber cahaya utama
 # di dalam ruangan; layar dan lampu berwarna hanya sedikit menyinari.
 LAMP_WHITE = 11.0
+LAMP_BASE = 1.6  # emissiveIntensity yang setara LAMP_WHITE
 LAMP_COLOR = 1.5
 SUN_STRENGTH = 4.0
 SUN_POS_THREE = (14.0, 30.0, 10.0)  # sama dengan directionalLight di CampusScene
@@ -148,12 +149,16 @@ for mat in bpy.data.materials:
     elif kind == "lamp":
         # Lampu plafon hanya memancar ke bawah (seperti armatur sungguhan),
         # supaya plafon tepat di atasnya tidak ikut silau.
+        # Kekuatan dari emissiveIntensity material ikut dihitung: 1.6 (lampu
+        # plafon biasa) = LAMP_WHITE; lampu kecil seperti downlight diberi
+        # intensitas lebih tinggi supaya cahaya totalnya tetap cukup.
+        s0 = max(1.0, p.inputs["Emission Strength"].default_value)
         nt = mat.node_tree
         geo = nt.nodes.new("ShaderNodeNewGeometry")
         sep = nt.nodes.new("ShaderNodeSeparateXYZ")
         mul = nt.nodes.new("ShaderNodeMath")
         mul.operation = "MULTIPLY"
-        mul.inputs[1].default_value = -LAMP_WHITE
+        mul.inputs[1].default_value = -LAMP_WHITE * s0 / LAMP_BASE
         mx = nt.nodes.new("ShaderNodeMath")
         mx.operation = "MAXIMUM"
         mx.inputs[1].default_value = 0.0

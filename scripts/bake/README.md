@@ -75,7 +75,9 @@ sekitar 0.36 linear).
 
 ## Menyetel cahaya
 
-Konstanta di atas `bake_campus.py`: `LAMP_WHITE` (terang lampu plafon),
+Konstanta di atas `bake_campus.py`: `LAMP_WHITE` (terang lampu plafon pada
+`emissiveIntensity` 1.6 = `LAMP_BASE`; lampu dengan intensitas lebih tinggi,
+misalnya downlight kecil, ikut lebih terang secara sebanding),
 `SUN_STRENGTH`, `SKY_STRENGTH`, `SKY_COLOR`, dan arah matahari
 `SUN_POS_THREE` (sama dengan `directionalLight` di `CampusScene.tsx`).
 
