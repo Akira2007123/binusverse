@@ -236,9 +236,10 @@ def carpet(g):
     fib = g.noise(90, scale=1.0, detail=3, rough=0.7)
     fib2 = g.noise(45, scale=1.0, detail=2, distortion=0.5)
     big = g.noise(2, scale=1.0, detail=3)
-    col = g.ramp(fib, [(0.25, "#454e59"), (0.55, "#5a6470"), (0.8, "#737d89")])
-    col = g.mix(g.mul(big, 0.3), col, "#3e4650", "MULTIPLY")
-    col = g.mix(0.3, col, g.ramp(fib2, [(0.3, "#4c5560"), (0.7, "#6b7581")]))
+    # Karpet abu kecokelatan berbintik seperti ruang IR (foto 09).
+    col = g.ramp(fib, [(0.25, "#6a6157"), (0.55, "#82796d"), (0.8, "#9b9285")])
+    col = g.mix(g.mul(big, 0.3), col, "#5e564c", "MULTIPLY")
+    col = g.mix(0.3, col, g.ramp(fib2, [(0.3, "#6f665b"), (0.7, "#8e8578")]))
     g.finish(col, 0.97, g.add(fib, g.mul(fib2, 0.5)), strength=0.9, distance=0.02)
 
 

@@ -1,24 +1,27 @@
 {
-  "version": "mxl9f7dc",
+  "version": "mxlm6l75",
   "range": 4,
   "zones": {
     "atrium": {
       "size": 2048
     },
     "beratap": {
-      "size": 1024
+      "size": 2048
     },
     "dropoff": {
       "size": 2048
     },
+    "hi": {
+      "size": 4096
+    },
     "kelas": {
-      "size": 2048
+      "size": 4096
     },
     "koridor": {
-      "size": 2048
+      "size": 4096
     },
     "lift": {
-      "size": 1024
+      "size": 2048
     },
     "lobi": {
       "size": 4096

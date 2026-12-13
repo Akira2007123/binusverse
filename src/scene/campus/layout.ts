@@ -28,6 +28,9 @@ export const WALKABLE: { rect: Rect; zone: ZoneId }[] = [
   { rect: { x0: -12, x1: -10, z0: -20, z1: -18 }, zone: "koridor" },
   { rect: { x0: 10, x1: 12, z0: -20, z1: -18 }, zone: "koridor" },
   { rect: { x0: -16, x1: -6, z0: -29, z1: -19.2 }, zone: "kelas" },
+  // Ruang International Relations di antara kelas dan perpustakaan (foto 09)
+  { rect: { x0: -1.2, x1: 0.8, z0: -20, z1: -18 }, zone: "koridor" },
+  { rect: { x0: -5.6, x1: 5.6, z0: -30.3, z1: -19.2 }, zone: "kelas" },
   { rect: { x0: 6, x1: 18, z0: -31, z1: -19.2 }, zone: "perpustakaan" },
   // Pintu kaca lobi: selatan ke drop-off, timur ke koridor beratap, barat ke atrium
   { rect: { x0: -3, x1: 3, z0: 11, z1: 13.3 }, zone: "lobby" },
@@ -50,6 +53,7 @@ export const AREAS: { rect: Rect; name: string }[] = [
   { rect: { x0: 10.3, x1: 14.5, z0: -9.5, z1: 12.3 }, name: "Koridor beratap" },
   { rect: { x0: 14.5, x1: 34, z0: -9.5, z1: 12.3 }, name: "Taman BINUS" },
   { rect: { x0: -10, x1: 22, z0: 12.3, z1: 24 }, name: "Drop-off" },
+  { rect: { x0: -5.8, x1: 5.8, z0: -30.5, z1: -19.2 }, name: "Ruang International Relations" },
 ];
 
 export function areaAt(x: number, z: number): string | null {
@@ -123,6 +127,13 @@ export const LOBBY = {
   noticeBoards: [{ x: 4.3, z: -2.4, rot: -0.15 }],
   /** Totem layar digital di depan dinding gelap (foto b20). */
   totems: [{ x: -8.5, z: -3.4 }],
+  /** Rak brosur jaring putih berkaki merah di samping pilar (foto 18, 21). */
+  racks: [{ x: -4.3, z: 7.3, rot: 0.35 }],
+  /** Tempat sampah baja bundar di sudut pilar. */
+  bins: [
+    { x: -5.8, z: -0.8 },
+    { x: 5.8, z: 6.8 },
+  ],
 } as const;
 
 /** Drop-off (foto 40, 36): kanopi miring bertanaman gantung, jalan, parkir paving. */
@@ -156,6 +167,11 @@ export const WALKWAY = {
   vending: { x: 10.55, z: -7.4 },
   /** Bangku logam menghadap taman (foto 35). */
   benches: [-5.6, 8.4].map((z) => ({ x: 13.7, z })),
+  /** Papan berkaki tiga "No Smoking No Vaping" (foto 17, 35). */
+  signs: [
+    { x: 11.1, z: 4.3 },
+    { x: -4.4, z: 13.2 },
+  ],
 } as const;
 
 /**
@@ -349,9 +365,11 @@ export const CORRIDOR = {
   height: 3.2,
   lockers: [-5, -3.8, 2.6, 3.8],
   /** Bangku kayu berkaki baja di dinding utara (foto 15). */
-  benches: [-7.8, -0.6],
+  benches: [-7.8, -14.2],
   /** Kios info layar miring di dekat lift lobby (foto 19). */
   kiosk: { x: -3.2, z: -16.45 },
+  /** Daun pintu ganda kelas, terbuka 90 derajat ke dalam kelas (x tiap daun). */
+  classDoorLeaves: [-11.93, -10.07],
 } as const;
 
 /** Ruang kelas kolaboratif (foto 03, 14, 05): meja putih, kursi warna-warni. */
@@ -366,6 +384,24 @@ export const CLASSROOM = {
     { x: -13.2, z: -26.2 },
     { x: -8.8, z: -26.2 },
   ],
+} as const;
+
+/**
+ * Ruang International Relations (foto 09): meja cincin kayu dengan celah di
+ * sisi layar, kursi jaring hitam di dalam dan luar cincin, plafon drum hitam
+ * dengan downlight, tribun tiga undakan di sisi timur berlatar dinding oranye
+ * dengan panel lampu putih, dinding layar di utara.
+ */
+export const IR_ROOM = {
+  rect: { x0: -5.8, x1: 5.8, z0: -30.5, z1: -19 },
+  height: 4.2,
+  door: { from: -1.2, to: 0.8 },
+  /** Meja cincin: pusat, jari-jari dalam/luar, lebar celah (radian, menghadap utara). */
+  ring: { x: -1.7, z: -25.2, rIn: 1.65, rOut: 2.4, gap: 0.8 },
+  /** Tribun: baris kursi menghadap barat, tiap undakan 1,15 m dan naik 0,32 m. */
+  tiers: { x0: 2.3, step: 1.15, rise: 0.32, rows: 3, z0: -29.5, z1: -20.7 },
+  /** Mimbar kayu di sudut layar. */
+  lectern: { x: -4.7, z: -29.4 },
 } as const;
 
 /**
@@ -397,6 +433,13 @@ export const LIBRARY = {
   pebbles: [{ x: 13.5, z: -20.5 }],
   /** Troli buku hijau merapat ke dinding barat (foto 08). */
   trolley: { x: 6.4, z: -22.3 },
+  /** Kotak pengembalian buku di samping pintu. */
+  bookDrop: { x: 12.9, z: -19.5 },
+  /** Tanaman pot di dekat pintu dan meja sirkulasi (foto 47). */
+  plants: [
+    { x: 8.0, z: -19.55 },
+    { x: 17.45, z: -23.25 },
+  ],
 } as const;
 
 const shelfDepth = 0.5;
@@ -415,6 +458,22 @@ export const BOXES: Box[] = [
   ...LOBBY.totems.map((b) => ({ x: b.x, z: b.z, w: 0.75, d: 0.45 })),
   ...LOBBY.lightboxes.map((b) => ({ x: b.x, z: b.z, w: 1.0, d: 0.2 })),
   { x: LOBBY.counter.x, z: LOBBY.counter.z, w: LOBBY.counter.w, d: LOBBY.counter.d },
+  ...LOBBY.racks.map((b) => ({ x: b.x, z: b.z, w: 0.95, d: 0.55 })),
+  ...CORRIDOR.classDoorLeaves.map((x) => ({ x, z: -19.55, w: 0.1, d: 0.95 })),
+  ...[IR_ROOM.door.from + 0.07, IR_ROOM.door.to - 0.07].map((x) => ({
+    x,
+    z: -19.55,
+    w: 0.1,
+    d: 0.95,
+  })),
+  {
+    x: (IR_ROOM.tiers.x0 + IR_ROOM.rect.x1) / 2,
+    z: (IR_ROOM.tiers.z0 + IR_ROOM.tiers.z1) / 2,
+    w: IR_ROOM.rect.x1 - IR_ROOM.tiers.x0 + 0.2,
+    d: IR_ROOM.tiers.z1 - IR_ROOM.tiers.z0 + 0.8,
+  },
+  { x: IR_ROOM.lectern.x, z: IR_ROOM.lectern.z, w: 0.7, d: 0.6 },
+  { x: LIBRARY.bookDrop.x, z: LIBRARY.bookDrop.z, w: 0.55, d: 0.45 },
   ...CORRIDOR.lockers.map((x) => ({ x, z: CORRIDOR.rect.z0 + 0.3, w: 1.1, d: 0.45 })),
   ...CORRIDOR.benches.map((x) => ({ x, z: CORRIDOR.rect.z0 + 0.28, w: 1.7, d: 0.5 })),
   { x: CORRIDOR.kiosk.x, z: CORRIDOR.kiosk.z, w: 0.6, d: 0.6 },
@@ -446,10 +505,30 @@ export const BOXES: Box[] = [
   ...ATRIUM.pillars.map((p) => ({ x: p.x, z: p.z, w: 0.8, d: 0.8 })),
 ];
 
+/** Meja cincin (dengan kursinya) didekati lingkaran-lingkaran sepanjang cincin; celah tetap terbuka. */
+function ringColliders(): Circle[] {
+  const g = IR_ROOM.ring;
+  const mid = (g.rIn + g.rOut) / 2;
+  const out: Circle[] = [];
+  const n = 18;
+  for (let k = 0; k < n; k++) {
+    const a = Math.PI / 2 + g.gap / 2 + 0.25 + ((2 * Math.PI - g.gap - 0.5) * k) / (n - 1);
+    out.push({ x: g.x + Math.cos(a) * mid, z: g.z - Math.sin(a) * mid, r: 0.8 });
+  }
+  return out;
+}
+
 export const CIRCLES: Circle[] = [
   ...LOBBY.poufs.map((p) => ({ x: p.x, z: p.z, r: 0.28 })),
   { x: LOBBY.coffeeTable.x, z: LOBBY.coffeeTable.z, r: LOBBY.coffeeTable.r + 0.05 },
   ...LIBRARY.pebbles.map((p) => ({ x: p.x, z: p.z, r: 0.45 })),
+  ...LIBRARY.plants.map((p) => ({ x: p.x, z: p.z, r: 0.3 })),
+  ...LOBBY.bins.map((b) => ({ x: b.x, z: b.z, r: 0.22 })),
+  ...WALKWAY.signs.map((b) => ({ x: b.x, z: b.z, r: 0.3 })),
+  { x: -9.4, z: -19.55, r: 0.18 },
+  { x: -25.2, z: -1.3, r: 0.22 },
+  { x: -12.85, z: 11.15, r: 0.22 },
+  ...ringColliders(),
   ...WALKWAY.posts.map((p) => ({ x: p.x, z: p.z, r: 0.12 })),
   ...WALKWAY.pots.map((p) => ({ x: p.x, z: p.z, r: 0.35 })),
   ...DROPOFF.cones.map((c) => ({ x: c.x, z: c.z, r: 0.2 })),

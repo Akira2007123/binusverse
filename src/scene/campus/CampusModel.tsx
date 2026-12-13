@@ -3,7 +3,6 @@
 import { Instance, Instances, RoundedBox } from "@react-three/drei";
 import { useLayoutEffect, useMemo, useRef } from "react";
 import {
-  BoxGeometry,
   Color,
   CylinderGeometry,
   Euler,
@@ -13,11 +12,22 @@ import {
   Shape,
 } from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
-import { CLASSROOM, CORRIDOR, LIBRARY, LIFT, LOBBY, type Rect, VLIGHT } from "./layout";
+import { CLASSROOM, CORRIDOR, IR_ROOM, LIBRARY, LIFT, LOBBY, type Rect, VLIGHT } from "./layout";
 import { C } from "./palette";
 import { muralTexture, posterTexture, screenTexture, signTexture, surfaceMaps } from "./textures";
 import { Atrium } from "./Atrium";
 import { Building } from "./Building";
+import { type ChairSpec, TaskChairs } from "./furniture";
+import { IrRoom } from "./IrRoom";
+import {
+  AtriumExtras,
+  ClassroomExtras,
+  CorridorExtras,
+  LibraryExtras,
+  LiftExtras,
+  LobbyExtras,
+  OutdoorExtras,
+} from "./Extras";
 import { Outdoor } from "./Outdoor";
 
 /**
@@ -247,8 +257,6 @@ function CeilingLights({
     </Instances>
   );
 }
-
-type ChairSpec = { x: number; z: number; rot: number; color: string };
 
 /** Geometri kursi bersama: dudukan dan sandaran bersudut bulat (foto 03, 14). */
 const SEAT_GEO = new RoundedBoxGeometry(0.46, 0.045, 0.44, 2, 0.02);
@@ -684,23 +692,6 @@ function Lobby({ shadows }: { shadows: boolean }) {
           </RoundedBox>
         </group>
       ))}
-      {/* Banner berdiri */}
-      {LOBBY.banners.map((b) => (
-        <group key={`${b.x}:${b.z}`} position={[b.x, 0, b.z]}>
-          <mesh position={[0, 1, 0]}>
-            <boxGeometry args={[0.6, 1.8, 0.04]} />
-            <meshStandardMaterial color="#ffffff" />
-          </mesh>
-          <mesh position={[0, 1.25, 0.03]}>
-            <planeGeometry args={[0.5, 0.7]} />
-            <meshStandardMaterial color={C.binusBlue} />
-          </mesh>
-          <mesh position={[0, 0.7, 0.03]}>
-            <planeGeometry args={[0.5, 0.25]} />
-            <meshStandardMaterial color={C.orange} />
-          </mesh>
-        </group>
-      ))}
       {/* Dinding kaca gelap dengan lis baja di sekitar pintu lift lobby (foto 17, 22) */}
       {[-5.5, 5.5].map((x) => (
         <group key={x}>
@@ -1075,6 +1066,7 @@ function PosterCorridor({ shadows }: { shadows: boolean }) {
           // hanya menyisakan bulkhead di atasnya.
           n: [
             [CLASSROOM.door.from, CLASSROOM.door.to],
+            [IR_ROOM.door.from, IR_ROOM.door.to],
             [LIBRARY.rect.x0, LIBRARY.rect.x1],
           ],
         }}
@@ -1261,98 +1253,16 @@ function PosterCorridor({ shadows }: { shadows: boolean }) {
 const CHAIR_COLORS = ["#d62d2d", "#f07a1a", "#7cc242", "#2f8fd8", "#f07a1a"];
 
 /** Kursi kerja beroda: 3 di tiap sisi panjang meja, 1 di tiap ujung. */
-const CLASS_CHAIRS: ChairSpec[] = CLASSROOM.tables.flatMap((t, ti) => [
-  ...[-0.75, 0, 0.75].flatMap((dx, ci) => [
-    { x: t.x + dx, z: t.z - 0.95, rot: Math.PI, color: pick(CHAIR_COLORS, ti + ci) },
-    { x: t.x + dx, z: t.z + 0.95, rot: 0, color: pick(CHAIR_COLORS, ti + ci + 2) },
-  ]),
-  { x: t.x - 1.55, z: t.z, rot: -Math.PI / 2, color: pick(CHAIR_COLORS, ti + 1) },
-  { x: t.x + 1.55, z: t.z, rot: Math.PI / 2, color: pick(CHAIR_COLORS, ti + 3) },
-]);
-
-const TASK_SEAT = new RoundedBoxGeometry(0.48, 0.09, 0.46, 3, 0.04);
-const TASK_BACK = new RoundedBoxGeometry(0.44, 0.44, 0.07, 3, 0.035);
-const TASK_COL = new CylinderGeometry(0.025, 0.025, 0.3, 10);
-const TASK_SPOKE = new BoxGeometry(0.3, 0.03, 0.045);
-const TASK_WHEEL = new CylinderGeometry(0.028, 0.028, 0.03, 10);
-
-/**
- * Kursi kerja beroda (foto 03, 14): jok dan sandaran berwarna, tiang gas,
- * kaki bintang lima hitam dengan roda. Semua instance, beberapa draw call.
- */
-function TaskChairs({ items }: { items: ChairSpec[] }) {
-  const at = (c: ChairSpec, ox: number, oz: number): [number, number] => [
-    c.x + ox * Math.cos(c.rot) + oz * Math.sin(c.rot),
-    c.z - ox * Math.sin(c.rot) + oz * Math.cos(c.rot),
-  ];
-  const spokes = items.flatMap((c, i) =>
-    [0, 1, 2, 3, 4].map((k) => {
-      const a = c.rot + i * 0.4 + (k / 5) * Math.PI * 2;
-      return { x: c.x + Math.cos(a) * 0.15, z: c.z - Math.sin(a) * 0.15, a };
-    }),
-  );
-  return (
-    <group>
-      <Instances limit={items.length} geometry={TASK_SEAT}>
-        <meshStandardMaterial roughness={0.75} />
-        {items.map((c, i) => (
-          <Instance key={i} position={[c.x, 0.47, c.z]} rotation-y={c.rot} color={c.color} />
-        ))}
-      </Instances>
-      <Instances limit={items.length} geometry={TASK_BACK}>
-        <meshStandardMaterial roughness={0.75} />
-        {items.map((c, i) => {
-          const [x, z] = at(c, 0, 0.25);
-          return (
-            <Instance
-              key={i}
-              position={[x, 0.84, z]}
-              rotation={new Euler(-0.12, c.rot, 0, "YXZ")}
-              color={c.color}
-            />
-          );
-        })}
-      </Instances>
-      {/* Tiang penyangga sandaran dari belakang jok */}
-      <Instances limit={items.length}>
-        <boxGeometry args={[0.06, 0.34, 0.025]} />
-        <meshStandardMaterial color="#1f2124" roughness={0.5} />
-        {items.map((c, i) => {
-          const [x, z] = at(c, 0, 0.27);
-          return (
-            <Instance
-              key={i}
-              position={[x, 0.62, z]}
-              rotation={new Euler(-0.12, c.rot, 0, "YXZ")}
-            />
-          );
-        })}
-      </Instances>
-      <Instances limit={items.length} geometry={TASK_COL}>
-        <meshStandardMaterial color="#2b2e33" metalness={0.5} roughness={0.35} />
-        {items.map((c, i) => (
-          <Instance key={i} position={[c.x, 0.27, c.z]} />
-        ))}
-      </Instances>
-      <Instances limit={spokes.length} geometry={TASK_SPOKE}>
-        <meshStandardMaterial color="#1f2124" roughness={0.5} />
-        {spokes.map((s, i) => (
-          <Instance key={i} position={[s.x, 0.09, s.z]} rotation-y={s.a} />
-        ))}
-      </Instances>
-      <Instances limit={spokes.length} geometry={TASK_WHEEL}>
-        <meshStandardMaterial color="#141518" roughness={0.5} />
-        {spokes.map((s, i) => (
-          <Instance
-            key={i}
-            position={[s.x + Math.cos(s.a) * 0.15, 0.03, s.z - Math.sin(s.a) * 0.15]}
-            rotation-x={Math.PI / 2}
-          />
-        ))}
-      </Instances>
-    </group>
-  );
-}
+const CLASS_CHAIRS: ChairSpec[] = CLASSROOM.tables
+  .flatMap((t, ti) => [
+    ...[-0.75, 0, 0.75].flatMap((dx, ci) => [
+      { x: t.x + dx, z: t.z - 0.95, rot: Math.PI, color: pick(CHAIR_COLORS, ti + ci) },
+      { x: t.x + dx, z: t.z + 0.95, rot: 0, color: pick(CHAIR_COLORS, ti + ci + 2) },
+    ]),
+    { x: t.x - 1.55, z: t.z, rot: -Math.PI / 2, color: pick(CHAIR_COLORS, ti + 1) },
+    { x: t.x + 1.55, z: t.z, rot: Math.PI / 2, color: pick(CHAIR_COLORS, ti + 3) },
+  ])
+  .concat([{ x: -13.4, z: CLASSROOM.rect.z0 + 0.55, rot: Math.PI, color: "#2b2d31" }]);
 
 /** Daun meja kelompok segi enam memanjang bersudut bulat (meja modular foto 14). */
 const HEX_TOP = (() => {
@@ -1815,6 +1725,13 @@ function LibraryDetails({ shadows }: { shadows: boolean }) {
   );
 }
 
+/** Label klasifikasi Dewey di panel ujung rak (dua baris). */
+const SHELF_LABELS: [string, string][] = [
+  ["000 – 399", "Umum · Sosial"],
+  ["400 – 699", "Bahasa · Sains"],
+  ["700 – 999", "Seni · Sejarah"],
+];
+
 function Library({ shadows }: { shadows: boolean }) {
   const r = LIBRARY.rect;
   const b = LIBRARY.booths;
@@ -1870,7 +1787,7 @@ function Library({ shadows }: { shadows: boolean }) {
         );
       })}
       {/* Rak tinggi berangka abu gelap, panel ujung kayu, label (foto 25, 44) */}
-      {LIBRARY.shelves.map((s) => (
+      {LIBRARY.shelves.map((s, si) => (
         <group key={s.x}>
           <mesh position={[s.x, 1.08, s.z]} castShadow={shadows}>
             <boxGeometry args={[0.03, 2.16, s.len]} />
@@ -1888,14 +1805,36 @@ function Library({ shadows }: { shadows: boolean }) {
                 <boxGeometry args={[0.54, 2.16, 0.045]} />
                 <meshStandardMaterial color="#8a7a69" roughness={0.5} />
               </mesh>
-              {/* Label klasifikasi buku */}
-              <mesh
-                position={[s.x, 1.65, s.z + e * (s.len / 2 + 0.051)]}
+              {/* Label klasifikasi buku dan kertas pengumuman di panel ujung */}
+              <group
+                position={[s.x, 0, s.z + e * (s.len / 2 + 0.051)]}
                 rotation-y={e > 0 ? 0 : Math.PI}
               >
-                <planeGeometry args={[0.32, 0.16]} />
-                <meshStandardMaterial color="#f4f4f2" roughness={0.6} />
-              </mesh>
+                <mesh position={[0, 1.68, 0]}>
+                  <planeGeometry args={[0.44, 0.15]} />
+                  <meshStandardMaterial color="#f4f4f2" roughness={0.6} />
+                </mesh>
+                {SHELF_LABELS[si]!.map((t, k) => (
+                  <mesh key={t} position={[0, 1.71 - k * 0.06, 0.006]}>
+                    <planeGeometry args={[0.4, 0.05]} />
+                    <meshStandardMaterial
+                      map={signTexture(t, k ? "#4b5563" : "#1f2d4d", "#f4f4f2")}
+                      roughness={0.6}
+                    />
+                  </mesh>
+                ))}
+                <mesh position={[0.05, 1.22, 0]} rotation-z={0.03}>
+                  <planeGeometry args={[0.21, 0.28]} />
+                  <meshStandardMaterial
+                    map={posterTexture(
+                      si % 2 ? "Harap Tenang" : "Kembalikan Buku",
+                      "#1f2d4d",
+                      "#ffffff",
+                    )}
+                    roughness={0.8}
+                  />
+                </mesh>
+              </group>
             </group>
           ))}
         </group>
@@ -2011,9 +1950,17 @@ export function CampusModel({ shadows }: { shadows: boolean }) {
       <PosterCorridor shadows={shadows} />
       <Classroom shadows={shadows} />
       <Library shadows={shadows} />
+      <IrRoom />
       <Outdoor shadows={shadows} />
       <Atrium shadows={shadows} />
       <Building />
+      <LobbyExtras />
+      <LiftExtras />
+      <CorridorExtras />
+      <ClassroomExtras />
+      <LibraryExtras />
+      <OutdoorExtras />
+      <AtriumExtras />
     </group>
   );
 }

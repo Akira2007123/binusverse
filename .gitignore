@@ -42,3 +42,6 @@ next-env.d.ts
 
 # keluaran sementara pipeline bake Blender
 /scripts/bake/build/
+
+# cache Python
+__pycache__/

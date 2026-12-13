@@ -181,9 +181,9 @@ function draw(kind: Kind): HTMLCanvasElement {
       break;
     }
     case "carpet": {
-      g.fillStyle = "#5a6470";
+      g.fillStyle = "#7d7468";
       g.fillRect(0, 0, SIZE, SIZE);
-      speckle(14000, ["#4c5560", "#68727e", "#56606b"], 0.5, 1.2);
+      speckle(14000, ["#6a6157", "#958c7f", "#736a5f"], 0.5, 1.2);
       break;
     }
     case "paving": {
