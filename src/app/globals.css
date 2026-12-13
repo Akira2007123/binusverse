@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Layar pendek posisi landscape (HP miring): HP di dalam game ikut miring. */
+@custom-variant short (@media (max-height: 520px) and (orientation: landscape));
+
 @theme inline {
   --font-sans: var(--font-jakarta);
   --font-brand: var(--font-geist-sans);
@@ -300,4 +303,86 @@ html.light .landing .keep-dark {
 }
 html.light .lively-bg .aurora-e {
   display: none;
+}
+
+/* HP di dalam game (/explore). Di layar kecil atau pendek HP berada di tengah;
+   di desktop lebar HP muncul dari bawah kanan seperti diangkat dari saku. */
+.phone-frame {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  height: min(720px, calc(100dvh - 1.5rem));
+  aspect-ratio: 9 / 19.5;
+  min-width: 17.5rem;
+  max-width: calc(100vw - 1.5rem);
+  opacity: 0;
+  transform: translate(-50%, calc(-50% + 48px)) scale(0.96);
+  transition:
+    transform 0.38s cubic-bezier(0.2, 0.9, 0.25, 1.08),
+    opacity 0.22s ease-out;
+}
+.phone-frame-open {
+  opacity: 1;
+  transform: translate(-50%, -50%);
+}
+.phone-close {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.5rem;
+  opacity: 0;
+  transition: opacity 0.2s ease-out;
+}
+.phone-close-open {
+  opacity: 1;
+}
+@media (min-width: 1024px) and (min-height: 640px) {
+  .phone-frame {
+    left: auto;
+    top: auto;
+    right: max(2rem, 8vw);
+    bottom: 1.5rem;
+    height: min(720px, calc(100dvh - 3rem));
+    transform: translateY(calc(100% + 2rem)) rotate(4deg);
+  }
+  .phone-frame-open {
+    transform: none;
+  }
+  .phone-close {
+    top: auto;
+    bottom: 1.75rem;
+    right: calc(max(2rem, 8vw) + min(720px, 100dvh - 3rem) * 0.4615 + 1.5rem);
+  }
+}
+/* HP miring (layar pendek): HP ikut landscape supaya isi aplikasi tetap lega.
+   Kolom kanan disisakan untuk tombol Tutup. */
+@media (max-height: 520px) and (orientation: landscape) {
+  .phone-frame {
+    --phone-w: min(720px, calc(100vw - 10rem));
+    left: calc((100vw - 8.5rem - var(--phone-w)) / 2);
+    width: var(--phone-w);
+    height: calc(100dvh - 1rem);
+    aspect-ratio: auto;
+    min-width: 0;
+    transform: translateY(calc(-50% + 40px)) scale(0.96);
+  }
+  .phone-frame-open {
+    transform: translateY(-50%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .phone-frame,
+  .phone-close {
+    transition: none;
+  }
+}
+.phone-wallpaper {
+  background:
+    radial-gradient(70% 45% at 85% 8%, rgba(251, 146, 60, 0.55), transparent 70%),
+    radial-gradient(60% 40% at 0% 60%, rgba(56, 189, 248, 0.4), transparent 70%),
+    radial-gradient(80% 50% at 100% 100%, rgba(129, 140, 248, 0.35), transparent 70%),
+    linear-gradient(170deg, #0b5fa8 0%, #003a6b 55%, #001f3f 100%);
 }
