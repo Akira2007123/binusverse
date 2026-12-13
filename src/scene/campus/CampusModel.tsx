@@ -13,7 +13,7 @@ import {
   Shape,
 } from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
-import { CLASSROOM, CORRIDOR, LIBRARY, LIFT, LOBBY, type Rect } from "./layout";
+import { CLASSROOM, CORRIDOR, LIBRARY, LIFT, LOBBY, type Rect, VLIGHT } from "./layout";
 import { C } from "./palette";
 import { muralTexture, posterTexture, screenTexture, signTexture, surfaceMaps } from "./textures";
 import { Atrium } from "./Atrium";
@@ -1238,8 +1238,8 @@ function PosterCorridor({ shadows }: { shadows: boolean }) {
         <cylinderGeometry args={[0.1, 0.1, 0.03, 20]} />
         <meshStandardMaterial
           color="#ffffff"
-          emissive="#fff4df"
-          emissiveIntensity={5}
+          emissive="#fff8ee"
+          emissiveIntensity={9}
           toneMapped={false}
         />
         {downs.map((x) => (
@@ -1401,17 +1401,17 @@ function ClassroomCeiling() {
       {[-26.3, -21.6].map((z) => (
         <mesh key={z} position={[(r.x0 + r.x1) / 2, H - 0.2, z]}>
           <boxGeometry args={[r.x1 - r.x0, 0.4, 0.4]} />
-          <meshStandardMaterial color="#ecebe7" roughness={0.9} />
+          <meshStandardMaterial color="#ecebe7" roughness={0.9} userData={VLIGHT} />
         </mesh>
       ))}
       {/* Saluran AC putih di bawah balok */}
       <mesh position={[-12.5, H - 0.6, cz]}>
         <boxGeometry args={[0.7, 0.4, len]} />
-        <meshStandardMaterial color="#f1f1ee" roughness={0.6} metalness={0.1} />
+        <meshStandardMaterial color="#f1f1ee" roughness={0.6} metalness={0.1} userData={VLIGHT} />
       </mesh>
       <mesh position={[-9.2, H - 0.55, cz]}>
         <boxGeometry args={[0.5, 0.3, len]} />
-        <meshStandardMaterial color="#f1f1ee" roughness={0.6} metalness={0.1} />
+        <meshStandardMaterial color="#f1f1ee" roughness={0.6} metalness={0.1} userData={VLIGHT} />
       </mesh>
       <Instances limit={grilles.length}>
         <boxGeometry args={[0.36, 0.012, 0.9]} />
@@ -1428,7 +1428,7 @@ function ClassroomCeiling() {
       ].map(([x, rr, col]) => (
         <mesh key={x as number} position={[x as number, H - 0.5, cz]} rotation-x={Math.PI / 2}>
           <cylinderGeometry args={[rr as number, rr as number, len, 10]} />
-          <meshStandardMaterial color={col as string} roughness={0.5} />
+          <meshStandardMaterial color={col as string} roughness={0.5} userData={VLIGHT} />
         </mesh>
       ))}
       {/* Lampu TL gantung: rumah putih, diffuser menyala, dua kawat */}

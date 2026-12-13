@@ -467,3 +467,9 @@ export function zoneAt(x: number, z: number): ZoneId | null {
   }
   return null;
 }
+
+/**
+ * userData material untuk bake: benda panjang di plafon (duct, pipa, balok)
+ * dan ubin lepas memakai cahaya per vertex, karena di lightmap hasilnya belang.
+ */
+export const VLIGHT = { vlight: true } as const;

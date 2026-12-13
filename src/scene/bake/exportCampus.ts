@@ -39,6 +39,8 @@ type MatInfo = {
   normal?: boolean;
   sign?: { text: string; fg: string; bg: string; kind?: "poster" | "screen" | "mural" };
   envMapIntensity: number;
+  /** Paksa cahaya per vertex saat bake (duct, pipa, balok, ubin lepas). */
+  vlight?: boolean;
 };
 
 const hex = (c: Color) => c.getHexString();
@@ -67,6 +69,7 @@ function infoOf(m: MeshStandardMaterial, tint: Color | null): MatInfo {
     normal: Boolean(m.normalMap),
     sign,
     envMapIntensity: r2(m.envMapIntensity ?? 1),
+    vlight: Boolean(m.userData?.vlight),
   };
   info.key = [
     surf ?? (sign ? `sign-${sign.text}` : "plain"),
@@ -77,6 +80,7 @@ function infoOf(m: MeshStandardMaterial, tint: Color | null): MatInfo {
     info.opacity < 1 ? `a${info.opacity}` : "",
     info.doubleSide ? "ds" : "",
     info.envMapIntensity !== 1 ? `e${info.envMapIntensity}` : "",
+    info.vlight ? "vl" : "",
   ]
     .filter(Boolean)
     .join("_");
@@ -170,6 +174,7 @@ export async function exportCampus(root: Object3D): Promise<ArrayBuffer> {
       sign: i.sign ?? null,
       envMapIntensity: i.envMapIntensity,
       emissiveIntensity: i.emissiveIntensity,
+      vlight: i.vlight ?? false,
     };
     const mesh = new Mesh(merged, mat);
     mesh.name = `${b.zone}|${i.key}`;

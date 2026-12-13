@@ -3,7 +3,7 @@
 import { Instance, Instances } from "@react-three/drei";
 import { useMemo } from "react";
 import { BufferAttribute, BufferGeometry, Color, SphereGeometry, Vector3 } from "three";
-import { bedZ, DROPOFF, GARDEN, LEAF_GREEN, WALKWAY } from "./layout";
+import { bedZ, DROPOFF, GARDEN, LEAF_GREEN, VLIGHT, WALKWAY } from "./layout";
 import { C } from "./palette";
 import { FLOOR_H } from "./Building";
 import { surfaceMaps } from "./textures";
@@ -405,7 +405,7 @@ export function Outdoor({ shadows }: { shadows: boolean }) {
       {WALK_PATCHES.map((p, i) => (
         <mesh key={i} rotation-x={-Math.PI / 2} position={[p.x, 0.01, p.z]}>
           <planeGeometry args={[p.w, p.d]} />
-          <meshStandardMaterial color={p.c} roughness={0.3} />
+          <meshStandardMaterial color={p.c} roughness={0.3} userData={VLIGHT} />
         </mesh>
       ))}
       <mesh position={[(w.x0 + w.x1) / 2 + 0.15, WALKWAY.roofY + 0.15, (w.z0 + w.z1) / 2]}>
