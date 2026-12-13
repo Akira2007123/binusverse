@@ -235,6 +235,10 @@ def split_props(o):
     """Pisahkan benda kecil (kursi, buku, kaki meja, semak) ke objek sendiri.
     Benda kecil mendapat cahaya per-vertex (warna vertex), bukan ruang lightmap,
     supaya atlas tidak penuh oleh ribuan pulau UV mungil."""
+    # Material bertanda vlight (duct, pipa, balok, ubin lepas) selalu memakai
+    # cahaya per vertex: di lightmap permukaan panjang yang hanya kena cahaya
+    # pantulan sering belang setelah denoise.
+    vl_mats = {i for i, m in enumerate(o.data.materials) if m and m.get("vlight")}
     bm = bmesh.new()
     bm.from_mesh(o.data)
     bm.faces.ensure_lookup_table()
@@ -263,7 +267,8 @@ def split_props(o):
         small = dim < PROP_MAX_DIM and area < PROP_MAX_AREA
         thin_panel = dims[0] < THIN and dim < THIN_PANEL_MAX_DIM and area < 2 * PROP_MAX_AREA
         strip = dims[0] < THIN and dims[1] < STRIP_MAX_WIDTH
-        if small or thin_panel or strip:
+        forced = any(c.material_index in vl_mats for c in comp)
+        if small or thin_panel or strip or forced:
             prop_faces.extend(c.index for c in comp)
     bm.free()
     if not prop_faces:
