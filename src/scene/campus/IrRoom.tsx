@@ -1,8 +1,8 @@
 "use client";
 
-import { Instance, Instances, RoundedBox } from "@react-three/drei";
+import { Instance, Instances } from "@react-three/drei";
 import { useMemo } from "react";
-import { Euler, ExtrudeGeometry, Path, Shape } from "three";
+import { ExtrudeGeometry, Path, Shape } from "three";
 import { type ChairSpec, TaskChairs } from "./furniture";
 import { IR_ROOM, VLIGHT } from "./layout";
 import { posterTexture, screenTexture, signTexture, surfaceMaps } from "./textures";
@@ -10,15 +10,16 @@ import { posterTexture, screenTexture, signTexture, surfaceMaps } from "./textur
 /**
  * Ruang International Relations dari foto 09: meja cincin kayu gelap berpanel
  * logam, kursi jaring hitam di dalam dan luar cincin, papan nama negara dan
- * mikrofon, plafon drum hitam dengan downlight, tribun tiga undakan berkursi
- * teater di depan dinding oranye berpanel lampu, dinding layar di utara,
- * mimbar, bendera, dan tulisan INTERNATIONAL RELATIONS.
+ * mikrofon, plafon drum hitam dengan downlight, dinding oranye berpanel lampu,
+ * dinding layar di utara, mimbar, bendera, dan tulisan INTERNATIONAL RELATIONS.
+ * Tribun lurus di foto diganti meja delegasi berbentuk U dengan kursi di
+ * belakang meja (permintaan ari), terbuka ke arah layar.
  */
 
 const R = IR_ROOM.rect;
 const H = IR_ROOM.height;
 const G = IR_ROOM.ring;
-const T = IR_ROOM.tiers;
+const U = IR_ROOM.u;
 const W = R.x1 - R.x0;
 const D = R.z1 - R.z0;
 const CX = (R.x0 + R.x1) / 2;
@@ -99,31 +100,67 @@ const COUNTRIES = [
   "VIETNAM",
 ];
 
-/** Kursi teater di tribun (menghadap barat). */
-const TIER_SEATS = (() => {
-  const out: { x: number; y: number; z: number }[] = [];
-  const n = Math.floor((T.z1 - T.z0) / 0.68) + 1;
-  for (let k = 0; k < T.rows; k++)
-    for (let i = 0; i < n; i++)
-      out.push({ x: T.x0 + k * T.step + 0.55, y: k * T.rise, z: T.z0 + i * 0.68 + 0.1 });
-  return out;
-})();
-const TIER_ARMS = (() => {
-  const out: { x: number; y: number; z: number }[] = [];
-  const n = Math.floor((T.z1 - T.z0) / 0.68) + 1;
-  for (let k = 0; k < T.rows; k++)
-    for (let i = 0; i <= n; i++)
-      out.push({ x: T.x0 + k * T.step + 0.55, y: k * T.rise, z: T.z0 + i * 0.68 + 0.1 - 0.34 });
-  return out;
-})();
+/** Meja U: pusat, panjang, rotasi (muka depan menghadap ke dalam U). */
+type DeskSpec = { x: number; z: number; len: number; rot: number };
+const U_BACK = U.inner + U.depth;
+const U_ARM_LEN = U.front - U.end;
+const U_DESKS: DeskSpec[] = [
+  { x: -(U.inner + U.depth / 2), z: (U.front + U.end) / 2, len: U_ARM_LEN, rot: -Math.PI / 2 },
+  { x: U.inner + U.depth / 2, z: (U.front + U.end) / 2, len: U_ARM_LEN, rot: Math.PI / 2 },
+  { x: (U.aisle.from - U_BACK) / 2, z: U.front + U.depth / 2, len: U.aisle.from + U_BACK, rot: 0 },
+  { x: (U.aisle.to + U_BACK) / 2, z: U.front + U.depth / 2, len: U_BACK - U.aisle.to, rot: 0 },
+];
+/** Titik merata di antara a dan b, berjarak sekitar `pitch`. */
+const along = (a: number, b: number, pitch = 0.8) => {
+  const n = Math.max(1, Math.floor((b - a) / pitch));
+  return Array.from({ length: n }, (_, i) => a + ((b - a) * (i + 0.5)) / n);
+};
+/** Jarak pusat kursi dari tepi depan meja. */
+const SEAT_BACK = U.depth + 0.42;
+/** Kursi di belakang meja U, menghadap ke meja cincin. */
+const U_SEATS: ChairSpec[] = [
+  ...along(U.end, U.front).map((z) => ({ x: -(U.inner + SEAT_BACK), z, rot: -Math.PI / 2 })),
+  ...along(U.end, U.front).map((z) => ({ x: U.inner + SEAT_BACK, z, rot: Math.PI / 2 })),
+  ...along(-U.inner, U.aisle.from).map((x) => ({ x, z: U.front + SEAT_BACK, rot: 0 })),
+  ...along(U.aisle.to, U.inner).map((x) => ({ x, z: U.front + SEAT_BACK, rot: 0 })),
+].map((c) => ({ ...c, color: "#25272b" }));
+/** Titik di meja di depan kursi: maju `fwd` dari kursi, geser `side` ke kanan. */
+const onDesk = (c: ChairSpec, fwd: number, side = 0): [number, number] => [
+  c.x - Math.sin(c.rot) * fwd + Math.cos(c.rot) * side,
+  c.z - Math.cos(c.rot) * fwd - Math.sin(c.rot) * side,
+];
+const U_COUNTRIES = [
+  "MALAYSIA",
+  "THAILAND",
+  "FILIPINA",
+  "TIONGKOK",
+  "INGGRIS",
+  "ITALIA",
+  "SPANYOL",
+  "RUSIA",
+  "TURKI",
+  "ARAB SAUDI",
+  "AFRIKA SELATAN",
+  "NIGERIA",
+  "SELANDIA BARU",
+  "NORWEGIA",
+  "SWEDIA",
+  "SWISS",
+  "PORTUGAL",
+  "CHILE",
+  "PERU",
+  "PAKISTAN",
+  "QATAR",
+  "KOLOMBIA",
+];
 
-/** Panel lampu putih di dinding oranye (foto 09): [z, y, lebar, tinggi]. */
-/** Downlight di plafon putih mengelilingi drum (foto 09), hanya yang di dalam ruang dan di depan tribun. */
+/** Downlight di plafon putih mengelilingi drum (foto 09), tepat di atas meja U. */
 const OUTER_LIGHTS: [number, number][] = Array.from({ length: 16 }, (_, k) => {
   const a = (k / 16) * Math.PI * 2 + 0.2;
   return at(4.1, a);
-}).filter(([x, z]) => x > R.x0 + 0.5 && x < T.x0 - 0.2 && z > R.z0 + 0.6 && z < R.z1 - 0.6);
+}).filter(([x, z]) => x > R.x0 + 0.5 && x < R.x1 - 0.5 && z > R.z0 + 0.6 && z < R.z1 - 0.6);
 
+/** Panel lampu putih di dinding oranye (foto 09): [z, y, lebar, tinggi]. */
 const LIGHT_PANELS: [number, number, number, number][] = [
   [-28.9, 3.0, 1.3, 0.3],
   [-28.5, 2.5, 1.1, 0.36],
@@ -134,20 +171,21 @@ const LIGHT_PANELS: [number, number, number, number][] = [
   [-21.0, 2.85, 0.9, 0.24],
 ];
 
-/** Bendera berdiri: warna garis (atas ke bawah, atau kiri ke kanan bila `vertical`). */
-const FLAGS: { z: number; stripes: string[]; vertical?: boolean; disc?: string }[] = [
-  { z: -28.3, stripes: ["#d71920", "#ffffff"] },
-  { z: -27.3, stripes: ["#ffffff"], disc: "#bc002d" },
-  { z: -26.3, stripes: ["#0055a4", "#ffffff", "#ef4135"], vertical: true },
-  { z: -25.3, stripes: ["#000000", "#dd0000", "#ffce00"] },
+/** Bendera berdiri di sisi dinding layar: side 1 = dinding barat, -1 = timur. */
+const FLAG_W = 0.8;
+const FLAGS: { side: 1 | -1; z: number; stripes: string[]; vertical?: boolean; disc?: string }[] = [
+  { side: 1, z: IR_ROOM.flags.z[0], stripes: ["#d71920", "#ffffff"] },
+  { side: 1, z: IR_ROOM.flags.z[1], stripes: ["#ffffff"], disc: "#bc002d" },
+  { side: -1, z: IR_ROOM.flags.z[0], stripes: ["#0055a4", "#ffffff", "#ef4135"], vertical: true },
+  { side: -1, z: IR_ROOM.flags.z[1], stripes: ["#000000", "#dd0000", "#ffce00"] },
 ];
 
-function Flag({ z, stripes, vertical, disc }: (typeof FLAGS)[number]) {
-  const fw = 0.9;
-  const fh = 0.6;
+function Flag({ side, z, stripes, vertical, disc }: (typeof FLAGS)[number]) {
+  const fw = FLAG_W;
+  const fh = 0.54;
   const n = stripes.length;
   return (
-    <group position={[IN_W + 0.45, 0, z]}>
+    <group position={[side * (R.x0 + IR_ROOM.flags.inset), 0, z]}>
       <mesh position={[0, 0.02, 0]}>
         <cylinderGeometry args={[0.16, 0.18, 0.04, 20]} />
         <meshStandardMaterial color="#b9bdc3" metalness={0.6} roughness={0.3} />
@@ -160,14 +198,17 @@ function Flag({ z, stripes, vertical, disc }: (typeof FLAGS)[number]) {
         <sphereGeometry args={[0.035, 12, 8]} />
         <meshStandardMaterial color="#c9a227" metalness={0.7} roughness={0.3} />
       </mesh>
-      {/* Kain bendera menghadap timur (ke ruangan) */}
-      <group position={[0.01, 2.3 - fh / 2, fw / 2 + 0.02]} rotation-y={Math.PI / 2}>
+      {/* Kain bendera menghadap ke tengah ruang, berkibar ke arah utara */}
+      <group
+        position={[side * 0.01, 2.3 - fh / 2, -(fw / 2 + 0.02)]}
+        rotation-y={(side * Math.PI) / 2}
+      >
         {stripes.map((c, i) => (
           <mesh
             key={i}
             position={
               vertical
-                ? [-fw / 2 + (fw / n) * (i + 0.5), 0, 0]
+                ? [side * (-fw / 2 + (fw / n) * (i + 0.5)), 0, 0]
                 : [0, fh / 2 - (fh / n) * (i + 0.5), 0]
             }
           >
@@ -177,7 +218,7 @@ function Flag({ z, stripes, vertical, disc }: (typeof FLAGS)[number]) {
         ))}
         {disc && (
           <mesh position={[0, 0, 0.006]}>
-            <circleGeometry args={[0.18, 32]} />
+            <circleGeometry args={[0.16, 32]} />
             <meshStandardMaterial color={disc} roughness={0.8} side={2} />
           </mesh>
         )}
@@ -186,11 +227,74 @@ function Flag({ z, stripes, vertical, disc }: (typeof FLAGS)[number]) {
   );
 }
 
+/** Meja delegasi: daun kayu, panel depan dan samping logam gelap seperti meja cincin. */
+function Desk({ x, z, len, rot }: DeskSpec) {
+  const maps = useMemo(() => surfaceMaps("wood", len, U.depth, 1.2), [len]);
+  const d = U.depth;
+  return (
+    <group position={[x, 0, z]} rotation-y={rot}>
+      <mesh position={[0, 0.7425, 0]}>
+        <boxGeometry args={[len, 0.045, d]} />
+        <meshStandardMaterial {...maps} color="#a8a098" roughness={0.45} />
+      </mesh>
+      <mesh position={[0, 0.39, -d / 2 + 0.05]}>
+        <boxGeometry args={[len - 0.06, 0.62, 0.02]} />
+        <meshStandardMaterial color="#2f3237" metalness={0.5} roughness={0.45} userData={VLIGHT} />
+      </mesh>
+      {[-1, 1].map((s) => (
+        <mesh key={s} position={[s * (len / 2 - 0.03), 0.36, 0]}>
+          <boxGeometry args={[0.04, 0.72, d - 0.04]} />
+          <meshStandardMaterial color="#2f3237" metalness={0.5} roughness={0.45} />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+/** Papan nama negara berbentuk tenda; tulisan menghadap +z lokal. */
+function Placard({ x, z, rot, name }: { x: number; z: number; rot: number; name: string }) {
+  return (
+    <group position={[x, 0.765, z]} rotation-y={rot}>
+      <mesh position={[0, 0.05, 0]} rotation-x={-0.35}>
+        <boxGeometry args={[0.32, 0.1, 0.004]} />
+        <meshStandardMaterial color="#f7f7f5" roughness={0.6} />
+      </mesh>
+      <mesh position={[0, 0.05, 0.018]} rotation-x={-0.35}>
+        <planeGeometry args={[0.3, 0.0375]} />
+        <meshStandardMaterial map={signTexture(name, "#1f2d4d", "#f7f7f5")} roughness={0.6} />
+      </mesh>
+      <mesh position={[0, 0.05, -0.03]} rotation-x={0.35}>
+        <boxGeometry args={[0.32, 0.1, 0.004]} />
+        <meshStandardMaterial color="#f7f7f5" roughness={0.6} />
+      </mesh>
+    </group>
+  );
+}
+
+/** Mikrofon leher angsa; lengan condong ke +z lokal (ke arah delegasi). */
+function Mic({ x, z, rot }: { x: number; z: number; rot: number }) {
+  return (
+    <group position={[x, 0.765, z]} rotation-y={rot}>
+      <mesh position={[0, 0.012, 0]}>
+        <boxGeometry args={[0.09, 0.024, 0.12]} />
+        <meshStandardMaterial color="#1f2124" roughness={0.4} />
+      </mesh>
+      <mesh position={[0, 0.16, 0.06]} rotation-x={0.55}>
+        <cylinderGeometry args={[0.005, 0.005, 0.32, 6]} />
+        <meshStandardMaterial color="#2a2c30" metalness={0.4} roughness={0.4} />
+      </mesh>
+      <mesh position={[0, 0.3, 0.14]}>
+        <sphereGeometry args={[0.012, 8, 6]} />
+        <meshStandardMaterial color="#d62f2f" emissive="#ff3b30" emissiveIntensity={0.4} />
+      </mesh>
+    </group>
+  );
+}
+
 export function IrRoom() {
   const maps = useMemo(
     () => ({
       floor: surfaceMaps("carpet", W, D, 2),
-      tier: surfaceMaps("carpet", T.step * 2, T.z1 - T.z0, 2),
       wallW: surfaceMaps("plaster", D, H, 2.4),
       wallN: surfaceMaps("plaster", W, H, 2.4),
       woodN: surfaceMaps("wood", 8.8, 2.9, 1.2),
@@ -266,11 +370,11 @@ export function IrRoom() {
         </mesh>
       </group>
       {FLAGS.map((f) => (
-        <Flag key={f.z} {...f} />
+        <Flag key={`${f.side}:${f.z}`} {...f} />
       ))}
 
       {/* Dinding layar utara: panel kayu, dua layar proyeksi, papan tulis */}
-      <mesh position={[G.x + 0.3, 1.75, IN_N + 0.015]}>
+      <mesh position={[G.x, 1.75, IN_N + 0.015]}>
         <boxGeometry args={[8.8, 2.9, 0.03]} />
         <meshStandardMaterial {...maps.woodN} color="#5e4838" roughness={0.5} />
       </mesh>
@@ -363,37 +467,36 @@ export function IrRoom() {
         const [mx, mz] = at(G.rOut - 0.3, a + 0.12);
         return (
           <group key={i}>
-            <group position={[x, 0.765, z]} rotation-y={a + Math.PI / 2}>
-              <mesh position={[0, 0.05, 0]} rotation-x={-0.35}>
-                <boxGeometry args={[0.32, 0.1, 0.004]} />
-                <meshStandardMaterial color="#f7f7f5" roughness={0.6} />
+            <Placard x={x} z={z} rot={a + Math.PI / 2} name={COUNTRIES[i % COUNTRIES.length]!} />
+            <Mic x={mx} z={mz} rot={a + Math.PI / 2} />
+          </group>
+        );
+      })}
+
+      {/* Meja delegasi berbentuk U dengan kursi di belakangnya */}
+      {U_DESKS.map((d) => (
+        <Desk key={`${d.x}:${d.z}`} {...d} />
+      ))}
+      <TaskChairs items={U_SEATS} />
+      {U_SEATS.map((c, i) => {
+        const [px, pz] = onDesk(c, SEAT_BACK - 0.14);
+        const [mx, mz] = onDesk(c, SEAT_BACK - 0.36, 0.26);
+        const [ax, az] = onDesk(c, SEAT_BACK - 0.4, -0.12);
+        return (
+          <group key={`u${i}`}>
+            <Placard
+              x={px}
+              z={pz}
+              rot={c.rot + Math.PI}
+              name={U_COUNTRIES[i % U_COUNTRIES.length]!}
+            />
+            <Mic x={mx} z={mz} rot={c.rot} />
+            {i % 2 === 0 && (
+              <mesh position={[ax, 0.768, az]} rotation-x={-Math.PI / 2} rotation-z={c.rot + 0.15}>
+                <planeGeometry args={[0.21, 0.28]} />
+                <meshStandardMaterial map={tex.agenda} roughness={0.8} />
               </mesh>
-              <mesh position={[0, 0.05, 0.018]} rotation-x={-0.35}>
-                <planeGeometry args={[0.3, 0.0375]} />
-                <meshStandardMaterial
-                  map={signTexture(COUNTRIES[i % COUNTRIES.length]!, "#1f2d4d", "#f7f7f5")}
-                  roughness={0.6}
-                />
-              </mesh>
-              <mesh position={[0, 0.05, -0.03]} rotation-x={0.35}>
-                <boxGeometry args={[0.32, 0.1, 0.004]} />
-                <meshStandardMaterial color="#f7f7f5" roughness={0.6} />
-              </mesh>
-            </group>
-            <group position={[mx, 0.765, mz]} rotation-y={a + Math.PI / 2}>
-              <mesh position={[0, 0.012, 0]}>
-                <boxGeometry args={[0.09, 0.024, 0.12]} />
-                <meshStandardMaterial color="#1f2124" roughness={0.4} />
-              </mesh>
-              <mesh position={[0, 0.16, 0.06]} rotation-x={0.55}>
-                <cylinderGeometry args={[0.005, 0.005, 0.32, 6]} />
-                <meshStandardMaterial color="#2a2c30" metalness={0.4} roughness={0.4} />
-              </mesh>
-              <mesh position={[0, 0.3, 0.14]}>
-                <sphereGeometry args={[0.012, 8, 6]} />
-                <meshStandardMaterial color="#d62f2f" emissive="#ff3b30" emissiveIntensity={0.4} />
-              </mesh>
-            </group>
+            )}
           </group>
         );
       })}
@@ -422,7 +525,7 @@ export function IrRoom() {
           <meshStandardMaterial color="#d9dbde" roughness={0.5} side={2} />
         </mesh>
       ))}
-      <Instances limit={drumLights.length + 5 + 6}>
+      <Instances limit={drumLights.length + 5}>
         <cylinderGeometry args={[0.075, 0.075, 0.025, 20]} />
         <meshStandardMaterial
           color="#ffffff"
@@ -438,14 +541,9 @@ export function IrRoom() {
           const [x, z] = k ? at(0.75, (k / 4) * Math.PI * 2 + 0.4) : [G.x, G.z];
           return <Instance key={`c${k}`} position={[x, H - 0.26 - 0.012, z]} />;
         })}
-        {[-28.4, -25.1, -21.8].flatMap((z) =>
-          [T.x0 + 0.6, T.x0 + 2.4].map((x) => (
-            <Instance key={`t${x}:${z}`} position={[x, H - 0.012, z]} />
-          )),
-        )}
       </Instances>
-      {/* Downlight di depan dinding layar dan di area pintu masuk */}
-      <Instances limit={8 + OUTER_LIGHTS.length}>
+      {/* Downlight di depan dinding layar, di pintu masuk, dan di atas meja U */}
+      <Instances limit={4 + OUTER_LIGHTS.length}>
         <cylinderGeometry args={[0.08, 0.08, 0.025, 20]} />
         <meshStandardMaterial
           color="#ffffff"
@@ -456,21 +554,16 @@ export function IrRoom() {
         {[G.x - 2.5, G.x, G.x + 2.5].map((x) => (
           <Instance key={x} position={[x, H - 0.012, R.z0 + 0.9]} />
         ))}
-        {[R.x0 + 1.2, G.x, R.x0 + 7.2].flatMap((x) =>
-          [-20.3].map((z) => <Instance key={`s${x}`} position={[x, H - 0.012, z]} />),
-        )}
-        {[R.x0 + 0.9, R.x0 + 0.9].map((x, i) => (
-          <Instance key={`w${i}`} position={[x, H - 0.012, i ? -22.6 : -27.8]} />
-        ))}
+        <Instance position={[doorMid, H - 0.012, R.z1 - 0.9]} />
         {OUTER_LIGHTS.map(([x, z]) => (
           <Instance key={`o${x}:${z}`} position={[x, H - 0.012, z]} />
         ))}
       </Instances>
       {/* Kisi AC persegi */}
       {[
-        [T.x0 + 1.5, -27],
-        [T.x0 + 1.5, -23.4],
-        [R.x0 + 1, -20.4],
+        [R.x1 - 0.9, R.z0 + 0.9],
+        [R.x0 + 0.9, R.z1 - 0.9],
+        [R.x1 - 0.9, R.z1 - 0.9],
       ].map(([x, z]) => (
         <group key={`${x}:${z}`} position={[x!, H, z!]}>
           <mesh position={[0, -0.006, 0]}>
@@ -506,55 +599,6 @@ export function IrRoom() {
           />
         </mesh>
       ))}
-
-      {/* Tribun: undakan karpet gelap dengan lis terang di tepi depan */}
-      {Array.from({ length: T.rows - 1 }, (_, i) => i + 1).map((k) => {
-        const x0 = T.x0 + k * T.step;
-        const w = IN_E - 0.024 - x0;
-        return (
-          <group key={k}>
-            <mesh position={[x0 + w / 2, (k * T.rise) / 2, (T.z0 + T.z1) / 2]}>
-              <boxGeometry args={[w, k * T.rise, T.z1 - T.z0 + 0.8]} />
-              <meshStandardMaterial {...maps.tier} color="#b5aea4" roughness={0.95} />
-            </mesh>
-            <mesh position={[x0 + 0.02, k * T.rise + 0.008, (T.z0 + T.z1) / 2]}>
-              <boxGeometry args={[0.04, 0.016, T.z1 - T.z0 + 0.8]} />
-              <meshStandardMaterial color="#b0b5bb" metalness={0.5} roughness={0.35} />
-            </mesh>
-          </group>
-        );
-      })}
-      {/* Kursi teater berlengan, menghadap barat */}
-      <Instances limit={TIER_SEATS.length}>
-        <boxGeometry args={[0.46, 0.08, 0.5]} />
-        <meshStandardMaterial color="#2a3140" roughness={0.85} />
-        {TIER_SEATS.map((s, i) => (
-          <Instance key={i} position={[s.x - 0.04, s.y + 0.44, s.z]} />
-        ))}
-      </Instances>
-      <Instances limit={TIER_SEATS.length}>
-        <boxGeometry args={[0.08, 0.62, 0.52]} />
-        <meshStandardMaterial color="#2a3140" roughness={0.85} />
-        {TIER_SEATS.map((s, i) => (
-          <Instance
-            key={i}
-            position={[s.x + 0.24, s.y + 0.78, s.z]}
-            rotation={new Euler(0, 0, -0.12)}
-          />
-        ))}
-      </Instances>
-      <Instances limit={TIER_ARMS.length * 2}>
-        <boxGeometry args={[1, 1, 1]} />
-        <meshStandardMaterial color="#1d1f22" roughness={0.5} />
-        {TIER_ARMS.flatMap((s, i) => [
-          <Instance key={`a${i}`} position={[s.x, s.y + 0.64, s.z]} scale={[0.46, 0.05, 0.06]} />,
-          <Instance
-            key={`p${i}`}
-            position={[s.x + 0.12, s.y + 0.31, s.z]}
-            scale={[0.08, 0.62, 0.06]}
-          />,
-        ])}
-      </Instances>
 
       {/* Pintu ganda kayu ke koridor: kusen gelap, daun terbuka ke dalam */}
       {[IR_ROOM.door.from - 0.04, IR_ROOM.door.to + 0.04].map((x) => (
@@ -596,14 +640,6 @@ export function IrRoom() {
           <meshStandardMaterial map={tex.plate2} />
         </mesh>
       </group>
-      {/* Bantal kecil di pinggir tribun: penanda tangga naik */}
-      <RoundedBox
-        args={[0.5, 0.3, 0.9]}
-        radius={0.05}
-        position={[T.x0 + T.step + 0.25, 0.15, T.z1 + 0.55]}
-      >
-        <meshStandardMaterial color="#565b63" roughness={0.95} />
-      </RoundedBox>
     </group>
   );
 }

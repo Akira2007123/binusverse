@@ -397,11 +397,18 @@ export const IR_ROOM = {
   height: 4.2,
   door: { from: -1.2, to: 0.8 },
   /** Meja cincin: pusat, jari-jari dalam/luar, lebar celah (radian, menghadap utara). */
-  ring: { x: -1.7, z: -25.2, rIn: 1.65, rOut: 2.4, gap: 0.8 },
-  /** Tribun: baris kursi menghadap barat, tiap undakan 1,15 m dan naik 0,32 m. */
-  tiers: { x0: 2.3, step: 1.15, rise: 0.32, rows: 3, z0: -29.5, z1: -20.7 },
+  ring: { x: 0, z: -24.9, rIn: 1.65, rOut: 2.4, gap: 0.8 },
+  /**
+   * Meja delegasi berbentuk U mengelilingi meja cincin, terbuka ke dinding
+   * layar (utara), kursi di belakang meja (permintaan ari 2026-12-13).
+   * inner = jarak tepi depan lengan dari sumbu x ruang, front = tepi depan
+   * meja dasar (selatan), end = ujung utara lengan, aisle = jalur dari pintu.
+   */
+  u: { inner: 3.85, depth: 0.6, front: -21.05, end: -28.0, aisle: { from: -1.5, to: 1.1 } },
+  /** Bendera berdiri di dinding barat dan timur, di sisi dinding layar. */
+  flags: { inset: 0.5, z: [-28.4, -29.4] },
   /** Mimbar kayu di sudut layar. */
-  lectern: { x: -4.7, z: -29.4 },
+  lectern: { x: -4.4, z: -29.5 },
 } as const;
 
 /**
@@ -466,12 +473,7 @@ export const BOXES: Box[] = [
     w: 0.1,
     d: 0.95,
   })),
-  {
-    x: (IR_ROOM.tiers.x0 + IR_ROOM.rect.x1) / 2,
-    z: (IR_ROOM.tiers.z0 + IR_ROOM.tiers.z1) / 2,
-    w: IR_ROOM.rect.x1 - IR_ROOM.tiers.x0 + 0.2,
-    d: IR_ROOM.tiers.z1 - IR_ROOM.tiers.z0 + 0.8,
-  },
+  ...irDeskColliders(),
   { x: IR_ROOM.lectern.x, z: IR_ROOM.lectern.z, w: 0.7, d: 0.6 },
   { x: LIBRARY.bookDrop.x, z: LIBRARY.bookDrop.z, w: 0.55, d: 0.45 },
   ...CORRIDOR.lockers.map((x) => ({ x, z: CORRIDOR.rect.z0 + 0.3, w: 1.1, d: 0.45 })),
@@ -518,6 +520,24 @@ function ringColliders(): Circle[] {
   return out;
 }
 
+/** Meja U ruang IR beserta area kursinya sampai ke dinding. */
+function irDeskColliders(): Box[] {
+  const R = IR_ROOM.rect;
+  const u = IR_ROOM.u;
+  const box = (x0: number, x1: number, z0: number, z1: number): Box => ({
+    x: (x0 + x1) / 2,
+    z: (z0 + z1) / 2,
+    w: x1 - x0,
+    d: z1 - z0,
+  });
+  return [
+    box(R.x0, -u.inner, u.end - 0.05, u.front),
+    box(u.inner, R.x1, u.end - 0.05, u.front),
+    box(R.x0, u.aisle.from, u.front, R.z1),
+    box(u.aisle.to, R.x1, u.front, R.z1),
+  ];
+}
+
 export const CIRCLES: Circle[] = [
   ...LOBBY.poufs.map((p) => ({ x: p.x, z: p.z, r: 0.28 })),
   { x: LOBBY.coffeeTable.x, z: LOBBY.coffeeTable.z, r: LOBBY.coffeeTable.r + 0.05 },
@@ -529,6 +549,13 @@ export const CIRCLES: Circle[] = [
   { x: -25.2, z: -1.3, r: 0.22 },
   { x: -12.85, z: 11.15, r: 0.22 },
   ...ringColliders(),
+  ...IR_ROOM.flags.z.flatMap((z) =>
+    [-1, 1].map((side) => ({
+      x: side * (IR_ROOM.rect.x1 - IR_ROOM.flags.inset),
+      z,
+      r: 0.2,
+    })),
+  ),
   ...WALKWAY.posts.map((p) => ({ x: p.x, z: p.z, r: 0.12 })),
   ...WALKWAY.pots.map((p) => ({ x: p.x, z: p.z, r: 0.35 })),
   ...DROPOFF.cones.map((c) => ({ x: c.x, z: c.z, r: 0.2 })),
