@@ -1,6 +1,6 @@
 # Referensi ruangan BINUS @Alam Sutera
 
-Foto diambil sendiri oleh pemilik proyek (12 Des 2026; 01–15 batch pertama, 16–24 batch kedua, 25–55 batch ketiga, 56 tambahan; foto duplikat tidak disimpan). Dipakai sebagai acuan
+Foto diambil sendiri oleh pemilik proyek (12 Des 2026; 01–15 batch pertama, 16–24 batch kedua, 25–55 batch ketiga, 56 tambahan, 57 dan 58–60 dikirim 13 Des 2026; foto duplikat tidak disimpan). Dipakai sebagai acuan
 tata letak, warna, dan furnitur saat membangun zona 3D. Tidak dipasang di
 landing page. File ada di folder ini (di luar `public/`, jadi tidak ikut
 di-deploy).
@@ -23,6 +23,7 @@ di-deploy).
 | 02, 11 | Lab komputer (iMac / PC) |
 | 07, 23 | Auditorium kursi biru |
 | 12 | Dapur praktik |
+| 58, 59, 60 | Studio Fashion: dinding kaca dua lantai menghadap pepohonan, huruf FASHION merah muda di kaca depan, deretan mesin jahit industri berpenutup, kursi hitam, meja potong berkaca, lemari laci, manekin. Di 3D: ujung barat koridor utama, pintu dari koridor |
 
 ## Batch ketiga (25–55)
 
@@ -32,6 +33,7 @@ di-deploy).
 | Perpustakaan / Knowledge Center | 25, 26, 27, 44, 45, 46, 47 | Meja kayu + kursi hitam di antara rak tinggi, pintu kaca "Knowledge Center" |
 | Lounge Knowledge Center | 28, 29, 30 | Ruang kaca berbingkai kuning, sofa oranye, bean bag, meja bundar putih, tangga putih |
 | Taman (outdoor) | 32, 33, 49, 31, 34, 41 | Huruf BINUS warna-warni, jalur batu pijakan di rumput, semak bunga merah-hijau, dinding tanaman gantung hijau di gedung |
+| Taman, arah ke huruf BINUS | 57 | Jalur batu pijakan lurus diapit jalur kerikil berkelok; di belakang huruf BINUS gedung penghubung satu lantai berkaca, lalu gedung tertinggi (inti beton dengan kotak tanaman gantung bertingkat); kiri selasar berpilar dengan fasad putih bergaris hitam, kanan tirai tanaman rambat tebal banyak lantai |
 | Koridor beratap (covered walkway) | 35, 38, 37 | Atap datar gelap dengan pilar ramping, lantai granit bergaris, pintu kaca masuk dengan pot tanaman |
 | Drop-off dan parkir | 40, 36 | Kanopi miring dengan tanaman gantung; parkir paving dengan pohon |
 | BINUS Support / lounge | 39, 50, 54 | Ruang kaca interior biru-oranye, kursi kotak toska |

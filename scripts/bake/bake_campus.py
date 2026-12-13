@@ -53,6 +53,7 @@ ATLAS = {
     "koridor": 4096,
     "lift": 2048,
     "kelas": 4096,
+    "fashion": 2048,
     "hi": 4096,
     "beratap": 2048,
     "dropoff": 2048,
@@ -338,7 +339,15 @@ def subdivide_long_edges(o, max_len, rounds):
     bm.free()
 
 
-CEILINGS = {"kelas": 3.5, "koridor": 3.2, "lift": 3.4, "perpus": 3.4, "lobi": 6.0, "hi": 4.2}
+CEILINGS = {
+    "kelas": 3.5,
+    "koridor": 3.2,
+    "lift": 3.4,
+    "perpus": 3.4,
+    "lobi": 6.0,
+    "hi": 4.2,
+    "fashion": 6.6,
+}
 
 
 def cull_hidden(o, zone):

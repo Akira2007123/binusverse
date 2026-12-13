@@ -4,7 +4,7 @@ import { Instance, Instances } from "@react-three/drei";
 import { useMemo } from "react";
 import { Color, Euler, ExtrudeGeometry, Shape } from "three";
 import { TaskChairs } from "./furniture";
-import { ATRIUM, DROPOFF, GARDEN, LEAF_GREEN, VLIGHT_FLAT, WALKWAY } from "./layout";
+import { FASHION, ATRIUM, DROPOFF, GARDEN, LEAF_GREEN, VLIGHT_FLAT, WALKWAY } from "./layout";
 import { BUSH_GEO } from "./Outdoor";
 import { C } from "./palette";
 import { posterTexture, signTexture, surfaceMaps } from "./textures";
@@ -278,7 +278,60 @@ const GARDEN_TREES: TreeSpec[] = GARDEN.trees.map((t, i) => ({
   spread: 2.0,
   seed: 500 + i,
 }));
-const ALL_TREES = [...PARK_TREES, ...GARDEN_TREES];
+/** Pohon trembesi besar di luar kaca Studio Fashion (foto 58, 60). */
+const FASHION_TREES: TreeSpec[] = FASHION.trees.map((t, i) => ({
+  x: t.x,
+  z: t.z,
+  h: t.h,
+  spread: t.h > 7 ? 3.0 : 2.4,
+  seed: 800 + i,
+}));
+
+/** Semak rapat di kaki kaca Studio Fashion supaya kaca penuh hijau dari bawah. */
+const FASHION_SHRUBS: Lump[] = (() => {
+  const r = rng(880);
+  const R = FASHION.rect;
+  const out: Lump[] = [];
+  const tone = (i: number) => (i % 3 === 0 ? "#5c9a45" : i % 3 === 1 ? LEAF_GREEN : "#6aa548");
+  for (let z = R.z0 - 2.5; z <= R.z1 + 0.5; z += 0.85) {
+    out.push({
+      x: -29.2 - r() * 0.3,
+      y: 0.45,
+      z,
+      s: 0.75 + r() * 0.25,
+      h: 0.9,
+      color: tone(out.length),
+    });
+    out.push({
+      x: -30.2 - r() * 0.4,
+      y: 1.3,
+      z: z + 0.4,
+      s: 1.0 + r() * 0.3,
+      h: 1.0,
+      color: tone(out.length),
+    });
+  }
+  for (let x = R.x0; x <= R.x1 + 0.5; x += 0.85) {
+    out.push({
+      x,
+      y: 0.45,
+      z: -32.2 - r() * 0.3,
+      s: 0.75 + r() * 0.25,
+      h: 0.9,
+      color: tone(out.length),
+    });
+    out.push({
+      x: x + 0.4,
+      y: 1.3,
+      z: -33.1 - r() * 0.4,
+      s: 1.0 + r() * 0.3,
+      h: 1.0,
+      color: tone(out.length),
+    });
+  }
+  return out;
+})();
+const ALL_TREES = [...PARK_TREES, ...GARDEN_TREES, ...FASHION_TREES];
 const TREE_LUMPS: Lump[] = ALL_TREES.flatMap((t) =>
   crownLumps(t.x, t.z, t.h * 0.78, t.spread, t.seed),
 );
@@ -373,7 +426,7 @@ export function SiteDetails() {
     }),
     [],
   );
-  const lumps = [...TREE_LUMPS, ...ATRIUM_LUMPS, ...ATRIUM_TREE_LUMPS];
+  const lumps = [...TREE_LUMPS, ...ATRIUM_LUMPS, ...ATRIUM_TREE_LUMPS, ...FASHION_SHRUBS];
 
   return (
     <group>
@@ -611,15 +664,12 @@ export function SiteDetails() {
         ))}
       </group>
       <TaskChairs
-        items={[
-          { x: WALKWAY.desk.x + 0.62, z: WALKWAY.desk.z - 0.3, rot: Math.PI / 2, color: "#2a2c30" },
-          {
-            x: WALKWAY.desk.x + 0.62,
-            z: WALKWAY.desk.z + 0.35,
-            rot: Math.PI / 2 - 0.3,
-            color: "#2a2c30",
-          },
-        ]}
+        items={WALKWAY.deskChairs.map((c, i) => ({
+          x: WALKWAY.desk.x + c.dx,
+          z: WALKWAY.desk.z + c.dz,
+          rot: Math.PI / 2 - i * 0.3,
+          color: "#2a2c30",
+        }))}
       />
       <group position={[WALKWAY.cone.x, 0, WALKWAY.cone.z]}>
         <mesh position={[0, 0.02, 0]}>

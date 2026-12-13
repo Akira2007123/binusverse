@@ -3,7 +3,7 @@
 import { Instance, Instances } from "@react-three/drei";
 import { useMemo } from "react";
 import { BufferAttribute, BufferGeometry, Color, SphereGeometry, Vector3 } from "three";
-import { bedZ, DROPOFF, GARDEN, LEAF_GREEN, VLIGHT, WALKWAY } from "./layout";
+import { bedZ, COURTYARD, DROPOFF, GARDEN, LEAF_GREEN, VLIGHT, WALKWAY } from "./layout";
 import { C } from "./palette";
 import { FLOOR_H } from "./Building";
 import { surfaceMaps } from "./textures";
@@ -22,9 +22,9 @@ const EAST_FACADE_X = GARDEN.rect.x1 + 0.2;
 const VINES: Vine[] = [
   // Pinggir kanopi drop-off
   ...vineLine(11, canopy.x0, canopy.z1, canopy.x1, canopy.z1, canopy.high - 0.1, 0.22, 0.6, 1.6),
-  // Dinding tanaman di gedung utara dan timur taman, tiap lantai
-  ...[1, 2, 3].flatMap((f) => [
-    ...vineLine(
+  // Dinding tanaman di gedung utara taman, lantai 2 dan 3
+  ...[2, 3].flatMap((f) =>
+    vineLine(
       20 + f,
       10.5,
       NORTH_FACADE_Z + 0.5,
@@ -35,18 +35,7 @@ const VINES: Vine[] = [
       1.4,
       3.2,
     ),
-    ...vineLine(
-      30 + f,
-      EAST_FACADE_X - 0.5,
-      NORTH_FACADE_Z,
-      EAST_FACADE_X - 0.5,
-      13,
-      f * FLOOR_H,
-      0.25,
-      1.4,
-      3.2,
-    ),
-  ]),
+  ),
 ];
 
 /** Tirai daun lebat di belakang helai: kanopi drop-off dan dinding tanaman taman. */
@@ -61,54 +50,18 @@ const CURTAINS: CurtainLine[] = [
     min: 0.4,
     max: 1.2,
   },
-  ...[1, 2, 3].flatMap((f) => [
-    {
-      seed: 20 + f,
-      x0: 10.5,
-      z0: NORTH_FACADE_Z + 0.55,
-      x1: EAST_FACADE_X - 0.55,
-      z1: NORTH_FACADE_Z + 0.55,
-      y: f * FLOOR_H - 0.1,
-      min: 1.0,
-      max: 2.6,
-    },
-    {
-      seed: 30 + f,
-      x0: EAST_FACADE_X - 0.55,
-      z0: NORTH_FACADE_Z + 0.55,
-      x1: EAST_FACADE_X - 0.55,
-      z1: 13,
-      y: f * FLOOR_H - 0.1,
-      min: 1.0,
-      max: 2.6,
-    },
-  ]),
+  // Gedung utara taman; lantai 1 pendek karena di bawahnya selasar berpilar.
+  ...[2, 3].map((f) => ({
+    seed: 20 + f,
+    x0: 10.5,
+    z0: NORTH_FACADE_Z + 0.55,
+    x1: EAST_FACADE_X - 0.55,
+    z1: NORTH_FACADE_Z + 0.55,
+    y: f * FLOOR_H - 0.1,
+    min: 1.0,
+    max: 2.6,
+  })),
 ];
-
-// Huruf BINUS dari kotak 3x5 (foto 32, 33): baris atas ke bawah, kolom kiri ke kanan.
-const GLYPHS: Record<string, string[]> = {
-  B: ["##.", "#.#", "##.", "#.#", "##."],
-  I: ["###", ".#.", ".#.", ".#.", "###"],
-  N: ["#.#", "###", "###", "###", "#.#"],
-  U: ["#.#", "#.#", "#.#", "#.#", "###"],
-  S: ["###", "#..", "###", "..#", "###"],
-};
-const LETTER_COLORS = ["#1d6fd1", "#f7941d", "#2fae4a", "#e5397a", "#8b3fd1"];
-
-type Block = { y: number; z: number; color: string };
-const CELL = GARDEN.letters.h / 5;
-const LETTER_BLOCKS: Block[] = "BINUS".split("").flatMap((ch, li) => {
-  const rows = GLYPHS[ch] ?? [];
-  const color = LETTER_COLORS[li] ?? "#ffffff";
-  const z0 = GARDEN.letters.z - 2.5 * (3 * CELL + 0.3) + li * (3 * CELL + 0.3);
-  return rows.flatMap((row, ri) =>
-    row
-      .split("")
-      .flatMap((cell, ci) =>
-        cell === "#" ? [{ y: 0.35 + (4 - ri) * CELL + CELL / 2, z: z0 + ci * CELL, color }] : [],
-      ),
-  );
-});
 
 // Batu pijakan di rumput, dari koridor beratap ke huruf BINUS.
 const STONES: { x: number; z: number }[] = [];
@@ -233,7 +186,7 @@ function pavingGeometry() {
     [PAVE.x0, -10, PAVE.z0, road.z0],
     [-10, WALKWAY.rect.x0, 18.4, road.z0],
     [WALKWAY.rect.x0, WALKWAY.rect.x1, WALKWAY.rect.z1, road.z0],
-    [WALKWAY.rect.x1, PAVE.x1, GARDEN.rect.z1, road.z0],
+    [WALKWAY.rect.x1, PAVE.x1, COURTYARD.south.z1, road.z0],
   ];
   const w = PAVE.x1 - PAVE.x0;
   const h = PAVE.z1 - PAVE.z0;
@@ -568,36 +521,18 @@ export function Outdoor({ shadows }: { shadows: boolean }) {
           />
         ))}
       </Instances>
-      {/* Alas dan huruf BINUS berwarna */}
+      {/* Alas huruf BINUS (hurufnya di Courtyard) */}
       <mesh position={[GARDEN.letters.x, 0.17, GARDEN.letters.z]} castShadow={shadows}>
-        <boxGeometry args={[1.2, 0.35, 8]} />
+        <boxGeometry args={[1.2, 0.35, 6.4]} />
         <meshStandardMaterial color="#8e9297" roughness={0.8} />
       </mesh>
-      <Instances limit={LETTER_BLOCKS.length}>
-        <boxGeometry args={[0.4, CELL, CELL]} />
-        <meshStandardMaterial roughness={0.4} />
-        {LETTER_BLOCKS.map((b, i) => (
-          <Instance key={i} position={[GARDEN.letters.x, b.y, b.z]} color={b.color} />
-        ))}
-      </Instances>
-      {/* Lis lantai gedung hijau di utara dan timur taman */}
-      {[1, 2, 3].map((f) => (
-        <group key={f}>
-          <mesh position={[(10 + EAST_FACADE_X) / 2, f * FLOOR_H, NORTH_FACADE_Z + 0.3]}>
-            <boxGeometry args={[EAST_FACADE_X - 10, 0.25, 0.9]} />
-            <meshStandardMaterial color="#f1f1ee" />
-          </mesh>
-          <mesh position={[EAST_FACADE_X - 0.3, f * FLOOR_H, (NORTH_FACADE_Z + 14) / 2]}>
-            <boxGeometry args={[0.9, 0.25, 14 - NORTH_FACADE_Z]} />
-            <meshStandardMaterial color="#f1f1ee" />
-          </mesh>
-        </group>
+      {/* Lis lantai gedung hijau di utara taman */}
+      {[2, 3].map((f) => (
+        <mesh key={f} position={[(10 + EAST_FACADE_X) / 2, f * FLOOR_H, NORTH_FACADE_Z + 0.3]}>
+          <boxGeometry args={[EAST_FACADE_X - 10, 0.25, 0.9]} />
+          <meshStandardMaterial color="#f1f1ee" />
+        </mesh>
       ))}
-      {/* Jendela gelap lantai dasar */}
-      <mesh position={[(10 + EAST_FACADE_X) / 2, 1.6, NORTH_FACADE_Z + 0.05]}>
-        <planeGeometry args={[EAST_FACADE_X - 12, 2.6]} />
-        <meshStandardMaterial color="#2f3a45" roughness={0.1} metalness={0.3} />
-      </mesh>
       <VineCurtain lines={CURTAINS} />
       <Vines items={VINES} />
     </group>

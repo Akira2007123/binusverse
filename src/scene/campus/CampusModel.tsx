@@ -12,11 +12,24 @@ import {
   Shape,
 } from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
-import { CLASSROOM, CORRIDOR, IR_ROOM, LIBRARY, LIFT, LOBBY, type Rect, VLIGHT } from "./layout";
+import {
+  FASHION,
+  CLASSROOM,
+  CORRIDOR,
+  IR_ROOM,
+  LIBRARY,
+  LIFT,
+  LOBBY,
+  type Rect,
+  VLIGHT,
+} from "./layout";
 import { C } from "./palette";
 import { muralTexture, posterTexture, screenTexture, signTexture, surfaceMaps } from "./textures";
 import { Atrium } from "./Atrium";
 import { Building } from "./Building";
+import { Courtyard } from "./Courtyard";
+import { FashionStudio } from "./FashionStudio";
+import { InteriorDetails } from "./InteriorDetails";
 import { type ChairSpec, TaskChairs } from "./furniture";
 import { IrRoom } from "./IrRoom";
 import {
@@ -1040,6 +1053,8 @@ function PosterCorridor({ shadows }: { shadows: boolean }) {
   const posters: number[] = [];
   // Dinding selatan: grafis dinding lebar di barat (foto 20), poster di sisanya.
   for (let x = -7.4; x < r.x1 - 1; x += 2.6) posters.push(x);
+  // Ujung barat koridor (depan Studio Fashion)
+  posters.push(-26.2, -23.6, -21.0, -18.0);
   const tex = useMemo(
     () => ({
       mural: muralTexture("Bergabunglah dengan Komunitas Berkelas Dunia"),
@@ -1066,6 +1081,8 @@ function PosterCorridor({ shadows }: { shadows: boolean }) {
           // Depan perpustakaan seluruhnya kaca (foto b3): dinding koridor
           // hanya menyisakan bulkhead di atasnya.
           n: [
+            // Depan Studio Fashion seluruhnya kaca (foto 59)
+            [FASHION.rect.x0, CLASSROOM.rect.x0],
             [CLASSROOM.door.from, CLASSROOM.door.to],
             [IR_ROOM.door.from, IR_ROOM.door.to],
             [LIBRARY.rect.x0, LIBRARY.rect.x1],
@@ -1250,20 +1267,44 @@ function PosterCorridor({ shadows }: { shadows: boolean }) {
   );
 }
 
+/** Studio Fashion (foto 58-60): dua lantai, kaca penuh di utara, barat, dan depan. */
+function FashionRoom({ shadows }: { shadows: boolean }) {
+  return (
+    <group>
+      <Room
+        rect={FASHION.rect}
+        height={FASHION.height}
+        floor="#6f655c"
+        floorMap={{ kind: "tile", tile: 0.8, roughness: 0.25, tint: "#6c5d50" }}
+        wall={C.wallWhite}
+        plainCeiling
+        ceiling="#f4f4f2"
+        glass={["n", "w", "s"]}
+        openings={{ s: [[FASHION.door.from, FASHION.door.to]] }}
+        shadows={shadows}
+      />
+      <FashionStudio />
+    </group>
+  );
+}
+
 /** Warna jok kursi kelas (foto 03, 14): merah, oranye, hijau muda, biru. */
 const CHAIR_COLORS = ["#d62d2d", "#f07a1a", "#7cc242", "#2f8fd8", "#f07a1a"];
 
 /** Kursi kerja beroda: 3 di tiap sisi panjang meja, 1 di tiap ujung. */
 const CLASS_CHAIRS: ChairSpec[] = CLASSROOM.tables
-  .flatMap((t, ti) => [
-    ...[-0.75, 0, 0.75].flatMap((dx, ci) => [
-      { x: t.x + dx, z: t.z - 0.95, rot: Math.PI, color: pick(CHAIR_COLORS, ti + ci) },
-      { x: t.x + dx, z: t.z + 0.95, rot: 0, color: pick(CHAIR_COLORS, ti + ci + 2) },
-    ]),
-    { x: t.x - 1.55, z: t.z, rot: -Math.PI / 2, color: pick(CHAIR_COLORS, ti + 1) },
-    { x: t.x + 1.55, z: t.z, rot: Math.PI / 2, color: pick(CHAIR_COLORS, ti + 3) },
-  ])
-  .concat([{ x: -13.4, z: CLASSROOM.rect.z0 + 0.55, rot: Math.PI, color: "#2b2d31" }]);
+  .flatMap((t, ti) => {
+    const c = CLASSROOM.chairs;
+    return [
+      ...c.dx.flatMap((dx, ci) => [
+        { x: t.x + dx, z: t.z - c.dz, rot: Math.PI, color: pick(CHAIR_COLORS, ti + ci) },
+        { x: t.x + dx, z: t.z + c.dz, rot: 0, color: pick(CHAIR_COLORS, ti + ci + 2) },
+      ]),
+      { x: t.x - c.endDx, z: t.z, rot: -Math.PI / 2, color: pick(CHAIR_COLORS, ti + 1) },
+      { x: t.x + c.endDx, z: t.z, rot: Math.PI / 2, color: pick(CHAIR_COLORS, ti + 3) },
+    ];
+  })
+  .concat([{ ...CLASSROOM.teacher.chair, rot: Math.PI, color: "#2b2d31" }]);
 
 /** Daun meja kelompok segi enam memanjang bersudut bulat (meja modular foto 14). */
 const HEX_TOP = (() => {
@@ -1477,7 +1518,7 @@ function Classroom({ shadows }: { shadows: boolean }) {
         </group>
       ))}
       {/* Meja dosen putih dengan monitor */}
-      <group position={[-13.6, 0, r.z0 + 1.3]}>
+      <group position={[CLASSROOM.teacher.x, 0, CLASSROOM.teacher.z]}>
         <mesh position={[0, 0.74, 0]} castShadow={shadows}>
           <boxGeometry args={[1.6, 0.04, 0.7]} />
           <meshStandardMaterial color="#f4f4f2" roughness={0.35} />
@@ -1610,9 +1651,9 @@ const LIBRARY_CHAIRS: ChairSpec[] = [
     color: "#111827",
   })),
   ...LIBRARY.tables.flatMap((t) =>
-    [-0.8, 0, 0.8].flatMap((dx) => [
-      { x: t.x + dx, z: t.z - 0.85, rot: Math.PI, color: "#1f2124" },
-      { x: t.x + dx, z: t.z + 0.85, rot: 0, color: "#1f2124" },
+    LIBRARY.tableChairs.dx.flatMap((dx) => [
+      { x: t.x + dx, z: t.z - LIBRARY.tableChairs.dz, rot: Math.PI, color: "#1f2124" },
+      { x: t.x + dx, z: t.z + LIBRARY.tableChairs.dz, rot: 0, color: "#1f2124" },
     ]),
   ),
   {
@@ -1950,11 +1991,14 @@ export function CampusModel({ shadows }: { shadows: boolean }) {
       <LiftLobby shadows={shadows} />
       <PosterCorridor shadows={shadows} />
       <Classroom shadows={shadows} />
+      <FashionRoom shadows={shadows} />
       <Library shadows={shadows} />
       <IrRoom />
       <Outdoor shadows={shadows} />
       <Atrium shadows={shadows} />
       <Building />
+      <Courtyard />
+      <InteriorDetails />
       <LobbyExtras />
       <LiftExtras />
       <CorridorExtras />

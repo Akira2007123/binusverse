@@ -53,7 +53,13 @@ perabot). Setelah mengubah bentuk/perabot, jalankan ulang pipeline ini.
      supaya GLB tidak membengkak.
    - Kaca dan lampu tidak di-bake (FX).
    - Zona bake ada di `src/scene/bake/zones.ts` (urutan penting: zona yang
-     dicek lebih dulu menang). Ukuran atlas per zona ada di `ATLAS`
+     dicek lebih dulu menang). Benda lebih dari 40 m masuk zona `luar`,
+     kecuali seluruhnya di dalam satu area (lantai dan plafon koridor utama
+     yang 46 m). Sebelum bake, bandingkan ekspor lama dan baru per zona
+     dengan `python3 -I scripts/bake/zone_diff.py <lama.glb> <baru.glb>`:
+     zona yang geometri atau daftar materialnya berubah wajib ikut
+     `--rebake`, kalau tidak lightmap lama jatuh di tempat yang salah.
+     Ukuran atlas per zona ada di `ATLAS`
      (`bake_campus.py`); zona baru juga butuh probe pantulan di
      `BakedCampus.tsx` (`PROBES`).
    - Denoise memakai OpenImageDenoise yang ikut dalam paket bpy.

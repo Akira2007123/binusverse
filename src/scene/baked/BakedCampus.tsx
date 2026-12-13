@@ -23,6 +23,7 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import type { QualityLevel } from "@/config/experience";
 import {
+  FASHION,
   CLASSROOM,
   CORRIDOR,
   IR_ROOM,
@@ -72,6 +73,7 @@ const PROBES: Record<string, Probe> = {
   lift: roomProbe(LIFT.rect, LIFT.height),
   koridor: roomProbe(CORRIDOR.rect, CORRIDOR.height, 1),
   kelas: roomProbe(CLASSROOM.rect, CLASSROOM.height),
+  fashion: roomProbe(FASHION.rect, FASHION.height),
   perpus: roomProbe(LIBRARY.rect, LIBRARY.height),
   hi: roomProbe(IR_ROOM.rect, IR_ROOM.height, -0.2, -21.5),
   atrium: { pos: new Vector3(-19, 1.8, 5) },

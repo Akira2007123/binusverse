@@ -22,14 +22,18 @@ export type Rect = { x0: number; x1: number; z0: number; z1: number };
 /** Area yang boleh diinjak, beserta zonanya. Persegi saling tumpang tindih di pintu. */
 export const WALKABLE: { rect: Rect; zone: ZoneId }[] = [
   { rect: { x0: -10, x1: 10, z0: -4, z1: 12 }, zone: "lobby" },
-  { rect: { x0: -2, x1: 2, z0: -16.8, z1: -3.2 }, zone: "koridor" },
-  { rect: { x0: -16, x1: 18, z0: -19, z1: -16 }, zone: "koridor" },
+  // Lift lobby: lebar sampai rangka pintu lift baja (x +-1,8), bukan dinding marmer
+  { rect: { x0: -1.85, x1: 1.85, z0: -17, z1: -3 }, zone: "koridor" },
+  { rect: { x0: -28, x1: 18, z0: -19, z1: -16 }, zone: "koridor" },
+  // Studio Fashion (foto 58-60) di ujung barat koridor, dengan pintunya
+  { rect: { x0: -27.9, x1: -16.2, z0: -30.9, z1: -19.2 }, zone: "kelas" },
+  { rect: { x0: -21, x1: -19, z0: -20.2, z1: -18 }, zone: "koridor" },
   // Pintu kelas dan perpustakaan
-  { rect: { x0: -12, x1: -10, z0: -20, z1: -18 }, zone: "koridor" },
-  { rect: { x0: 10, x1: 12, z0: -20, z1: -18 }, zone: "koridor" },
+  { rect: { x0: -12, x1: -10, z0: -20.2, z1: -18 }, zone: "koridor" },
+  { rect: { x0: 10, x1: 12, z0: -20.2, z1: -18 }, zone: "koridor" },
   { rect: { x0: -16, x1: -6, z0: -29, z1: -19.2 }, zone: "kelas" },
   // Ruang International Relations di antara kelas dan perpustakaan (foto 09)
-  { rect: { x0: -1.2, x1: 0.8, z0: -20, z1: -18 }, zone: "koridor" },
+  { rect: { x0: -1.2, x1: 0.8, z0: -20.2, z1: -18 }, zone: "koridor" },
   { rect: { x0: -5.6, x1: 5.6, z0: -30.3, z1: -19.2 }, zone: "kelas" },
   { rect: { x0: 6, x1: 18, z0: -31, z1: -19.2 }, zone: "perpustakaan" },
   // Pintu kaca lobi: selatan ke drop-off, timur ke koridor beratap, barat ke atrium
@@ -37,9 +41,14 @@ export const WALKABLE: { rect: Rect; zone: ZoneId }[] = [
   { rect: { x0: 9, x1: 11.3, z0: 7, z1: 9 }, zone: "lobby" },
   { rect: { x0: -11.3, x1: -9, z0: 8.5, z1: 10.5 }, zone: "lobby" },
   // Luar gedung
-  { rect: { x0: -10, x1: 22, z0: 12.3, z1: 24 }, zone: "outdoor" },
-  { rect: { x0: 10.3, x1: 14.5, z0: -9.5, z1: 13.3 }, zone: "outdoor" },
-  { rect: { x0: 13.6, x1: 34, z0: -9.5, z1: 13.3 }, zone: "outdoor" },
+  // Berhenti sebelum bemper mobil yang parkir. Timur x 14,5 berdiri gedung
+  // selatan taman, jadi di sana hanya jalan di depan gedung.
+  { rect: { x0: -10, x1: 14.5, z0: 12.3, z1: 23.8 }, zone: "outdoor" },
+  { rect: { x0: 13.6, x1: 22, z0: 18.1, z1: 23.8 }, zone: "outdoor" },
+  { rect: { x0: 10.3, x1: 14.5, z0: -10, z1: 13.3 }, zone: "outdoor" },
+  // Selasar berpilar di kaki gedung utara taman (foto 57 kiri)
+  { rect: { x0: 10.3, x1: 36.1, z0: -12.25, z1: -9.1 }, zone: "outdoor" },
+  { rect: { x0: 13.6, x1: 34, z0: -9.5, z1: 12.7 }, zone: "outdoor" },
   // Atrium: selasar mengelilingi void (lantai bawah terlihat dari pagar)
   { rect: { x0: -28, x1: -10.3, z0: 10, z1: 13.7 }, zone: "lobby" },
   { rect: { x0: -28, x1: -10.3, z0: -3.7, z1: 0 }, zone: "lobby" },
@@ -54,6 +63,7 @@ export const AREAS: { rect: Rect; name: string }[] = [
   { rect: { x0: 14.5, x1: 34, z0: -9.5, z1: 12.3 }, name: "Taman BINUS" },
   { rect: { x0: -10, x1: 22, z0: 12.3, z1: 24 }, name: "Drop-off" },
   { rect: { x0: -5.8, x1: 5.8, z0: -30.5, z1: -19.2 }, name: "Ruang International Relations" },
+  { rect: { x0: -28, x1: -16.15, z0: -31, z1: -19.2 }, name: "Studio Fashion" },
 ];
 
 export function areaAt(x: number, z: number): string | null {
@@ -172,7 +182,6 @@ export const DROPOFF = {
     { x: -7, z: 30.2 },
     { x: 4, z: 30.2 },
     { x: 15, z: 30.2 },
-    { x: 23.6, z: 15.2 },
     { x: 23.6, z: 21 },
   ],
   conifers: [-14.6, -10.2, -9.2, -4.6, -3.6, 1.0, 2.0, 6.6, 7.6, 12.2, 13.2, 17.8, 18.8, 22.4],
@@ -214,6 +223,11 @@ export const WALKWAY = {
   ],
   /** Meja jaga kecil dengan dua kursi di dekat ujung selatan (foto 35). */
   desk: { x: 11.05, z: 15.4 },
+  /** Dua kursi kerja di sisi timur meja (relatif ke meja). */
+  deskChairs: [
+    { dx: 0.62, dz: -0.3 },
+    { dx: 0.62, dz: 0.35 },
+  ],
   /** Kerucut oranye dan papan "Lantai Basah" kuning (foto 34, 35). */
   cone: { x: 14.25, z: 6.1 },
   wetSign: { x: 12.4, z: -8.6 },
@@ -382,16 +396,32 @@ export const GARDEN = {
     { x, z: 1 - 0.95 },
     { x, z: 1 + 0.95 },
   ]),
-  /** Pohon rindang di sudut taman (foto 41, 49). */
-  trees: [
-    { x: 34.6, z: -8.4 },
-    { x: 34.6, z: 11 },
-    { x: 16.2, z: -8.8 },
-  ],
+  /**
+   * Pohon rindang di sudut barat taman (foto 41, 49). Sudut timur dibiarkan
+   * terbuka supaya menara di belakang huruf BINUS terlihat (foto 57).
+   */
+  trees: [{ x: 16.2, z: -8.8 }],
   bushes: gardenClumps(),
   beds: BEDS,
   islands: ISLANDS,
 };
+
+/**
+ * Ujung timur taman (foto 57): di belakang huruf BINUS ada gedung penghubung
+ * satu lantai berkaca, lalu menara tertinggi kampus dengan inti beton bertaman
+ * gantung tiap lantai. Sisi kiri (utara) selasar berpilar, sisi kanan (selatan)
+ * gedung bertirai tanaman rambat lebat.
+ */
+export const COURTYARD = {
+  link: { x0: 36.2, x1: 41.5, z0: -10.2, z1: 18, h: 4.4 },
+  tower: { x0: 41.5, x1: 56, z0: -8, z1: 10, floors: 17 },
+  /** Inti beton di muka barat menara, menonjol ke arah taman. */
+  core: { z0: -1.2, z1: 3.2, out: 0.9 },
+  /** Gedung selatan taman: muka utara menghadap taman, muka selatan ke jalan drop-off. */
+  south: { x0: 14.5, x1: 44, z0: 12.8, z1: 18 },
+  /** Selasar berpilar di kaki gedung utara (kiri di foto 57). */
+  colonnade: { z: -10.45, x0: 12.2, x1: 35.6, pitch: 3.9, roofY: 3.9 },
+} as const;
 
 /** Atrium (foto 56): selasar dengan pagar bilah putih, void bertanaman gantung. */
 export const ATRIUM = {
@@ -421,6 +451,51 @@ export const ATRIUM = {
   ],
 } as const;
 
+/**
+ * Perabot tambahan ruang dalam (permintaan ari 2026-12-13 "detail dalam
+ * ruangan"): atrium paling kosong, lalu perpustakaan dan koridor.
+ */
+export const INTERIOR = {
+  atrium: {
+    /** Meja belajar bar menempel dinding barat, kursi bar menghadap dinding. */
+    counter: { x0: -27.9, x1: -27.3, z0: 8.2, z1: 12.2 },
+    stools: [8.7, 9.7, 10.7, 11.7].map((z) => ({ x: -26.95, z })),
+    /** Dua mesin minuman di dinding barat, muka menghadap timur. */
+    vending: [
+      { z: -1.45, body: "#b71c1c", label: "Kopi & Teh" },
+      { z: -0.5, body: "#1565c0", label: "Minuman Dingin" },
+    ],
+    dispenser: { x: -16.3, z: -3.62 },
+    recycle: { x: -14.9, z: -3.66 },
+    beanbags: [
+      { x: -23.7, z: 13.1, c: "#f07a1a" },
+      { x: -22.45, z: 13.3, c: "#2f8fd8" },
+      { x: -21.25, z: 13.05, c: "#7cc242" },
+    ],
+    lowTable: { x: -22.5, z: 12.3 },
+    /** Sofa dua dudukan menempel dinding timur, menghadap ke void. */
+    sofa: { x: -10.72, z: 5.6, len: 1.7 },
+    plant: { x: -10.8, z: 4.25 },
+  },
+  library: {
+    /** Kios katalog daring (OPAC) di dekat pintu, layar menghadap pintu. */
+    opac: [
+      { x: 7.1, z: -20.7 },
+      { x: 8.5, z: -20.7 },
+    ],
+    /** Rak majalah dan koran rendah di depan kaca depan. */
+    magazines: { x: 14.6, z: -19.55, w: 1.6 },
+  },
+  corridor: {
+    dispenser: { x: -2.6, z: -18.72 },
+    recycle: { x: 8.2, z: -18.7 },
+    plants: [
+      { x: -15.5, z: -16.45 },
+      { x: 17.5, z: -16.45 },
+    ],
+  },
+} as const;
+
 /** Lift lobby (foto 16, 24): dinding marmer, pintu lift baja, layar info. */
 export const LIFT = {
   rect: { x0: -2, x1: 2, z0: -16, z1: -4 },
@@ -430,7 +505,7 @@ export const LIFT = {
 
 /** Koridor poster (foto 20, 19, 15): dinding putih, poster, lantai keramik krem. */
 export const CORRIDOR = {
-  rect: { x0: -16, x1: 18, z0: -19, z1: -16 },
+  rect: { x0: -28, x1: 18, z0: -19, z1: -16 },
   height: 3.2,
   lockers: [-5, -3.8, 2.6, 3.8],
   /** Bangku kayu berkaki baja di dinding utara (foto 15). */
@@ -439,6 +514,54 @@ export const CORRIDOR = {
   kiosk: { x: -3.2, z: -16.45 },
   /** Daun pintu ganda kelas, terbuka 90 derajat ke dalam kelas (x tiap daun). */
   classDoorLeaves: [-11.93, -10.07],
+} as const;
+
+/**
+ * Studio Fashion (foto 58-60): ruang dua lantai berdinding kaca penuh di sisi
+ * utara dan barat menghadap pepohonan, tulisan FASHION merah muda di kaca
+ * depan (koridor), deretan meja mesin jahit industri bersarung, meja potong
+ * berkaca, lemari laci kecil, dan manekin jahit.
+ */
+export const FASHION = {
+  rect: { x0: -28, x1: -16.15, z0: -31, z1: -19.15 },
+  height: 6.6,
+  door: { from: -21, to: -19 },
+  /** Meja mesin jahit: baris menghadap utara (ke kaca), kursi di selatan meja. */
+  machines: [-29.9, -27.9, -25.9].flatMap((z) =>
+    [-26.6, -24.8, -23.0, -21.2, -19.4, -17.6].map((x) => ({ x, z })),
+  ),
+  /** Meja potong berdaun kaca di dekat pintu (foto 58 depan). */
+  cutting: [
+    { x: -25.4, z: -22.4, w: 3.2, d: 1.5 },
+    { x: -21.6, z: -22.4, w: 3.2, d: 1.5 },
+  ],
+  /** Lemari laci kecil menempel dinding timur. */
+  drawers: { x: -16.45, z: -22.2, len: 2.4 },
+  /** Manekin jahit di dekat kaca barat dan depan. */
+  forms: [
+    { x: -27.35, z: -29.4, dark: false },
+    { x: -27.35, z: -28.3, dark: false },
+    { x: -27.35, z: -24.2, dark: false },
+    { x: -17.1, z: -20.1, dark: false },
+    { x: -18.2, z: -20.0, dark: true },
+  ],
+  /** Kolom putih di depan kaca utara (foto 58). */
+  column: { x: -22.1, z: -30.5 },
+  /** Pohon rindang rapat di luar kaca (foto 58, 60): tinggi berselang. */
+  trees: [
+    ...[-30, -27.4, -24.8, -22.2, -19.6].map((z, i) => ({
+      x: -32.6 - (i % 2) * 1.1,
+      z,
+      h: i % 2 ? 7.6 : 5.6,
+    })),
+    ...[-26.8, -24.2, -21.6, -19, -16.6].map((x, i) => ({
+      x,
+      // pohon tinggi lebih jauh supaya tajuknya tidak menembus kaca studio
+      z: -36.4 + (i % 2) * 1.2,
+      h: i % 2 ? 5.4 : 7.8,
+    })),
+    { x: -33.4, z: -35.2, h: 8.4 },
+  ],
 } as const;
 
 /** Ruang kelas kolaboratif (foto 03, 14, 05): meja putih, kursi warna-warni. */
@@ -453,6 +576,10 @@ export const CLASSROOM = {
     { x: -13.2, z: -26.2 },
     { x: -8.8, z: -26.2 },
   ],
+  /** Kursi tiap meja: 3 di tiap sisi panjang (geser dx, jarak dz), 1 di tiap ujung (endDx). */
+  chairs: { dx: [-0.75, 0, 0.75], dz: 0.95, endDx: 1.55 },
+  /** Meja dosen di depan dinding layar, kursinya di belakang meja. */
+  teacher: { x: -13.6, z: -27.7, chair: { x: -13.4, z: -28.45 } },
 } as const;
 
 /**
@@ -503,6 +630,8 @@ export const LIBRARY = {
     { x: 14.6, z: -27.2 },
     { x: 14.6, z: -23.8 },
   ],
+  /** Tiga kursi di tiap sisi panjang meja besar. */
+  tableChairs: { dx: [-0.8, 0, 0.8], dz: 0.85 },
   /** Meja sirkulasi: daun meja hitam, muka kayu abu (foto 45, 47). */
   circulation: { x: 16.95, z: -21.2, w: 0.75, d: 2.8 },
   /** Bangku batu biru bertumpuk (foto 47). */
@@ -519,6 +648,40 @@ export const LIBRARY = {
 } as const;
 
 const shelfDepth = 0.5;
+
+/** Kotak tabrakan dari batas x0..x1, z0..z1. */
+const span = (x0: number, x1: number, z0: number, z1: number): Box => ({
+  x: (x0 + x1) / 2,
+  z: (z0 + z1) / 2,
+  w: x1 - x0,
+  d: z1 - z0,
+});
+
+/**
+ * Benda yang menempel di dinding dan menonjol ke area jalan (hasil audit
+ * irisan model setinggi lutut dan dada terhadap area jalan, 2026-12-13).
+ */
+const WALL_PROPS: Box[] = [
+  // Tiang portal kayu lift lobby di dinding utara lobi
+  span(-2.32, -1.98, -4.05, -3.62),
+  span(1.98, 2.32, -4.05, -3.62),
+  // Totem "Open House" di depan dinding utara lobi
+  span(-8.85, -8.15, -3.95, -3.3),
+  // Kotak hidran dan APAR: lobi barat, koridor, atrium barat
+  span(-10, -9.68, 5.85, 7.0),
+  span(4.75, 5.95, -19.05, -18.72),
+  span(-28, -27.68, 2.6, 3.4),
+  // Papan berdiri "Beasiswa Prestasi" di sudut koridor
+  span(2.36, 2.84, -16.5, -16.1),
+  // Asbak/tempat sampah baja di antara pintu lift
+  span(1.5, 1.9, -8.7, -8.3),
+  span(-1.9, -1.5, -8.7, -8.3),
+  // Tiang gerbang keamanan perpustakaan (pintu 10..12)
+  span(LIBRARY.door.from + 0.05, LIBRARY.door.from + 0.25, -20.03, -19.21),
+  span(LIBRARY.door.to - 0.25, LIBRARY.door.to - 0.05, -20.03, -19.21),
+  // Kaki kolom miring di pintu drop-off (condong, potongan bawahnya)
+  span(10.6, 11.4, 12.95, 14.75),
+];
 
 /** Rintangan kotak (dihitung dari data ruangan di atas). */
 export const BOXES: Box[] = [
@@ -576,11 +739,46 @@ export const BOXES: Box[] = [
   },
   ...DROPOFF.canopyPosts.map((p) => ({ x: p.x, z: p.z, w: 0.3, d: 0.3 })),
   { x: DROPOFF.slant.x, z: DROPOFF.slant.z + 1.2, w: 0.8, d: 1.6 },
-  { x: GARDEN.letters.x, z: GARDEN.letters.z, w: 1.2, d: 8 },
+  { x: GARDEN.letters.x, z: GARDEN.letters.z, w: 1.2, d: 6.4 },
   ...ATRIUM.benches.map((b) =>
     b.x < -26 ? { x: b.x, z: b.z, w: 1.6, d: 2 } : { x: b.x, z: b.z, w: 2, d: 1.6 },
   ),
   ...ATRIUM.pillars.map((p) => ({ x: p.x, z: p.z, w: 0.8, d: 0.8 })),
+  ...WALL_PROPS,
+  // Studio Fashion: meja jahit + kursinya, meja potong, lemari laci, kolom
+  ...FASHION.machines.map((m) => ({ x: m.x, z: m.z + 0.25, w: 1.15, d: 1.15 })),
+  ...FASHION.cutting.map((c) => ({ x: c.x, z: c.z, w: c.w, d: c.d })),
+  { x: FASHION.drawers.x, z: FASHION.drawers.z, w: 0.5, d: FASHION.drawers.len },
+  { x: FASHION.column.x, z: FASHION.column.z, w: 0.55, d: 0.55 },
+  // Perabot tambahan ruang dalam
+  span(
+    INTERIOR.atrium.counter.x0,
+    INTERIOR.atrium.counter.x1,
+    INTERIOR.atrium.counter.z0,
+    INTERIOR.atrium.counter.z1,
+  ),
+  span(-27.9, -27.1, -1.95, -0.02),
+  span(INTERIOR.atrium.recycle.x - 0.58, INTERIOR.atrium.recycle.x + 0.58, -3.9, -3.42),
+  {
+    x: INTERIOR.atrium.sofa.x,
+    z: INTERIOR.atrium.sofa.z,
+    w: 0.85,
+    d: INTERIOR.atrium.sofa.len,
+  },
+  {
+    x: INTERIOR.library.magazines.x,
+    z: INTERIOR.library.magazines.z,
+    w: INTERIOR.library.magazines.w,
+    d: 0.5,
+  },
+  span(INTERIOR.corridor.recycle.x - 0.58, INTERIOR.corridor.recycle.x + 0.58, -18.95, -18.45),
+  // Meja dosen beserta kursinya sampai dinding layar
+  span(
+    CLASSROOM.teacher.x - 0.85,
+    CLASSROOM.teacher.x + 0.85,
+    CLASSROOM.rect.z0,
+    CLASSROOM.teacher.z + 0.4,
+  ),
 ];
 
 /** Meja cincin (dengan kursinya) didekati lingkaran-lingkaran sepanjang cincin; celah tetap terbuka. */
@@ -591,8 +789,10 @@ function ringColliders(): Circle[] {
   const n = 18;
   for (let k = 0; k < n; k++) {
     const a = Math.PI / 2 + g.gap / 2 + 0.25 + ((2 * Math.PI - g.gap - 0.5) * k) / (n - 1);
-    out.push({ x: g.x + Math.cos(a) * mid, z: g.z - Math.sin(a) * mid, r: 0.8 });
+    out.push({ x: g.x + Math.cos(a) * mid, z: g.z - Math.sin(a) * mid, r: 1.0 });
   }
+  // Bagian dalam cincin terisi kursi delegasi
+  out.push({ x: g.x, z: g.z, r: g.rIn });
   return out;
 }
 
@@ -633,6 +833,7 @@ export const CIRCLES: Circle[] = [
   { x: WALKWAY.wetSign.x, z: WALKWAY.wetSign.z, r: 0.25 },
   ...GARDEN.lights.map((b) => ({ x: b.x, z: b.z, r: 0.1 })),
   ...GARDEN.trees.map((b) => ({ x: b.x, z: b.z, r: 0.3 })),
+  ...colonnadeColumns().map((c) => ({ ...c, r: 0.22 })),
   ...ATRIUM.pots.map((b) => ({ x: b.x, z: b.z, r: 0.35 })),
   ...IR_ROOM.flags.z.flatMap((z) =>
     [-1, 1].map((side) => ({
@@ -642,10 +843,60 @@ export const CIRCLES: Circle[] = [
     })),
   ),
   ...WALKWAY.posts.map((p) => ({ x: p.x, z: p.z, r: 0.12 })),
-  ...WALKWAY.pots.map((p) => ({ x: p.x, z: p.z, r: 0.35 })),
+  // Pot palem: daunnya melebar setinggi badan
+  ...WALKWAY.pots.map((p) => ({ x: p.x, z: p.z, r: 0.85 })),
   ...DROPOFF.cones.map((c) => ({ x: c.x, z: c.z, r: 0.2 })),
   ...GARDEN.bushes.map((b) => ({ x: b.x, z: b.z, r: b.r * 0.9 })),
+  // Kursi: kelas, meja besar dan bilik perpustakaan, meja jaga koridor beratap
+  ...CLASSROOM.tables.flatMap((t) => {
+    const c = CLASSROOM.chairs;
+    return [
+      ...c.dx.flatMap((dx) => [-1, 1].map((s) => ({ x: t.x + dx, z: t.z + s * c.dz, r: 0.3 }))),
+      ...[-1, 1].map((s) => ({ x: t.x + s * c.endDx, z: t.z, r: 0.3 })),
+    ];
+  }),
+  ...LIBRARY.tables.flatMap((t) =>
+    LIBRARY.tableChairs.dx.flatMap((dx) =>
+      [-1, 1].map((s) => ({ x: t.x + dx, z: t.z + s * LIBRARY.tableChairs.dz, r: 0.3 })),
+    ),
+  ),
+  ...Array.from({ length: LIBRARY.booths.count }, (_, i) => ({
+    x: LIBRARY.booths.x - 0.55,
+    z: LIBRARY.booths.z0 + i * LIBRARY.booths.pitch,
+    r: 0.3,
+  })),
+  { x: LIBRARY.circulation.x + 0.75, z: LIBRARY.circulation.z - 0.5, r: 0.3 },
+  ...LIBRARY.desks.flatMap((d) =>
+    Array.from({ length: Math.round(d.w / 1.2) }, (_, k) => ({
+      x: d.x - d.w / 2 + 0.6 + k * 1.2,
+      z: d.z + 0.75,
+      r: 0.3,
+    })),
+  ),
+  ...WALKWAY.deskChairs.map((c) => ({
+    x: WALKWAY.desk.x + c.dx,
+    z: WALKWAY.desk.z + c.dz,
+    r: 0.3,
+  })),
+  ...INTERIOR.atrium.stools.map((p) => ({ ...p, r: 0.22 })),
+  ...INTERIOR.atrium.beanbags.map((b) => ({ x: b.x, z: b.z, r: 0.42 })),
+  { ...INTERIOR.atrium.lowTable, r: 0.32 },
+  { ...INTERIOR.atrium.dispenser, r: 0.24 },
+  { ...INTERIOR.atrium.plant, r: 0.3 },
+  // Tiang putih gedung penghubung yang berdiri di ujung timur selasar
+  { x: COURTYARD.link.x0 - 0.7, z: COURTYARD.link.z0 + 0.6, r: 0.2 },
+  ...INTERIOR.library.opac.map((p) => ({ ...p, r: 0.3 })),
+  { ...INTERIOR.corridor.dispenser, r: 0.24 },
+  ...INTERIOR.corridor.plants.map((p) => ({ ...p, r: 0.28 })),
+  ...FASHION.forms.map((f) => ({ x: f.x, z: f.z, r: 0.3 })),
 ];
+
+/** Pilar selasar utara taman. */
+export function colonnadeColumns(): { x: number; z: number }[] {
+  const c = COURTYARD.colonnade;
+  const n = Math.round((c.x1 - c.x0) / c.pitch);
+  return Array.from({ length: n + 1 }, (_, i) => ({ x: c.x0 + (i * (c.x1 - c.x0)) / n, z: c.z }));
+}
 
 export function zoneAt(x: number, z: number): ZoneId | null {
   // Ruangan dulu (lebih spesifik), lalu koridor dan pintu.
