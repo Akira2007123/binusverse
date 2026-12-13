@@ -7,7 +7,7 @@ import { bedZ, DROPOFF, GARDEN, LEAF_GREEN, VLIGHT, WALKWAY } from "./layout";
 import { C } from "./palette";
 import { FLOOR_H } from "./Building";
 import { surfaceMaps } from "./textures";
-import { rng, type Vine, vineLine, Vines } from "./vines";
+import { type CurtainLine, rng, type Vine, VineCurtain, vineLine, Vines } from "./vines";
 
 /**
  * Area luar gedung: drop-off dengan kanopi (foto 40, 36), koridor beratap
@@ -46,6 +46,42 @@ const VINES: Vine[] = [
       1.4,
       3.2,
     ),
+  ]),
+];
+
+/** Tirai daun lebat di belakang helai: kanopi drop-off dan dinding tanaman taman. */
+const CURTAINS: CurtainLine[] = [
+  {
+    seed: 11,
+    x0: canopy.x0,
+    z0: canopy.z1 - 0.06,
+    x1: canopy.x1,
+    z1: canopy.z1 - 0.06,
+    y: canopy.high - 0.08,
+    min: 0.4,
+    max: 1.2,
+  },
+  ...[1, 2, 3].flatMap((f) => [
+    {
+      seed: 20 + f,
+      x0: 10.5,
+      z0: NORTH_FACADE_Z + 0.55,
+      x1: EAST_FACADE_X - 0.55,
+      z1: NORTH_FACADE_Z + 0.55,
+      y: f * FLOOR_H - 0.1,
+      min: 1.0,
+      max: 2.6,
+    },
+    {
+      seed: 30 + f,
+      x0: EAST_FACADE_X - 0.55,
+      z0: NORTH_FACADE_Z + 0.55,
+      x1: EAST_FACADE_X - 0.55,
+      z1: 13,
+      y: f * FLOOR_H - 0.1,
+      min: 1.0,
+      max: 2.6,
+    },
   ]),
 ];
 
@@ -103,7 +139,7 @@ const BUSH_BALLS = GARDEN.bushes.flatMap((b, i) => {
  * tonjolan acak supaya siluetnya tidak bulat. Daunnya datang dari tekstur
  * "foliage" (UV bola, diulang 3 x 1.5 kali), dasar gumpal dipipihkan.
  */
-const BUSH_GEO = (() => {
+export const BUSH_GEO = (() => {
   const g = new SphereGeometry(1, 14, 9);
   const p = g.getAttribute("position");
   const v = new Vector3();
@@ -181,6 +217,35 @@ function disc(cx: number, cz: number, r: number, y: number) {
     if (i < seg) idx.push(0, i + 2, i + 1);
   }
   return { pos, uv, idx };
+}
+
+/**
+ * Paving drop-off tanpa bagian yang tertutup jalan, trotoar granit, koridor
+ * beratap, dan rumput. Lapisan yang ditumpuk hanya beberapa mm jatuh ke
+ * ketinggian yang sama setelah kuantisasi meshopt, lalu saling tembus (jalan
+ * tampak hitam dari sebagian sudut pandang). UV sama seperti bidang 42 x 20 lama.
+ */
+const PAVE = { x0: -16, x1: 26, z0: 12, z1: 32 };
+function pavingGeometry() {
+  const { road } = DROPOFF;
+  const rects: [number, number, number, number][] = [
+    [PAVE.x0, PAVE.x1, road.z1, PAVE.z1],
+    [PAVE.x0, -10, PAVE.z0, road.z0],
+    [-10, WALKWAY.rect.x0, 18.4, road.z0],
+    [WALKWAY.rect.x0, WALKWAY.rect.x1, WALKWAY.rect.z1, road.z0],
+    [WALKWAY.rect.x1, PAVE.x1, GARDEN.rect.z1, road.z0],
+  ];
+  const w = PAVE.x1 - PAVE.x0;
+  const h = PAVE.z1 - PAVE.z0;
+  return mergeFlat(
+    rects.map(([x0, x1, z0, z1]) => ({
+      pos: [x0, 0, z0, x1, 0, z0, x0, 0, z1, x1, 0, z1],
+      uv: [x0, z0, x1, z0, x0, z1, x1, z1].map((v, i) =>
+        i % 2 === 0 ? (v - PAVE.x0) / w : (PAVE.z1 - v) / h,
+      ),
+      idx: [0, 2, 1, 1, 2, 3],
+    })),
+  );
 }
 
 function mergeFlat(parts: { pos: number[]; uv: number[]; idx: number[] }[]) {
@@ -265,41 +330,12 @@ const PALM_FRONDS = Array.from({ length: 9 }, (_, k) => {
   return { a, tilt, len: 0.75 + (k % 4) * 0.12 };
 });
 
-const TREES: [number, number][] = [
-  [24, 15],
-  [24, 21],
-  [-13, 29],
-  [-4, 30],
-  [6, 30],
-  [16, 29],
-  [24, 27],
-];
-
-function Car({ x, z, color }: { x: number; z: number; color: string }) {
-  return (
-    <group position={[x, 0, z]}>
-      <mesh position={[0, 0.6, 0]}>
-        <boxGeometry args={[1.8, 0.7, 4.3]} />
-        <meshStandardMaterial color={color} metalness={0.4} roughness={0.35} />
-      </mesh>
-      <mesh position={[0, 1.2, 0.2]}>
-        <boxGeometry args={[1.6, 0.55, 2.3]} />
-        <meshStandardMaterial color="#1f2730" metalness={0.5} roughness={0.15} />
-      </mesh>
-      {[-0.8, 0.8].flatMap((wx) =>
-        [-1.35, 1.35].map((wz) => (
-          <mesh key={`${wx}:${wz}`} position={[wx, 0.33, wz]} rotation-z={Math.PI / 2}>
-            <cylinderGeometry args={[0.33, 0.33, 0.25, 14]} />
-            <meshStandardMaterial color="#1a1a1a" />
-          </mesh>
-        )),
-      )}
-    </group>
-  );
-}
-
 export function Outdoor({ shadows }: { shadows: boolean }) {
-  const pavingTex = useMemo(() => surfaceMaps("paving", 42, 20, 1.6), []);
+  const pavingTex = useMemo(
+    () => surfaceMaps("paving", PAVE.x1 - PAVE.x0, PAVE.z1 - PAVE.z0, 1.6),
+    [],
+  );
+  const pavingGeo = useMemo(() => pavingGeometry(), []);
   const grassTex = useMemo(
     () => surfaceMaps("grass", GARDEN.rect.x1 - GARDEN.rect.x0, GARDEN.rect.z1 - GARDEN.rect.z0, 3),
     [],
@@ -325,8 +361,7 @@ export function Outdoor({ shadows }: { shadows: boolean }) {
   return (
     <group>
       {/* Drop-off: paving, jalan aspal, marka */}
-      <mesh rotation-x={-Math.PI / 2} position={[5, 0.002, 22]} receiveShadow={shadows}>
-        <planeGeometry args={[42, 20]} />
+      <mesh geometry={pavingGeo} position-y={0.002} receiveShadow={shadows}>
         <meshStandardMaterial {...pavingTex} roughness={0.85} />
       </mesh>
       <mesh
@@ -371,28 +406,12 @@ export function Outdoor({ shadows }: { shadows: boolean }) {
         <boxGeometry args={[0.7, DROPOFF.slant.h, 1.3]} />
         <meshStandardMaterial color="#8d9196" roughness={0.6} metalness={0.2} />
       </mesh>
-      {DROPOFF.cars.map((c) => (
-        <Car key={c.x} {...c} />
-      ))}
       {DROPOFF.cones.map((c) => (
         <mesh key={c.x} position={[c.x, 0.3, c.z]}>
           <coneGeometry args={[0.18, 0.6, 12]} />
           <meshStandardMaterial color={C.orange} />
         </mesh>
       ))}
-      {TREES.map(([x, z]) => (
-        <group key={`${x}:${z}`} position={[x, 0, z]}>
-          <mesh position={[0, 1.6, 0]} castShadow={shadows}>
-            <cylinderGeometry args={[0.14, 0.2, 3.2, 8]} />
-            <meshStandardMaterial color="#6b4f35" />
-          </mesh>
-          <mesh position={[0, 4, 0]} castShadow={shadows}>
-            <icosahedronGeometry args={[1.7, 3]} />
-            <meshStandardMaterial color="#3f7f36" roughness={0.9} />
-          </mesh>
-        </group>
-      ))}
-
       {/* Koridor beratap: granit bergaris, atap datar gelap, pilar ramping */}
       <mesh
         rotation-x={-Math.PI / 2}
@@ -579,6 +598,7 @@ export function Outdoor({ shadows }: { shadows: boolean }) {
         <planeGeometry args={[EAST_FACADE_X - 12, 2.6]} />
         <meshStandardMaterial color="#2f3a45" roughness={0.1} metalness={0.3} />
       </mesh>
+      <VineCurtain lines={CURTAINS} />
       <Vines items={VINES} />
     </group>
   );
