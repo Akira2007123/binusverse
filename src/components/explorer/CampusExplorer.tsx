@@ -17,6 +17,10 @@ import { useIsPortrait } from "@/hooks/useIsPortrait";
 import { DesktopControlsHint } from "@/components/controls/DesktopControlsHint";
 import { TouchControls } from "@/components/controls/TouchControls";
 import { isTouchDevice } from "@/lib/environment";
+import { InGamePhone } from "@/components/phone/InGamePhone";
+import { PhoneIcon } from "@/components/phone/icons";
+import { PHONE } from "@/content/phone";
+import { usePhoneStore } from "@/stores/phoneStore";
 
 // Three.js membaca window saat diimpor, jadi kanvas dimuat hanya di browser.
 const CampusScene = dynamic(() => import("@/scene/CampusScene"), {
@@ -37,6 +41,9 @@ export function CampusExplorer() {
     env?.device === "desktop" ? "high" : env?.device === "tablet" ? "medium" : "low";
   const quality = qualityChoice === "auto" ? autoQuality : qualityChoice;
   const resetLoading = useExplorerStore((s) => s.resetLoading);
+  const sceneReady = useExplorerStore((s) => s.sceneReady);
+  const phoneOpen = usePhoneStore((s) => s.open);
+  const setPhoneOpen = usePhoneStore((s) => s.setOpen);
   const portrait = useIsPortrait();
   // Naik setiap kali scene dimuat ulang (Coba lagi atau WebGL context lost).
   const [attempt, setAttempt] = useState(0);
@@ -49,6 +56,8 @@ export function CampusExplorer() {
 
   // Mulai dari 0 lagi setiap kali halaman ini dibuka.
   useEffect(() => resetLoading, [resetLoading]);
+  // HP tertutup lagi saat keluar dari /explore.
+  useEffect(() => () => setPhoneOpen(false), [setPhoneOpen]);
 
   return (
     <main className="fixed inset-0 touch-none overflow-hidden overscroll-none bg-[#003a6b] text-white select-none">
@@ -95,16 +104,38 @@ export function CampusExplorer() {
 
       {mustRotate && <RotateDeviceNotice />}
 
-      {/* HUD atas: tombol keluar, judul, zona aktif */}
+      {/* HUD atas: tombol keluar, tombol HP, judul, zona aktif */}
       <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-3 p-3 sm:p-4">
-        <Link
-          href="/"
-          aria-label={EXPLORER.backLabel}
-          className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full bg-[#003a6b]/85 px-4 py-2 text-sm font-semibold shadow-lg ring-1 ring-white/15 backdrop-blur transition hover:bg-[#004a87] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-300"
-        >
-          <span aria-hidden>←</span>
-          {EXPLORER.back}
-        </Link>
+        <div className="flex items-center gap-2">
+          <Link
+            href="/"
+            aria-label={EXPLORER.backLabel}
+            className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full bg-[#003a6b]/85 px-4 py-2 text-sm font-semibold shadow-lg ring-1 ring-white/15 backdrop-blur transition hover:bg-[#004a87] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-300"
+          >
+            <span aria-hidden>←</span>
+            {EXPLORER.back}
+          </Link>
+          {env?.webgl2 && sceneReady && (
+            <button
+              type="button"
+              aria-label={PHONE.open}
+              aria-expanded={phoneOpen}
+              onClick={(e) => {
+                setPhoneOpen(true);
+                e.currentTarget.blur();
+              }}
+              className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full bg-[#003a6b]/85 py-2 pr-2.5 pl-3 text-sm font-semibold shadow-lg ring-1 ring-white/15 backdrop-blur transition hover:bg-[#004a87] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-300"
+            >
+              <PhoneIcon className="h-4 w-4 text-orange-300" />
+              {PHONE.button}
+              {!isTouchDevice(env.device) && (
+                <kbd className="ml-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded border border-white/25 border-b-2 bg-white/10 px-1 font-sans text-[10px] font-semibold">
+                  {PHONE.shortcut}
+                </kbd>
+              )}
+            </button>
+          )}
+        </div>
 
         <div className="rounded-2xl bg-[#003a6b]/85 px-4 py-2 text-right shadow-lg ring-1 ring-white/15 backdrop-blur">
           <p className="font-brand text-xs font-semibold tracking-[0.25em] text-orange-400">
@@ -121,6 +152,8 @@ export function CampusExplorer() {
       <p className="pointer-events-none absolute inset-x-0 top-24 text-center text-xs text-slate-700 sm:top-6">
         {EXPLORER.placeholderNote}
       </p>
+
+      {env?.webgl2 && <InGamePhone touch={isTouchDevice(env.device)} />}
     </main>
   );
 }

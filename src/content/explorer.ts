@@ -17,10 +17,12 @@ export const EXPLORER = {
       desktop: [
         "Klik layar, lalu gerakkan mouse untuk melihat sekeliling. Tekan Esc untuk melepas mouse.",
         "Pakai W A S D atau tombol panah untuk berjalan.",
+        "Tekan Spasi untuk lompat, dan P untuk membuka HP.",
       ],
       touch: [
         "Geser joystick di kiri bawah untuk berjalan.",
         "Geser jari di separuh layar kanan untuk melihat sekeliling.",
+        "Ketuk tombol Lompat untuk melompat, dan tombol HP untuk membuka aplikasi kampus.",
       ],
       general: [
         "Ikuti tur berpemandu: 5 checkpoint, sekitar 10 menit.",
@@ -53,6 +55,8 @@ export const EXPLORER = {
     desktop: [
       { keys: ["W", "A", "S", "D"], alt: "atau tombol panah", action: "Berjalan" },
       { keys: ["Shift"], alt: "tahan sambil berjalan", action: "Lari" },
+      { keys: ["Spasi"], action: "Lompat" },
+      { keys: ["P"], action: "Buka/tutup HP" },
       { keys: ["Mouse"], action: "Lihat sekeliling (klik layar dulu)" },
       { keys: ["Klik"], action: "Jalan ke titik di lantai" },
       { keys: ["Esc"], action: "Lepas mouse" },
@@ -60,6 +64,8 @@ export const EXPLORER = {
     joystickLabel: "Joystick untuk berjalan",
     joystickHint: "Geser untuk berjalan",
     run: "Lari",
+    jump: "Lompat",
+    jumpLabel: "Lompat",
     runOn: "Mode lari aktif, ketuk untuk berjalan biasa",
     runOff: "Ketuk untuk lari",
     lookHint: "Geser di sini untuk melihat sekeliling",
