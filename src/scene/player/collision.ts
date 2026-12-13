@@ -1,9 +1,17 @@
 import { BOXES, CIRCLES, WALKABLE } from "@/scene/campus/layout";
 
+/**
+ * Jarak aman tambahan dari tepi area jalan. Tepi area berimpit dengan sumbu
+ * dinding (tebal ~15 cm), jadi tanpa ini badan dan kamera masuk ~7 cm ke dalam
+ * dinding. Tumpang tindih area di pintu harus >= 2 x (r + WALL_GAP).
+ */
+const WALL_GAP = 0.08;
+
 /** Titik (dengan jari-jari badan r) berada di dalam salah satu area yang boleh diinjak. */
 function walkable(x: number, z: number, r: number) {
+  const m = r + WALL_GAP;
   return WALKABLE.some(
-    ({ rect }) => x >= rect.x0 + r && x <= rect.x1 - r && z >= rect.z0 + r && z <= rect.z1 - r,
+    ({ rect }) => x >= rect.x0 + m && x <= rect.x1 - m && z >= rect.z0 + m && z <= rect.z1 - m,
   );
 }
 

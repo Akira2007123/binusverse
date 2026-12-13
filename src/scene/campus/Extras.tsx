@@ -260,7 +260,7 @@ const LEAF_SHAPE = (() => {
 })();
 
 /** Tanaman pot dalam ruangan: pot putih, daun lonjong mengarah ke luar (foto 47). */
-function PottedPlant({ x, z, h = 0.45 }: { x: number; z: number; h?: number }) {
+export function PottedPlant({ x, z, h = 0.45 }: { x: number; z: number; h?: number }) {
   const leaves = Array.from({ length: 14 }, (_, k) => ({
     a: (k / 14) * Math.PI * 2 + (k % 2) * 0.2,
     tilt: 0.35 + (k % 3) * 0.25,

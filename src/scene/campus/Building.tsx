@@ -5,6 +5,7 @@ import { Instance, Instances } from "@react-three/drei";
 import { DoubleSide } from "three";
 import { type CurtainLine, type Vine, VineCurtain, vineLine, Vines } from "./vines";
 import { surfaceMaps } from "./textures";
+import { COURTYARD, FASHION } from "./layout";
 
 /**
  * Kulit luar gedung: semua zona berada dalam satu gedung kampus.
@@ -99,16 +100,25 @@ function Roof({
   );
 }
 
-// Menara di atas blok lift (ciri khas kampus Alam Sutera di foto hero).
-const TOWER = { x0: -8, x1: 8, z0: -15, z1: -5, top: ROOF_Y + FLOOR_H * 13 };
+/** Puncak menara tertinggi kampus (13 lantai di atas atap gedung lain). */
+export const TOWER_TOP = ROOF_Y + FLOOR_H * 13;
 
-/** Sirip putih vertikal di keempat sisi menara (fasad menara di foto hero). */
+/**
+ * Menara tertinggi berdiri di belakang huruf BINUS di ujung timur taman
+ * (foto 57, permintaan ari 2026-12-13). Muka baratnya (taman) diberi inti beton
+ * dan balkon bertanaman di Courtyard; tiga sisi lain bersirip putih.
+ */
+const TOWER = { ...COURTYARD.tower, top: TOWER_TOP };
+const LINK = COURTYARD.link;
+const SOUTH = COURTYARD.south;
+
+/** Sirip putih vertikal di sisi utara, timur, dan selatan menara. */
 const FINS: { x: number; z: number; alongX: boolean }[] = [];
-for (let x = TOWER.x0; x <= TOWER.x1 + 0.01; x += 2) {
+for (let x = TOWER.x0 + 1; x <= TOWER.x1 - 0.99; x += 2) {
   FINS.push({ x, z: TOWER.z1 + 0.3, alongX: true }, { x, z: TOWER.z0 - 0.3, alongX: true });
 }
-for (let z = TOWER.z0 + 2; z < TOWER.z1; z += 2) {
-  FINS.push({ x: TOWER.x0 - 0.3, z, alongX: false }, { x: TOWER.x1 + 0.3, z, alongX: false });
+for (let z = TOWER.z0 + 1; z < TOWER.z1; z += 2) {
+  FINS.push({ x: TOWER.x1 + 0.3, z, alongX: false });
 }
 
 /**
@@ -170,8 +180,11 @@ export function Building() {
     <group>
       {/* Blok utara (koridor, kelas, perpustakaan): x -28..18, z -31..-16 */}
       <Face a={[18, -16]} b={[18, -31]} y0={0} y1={R} />
-      <Face a={[18, -31]} b={[-28, -31]} y0={0} y1={R} />
-      <Face a={[-28, -31]} b={[-28, -16]} y0={0} y1={R} />
+      {/* Sudut barat laut: Studio Fashion berdinding kaca dua lantai (foto 58) */}
+      <Face a={[18, -31]} b={[FASHION.rect.x1, -31]} y0={0} y1={R} />
+      <Face a={[FASHION.rect.x1, -31]} b={[-28, -31]} y0={FASHION.height} y1={R} />
+      <Face a={[-28, -31]} b={[-28, FASHION.rect.z1]} y0={FASHION.height} y1={R} />
+      <Face a={[-28, FASHION.rect.z1]} b={[-28, -16]} y0={0} y1={R} />
       <Roof x0={-28} x1={18} z0={-31} z1={-16} y={R} />
 
       {/* Blok tengah (lift lobby): x -28..10, z -16..-4 */}
@@ -195,23 +208,31 @@ export function Building() {
       <Face a={[-28, 14.11]} b={[-10, 14.11]} y0={0} y1={10.8} />
       <Face a={[-28.11, -4]} b={[-28.11, 14]} y0={0} y1={10.8} />
 
-      {/* Sayap hijau utara taman: x 10..44, z -16..-10.2 */}
-      <Face a={[10, -10.2]} b={[44, -10.2]} y0={0} y1={R} />
+      {/* Sayap hijau utara taman: x 10..44, z -16..-10.2; lantai dasarnya
+          selasar berpilar (Courtyard), jadi muka selatan mulai di atas selasar */}
+      <Face a={[10, -10.2]} b={[44, -10.2]} y0={COURTYARD.colonnade.roofY} y1={R} />
       <Face a={[44, -10.2]} b={[44, -16]} y0={0} y1={R} />
       <Face a={[44, -16]} b={[18, -16]} y0={0} y1={R} />
       <Roof x0={10} x1={44} z0={-16} z1={-10.2} y={R} />
 
-      {/* Sayap hijau timur taman: x 36.2..44, z -10.2..14 */}
-      <Face a={[36.2, -10.2]} b={[36.2, 14]} y0={0} y1={R} />
-      <Face a={[36.2, 14]} b={[44, 14]} y0={0} y1={R} />
-      <Face a={[44, 14]} b={[44, -10.2]} y0={0} y1={R} />
-      <Roof x0={36.2} x1={44} z0={-10.2} z1={14} y={R} />
+      {/* Gedung penghubung satu lantai di belakang huruf BINUS (kaca di Courtyard) */}
+      <Face a={[LINK.x1, LINK.z1]} b={[LINK.x0, LINK.z1]} y0={0} y1={LINK.h} />
+      <Roof x0={LINK.x0} x1={LINK.x1} z0={LINK.z0} z1={LINK.z1} y={LINK.h} />
+      {/* Sambungan sayap utara ke menara di atas gedung penghubung */}
+      <Face a={[44, -10.2]} b={[44, -16]} y0={0} y1={R} />
 
-      {/* Menara */}
+      {/* Gedung selatan taman: x 14.5..44, z 12.8..18 */}
+      <Face a={[44, SOUTH.z0]} b={[SOUTH.x0, SOUTH.z0]} y0={0} y1={R} />
+      <Face a={[SOUTH.x0, SOUTH.z0]} b={[SOUTH.x0, SOUTH.z1]} y0={0} y1={R} />
+      <Face a={[SOUTH.x0, SOUTH.z1]} b={[SOUTH.x1, SOUTH.z1]} y0={0} y1={R} />
+      <Face a={[SOUTH.x1, SOUTH.z1]} b={[SOUTH.x1, SOUTH.z0]} y0={0} y1={R} />
+      <Roof x0={SOUTH.x0} x1={SOUTH.x1} z0={SOUTH.z0} z1={SOUTH.z1} y={R} />
+
+      {/* Menara tertinggi */}
       <Face
         a={[TOWER.x0, TOWER.z1]}
         b={[TOWER.x1, TOWER.z1]}
-        y0={R}
+        y0={0}
         y1={TOWER.top}
         kind="tower"
         tile={7.2}
@@ -219,7 +240,7 @@ export function Building() {
       <Face
         a={[TOWER.x1, TOWER.z1]}
         b={[TOWER.x1, TOWER.z0]}
-        y0={R}
+        y0={0}
         y1={TOWER.top}
         kind="tower"
         tile={7.2}
@@ -227,7 +248,7 @@ export function Building() {
       <Face
         a={[TOWER.x1, TOWER.z0]}
         b={[TOWER.x0, TOWER.z0]}
-        y0={R}
+        y0={0}
         y1={TOWER.top}
         kind="tower"
         tile={7.2}
@@ -235,25 +256,25 @@ export function Building() {
       <Face
         a={[TOWER.x0, TOWER.z0]}
         b={[TOWER.x0, TOWER.z1]}
-        y0={R}
+        y0={LINK.h}
         y1={TOWER.top}
         kind="tower"
         tile={7.2}
       />
       <Roof x0={TOWER.x0} x1={TOWER.x1} z0={TOWER.z0} z1={TOWER.z1} y={TOWER.top} />
       <Instances limit={FINS.length}>
-        <boxGeometry args={[0.22, TOWER.top - R, 0.6]} />
+        <boxGeometry args={[0.22, TOWER.top, 0.6]} />
         <meshStandardMaterial color="#f3f3f0" roughness={0.6} />
         {FINS.map((f, i) => (
           <Instance
             key={i}
-            position={[f.x, (R + TOWER.top) / 2, f.z]}
+            position={[f.x, TOWER.top / 2, f.z]}
             rotation-y={f.alongX ? 0 : Math.PI / 2}
           />
         ))}
       </Instances>
       {/* Mahkota menara */}
-      <mesh position={[0, TOWER.top + 2, (TOWER.z0 + TOWER.z1) / 2]}>
+      <mesh position={[(TOWER.x0 + TOWER.x1) / 2 + 1, TOWER.top + 2, (TOWER.z0 + TOWER.z1) / 2]}>
         <boxGeometry args={[TOWER.x1 - TOWER.x0 - 3, 4, TOWER.z1 - TOWER.z0 - 3]} />
         <meshStandardMaterial color="#e9e9e6" roughness={0.7} />
       </mesh>
