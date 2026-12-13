@@ -5,6 +5,7 @@ import type { Box3 } from "three";
  * ekspor (kode) dan saat memuat hasil bake (runtime). Satuan meter.
  */
 export const BAKE_ZONES = [
+  "hi",
   "kelas",
   "perpus",
   "koridor",
@@ -22,6 +23,9 @@ export type BakeZone = (typeof BAKE_ZONES)[number];
 type Area = { zone: BakeZone; x0: number; x1: number; z0: number; z1: number; maxY: number };
 
 const AREAS: Area[] = [
+  // Ruang International Relations (Hubungan Internasional); dicek pertama
+  // supaya dinding barat/timurnya tidak masuk zona kelas atau perpustakaan.
+  { zone: "hi", x0: -5.85, x1: 5.85, z0: -30.6, z1: -19.06, maxY: 5 },
   { zone: "kelas", x0: -16.3, x1: -5.7, z0: -29.3, z1: -19.0, maxY: 4.2 },
   { zone: "perpus", x0: 5.7, x1: 18.3, z0: -31.3, z1: -19.0, maxY: 4.2 },
   { zone: "koridor", x0: -16.3, x1: 18.3, z0: -19.3, z1: -15.9, maxY: 4.2 },

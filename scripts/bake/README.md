@@ -45,7 +45,14 @@ perabot). Setelah mengubah bentuk/perabot, jalankan ulang pipeline ini.
      per zona (`lm/<zona>-<ukuran>.webp`, 8-bit sRGB, rentang 0..4).
    - Benda kecil (kursi, buku, kaki meja, semak) dan benda tipis (poster, TV,
      pita dinding, plint, garis lantai, kusen kaca) mendapat cahaya per vertex.
+   - Benda panjang yang belang di lightmap (duct, pipa, balok plafon, ubin
+     lepas, panel meja cincin) diberi `userData={VLIGHT}` pada materialnya
+     supaya selalu memakai cahaya per vertex.
    - Kaca dan lampu tidak di-bake (FX).
+   - Zona bake ada di `src/scene/bake/zones.ts` (urutan penting: zona yang
+     dicek lebih dulu menang). Ukuran atlas per zona ada di `ATLAS`
+     (`bake_campus.py`); zona baru juga butuh probe pantulan di
+     `BakedCampus.tsx` (`PROBES`).
    - Denoise memakai OpenImageDenoise yang ikut dalam paket bpy.
 
 4. Salin hasil ke `public/models/campus` (GLB dikompres meshopt):

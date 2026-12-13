@@ -22,7 +22,15 @@ import {
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import type { QualityLevel } from "@/config/experience";
-import { CLASSROOM, CORRIDOR, LIBRARY, LIFT, LOBBY, type Rect } from "@/scene/campus/layout";
+import {
+  CLASSROOM,
+  CORRIDOR,
+  IR_ROOM,
+  LIBRARY,
+  LIFT,
+  LOBBY,
+  type Rect,
+} from "@/scene/campus/layout";
 import {
   muralTexture,
   posterTexture,
@@ -65,6 +73,7 @@ const PROBES: Record<string, Probe> = {
   koridor: roomProbe(CORRIDOR.rect, CORRIDOR.height, 1),
   kelas: roomProbe(CLASSROOM.rect, CLASSROOM.height),
   perpus: roomProbe(LIBRARY.rect, LIBRARY.height),
+  hi: roomProbe(IR_ROOM.rect, IR_ROOM.height, -1.7, -21.5),
   atrium: { pos: new Vector3(-19, 1.8, 5) },
   luar: { pos: new Vector3(14, 2, 14) },
 };

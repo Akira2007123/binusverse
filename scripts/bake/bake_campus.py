@@ -50,10 +50,11 @@ ATLAS = {
     "luar": 2048,
     "perpus": 4096,
     "taman": 2048,
-    "koridor": 2048,
-    "lift": 1024,
-    "kelas": 2048,
-    "beratap": 1024,
+    "koridor": 4096,
+    "lift": 2048,
+    "kelas": 4096,
+    "hi": 4096,
+    "beratap": 2048,
     "dropoff": 2048,
     "tanah": 256,
 }
@@ -66,7 +67,7 @@ SURF_AVG = {
     "tile": (0.9, 0.88, 0.84),
     "wood": (0.7, 0.53, 0.34),
     "ceiling": (0.95, 0.95, 0.93),
-    "carpet": (0.35, 0.39, 0.44),
+    "carpet": (0.47, 0.44, 0.4),
     "paving": (0.54, 0.53, 0.51),
     "grass": (0.3, 0.55, 0.23),
     "marbleWhite": (0.84, 0.84, 0.83),
@@ -122,8 +123,20 @@ def classify(mat):
     return "solid", p
 
 
+def is_decal(mat):
+    """Tulisan berlatar transparan (signTexture tanpa latar) yang menempel di
+    dinding atau meja. Saat bake teks dianggap padat, jadi dinding di belakangnya
+    ikut gelap dan terlihat sebagai kotak hitam di runtime."""
+    sg = mat.get("sign")
+    try:
+        return sg is not None and not sg.get("kind") and sg.get("bg") == "rgba(0,0,0,0)"
+    except AttributeError:
+        return False
+
+
 mat_kind = {}
 lamp_links = []  # dilepas lagi sebelum ekspor
+decal_nodes = []  # (node tree, principled, output): disambung lagi sebelum ekspor
 original = []  # (socket, nilai asli): dikembalikan sebelum ekspor GLB
 for mat in bpy.data.materials:
     kind, p = classify(mat)
@@ -142,6 +155,19 @@ for mat in bpy.data.materials:
     # Logam: saat bake dianggap bukan logam supaya cahaya difus (irradiance)
     # tetap terhitung; kilau logamnya dikerjakan runtime lewat pantulan.
     p.inputs["Metallic"].default_value = 0.0
+    if kind == "solid" and is_decal(mat):
+        # Tulisan tempel: tembus bagi sinar bayangan dan pantulan, padat hanya
+        # untuk titik bake-nya sendiri (Is Camera Ray = 1 saat bake).
+        nt = mat.node_tree
+        out = next(n for n in nt.nodes if n.type == "OUTPUT_MATERIAL" and n.is_active_output)
+        lp = nt.nodes.new("ShaderNodeLightPath")
+        tr = nt.nodes.new("ShaderNodeBsdfTransparent")
+        mix = nt.nodes.new("ShaderNodeMixShader")
+        nt.links.new(lp.outputs["Is Camera Ray"], mix.inputs[0])
+        nt.links.new(tr.outputs[0], mix.inputs[1])
+        nt.links.new(p.outputs[0], mix.inputs[2])
+        nt.links.new(mix.outputs[0], out.inputs["Surface"])
+        decal_nodes.append((nt, p, out, (lp, tr, mix)))
     if kind == "glass":
         # Kaca meneruskan sebagian besar cahaya matahari
         p.inputs["Alpha"].default_value = 0.1
@@ -170,6 +196,8 @@ for mat in bpy.data.materials:
         p.inputs["Emission Strength"].default_value = LAMP_COLOR * max(
             0.3, p.inputs["Emission Strength"].default_value
         )
+
+print(f"[bake] tulisan tempel: {[n.name for n in bpy.data.materials if is_decal(n)]}")
 
 # ---------------------------------------------------------------- objects per zona
 def obj_kind(o):
@@ -302,7 +330,7 @@ def subdivide_long_edges(o, max_len, rounds):
     bm.free()
 
 
-CEILINGS = {"kelas": 3.2, "koridor": 3.2, "lift": 3.4, "perpus": 3.4, "lobi": 6.0}
+CEILINGS = {"kelas": 3.5, "koridor": 3.2, "lift": 3.4, "perpus": 3.4, "lobi": 6.0, "hi": 4.2}
 
 
 def cull_hidden(o, zone):
@@ -659,6 +687,11 @@ for zone, p in prop_objs.items():
 # Kembalikan material ke nilai asli (warna rata-rata dan lampu terang hanya untuk bake).
 for link in lamp_links:
     link.id_data.links.remove(link)
+for nt, p, out, extra in decal_nodes:
+    nt.links.new(p.outputs[0], out.inputs["Surface"])
+    for n in extra:
+        nt.nodes.remove(n)
+print(f"[bake] {len(decal_nodes)} material tulisan tempel dibuat tembus bayangan")
 for sock, v in original:
     sock.default_value = v
 bpy.ops.object.select_all(action="DESELECT")
