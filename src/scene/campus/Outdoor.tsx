@@ -228,6 +228,43 @@ const GRAVEL_GEO = mergeFlat(
   ),
 );
 
+/**
+ * Lantai koridor beratap (foto 35, 37, 38): granit gelap dengan petak
+ * tambal-sulam abu terang, abu sedang, dan krem. Tetap sama tiap kunjungan.
+ */
+const WALK_PATCHES = (() => {
+  const r = rng(5150);
+  const w = WALKWAY.rect;
+  const cols = ["#b9bdc1", "#8f9499", "#c9c0b0", "#a7abb0"];
+  const out: { x: number; z: number; w: number; d: number; c: string }[] = [];
+  for (let z = w.z0 + 0.2; z < w.z1 - 0.3;) {
+    const d = 0.45 + r() * 0.9;
+    let x = w.x0 + 0.05;
+    while (x < w.x1 - 0.3) {
+      const len = Math.min(w.x1 - 0.05 - x, 0.8 + r() * 2.2);
+      if (r() < 0.6) {
+        out.push({
+          x: x + len / 2,
+          z: z + d / 2,
+          w: len - 0.02,
+          d: d - 0.02,
+          c: cols[Math.floor(r() * cols.length)]!,
+        });
+      }
+      x += len;
+    }
+    z += d;
+  }
+  return out;
+})();
+
+/** Daun palem dalam pot (foto 37, 38): tangkai miring ke luar, daun lonjong. */
+const PALM_FRONDS = Array.from({ length: 9 }, (_, k) => {
+  const a = (k / 9) * Math.PI * 2 + (k % 2) * 0.3;
+  const tilt = 0.55 + (k % 3) * 0.18;
+  return { a, tilt, len: 0.75 + (k % 4) * 0.12 };
+});
+
 const TREES: [number, number][] = [
   [24, 15],
   [24, 21],
@@ -365,14 +402,10 @@ export function Outdoor({ shadows }: { shadows: boolean }) {
         <planeGeometry args={[w.x1 - w.x0, w.z1 - w.z0]} />
         <meshStandardMaterial {...walkTex} roughness={0.35} envMapIntensity={0.6} />
       </mesh>
-      {Array.from({ length: 14 }, (_, i) => (
-        <mesh
-          key={i}
-          rotation-x={-Math.PI / 2}
-          position={[(w.x0 + w.x1) / 2 + (i % 2 ? 0.6 : -0.6), 0.008, w.z0 + 1 + i * 2]}
-        >
-          <planeGeometry args={[2.6, 0.35]} />
-          <meshStandardMaterial color={C.graniteLight} roughness={0.3} />
+      {WALK_PATCHES.map((p, i) => (
+        <mesh key={i} rotation-x={-Math.PI / 2} position={[p.x, 0.01, p.z]}>
+          <planeGeometry args={[p.w, p.d]} />
+          <meshStandardMaterial color={p.c} roughness={0.3} />
         </mesh>
       ))}
       <mesh position={[(w.x0 + w.x1) / 2 + 0.15, WALKWAY.roofY + 0.15, (w.z0 + w.z1) / 2]}>
@@ -391,7 +424,7 @@ export function Outdoor({ shadows }: { shadows: boolean }) {
         <meshStandardMaterial
           color="#ffffff"
           emissive="#fff4dc"
-          emissiveIntensity={1.4}
+          emissiveIntensity={1.6}
           toneMapped={false}
         />
         {Array.from({ length: 12 }, (_, i) => (
@@ -401,16 +434,80 @@ export function Outdoor({ shadows }: { shadows: boolean }) {
           />
         ))}
       </Instances>
-      {WALKWAY.pots.map((p) => (
-        <group key={p.z} position={[p.x, 0, p.z]}>
+      {/* Palem dalam pot besar di depan kaca (foto 37, 38) */}
+      {WALKWAY.pots.map((p, pi) => (
+        <group key={p.z} position={[p.x, 0, p.z]} rotation-y={pi * 0.9}>
           <mesh position={[0, 0.3, 0]}>
-            <cylinderGeometry args={[0.3, 0.24, 0.6, 14]} />
+            <cylinderGeometry args={[0.3, 0.24, 0.6, 20]} />
             <meshStandardMaterial color="#3a3d42" roughness={0.5} />
           </mesh>
-          <mesh position={[0, 1, 0]}>
-            <icosahedronGeometry args={[0.5, 3]} />
-            <meshStandardMaterial color="#4e8f3a" />
+          <mesh position={[0, 0.59, 0]}>
+            <cylinderGeometry args={[0.27, 0.27, 0.02, 20]} />
+            <meshStandardMaterial color="#4a3b2e" roughness={1} />
           </mesh>
+          {PALM_FRONDS.map((f, k) => (
+            <group key={k} position={[0, 0.6, 0]} rotation-y={f.a}>
+              <group rotation-z={-f.tilt}>
+                <mesh position={[0, f.len * 0.5, 0]}>
+                  <cylinderGeometry args={[0.012, 0.016, f.len, 5]} />
+                  <meshStandardMaterial color="#6f8f3a" roughness={0.8} />
+                </mesh>
+                <group position={[0, f.len, 0]} rotation-z={-0.7}>
+                  <mesh position={[0, 0.4, 0]} scale={[0.1, 0.42, 0.025]}>
+                    <sphereGeometry args={[1, 10, 8]} />
+                    <meshStandardMaterial {...leafTex} color={LEAF_GREEN} roughness={0.8} />
+                  </mesh>
+                </group>
+              </group>
+            </group>
+          ))}
+        </group>
+      ))}
+      {/* Mesin minuman merah-biru (foto 38) */}
+      <group position={[WALKWAY.vending.x, 0, WALKWAY.vending.z]} rotation-y={Math.PI / 2}>
+        <mesh position={[0, 0.925, 0]} castShadow={shadows}>
+          <boxGeometry args={[0.9, 1.85, 0.75]} />
+          <meshStandardMaterial color="#c8202f" roughness={0.4} />
+        </mesh>
+        <mesh position={[-0.12, 1.15, 0.378]}>
+          <planeGeometry args={[0.56, 1.2]} />
+          <meshStandardMaterial
+            color="#1b3f8f"
+            emissive="#3d7be0"
+            emissiveIntensity={0.6}
+            roughness={0.1}
+          />
+        </mesh>
+        <mesh position={[0.32, 1.1, 0.38]}>
+          <boxGeometry args={[0.14, 0.5, 0.01]} />
+          <meshStandardMaterial color="#e9ecef" roughness={0.4} />
+        </mesh>
+        <mesh position={[0, 0.3, 0.38]}>
+          <boxGeometry args={[0.6, 0.16, 0.01]} />
+          <meshStandardMaterial color="#1c1d20" roughness={0.4} />
+        </mesh>
+      </group>
+      {/* Bangku logam menghadap taman (foto 35) */}
+      {WALKWAY.benches.map((b) => (
+        <group key={b.z} position={[b.x, 0, b.z]} rotation-y={Math.PI / 2}>
+          {[-0.14, 0, 0.14].map((dz) => (
+            <mesh key={dz} position={[0, 0.45, dz]}>
+              <boxGeometry args={[1.6, 0.03, 0.1]} />
+              <meshStandardMaterial color="#8d9399" metalness={0.6} roughness={0.35} />
+            </mesh>
+          ))}
+          {[-0.12, 0.02].map((dy) => (
+            <mesh key={dy} position={[0, 0.65 + dy * 2, -0.22]} rotation-x={-0.15}>
+              <boxGeometry args={[1.6, 0.03, 0.09]} />
+              <meshStandardMaterial color="#8d9399" metalness={0.6} roughness={0.35} />
+            </mesh>
+          ))}
+          {[-0.7, 0.7].map((dx) => (
+            <mesh key={dx} position={[dx, 0.33, -0.04]}>
+              <boxGeometry args={[0.04, 0.66, 0.42]} />
+              <meshStandardMaterial color="#3a3d42" metalness={0.5} roughness={0.4} />
+            </mesh>
+          ))}
         </group>
       ))}
 

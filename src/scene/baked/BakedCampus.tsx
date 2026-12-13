@@ -23,7 +23,13 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import type { QualityLevel } from "@/config/experience";
 import { CLASSROOM, CORRIDOR, LIBRARY, LIFT, LOBBY, type Rect } from "@/scene/campus/layout";
-import { posterTexture, screenTexture, signTexture, surfaceMaps } from "@/scene/campus/textures";
+import {
+  muralTexture,
+  posterTexture,
+  screenTexture,
+  signTexture,
+  surfaceMaps,
+} from "@/scene/campus/textures";
 import { applyBakedPatch } from "./bakedMaterial";
 import { type HdKind, type HdMaps, hdMapsFrom, hdUrls, isHdKind } from "./hdTextures";
 import { BAKED } from "./manifest";
@@ -37,7 +43,7 @@ import { BAKED } from "./manifest";
 
 type Extras = {
   surf?: string | null;
-  sign?: { text: string; fg: string; bg: string; kind?: "poster" | "screen" } | null;
+  sign?: { text: string; fg: string; bg: string; kind?: "poster" | "screen" | "mural" } | null;
   envMapIntensity?: number;
   emissiveIntensity?: number;
 };
@@ -119,9 +125,11 @@ function buildMaterial(
     m.map =
       k === "poster"
         ? posterTexture(x.sign.text, x.sign.fg, x.sign.bg)
-        : k === "screen"
-          ? screenTexture(x.sign.text, x.sign.fg, x.sign.bg)
-          : signTexture(x.sign.text, x.sign.fg, x.sign.bg);
+        : k === "mural"
+          ? muralTexture(x.sign.text, x.sign.fg, x.sign.bg)
+          : k === "screen"
+            ? screenTexture(x.sign.text, x.sign.fg, x.sign.bg)
+            : signTexture(x.sign.text, x.sign.fg, x.sign.bg);
     m.transparent = !k;
     // Layar menyala: gambar yang sama sebagai cahaya.
     if (m.emissive.getHex() !== 0) m.emissiveMap = m.map;

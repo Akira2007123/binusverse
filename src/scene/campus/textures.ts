@@ -424,6 +424,81 @@ export function signTexture(text: string, fg = "#3d4148", bg = "rgba(0,0,0,0)"):
 
 const posterCache = new Map<string, CanvasTexture>();
 
+const muralCache = new Map<string, CanvasTexture>();
+
+/**
+ * Grafis dinding lebar (foto 20, "Bergabunglah dengan Komunitas Berkelas
+ * Dunia"): latar biru bergradasi, judul besar di kiri, deret foto mahasiswa
+ * (siluet) di kanan, pita oranye.
+ */
+export function muralTexture(text: string, fg = "#ffffff", bg = "#0b4f9c"): Texture {
+  const key = `${text}:${fg}:${bg}:${scale}`;
+  let t = muralCache.get(key);
+  if (!t) {
+    const W = 1536;
+    const H = 512;
+    const c = document.createElement("canvas");
+    c.width = W * scale;
+    c.height = H * scale;
+    const g = c.getContext("2d")!;
+    g.scale(scale, scale);
+    const grad = g.createLinearGradient(0, 0, W, H);
+    grad.addColorStop(0, bg);
+    grad.addColorStop(1, "#1f8fd6");
+    g.fillStyle = grad;
+    g.fillRect(0, 0, W, H);
+    g.fillStyle = "rgba(255,255,255,0.08)";
+    for (let k = 0; k < 6; k++) {
+      g.beginPath();
+      g.arc(W * 0.45 + k * 120, H * 1.1, 260 + k * 40, Math.PI, Math.PI * 2);
+      g.fill();
+    }
+    g.fillStyle = "#f7941d";
+    g.fillRect(60, 70, 140, 12);
+    g.fillStyle = fg;
+    g.font = "800 66px 'Plus Jakarta Sans', Arial, sans-serif";
+    g.textBaseline = "top";
+    const words = text.split(" ");
+    let line = "";
+    let y = 104;
+    for (const w of words) {
+      const test = line ? `${line} ${w}` : w;
+      if (g.measureText(test).width > W * 0.42 && line) {
+        g.fillText(line, 60, y);
+        y += 76;
+        line = w;
+      } else line = test;
+    }
+    g.fillText(line, 60, y);
+    g.fillStyle = "rgba(255,255,255,0.8)";
+    g.font = "600 26px 'Plus Jakarta Sans', Arial, sans-serif";
+    g.fillText("BINUS UNIVERSITY  |  Alam Sutera", 60, H - 70);
+    // Foto mahasiswa: kartu membulat dengan siluet
+    const cols = ["#ffd166", "#ef8354", "#7bdff2", "#b8f2e6"];
+    for (let k = 0; k < 4; k++) {
+      const x = W * 0.5 + k * 230;
+      const top = 90 + (k % 2) * 40;
+      g.fillStyle = cols[k]!;
+      g.beginPath();
+      g.roundRect(x, top, 200, H - top - 60, 24);
+      g.fill();
+      g.fillStyle = "rgba(20,40,70,0.55)";
+      g.beginPath();
+      g.arc(x + 100, top + 120, 46, 0, Math.PI * 2);
+      g.fill();
+      g.beginPath();
+      g.roundRect(x + 30, top + 180, 140, H - top - 240, 40);
+      g.fill();
+    }
+    t = new CanvasTexture(c);
+    t.colorSpace = SRGBColorSpace;
+    t.anisotropy = aniso;
+    t.userData = { sign: { text, fg, bg, kind: "mural" } };
+    muralCache.set(key, t);
+  }
+  return t;
+}
+
 /**
  * Poster cetak di koridor (foto 20): latar warna, bidang aksen miring, judul
  * besar, baris teks, kotak foto, dan identitas di bawah. Judul unik per poster
