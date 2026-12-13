@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import { Instance, Instances } from "@react-three/drei";
 import { DoubleSide } from "three";
-import { type Vine, vineLine, Vines } from "./vines";
+import { type CurtainLine, type Vine, VineCurtain, vineLine, Vines } from "./vines";
 import { surfaceMaps } from "./textures";
 
 /**
@@ -151,6 +151,19 @@ const PLANTER_VINES: Vine[] = PLANTERS.flatMap((p, i) =>
   ),
 );
 
+/** Tirai daun lebat di tiap planter; sisi timur lobi menghadap timur (flip). */
+const PLANTER_CURTAINS: CurtainLine[] = PLANTERS.map((p, i) => ({
+  seed: 200 + i,
+  x0: p.a[0] + p.out[0] * 1.45,
+  z0: p.a[1] + p.out[1] * 1.45,
+  x1: p.b[0] + p.out[0] * 1.45,
+  z1: p.b[1] + p.out[1] * 1.45,
+  y: p.y - 0.05,
+  min: 0.6,
+  max: 1.9,
+  flip: p.out[0] > 0,
+}));
+
 export function Building() {
   const R = ROOF_Y;
   return (
@@ -273,6 +286,7 @@ export function Building() {
           </group>
         );
       })}
+      <VineCurtain lines={PLANTER_CURTAINS} />
       <Vines items={PLANTER_VINES} />
     </group>
   );

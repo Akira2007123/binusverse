@@ -48,6 +48,9 @@ perabot). Setelah mengubah bentuk/perabot, jalankan ulang pipeline ini.
    - Benda panjang yang belang di lightmap (duct, pipa, balok plafon, ubin
      lepas, panel meja cincin) diberi `userData={VLIGHT}` pada materialnya
      supaya selalu memakai cahaya per vertex.
+   - Benda tipis yang jumlahnya ribuan (tirai dan helai tanaman gantung)
+     memakai `userData={VLIGHT_FLAT}`: cahaya per vertex tanpa pembagian sisi,
+     supaya GLB tidak membengkak.
    - Kaca dan lampu tidak di-bake (FX).
    - Zona bake ada di `src/scene/bake/zones.ts` (urutan penting: zona yang
      dicek lebih dulu menang). Ukuran atlas per zona ada di `ATLAS`

@@ -3,7 +3,7 @@
 import { Instance, Instances } from "@react-three/drei";
 import { useMemo } from "react";
 import { ATRIUM, type Rect } from "./layout";
-import { Vines, vineLine, type Vine } from "./vines";
+import { type CurtainLine, type Vine, VineCurtain, Vines, vineLine } from "./vines";
 import { surfaceMaps } from "./textures";
 
 /**
@@ -46,6 +46,21 @@ const VINES: Vine[] = [0, 1, 2].flatMap((f) => {
     ...vineLine(s + 1, V.x0, V.z1 - 0.1, V.x1, V.z1 - 0.1, y, 0.2, min, max),
     ...vineLine(s + 2, V.x0 + 0.1, V.z0, V.x0 + 0.1, V.z1, y, 0.2, min, max),
     ...vineLine(s + 3, V.x1 - 0.1, V.z0, V.x1 - 0.1, V.z1, y, 0.2, min, max),
+  ];
+});
+
+/** Tirai daun di tepi void tiap lantai, muka depan menghadap ke dalam void. */
+const CURTAINS: CurtainLine[] = [0, 1, 2].flatMap((f) => {
+  const y = (f + 1) * H - (f === 2 ? 0 : 0.3) - 0.05;
+  const s = 70 + f * 4;
+  const min = f === 0 ? 0.3 : 0.6;
+  const max = f === 0 ? 1.0 : 1.7;
+  const o = 0.16;
+  return [
+    { seed: s, x0: V.x0, z0: V.z0 + o, x1: V.x1, z1: V.z0 + o, y, min, max },
+    { seed: s + 1, x0: V.x0, z0: V.z1 - o, x1: V.x1, z1: V.z1 - o, y, min, max, flip: true },
+    { seed: s + 2, x0: V.x0 + o, z0: V.z0, x1: V.x0 + o, z1: V.z1, y, min, max, flip: true },
+    { seed: s + 3, x0: V.x1 - o, z0: V.z0, x1: V.x1 - o, z1: V.z1, y, min, max },
   ];
 });
 
@@ -243,6 +258,7 @@ export function Atrium({ shadows }: { shadows: boolean }) {
           <meshStandardMaterial color="#e2e2de" />
         </mesh>
       ))}
+      <VineCurtain lines={CURTAINS} />
       <Vines items={VINES} />
     </group>
   );

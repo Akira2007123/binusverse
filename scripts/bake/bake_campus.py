@@ -319,10 +319,18 @@ def split_props(o):
 
 
 def subdivide_long_edges(o, max_len, rounds):
+    # Material bertanda flat (tirai dan helai tanaman gantung, VLIGHT_FLAT di
+    # layout.ts) tidak dibagi: jumlahnya ribuan dan cahaya di ujung sudah cukup.
+    flat = {i for i, m in enumerate(o.data.materials) if m and m.get("flat")}
     bm = bmesh.new()
     bm.from_mesh(o.data)
     for _ in range(rounds):
-        long_edges = [e for e in bm.edges if e.calc_length() > max_len]
+        long_edges = [
+            e
+            for e in bm.edges
+            if e.calc_length() > max_len
+            and not any(f.material_index in flat for f in e.link_faces)
+        ]
         if not long_edges:
             break
         bmesh.ops.subdivide_edges(bm, edges=long_edges, cuts=1, use_grid_fill=True)

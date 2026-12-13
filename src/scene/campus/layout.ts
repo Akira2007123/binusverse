@@ -141,13 +141,53 @@ export const DROPOFF = {
   canopy: { x0: -10, x1: 10, z0: 12, z1: 18, low: 4.4, high: 5.4 },
   canopyPosts: [-8, -3, 3, 8].map((x) => ({ x, z: 17.4 })),
   road: { z0: 18.5, z1: 23.5 },
+  /**
+   * Parkir paving (foto 36): petak bergaris kuning selebar 2,6 m, mobil masuk
+   * maju sampai stopper beton. rot 0 = moncong ke selatan (+z).
+   */
+  stalls: { x0: -14, pitch: 2.6, count: 14, z0: 23.9, z1: 28.6 },
   cars: [
-    { x: -9, z: 26, color: "#f4f4f2" },
-    { x: -5.6, z: 26, color: "#2b2f36" },
-    { x: 1.2, z: 26, color: "#c9ccd1" },
-    { x: 8, z: 26, color: "#f4f4f2" },
-    { x: 11.4, z: 26, color: "#7a1f24" },
+    { k: 0, color: "#f2f2f0", suv: true },
+    { k: 1, color: "#1c1e22" },
+    { k: 2, color: "#b9bdc2", suv: true },
+    { k: 4, color: "#f2f2f0" },
+    { k: 5, color: "#6d7178", suv: true },
+    { k: 6, color: "#8c1d24" },
+    { k: 8, color: "#f2f2f0", suv: true },
+    { k: 9, color: "#1c1e22", rev: true },
+    { k: 10, color: "#b9bdc2" },
+    { k: 12, color: "#1f3f73", suv: true },
+    { k: 13, color: "#f2f2f0" },
   ],
+  /** Mobil putih sedang menurunkan penumpang di jalur drop-off, menghadap timur. */
+  dropCar: { x: -6.2, z: 19.9 },
+  /** Pohon rindang, palem, dan cemara di jalur hijau belakang parkir dan sisi timur. */
+  trees: [
+    { x: -12.5, z: 30.4 },
+    { x: -1.5, z: 30.6 },
+    { x: 9.5, z: 30.4 },
+    { x: 20.5, z: 30.6 },
+  ],
+  palms: [
+    { x: -7, z: 30.2 },
+    { x: 4, z: 30.2 },
+    { x: 15, z: 30.2 },
+    { x: 23.6, z: 15.2 },
+    { x: 23.6, z: 21 },
+  ],
+  conifers: [-14.6, -10.2, -9.2, -4.6, -3.6, 1.0, 2.0, 6.6, 7.6, 12.2, 13.2, 17.8, 18.8, 22.4],
+  /** Lampu jalan di tepi trotoar dan di jalur hijau parkir. */
+  lamps: [
+    { x: -9.2, z: 18.35 },
+    { x: 9.2, z: 18.35 },
+    { x: 19.5, z: 18.35 },
+    { x: -14.2, z: 29.2 },
+    { x: 0.5, z: 29.2 },
+    { x: 14.2, z: 29.2 },
+  ],
+  /** Bolar baja di tepi trotoar, kecuali di zebra cross depan pintu lobi. */
+  bollards: [-7.8, -6.2, -4.6, -3, 3, 4.6, 6.2, 7.8].map((x) => ({ x, z: 18.3 })),
+  crossing: { x: 0, w: 3.2 },
   /** Kolom miring abu di sudut pintu masuk (foto b17). */
   slant: { x: 11, z: 14.8, h: 6.2, tilt: 0.42 },
   cones: [
@@ -167,6 +207,16 @@ export const WALKWAY = {
   vending: { x: 10.55, z: -7.4 },
   /** Bangku logam menghadap taman (foto 35). */
   benches: [-5.6, 8.4].map((z) => ({ x: 13.7, z })),
+  /** Tempat sampah baja bertutup (foto 34). */
+  bins: [
+    { x: 13.95, z: -1.1 },
+    { x: 13.95, z: 12.2 },
+  ],
+  /** Meja jaga kecil dengan dua kursi di dekat ujung selatan (foto 35). */
+  desk: { x: 11.05, z: 15.4 },
+  /** Kerucut oranye dan papan "Lantai Basah" kuning (foto 34, 35). */
+  cone: { x: 14.25, z: 6.1 },
+  wetSign: { x: 12.4, z: -8.6 },
   /** Papan berkaki tiga "No Smoking No Vaping" (foto 17, 35). */
   signs: [
     { x: 11.1, z: 4.3 },
@@ -327,6 +377,17 @@ function gardenClumps() {
 export const GARDEN = {
   rect: { x0: 14.5, x1: 36, z0: -10, z1: 12.6 },
   letters: { x: 31.5, z: 1, h: 1.6 },
+  /** Lampu taman pendek di kedua sisi jalur batu pijakan (foto 31). */
+  lights: [17.4, 20.6, 23.8, 27].flatMap((x) => [
+    { x, z: 1 - 0.95 },
+    { x, z: 1 + 0.95 },
+  ]),
+  /** Pohon rindang di sudut taman (foto 41, 49). */
+  trees: [
+    { x: 34.6, z: -8.4 },
+    { x: 34.6, z: 11 },
+    { x: 16.2, z: -8.8 },
+  ],
   bushes: gardenClumps(),
   beds: BEDS,
   islands: ISLANDS,
@@ -343,6 +404,14 @@ export const ATRIUM = {
     { x: -19, z: 13 },
     { x: -26.8, z: 6 },
     { x: -19, z: -3 },
+  ],
+  /** Banner tegak bergambar yang digantung dari lantai teratas ke void (foto 40). */
+  banners: [-22.2, -19, -15.8],
+  /** Pot tanaman di sudut selasar. */
+  pots: [
+    { x: -27.2, z: -3.2 },
+    { x: -27.2, z: 13.2 },
+    { x: -10.8, z: -3.2 },
   ],
   pillars: [
     { x: -24.5, z: -0.5 },
@@ -474,6 +543,13 @@ export const BOXES: Box[] = [
     d: 0.95,
   })),
   ...irDeskColliders(),
+  {
+    x: DROPOFF.dropCar.x,
+    z: DROPOFF.dropCar.z,
+    w: 4.6,
+    d: 2.0,
+  },
+  { x: WALKWAY.desk.x, z: WALKWAY.desk.z, w: 0.75, d: 1.5 },
   { x: IR_ROOM.lectern.x, z: IR_ROOM.lectern.z, w: 0.7, d: 0.6 },
   { x: LIBRARY.bookDrop.x, z: LIBRARY.bookDrop.z, w: 0.55, d: 0.45 },
   ...CORRIDOR.lockers.map((x) => ({ x, z: CORRIDOR.rect.z0 + 0.3, w: 1.1, d: 0.45 })),
@@ -549,6 +625,15 @@ export const CIRCLES: Circle[] = [
   { x: -25.2, z: -1.3, r: 0.22 },
   { x: -12.85, z: 11.15, r: 0.22 },
   ...ringColliders(),
+  ...DROPOFF.bollards.map((b) => ({ x: b.x, z: b.z, r: 0.1 })),
+  ...DROPOFF.lamps.map((b) => ({ x: b.x, z: b.z, r: 0.14 })),
+  ...DROPOFF.palms.map((b) => ({ x: b.x, z: b.z, r: 0.25 })),
+  ...WALKWAY.bins.map((b) => ({ x: b.x, z: b.z, r: 0.24 })),
+  { x: WALKWAY.cone.x, z: WALKWAY.cone.z, r: 0.2 },
+  { x: WALKWAY.wetSign.x, z: WALKWAY.wetSign.z, r: 0.25 },
+  ...GARDEN.lights.map((b) => ({ x: b.x, z: b.z, r: 0.1 })),
+  ...GARDEN.trees.map((b) => ({ x: b.x, z: b.z, r: 0.3 })),
+  ...ATRIUM.pots.map((b) => ({ x: b.x, z: b.z, r: 0.35 })),
   ...IR_ROOM.flags.z.flatMap((z) =>
     [-1, 1].map((side) => ({
       x: side * (IR_ROOM.rect.x1 - IR_ROOM.flags.inset),
@@ -579,3 +664,9 @@ export function zoneAt(x: number, z: number): ZoneId | null {
  * dan ubin lepas memakai cahaya per vertex, karena di lightmap hasilnya belang.
  */
 export const VLIGHT = { vlight: true } as const;
+/**
+ * Seperti VLIGHT, tetapi sisi panjangnya tidak dibagi saat bake: untuk benda
+ * tipis yang sangat banyak (tirai dan helai tanaman gantung) supaya jumlah
+ * vertex dan ukuran GLB tetap kecil; cahaya cukup di ujung atas dan bawah.
+ */
+export const VLIGHT_FLAT = { vlight: true, flat: true } as const;

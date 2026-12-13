@@ -29,6 +29,7 @@ import {
   OutdoorExtras,
 } from "./Extras";
 import { Outdoor } from "./Outdoor";
+import { SiteDetails } from "./SiteDetails";
 
 /**
  * Kampus 3D sementara dari bentuk sederhana, mengikuti foto referensi
@@ -1960,6 +1961,7 @@ export function CampusModel({ shadows }: { shadows: boolean }) {
       <ClassroomExtras />
       <LibraryExtras />
       <OutdoorExtras />
+      <SiteDetails />
       <AtriumExtras />
     </group>
   );
