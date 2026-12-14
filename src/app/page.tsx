@@ -445,7 +445,7 @@ export default function Home() {
                       <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-orange-500 text-white shadow-[0_10px_30px_rgba(249,115,22,0.35)] transition motion-safe:group-hover:scale-105">
                         <Icon name={step.icon} className="h-7 w-7" />
                       </span>
-                      <span className="rounded-full bg-white/10 px-3 py-1 text-sm font-bold text-orange-200 ring-1 ring-orange-300/40">
+                      <span className="rounded-full bg-white/10 px-3 py-1 text-sm font-bold whitespace-nowrap text-orange-200 ring-1 ring-orange-300/40">
                         {howItWorks.stepLabel} {index + 1}
                       </span>
                     </span>
@@ -464,11 +464,14 @@ export default function Home() {
                   </div>
                 </Reveal>
                 {index < howItWorks.steps.length - 1 && (
+                  // Panah antarlangkah, tepat di tengah celah antarkartu: ke bawah
+                  // saat kartu bertumpuk (celah 20 px), ke kanan saat 3 kolom (celah 24 px).
                   <span
                     aria-hidden
-                    className="absolute top-1/2 -right-5 z-10 hidden h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-[#00336a] text-orange-300 ring-1 ring-orange-400/50 lp-md:flex"
+                    className="absolute -bottom-[26px] left-1/2 z-10 flex h-8 w-8 -translate-x-1/2 items-center justify-center rounded-full bg-[#00336a] text-orange-300 ring-1 ring-orange-400/50 lp-md:top-1/2 lp-md:-right-7 lp-md:bottom-auto lp-md:left-auto lp-md:translate-x-0 lp-md:-translate-y-1/2"
                   >
-                    →
+                    <Icon name="down" className="h-4 w-4 lp-md:hidden" />
+                    <Icon name="right" className="hidden h-4 w-4 lp-md:block" />
                   </span>
                 )}
               </li>
