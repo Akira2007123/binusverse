@@ -11,7 +11,7 @@ import { Reveal } from "@/components/landing/Reveal";
 import { ScrollSpyNav } from "@/components/landing/ScrollSpyNav";
 import { SectionSidebar } from "@/components/landing/SectionSidebar";
 import { SectionHeading } from "@/components/landing/SectionHeading";
-import { LANDING } from "@/content/landing";
+import { HERO_STATS, LANDING } from "@/content/landing";
 import { MAYA } from "@/content/phone";
 import { ZONES } from "@/content/zones";
 
@@ -85,67 +85,68 @@ export default function Home() {
         <ScrollSpyNav />
       </AutoHideHeader>
 
-      {/* 1. Hero: judul + ajakan di atas, foto gedung kampus lebar di bawahnya */}
+      {/* 1. Hero: di laptop judul + ajakan di kiri, foto gedung di kanan; di HP foto pendek di bawah tombol */}
       <section id="beranda" className="scroll-mt-24 lp-desk:scroll-mt-32">
         <div
-          className={`${wrap} flex flex-col gap-10 pt-10 pb-16 lp-sm:pt-14 lp-desk:gap-14 lp-desk:pt-16 lp-desk:pb-24`}
+          className={`${wrap} grid grid-cols-[minmax(0,1fr)] gap-10 pt-10 pb-16 lp-sm:pt-14 lp-desk:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lp-desk:gap-x-14 lp-desk:gap-y-12 lp-desk:pt-16 lp-desk:pb-24`}
         >
-          <div className="grid gap-6 lp-desk:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lp-desk:items-end lp-desk:gap-14">
+          <div className="flex flex-col gap-6 lp-desk:self-end">
             <div className="flex flex-col gap-5">
               <p className="font-mono text-xs font-medium tracking-[0.14em] text-orange-300 uppercase">
                 {LANDING.eyebrow}
               </p>
-              <h1 className="text-[2.5rem] leading-[1.04] font-extrabold tracking-[-0.025em] text-balance lp-sm:text-[3.5rem] lp-xl:text-[4rem]">
+              <h1 className="text-[2.5rem] leading-[1.04] font-extrabold tracking-[-0.025em] text-balance lp-sm:text-[3.5rem] lp-desk:text-[3.25rem] lp-xl:text-[4rem]">
                 {LANDING.title} <span className="text-orange-400">{LANDING.titleAccent}</span>
               </h1>
             </div>
-            <div className="flex flex-col gap-6 lp-desk:pb-2">
-              <p className="text-base leading-7 text-slate-200 lp-sm:text-lg lp-sm:leading-8">
-                {LANDING.subtitle}
-              </p>
-              <div className="flex flex-wrap items-center gap-3">
-                <EnterCampus />
-                <a
-                  href="#cara"
-                  className="inline-flex items-center gap-2 rounded-full px-5 py-3.5 text-base font-semibold text-white ring-1 ring-white/30 transition hover:bg-white/10"
-                >
-                  {LANDING.ctaSecondary}
-                </a>
-              </div>
+            <p className="max-w-xl text-base leading-7 text-slate-200 lp-sm:text-lg lp-sm:leading-8">
+              {LANDING.subtitle}
+            </p>
+            <div className="flex flex-wrap items-center gap-3">
+              <EnterCampus />
+              <a
+                href="#cara"
+                className="inline-flex items-center gap-2 rounded-full px-5 py-3.5 text-base font-semibold text-white ring-1 ring-white/30 transition hover:bg-white/10"
+              >
+                {LANDING.ctaSecondary}
+              </a>
             </div>
+            <p className="flex items-center gap-2.5 text-sm leading-6 text-amber-200">
+              <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-amber-400" />
+              {LANDING.heroStatus}
+            </p>
           </div>
 
-          {/* Foto gedung kampus (sementara, sampai visual kampus 3D selesai) */}
-          <figure className="flex flex-col gap-4">
-            <div className="keep-dark relative aspect-[16/10] overflow-hidden rounded-xl bg-[#00203f] shadow-[0_40px_80px_-32px_rgba(0,8,24,0.75)] ring-1 ring-white/15 lp-desk:aspect-[21/10]">
+          {/* Foto gedung kampus (sementara, sampai visual kampus 3D selesai): kanan di laptop, pendek di HP */}
+          <figure className="flex flex-col gap-3 lp-desk:col-start-2 lp-desk:row-span-2 lp-desk:row-start-1 lp-desk:self-center">
+            <div className="keep-dark relative aspect-[2/1] overflow-hidden rounded-xl bg-[#00203f] shadow-[0_40px_80px_-32px_rgba(0,8,24,0.75)] ring-1 ring-white/15 lp-desk:aspect-[4/5]">
               <Image
                 src={heroPhoto.src}
                 alt={heroPhoto.alt}
                 fill
                 priority
-                sizes="(min-width: 1280px) 67rem, 100vw"
-                className="object-cover object-[50%_38%]"
+                sizes="(min-width: 960px) 28rem, 100vw"
+                className="object-cover object-[50%_38%] lp-desk:object-[52%_50%]"
               />
             </div>
-            <div className="flex flex-col gap-5 lp-desk:flex-row lp-desk:items-start lp-desk:justify-between">
-              <figcaption className="font-mono text-xs leading-5 text-slate-300">
-                {heroPhoto.caption}
-              </figcaption>
-              <dl className="grid grid-cols-3 lp-desk:flex">
-                {LANDING.stats.map((stat, i) => (
-                  <div
-                    key={stat.label}
-                    className={`flex flex-col gap-1 ${i > 0 ? "border-l border-white/15 pl-4 lp-desk:pl-6" : "pr-4 lp-desk:pr-6"} ${i === 1 ? "lp-desk:pr-6" : ""}`}
-                  >
-                    <dt className="order-2 text-xs leading-5 text-slate-300">{stat.label}</dt>
-                    <dd className="order-1 font-mono text-2xl font-semibold tracking-tight text-white">
-                      {stat.value}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
+            <figcaption className="font-mono text-xs leading-5 text-slate-300">
+              {heroPhoto.caption}
+            </figcaption>
           </figure>
+
+          <dl className="grid grid-cols-3 lp-desk:col-start-1 lp-desk:row-start-2 lp-desk:flex lp-desk:self-start">
+            {HERO_STATS.map((stat, i) => (
+              <div
+                key={stat.label}
+                className={`flex flex-col gap-1 ${i > 0 ? "border-l border-white/15 pl-4 lp-desk:pl-6" : "pr-4 lp-desk:pr-6"} ${i === 1 ? "lp-desk:pr-6" : ""}`}
+              >
+                <dt className="order-2 text-xs leading-5 text-slate-300">{stat.label}</dt>
+                <dd className="order-1 font-mono text-2xl font-semibold tracking-tight text-white">
+                  {stat.value}
+                </dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </section>
 

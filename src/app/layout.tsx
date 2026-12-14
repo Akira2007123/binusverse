@@ -32,7 +32,7 @@ const HP_DESKTOP_SCRIPT = `(function(){function f(){try{var d=document.documentE
 export const metadata: Metadata = {
   title: "BINUSVERSE",
   description:
-    "Jelajahi kampus BINUS Alam Sutera dalam 3D. Proyek independen mahasiswa, tidak berafiliasi resmi dengan BINUS.",
+    "Kenali kampus BINUS @Alam Sutera sebelum kuliah: foto fasilitas, jurusan, simulasi absen, dan kampus 3D versi awal yang masih dikembangkan. Proyek independen mahasiswa, tidak berafiliasi resmi dengan BINUS.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
