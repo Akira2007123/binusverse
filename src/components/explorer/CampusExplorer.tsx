@@ -21,6 +21,7 @@ import { InGamePhone } from "@/components/phone/InGamePhone";
 import { PhoneIcon } from "@/components/phone/icons";
 import { PHONE } from "@/content/phone";
 import { usePhoneStore } from "@/stores/phoneStore";
+import { TeleportButton, TeleportMenu } from "./TeleportMenu";
 
 // Three.js membaca window saat diimpor, jadi kanvas dimuat hanya di browser.
 const CampusScene = dynamic(() => import("@/scene/CampusScene"), {
@@ -104,7 +105,7 @@ export function CampusExplorer() {
 
       {mustRotate && <RotateDeviceNotice />}
 
-      {/* HUD atas: tombol keluar, tombol HP, judul, zona aktif */}
+      {/* HUD atas: tombol keluar, HP, Teleport, judul, zona aktif */}
       <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-3 p-3 sm:p-4">
         <div className="flex items-center gap-2">
           <Link
@@ -135,6 +136,7 @@ export function CampusExplorer() {
               )}
             </button>
           )}
+          {env?.webgl2 && sceneReady && <TeleportButton touch={isTouchDevice(env.device)} />}
         </div>
 
         <div className="rounded-2xl bg-[#003a6b]/85 px-4 py-2 text-right shadow-lg ring-1 ring-white/15 backdrop-blur">
@@ -149,10 +151,11 @@ export function CampusExplorer() {
         </div>
       </div>
 
-      <p className="pointer-events-none absolute inset-x-0 top-24 text-center text-xs text-slate-700 sm:top-6">
+      <p className="pointer-events-none absolute inset-x-0 top-24 text-center text-xs text-slate-700 lg:top-6 short:hidden">
         {EXPLORER.placeholderNote}
       </p>
 
+      {env?.webgl2 && <TeleportMenu touch={isTouchDevice(env.device)} />}
       {env?.webgl2 && <InGamePhone touch={isTouchDevice(env.device)} />}
     </main>
   );

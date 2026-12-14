@@ -386,3 +386,29 @@ html.light .lively-bg .aurora-e {
     radial-gradient(80% 50% at 100% 100%, rgba(129, 140, 248, 0.35), transparent 70%),
     linear-gradient(170deg, #0b5fa8 0%, #003a6b 55%, #001f3f 100%);
 }
+
+/* Teleport (/explore): layar gelap sesaat lalu memudar, nama ruangan ikut memudar. */
+.teleport-flash {
+  opacity: 0;
+  animation: teleport-flash 1.3s ease-out both;
+}
+@keyframes teleport-flash {
+  0%,
+  12% {
+    opacity: 1;
+    background-color: rgb(0 21 43 / 1);
+  }
+  40% {
+    opacity: 1;
+    background-color: rgb(0 21 43 / 0);
+  }
+  100% {
+    opacity: 0;
+    background-color: rgb(0 21 43 / 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .teleport-flash {
+    animation: none;
+  }
+}

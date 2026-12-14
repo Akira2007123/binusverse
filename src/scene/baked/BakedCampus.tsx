@@ -34,6 +34,7 @@ import {
 } from "@/scene/campus/layout";
 import {
   muralTexture,
+  perforatedTexture,
   posterTexture,
   screenTexture,
   signTexture,
@@ -52,7 +53,12 @@ import { BAKED } from "./manifest";
 
 type Extras = {
   surf?: string | null;
-  sign?: { text: string; fg: string; bg: string; kind?: "poster" | "screen" | "mural" } | null;
+  sign?: {
+    text: string;
+    fg: string;
+    bg: string;
+    kind?: "poster" | "screen" | "mural" | "perf";
+  } | null;
   envMapIntensity?: number;
   emissiveIntensity?: number;
 };
@@ -140,7 +146,9 @@ function buildMaterial(
           ? muralTexture(x.sign.text, x.sign.fg, x.sign.bg)
           : k === "screen"
             ? screenTexture(x.sign.text, x.sign.fg, x.sign.bg)
-            : signTexture(x.sign.text, x.sign.fg, x.sign.bg);
+            : k === "perf"
+              ? perforatedTexture(x.sign.fg, x.sign.bg)
+              : signTexture(x.sign.text, x.sign.fg, x.sign.bg);
     m.transparent = !k;
     // Layar menyala: gambar yang sama sebagai cahaya.
     if (m.emissive.getHex() !== 0) m.emissiveMap = m.map;
