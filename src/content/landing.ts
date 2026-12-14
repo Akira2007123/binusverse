@@ -46,17 +46,15 @@ export const LANDING = {
   ],
   skipLink: "Langsung ke isi halaman",
   zonesLabel: "Zona yang bisa dijelajahi",
-  heroImageAlt: "Gedung tinggi kampus BINUS @Alam Sutera dengan pohon palem di depannya",
-  heroImageCaption: "Kampus Alam Sutera, Tangerang",
-  /** Cuplikan tampilan di dalam /explore (label zona, menu Teleport, hasil simulasi absen). */
-  preview: {
-    zone: "Entrance & Lobby",
-    zoneLabel: "Kamu di",
-    teleport: "Teleport",
-    teleportStatus: `${ROOM_COUNT} ruangan`,
-    wifi: "Absen WiFi · simulasi",
-    wifiStatus: "Attendance Recorded",
+  /** Tangkapan layar asli /explore (HUD apa adanya) untuk hero. */
+  heroShot: {
+    src: "/images/landing/3d-hero.jpg",
+    alt: "Tangkapan layar BINUSVERSE: lobi kampus 3D dengan pilar putih, sofa hitam, dan tombol Keluar, HP, serta Teleport di bagian atas layar",
+    window: "BINUSVERSE · Kampus 3D",
+    caption: "Tangkapan layar asli dari kampus 3D, bukan ilustrasi.",
   },
+  /** Foto gedung untuk latar ajakan terakhir (dekoratif). */
+  ctaPhoto: "/images/landing/gedung-alam-sutera.jpg",
 
   tour: {
     eyebrow: SECTION.tour,
@@ -67,14 +65,41 @@ export const LANDING = {
     totalLabel: "Total sekitar 10 menit",
     /** Status pengembangan: ruangan 3D masih dikerjakan (ari, 14 Des 2026), jadi landing tidak boleh terkesan sudah final. */
     devNote:
-      "Kampus 3D ini masih versi awal dan terus dikembangkan. Bentuk ruangan dan detailnya belum sama persis dengan kampus asli dan masih bisa berubah.",
+      "Gambar di atas diambil langsung dari kampus 3D BINUSVERSE. Kampus 3D ini masih versi awal dan terus dikembangkan, jadi bentuk ruangan dan detailnya belum sama persis dengan kampus asli dan masih bisa berubah.",
     /** Ringkasan tiap zona, urut sesuai ZONES. Menit = perkiraan waktu melihat-lihat. */
     stops: {
-      lobby: { minutes: 2, body: "Titik mulai: pintu masuk, lobi berpilar, dan atrium." },
-      koridor: { minutes: 1, body: "Koridor berloker dan lift lobby menuju ruang-ruang lain." },
-      perpustakaan: { minutes: 2, body: "Rak buku, meja belajar, dan sudut baca yang tenang." },
-      outdoor: { minutes: 2, body: "Selasar beratap, taman BINUS, dan area drop-off." },
-      kelas: { minutes: 3, body: "Ruang kuliah tempat kamu bisa mencoba simulasi absen WiFi." },
+      lobby: {
+        minutes: 2,
+        body: "Titik mulai: pintu masuk, lobi berpilar, dan atrium.",
+        shot: "/images/landing/3d-lobi.jpg",
+        shotAlt:
+          "Lobi di kampus 3D: lantai granit mengilap, pilar putih, sofa hitam, dan papan informasi",
+      },
+      koridor: {
+        minutes: 1,
+        body: "Koridor berloker dan lift lobby menuju ruang-ruang lain.",
+        shot: "/images/landing/3d-koridor.jpg",
+        shotAlt: "Lift lobby di kampus 3D: deretan pintu lift, dinding marmer, dan poster BINUS",
+      },
+      perpustakaan: {
+        minutes: 2,
+        body: "Rak buku, meja belajar, dan sudut baca yang tenang.",
+        shot: "/images/landing/3d-perpustakaan.jpg",
+        shotAlt: "Perpustakaan di kampus 3D: rak-rak buku kayu dan meja sirkulasi",
+      },
+      outdoor: {
+        minutes: 2,
+        body: "Selasar beratap, taman BINUS, dan area drop-off.",
+        shot: "/images/landing/3d-outdoor.jpg",
+        shotAlt:
+          "Taman di kampus 3D: jalan batu pijakan menuju huruf BINUS warna-warni, diapit gedung bertanaman rambat",
+      },
+      kelas: {
+        minutes: 3,
+        body: "Ruang kuliah tempat kamu bisa mencoba simulasi absen WiFi.",
+        shot: "/images/landing/3d-kelas.jpg",
+        shotAlt: "Ruang kelas di kampus 3D: deretan kursi kuliah menghadap papan tulis",
+      },
     },
   },
 
@@ -125,15 +150,16 @@ export const LANDING = {
   studentLife: {
     eyebrow: SECTION.studentLife,
     title: "Kenali tempat yang akan jadi keseharianmu",
-    body: "Foto fasilitas di kampus Alam Sutera. Geser foto di tiap kartu untuk melihat sudut lainnya.",
+    body: "Foto asli fasilitas kampus Alam Sutera. Pilih tempat, lalu geser foto atau klik foto kecil untuk melihat sudut lainnya.",
     photoUnavailable: "Foto belum bisa dimuat",
+    placesLabel: "Pilih tempat",
+    photosLabel: "foto",
     items: [
       {
         icon: "door",
         title: "Entrance & Lobby",
-        body: "Pintu masuk utama dengan lobi berpilar, papan informasi, dan sofa untuk menunggu. Selasar beratap dan taman di depannya jadi tempat berkumpul sebelum kelas.",
+        body: "Lobi berpilar dengan papan informasi dan sofa, lalu selasar beratap dan taman tempat berkumpul sebelum kelas.",
         tags: ["Lobi & atrium", "Taman & selasar"],
-        tone: "from-sky-500/50 to-blue-950/60",
         /** Foto asli kiriman ari (referensi-ruangan), dipotong 4:3; foto pertama tampil duluan. */
         photos: [
           {
@@ -196,9 +222,8 @@ export const LANDING = {
       {
         icon: "book",
         title: "Perpustakaan",
-        body: "Koleksi buku dan ruang baca yang tenang untuk belajar mandiri, plus learning space dengan meja bundar untuk kerja kelompok. Peminjaman buku dilayani di meja sirkulasi.",
+        body: "Ruang baca yang tenang untuk belajar mandiri, learning space untuk kerja kelompok, dan meja sirkulasi untuk pinjam buku.",
         tags: ["Ruang baca", "Learning space"],
-        tone: "from-amber-400/50 to-orange-950/50",
         /** Foto asli kiriman ari (referensi-ruangan), dipotong 4:3; foto pertama tampil duluan. */
         photos: [
           {
@@ -236,9 +261,8 @@ export const LANDING = {
       {
         icon: "class",
         title: "Ruang Kelas",
-        body: "Ruang kuliah dengan proyektor dan layar presentasi, ditambah ruang diskusi dan bilik belajar. Kehadiran dicatat lewat WiFi kampus saat kamu di dalam kelas.",
+        body: "Ruang kuliah berproyektor, ruang diskusi, dan bilik belajar. Kehadiran dicatat lewat WiFi kampus saat kamu di kelas.",
         tags: ["Proyektor", "Absen WiFi"],
-        tone: "from-indigo-400/50 to-blue-950/60",
         /** Foto asli kiriman ari (referensi-ruangan), dipotong 4:3; foto pertama tampil duluan. */
         photos: [
           {
@@ -276,9 +300,8 @@ export const LANDING = {
       {
         icon: "lab",
         title: "Lab & Ruang Khusus",
-        body: "Ruang praktik sesuai jurusan: lab komputer dan lab Mac, lab Model United Nations untuk simulasi sidang, auditorium untuk acara besar, sampai lab dapur.",
+        body: "Ruang praktik sesuai jurusan: lab komputer dan Mac, lab Model United Nations, auditorium, sampai lab dapur.",
         tags: ["Lab praktikum", "Auditorium"],
-        tone: "from-emerald-400/50 to-teal-950/60",
         /** Foto asli kiriman ari (referensi-ruangan), dipotong 4:3; dipisah dari Ruang Kelas (ari 2026-12-14). */
         photos: [
           {
@@ -330,6 +353,9 @@ export const LANDING = {
     /** Tombol kecil di samping jumlah hasil saat ada kata kunci atau filter. */
     clear: "Hapus pencarian & filter",
     perSchool: "prodi",
+    /** Jenjang semua program di daftar ini (daftar S1 kampus Alam Sutera). */
+    degree: "S1",
+    newTab: "(buka di tab baru)",
     count: "program studi",
     schools: [
       {
@@ -445,13 +471,19 @@ export const LANDING = {
         icon: "walk",
         title: "Jelajahi kampus",
         body: `Jalan bebas ke mana saja, atau buka menu Teleport untuk langsung pindah ke ${ROOM_COUNT} ruangan dan area.`,
-        hint: "Laptop: WASD + mouse",
-        hintTouch: "HP: joystick di layar",
+        /** Tombol di laptop (sama dengan panel Kontrol di /explore); HP memakai teks `touch`. */
+        keys: [
+          { keys: ["W", "A", "S", "D"], label: "jalan" },
+          { keys: ["T"], label: "teleport" },
+        ],
+        touch: "HP: joystick di layar, tombol Teleport di atas",
       },
       {
         icon: "phone",
         title: "Coba simulasi absen",
         body: "Di ruang kelas, buka HP di dalam game dan ambil absen lewat aplikasi BinusMaya tiruan.",
+        keys: [{ keys: ["P"], label: "buka HP" }],
+        touch: "HP: ketuk tombol HP di atas layar",
         hint: "Simulasi, bukan absensi resmi",
       },
     ],
