@@ -14,12 +14,15 @@ import { SectionHeading } from "@/components/landing/SectionHeading";
 import { LANDING } from "@/content/landing";
 import { ZONES } from "@/content/zones";
 
+// Tanpa backdrop-blur: latar di belakang kartu sudah lembut, sedangkan blur di
+// atas latar yang bergerak dihitung ulang setiap frame (berat di laptop).
 const card =
-  "rounded-2xl bg-slate-900/60 p-6 ring-1 ring-white/10 backdrop-blur transition duration-300 lp-desk:p-7";
+  "rounded-2xl bg-slate-900/60 p-6 ring-1 ring-white/10 transition duration-300 lp-desk:p-7";
 /** Card yang bereaksi saat disorot (hover/fokus). */
 const interactiveCard = `${card} group hover:bg-slate-900/80 hover:ring-orange-400/50 motion-safe:hover:-translate-y-1`;
-const section = "scroll-mt-24 py-16 lp-desk:py-24";
-const glass = "rounded-2xl bg-[#00264d]/80 ring-1 ring-white/15 backdrop-blur-md shadow-xl";
+// Header dua baris mulai lp-desk, jadi jarak berhenti saat lompat ke bagian lebih besar.
+const section = "scroll-mt-24 py-16 lp-desk:scroll-mt-32 lp-desk:py-24";
+const glass = "rounded-2xl bg-[#00264d]/80 ring-1 ring-white/15 shadow-xl";
 
 const ZONE_ICONS: IconName[] = ["door", "walk", "book", "tree", "class"];
 
@@ -55,7 +58,6 @@ export default function Home() {
             </span>
             <span className="font-brand text-base font-semibold tracking-[0.25em]">BINUSVERSE</span>
           </a>
-          <ScrollSpyNav />
           <div className="flex items-center gap-3">
             <div className="hidden lp-sm:block">
               <EnterCampus size="small" />
@@ -64,13 +66,15 @@ export default function Home() {
             <MobileMenu />
           </div>
         </div>
+        {/* Baris kedua: nama bagian halaman, sama dengan judul tiap bagian */}
+        <ScrollSpyNav />
       </AutoHideHeader>
 
       <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col px-6 lp-sm:px-16 lp-xl:px-10">
         {/* 1. Hero */}
         <div
           id="beranda"
-          className="scroll-mt-24 grid items-center gap-14 py-14 lp-desk:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lp-desk:gap-16 lp-desk:py-20"
+          className="scroll-mt-24 lp-desk:scroll-mt-32 grid items-center gap-14 py-14 lp-desk:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lp-desk:gap-16 lp-desk:py-20"
         >
           <section className="flex flex-col justify-center gap-7">
             <p className="inline-flex w-fit items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold tracking-[0.15em] text-orange-200 uppercase ring-1 ring-white/15">
@@ -523,7 +527,7 @@ export default function Home() {
       <BackToTop />
 
       {/* Footer: identitas proyek */}
-      <footer className="relative z-10 border-t border-white/10 bg-[#00213f]/80 backdrop-blur">
+      <footer className="relative z-10 border-t border-white/10 bg-[#00213f]/80">
         <div className="mx-auto grid max-w-6xl gap-10 px-6 py-12 lp-sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lp-sm:px-16 lp-xl:px-10">
           <div className="flex flex-col gap-4">
             <span className="flex items-center gap-4">

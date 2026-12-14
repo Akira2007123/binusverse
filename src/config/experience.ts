@@ -53,12 +53,16 @@ export const INPUT = {
 } as const;
 
 /**
- * Tingkat kualitas grafis (F-15). Default otomatis: desktop High, tablet Medium,
- * HP Low. Pengguna bisa memilih sendiri lewat tombol kualitas di HUD.
+ * Tingkat kualitas grafis (F-15). Default otomatis: HP Low, tablet Medium,
+ * laptop/PC menurut GPU (lib/gpu.ts): GPU diskrit High, grafis bawaan
+ * prosesor (Intel UHD/Iris, AMD Radeon Graphics) Medium, GPU lama Low.
+ * Pengguna bisa memilih sendiri lewat tombol kualitas di HUD.
  */
 export const QUALITY = {
   high: {
-    dpr: [1, 2] as [number, number],
+    // Maksimum 1,5x: di layar 2x (Retina, 4K) bedanya hampir tak terlihat,
+    // tetapi jumlah piksel yang digambar turun hampir setengah.
+    dpr: [1, 1.5] as [number, number],
     shadows: true,
     shadowMap: 4096,
     antialias: true,
@@ -66,6 +70,8 @@ export const QUALITY = {
     /** Kelipatan resolusi tekstur prosedural (512 px x kelipatan). */
     textureScale: 2,
     anisotropy: 16,
+    /** Lightmap hasil bake: "high" = ukuran penuh (4096 di ruangan utama), "low" = setengah. */
+    lightmaps: "high" as "high" | "low",
     /** Efek pasca-proses: ambient occlusion, bloom, SMAA. */
     post: "high" as "high" | "medium" | false,
   },
@@ -77,11 +83,14 @@ export const QUALITY = {
     envResolution: 128,
     textureScale: 1,
     anisotropy: 8,
+    // Setengah ukuran: memori GPU ~4x lebih kecil, penting untuk grafis bawaan
+    // laptop yang meminjam RAM.
+    lightmaps: "low" as "high" | "low",
     post: "medium" as "high" | "medium" | false,
   },
   low: {
     // Sedikit lebih tajam di layar HP; turun ke 1 bila FPS tidak kuat
-    // (PerformanceMonitor di CampusScene).
+    // (pengatur FPS di CampusScene).
     dpr: [1, 1.5] as [number, number],
     shadows: false,
     shadowMap: 512,
@@ -89,8 +98,32 @@ export const QUALITY = {
     envResolution: 64,
     textureScale: 1,
     anisotropy: 2,
+    lightmaps: "low" as "high" | "low",
     post: false as "high" | "medium" | false,
   },
+} as const;
+
+/**
+ * Pengatur FPS (/explore): bila FPS rendah terus-menerus, kualitas diturunkan
+ * satu langkah tanpa memuat ulang scene, mulai dari yang paling tidak
+ * terlihat. Di mode Otomatis semua langkah dipakai dan langkah terakhir
+ * diingat untuk kunjungan berikutnya; bila kualitas dipilih sendiri, hanya
+ * resolusi yang boleh turun ke 1x.
+ */
+export const PERFORMANCE = {
+  /** Mulai mengukur setelah kampus tampil selama ini (ms), supaya loading tidak terhitung. */
+  startAfterMs: 2500,
+  /** Batas bawah FPS. Di layar 100 Hz ke atas memakai batas kedua. */
+  minFps: 45,
+  minFpsHighRefresh: 55,
+  /** Langkah penurunan, berurutan. dpr = batas kepadatan piksel. */
+  steps: [
+    { dpr: 1 },
+    { ao: false },
+    { bloom: false, smaa: false },
+    { dpr: 0.85 },
+    { dpr: 0.7 },
+  ] as { dpr?: number; ao?: boolean; bloom?: boolean; smaa?: boolean }[],
 } as const;
 
 export type QualityLevel = keyof typeof QUALITY;
