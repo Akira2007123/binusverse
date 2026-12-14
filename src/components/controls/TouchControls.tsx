@@ -77,13 +77,23 @@ export function TouchControls() {
         <JumpIcon className="h-6 w-6" />
         {EXPLORER.controls.jump}
       </button>
-      {/* Tombol lari (toggle) di kiri tombol lompat, di atas area geser */}
+      {/* Tombol lari (toggle) di kiri tombol lompat, di atas area geser. Langsung
+          saat jari menyentuh: browser HP tidak mengirim klik bila jari lain masih
+          memegang joystick, jadi onClick saja membuat Lari tidak bisa dinyalakan
+          sambil berjalan. */}
       <button
         type="button"
         aria-pressed={run}
         aria-label={run ? EXPLORER.controls.runOn : EXPLORER.controls.runOff}
-        onClick={toggleRun}
-        className={`pointer-events-auto absolute right-[6.75rem] bottom-6 flex h-14 w-14 flex-col items-center justify-center rounded-full text-[11px] font-bold shadow-lg ring-2 backdrop-blur transition ${
+        onPointerDown={(e) => {
+          e.preventDefault();
+          toggleRun();
+        }}
+        onClick={(e) => {
+          // Klik dari keyboard/pembaca layar (tanpa sentuhan).
+          if (e.detail === 0) toggleRun();
+        }}
+        className={`pointer-events-auto absolute right-[6.75rem] bottom-6 flex h-14 w-14 touch-none flex-col items-center justify-center rounded-full text-[11px] font-bold shadow-lg ring-2 backdrop-blur transition ${
           run
             ? "bg-orange-500 text-white ring-orange-200"
             : "bg-[#003a6b]/60 text-slate-100 ring-white/30"
