@@ -113,10 +113,54 @@ export const LANDING = {
         body: "Kesan pertama saat tiba di kampus.",
         tags: ["Info kampus", "Titik kumpul"],
         tone: "from-sky-500/50 to-blue-950/60",
-        /** Foto asli kiriman ari (referensi-ruangan), dipotong 4:3. */
-        photo: "/images/landing/zona-lobi.jpg",
-        photoAlt:
-          "Lobi kampus dengan pilar putih, lantai granit mengilap, sofa hitam, dan dinding kaca yang menghadap taman",
+        /** Foto asli kiriman ari (referensi-ruangan), dipotong 4:3; foto pertama tampil duluan. */
+        photos: [
+          {
+            src: "/images/landing/zona-lobi.jpg",
+            caption: "Lobi utama",
+            alt: "Lobi kampus dengan pilar putih, lantai granit mengilap, sofa hitam, dan dinding kaca yang menghadap taman",
+          },
+          {
+            src: "/images/landing/zona-lobi-granit.jpg",
+            caption: "Lobi utama",
+            alt: "Lobi berlantai granit hitam dan abu bermotif, pilar putih besar, papan informasi, dan deretan sofa hitam",
+          },
+          {
+            src: "/images/landing/zona-lobi-pintu-kaca.jpg",
+            caption: "Pintu masuk",
+            alt: "Pintu masuk gedung berdinding kaca dengan tanaman pot di kiri kanan pintu",
+          },
+          {
+            src: "/images/landing/zona-lobi-selasar.jpg",
+            caption: "Selasar beratap",
+            alt: "Selasar beratap berpilar ramping di depan gedung, lantai bermotif abu, bangku besi, dan taman di sampingnya",
+          },
+          {
+            src: "/images/landing/zona-lobi-selasar-kaca.jpg",
+            caption: "Selasar beratap",
+            alt: "Selasar beratap di sepanjang dinding kaca gedung, menuju taman dengan huruf BINUS warna-warni",
+          },
+          {
+            src: "/images/landing/zona-lobi-atrium.jpg",
+            caption: "Atrium",
+            alt: "Atrium terbuka dengan tirai tanaman rambat menjuntai, kolom miring besar, dan lantai mengilap",
+          },
+          {
+            src: "/images/landing/zona-lobi-taman-selasar.jpg",
+            caption: "Taman depan",
+            alt: "Taman berbunga di depan gedung bertirai tanaman rambat, dilihat dari bawah atap selasar",
+          },
+          {
+            src: "/images/landing/zona-lobi-jalan-taman.jpg",
+            caption: "Jalan taman",
+            alt: "Jalan setapak beton di tengah taman menuju kanopi dan area drop-off",
+          },
+          {
+            src: "/images/landing/zona-lobi-batu-pijakan.jpg",
+            caption: "Batu pijakan",
+            alt: "Batu pijakan di atas rumput di antara semak warna-warni, menuju gedung kampus",
+          },
+        ],
       },
       {
         icon: "book",
@@ -124,10 +168,39 @@ export const LANDING = {
         body: "Belajar mandiri dan kerja kelompok.",
         tags: ["Baca", "Diskusi"],
         tone: "from-amber-400/50 to-orange-950/50",
-        /** Foto asli kiriman ari (referensi-ruangan), dipotong 4:3. */
-        photo: "/images/landing/zona-perpustakaan.jpg",
-        photoAlt:
-          "Perpustakaan dengan rak buku kayu tinggi dan deretan meja belajar oranye di dekat jendela besar",
+        /** Foto asli kiriman ari (referensi-ruangan), dipotong 4:3; foto pertama tampil duluan. */
+        photos: [
+          {
+            src: "/images/landing/zona-perpustakaan.jpg",
+            caption: "Perpustakaan",
+            alt: "Perpustakaan dengan rak buku kayu tinggi dan deretan meja belajar oranye di dekat jendela besar",
+          },
+          {
+            src: "/images/landing/zona-perpus-learning-space.jpg",
+            caption: "Learning space",
+            alt: "Learning space luas dengan meja bundar putih, kursi kuning, sofa oranye, dan tangga putih ke lantai atas",
+          },
+          {
+            src: "/images/landing/zona-perpus-ruang-kaca.jpg",
+            caption: "Learning space",
+            alt: "Learning space dengan ruang kaca berbingkai kuning, bangku bulat biru dan oranye, dan tangga putih",
+          },
+          {
+            src: "/images/landing/zona-perpus-pintu.jpg",
+            caption: "Pintu perpustakaan",
+            alt: "Pintu masuk perpustakaan dengan gerbang keamanan, bangku bulat biru, dan meja sirkulasi hitam",
+          },
+          {
+            src: "/images/landing/zona-perpus-sirkulasi.jpg",
+            caption: "Meja sirkulasi",
+            alt: "Meja sirkulasi berdaun hitam dan berpanel kayu, dengan rak buku dan komputer di belakangnya",
+          },
+          {
+            src: "/images/landing/zona-perpus-ruang-baca.jpg",
+            caption: "Ruang baca",
+            alt: "Ruang baca memanjang dengan jendela kaca tinggi dan deretan kursi kayu menghadap ke luar",
+          },
+        ],
       },
       {
         icon: "class",
@@ -135,10 +208,69 @@ export const LANDING = {
         body: "Tempat kuliah, lengkap dengan simulasi absen.",
         tags: ["Kuliah", "Absen WiFi"],
         tone: "from-indigo-400/50 to-blue-950/60",
-        /** Foto asli kiriman ari (referensi-ruangan), dipotong 4:3. */
-        photo: "/images/landing/zona-kelas.jpg",
-        photoAlt:
-          "Ruang kelas dengan meja putih, kursi warna-warni, proyektor, dan layar presentasi",
+        /** Foto asli kiriman ari (referensi-ruangan), dipotong 4:3; foto pertama tampil duluan. */
+        photos: [
+          {
+            src: "/images/landing/zona-kelas.jpg",
+            caption: "Kelas kolaboratif",
+            alt: "Ruang kelas dengan meja putih, kursi warna-warni, proyektor, dan layar presentasi",
+          },
+          {
+            src: "/images/landing/zona-kelas-lab-mac.jpg",
+            caption: "Lab Mac",
+            alt: "Lab komputer dengan meja putih panjang, deretan iMac, dan papan tulis berbingkai kuning",
+          },
+          {
+            src: "/images/landing/zona-kelas-lab-komputer.jpg",
+            caption: "Lab komputer",
+            alt: "Lab komputer dengan bilik meja kayu berpanel merah dan monitor di tiap meja",
+          },
+          {
+            src: "/images/landing/zona-kelas-lab-komputer-2.jpg",
+            caption: "Lab komputer",
+            alt: "Lab komputer dengan dinding aksen biru, bilik meja kayu berpanel merah, dan dinding partisi lipat",
+          },
+          {
+            src: "/images/landing/zona-kelas-auditorium.jpg",
+            caption: "Auditorium",
+            alt: "Auditorium dengan deretan kursi teater biru, panggung, dan layar besar",
+          },
+          {
+            src: "/images/landing/zona-kelas-lab-mun.jpg",
+            caption: "Lab MUN",
+            alt: "Lab Model United Nations dengan meja cincin, kursi hitam, plafon lingkaran hitam, dan tribun kursi",
+          },
+          {
+            src: "/images/landing/zona-kelas-diskusi.jpg",
+            caption: "Ruang diskusi",
+            alt: "Ruang diskusi berlantai kayu dengan meja bundar kuning, kursi kantor hitam, dan plafon lingkaran",
+          },
+          {
+            src: "/images/landing/zona-kelas-kolaborasi.jpg",
+            caption: "Ruang kolaborasi",
+            alt: "Ruang kolaborasi dengan meja bundar putih, kursi jaring, dan layar TV di dinding",
+          },
+          {
+            src: "/images/landing/zona-kelas-studio.jpg",
+            caption: "Studio",
+            alt: "Studio dengan meja kayu panjang berkaki baja dan lantai keramik putih",
+          },
+          {
+            src: "/images/landing/zona-kelas-loker.jpg",
+            caption: "Kelas dan loker",
+            alt: "Ruang kelas memanjang dengan kursi kuliah berlengan, loker di dinding, dan TV di depan",
+          },
+          {
+            src: "/images/landing/zona-kelas-carrel.jpg",
+            caption: "Bilik belajar",
+            alt: "Deretan bilik belajar berdinding kayu abu dengan kursi hitam",
+          },
+          {
+            src: "/images/landing/zona-kelas-dapur.jpg",
+            caption: "Lab dapur",
+            alt: "Lab dapur dengan meja island, tudung asap, kulkas, dan lemari pendingin",
+          },
+        ],
       },
       {
         icon: "tree",
@@ -146,10 +278,19 @@ export const LANDING = {
         body: "Istirahat dan nongkrong di sela kuliah.",
         tags: ["Santai", "Komunitas"],
         tone: "from-emerald-400/50 to-teal-950/60",
-        /** Foto asli kiriman ari (referensi-ruangan), dipotong 4:3. */
-        photo: "/images/landing/zona-outdoor.jpg",
-        photoAlt:
-          "Taman kampus dengan jalan setapak batu, semak hijau, huruf BINUS warna-warni, dan gedung bertanaman rambat",
+        /** Foto asli kiriman ari (referensi-ruangan), dipotong 4:3; foto pertama tampil duluan. */
+        photos: [
+          {
+            src: "/images/landing/zona-outdoor.jpg",
+            caption: "Taman BINUS",
+            alt: "Taman kampus dengan jalan setapak batu, semak hijau, huruf BINUS warna-warni, dan gedung bertanaman rambat",
+          },
+          {
+            src: "/images/landing/zona-outdoor-teras.jpg",
+            caption: "Teras terbuka",
+            alt: "Teras terbuka menghadap area parkir, pepohonan, dan gedung-gedung tinggi di kejauhan",
+          },
+        ],
       },
     ],
   },
