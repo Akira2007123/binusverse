@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { PHONE } from "@/content/phone";
 import { useExplorerStore } from "@/stores/explorerStore";
 import { usePhoneStore } from "@/stores/phoneStore";
-import { MayaApp } from "./MayaApp";
+import { MayaApp } from "./maya/MayaApp";
 import { MayaAppIcon, StatusIcons } from "./icons";
 
 /** Jam sekarang, diperbarui tiap 20 detik selama HP terbuka. */
@@ -61,6 +61,11 @@ function HomeScreen({ now }: { now: Date }) {
 export function InGamePhone({ touch }: { touch: boolean }) {
   const open = usePhoneStore((s) => s.open);
   const screen = usePhoneStore((s) => s.screen);
+  // Status bar gelap di atas layar putih (Settings), dan di HP miring di atas menu kiri.
+  const darkStatus = usePhoneStore(
+    (s) => s.screen === "maya" && !s.classroom && s.tab === "settings",
+  );
+  const railStatus = usePhoneStore((s) => s.screen === "maya" && !s.classroom);
   const setOpen = usePhoneStore((s) => s.setOpen);
   const goHome = usePhoneStore((s) => s.goHome);
   const now = useNow(open);
@@ -148,8 +153,10 @@ export function InGamePhone({ touch }: { touch: boolean }) {
 
         <div className="relative h-full overflow-hidden rounded-[1.9rem] bg-black">
           {/* Status bar */}
-          <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex h-8 items-center justify-between px-6 pt-1 text-[11px] font-semibold text-white">
-            <span className={`tabular-nums ${screen === "maya" ? "short:text-slate-700" : ""}`}>
+          <div
+            className={`pointer-events-none absolute inset-x-0 top-0 z-10 flex h-8 items-center justify-between px-6 pt-1 text-[11px] font-semibold ${darkStatus ? "text-slate-800" : "text-white"}`}
+          >
+            <span className={`tabular-nums ${railStatus ? "short:text-slate-700" : ""}`}>
               {time(now)}
             </span>
             <span
