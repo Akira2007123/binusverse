@@ -35,12 +35,21 @@ export default function Home() {
         <div className="relative mx-auto flex max-w-6xl items-center justify-between gap-6 px-6 py-3 lp-sm:px-16 lp-xl:px-10">
           <a href="#" className="flex items-center gap-4" aria-label="BINUSVERSE, ke atas halaman">
             <span className="flex h-11 shrink-0 items-center">
+              {/* Logo versi putih untuk tema gelap, logo asli untuk tema terang */}
+              <Image
+                src="/images/landing/binus-logo-gelap.png"
+                alt={LANDING.logoAlt}
+                width={80}
+                height={45}
+                className="h-auto w-[5rem] [html.light_&]:hidden"
+                priority
+              />
               <Image
                 src="/images/landing/binus-logo.png"
                 alt={LANDING.logoAlt}
                 width={80}
                 height={45}
-                className="h-auto w-[5rem]"
+                className="hidden h-auto w-[5rem] [html.light_&]:block"
                 priority
               />
             </span>
@@ -519,11 +528,18 @@ export default function Home() {
           <div className="flex flex-col gap-4">
             <span className="flex items-center gap-4">
               <Image
+                src="/images/landing/binus-logo-gelap.png"
+                alt=""
+                width={72}
+                height={41}
+                className="h-auto w-[4.5rem] [html.light_&]:hidden"
+              />
+              <Image
                 src="/images/landing/binus-logo.png"
                 alt=""
                 width={72}
                 height={41}
-                className="h-auto w-[4.5rem]"
+                className="hidden h-auto w-[4.5rem] [html.light_&]:block"
               />
               <span className="font-brand text-base font-semibold tracking-[0.25em]">
                 BINUSVERSE

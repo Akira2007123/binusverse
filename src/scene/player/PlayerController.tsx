@@ -250,9 +250,15 @@ export function PlayerController() {
       const step = (run ? MOVEMENT.runSpeed : MOVEMENT.walkSpeed) * delta;
       const sin = Math.sin(yaw.current);
       const cos = Math.cos(yaw.current);
-      const nx = camera.position.x + (-sin * forward + cos * strafe) * step;
-      const nz = camera.position.z + (-cos * forward - sin * strafe) * step;
-      const p = resolveCollision(camera.position.x, camera.position.z, nx, nz, MOVEMENT.bodyRadius);
+      // Langkah dipecah (lihat MOVEMENT.collisionStep): langkah lari di FPS rendah
+      // bisa hampir 0,5 m dan melompati tengah tiang atau perabot tipis.
+      const parts = Math.max(1, Math.ceil(step / MOVEMENT.collisionStep));
+      const dx = ((-sin * forward + cos * strafe) * step) / parts;
+      const dz = ((-cos * forward - sin * strafe) * step) / parts;
+      let p = { x: camera.position.x, z: camera.position.z };
+      for (let i = 0; i < parts; i++) {
+        p = resolveCollision(p.x, p.z, p.x + dx, p.z + dz, MOVEMENT.bodyRadius);
+      }
       camera.position.set(p.x, eyeY, p.z);
       const zone = zoneAt(p.x, p.z);
       const store = useExplorerStore.getState();
