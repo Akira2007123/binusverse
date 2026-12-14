@@ -19,6 +19,12 @@ export const MOVEMENT = {
   runSpeed: 4.8,
   /** Jari-jari badan pemain untuk tabrakan, dalam meter. */
   bodyRadius: 0.3,
+  /**
+   * Langkah terpanjang per cek tabrakan, dalam meter. Langkah satu frame dipecah
+   * jadi potongan sepanjang ini, jadi saat lari di FPS rendah pemain tidak
+   * menembus tiang, kursi, atau perabot tipis.
+   */
+  collisionStep: 0.1,
   /** Kepekaan lihat sekeliling, radian per piksel. */
   mouseSensitivity: 0.0022,
   touchSensitivity: 0.005,
