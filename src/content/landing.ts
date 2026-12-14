@@ -46,12 +46,16 @@ export const LANDING = {
   ],
   skipLink: "Langsung ke isi halaman",
   zonesLabel: "Zona yang bisa dijelajahi",
-  /** Tangkapan layar asli /explore (HUD apa adanya) untuk hero. */
-  heroShot: {
-    src: "/images/landing/3d-hero.jpg",
-    alt: "Tangkapan layar BINUSVERSE: lobi kampus 3D dengan pilar putih, sofa hitam, dan tombol Keluar, HP, serta Teleport di bagian atas layar",
-    window: "BINUSVERSE · Kampus 3D",
-    caption: "Tangkapan layar asli dari kampus 3D, bukan ilustrasi.",
+  /**
+   * Foto gedung di hero. Sementara foto asli, bukan tangkapan layar kampus 3D:
+   * rancangan 3D belum selesai (ari, 15 Des 2026). Visual 3D dipasang lagi
+   * setelah zona 3D Week 2 selesai (checklist Week 3); tangkapan layarnya
+   * tersimpan di commit ae7480b (public/images/landing/3d-*.jpg).
+   */
+  heroPhoto: {
+    src: "/images/landing/gedung-alam-sutera.jpg",
+    alt: "Gedung tinggi kampus BINUS @Alam Sutera dengan pohon palem di depannya",
+    caption: "Kampus BINUS @Alam Sutera, Tangerang",
   },
   /** Foto gedung untuk latar ajakan terakhir (dekoratif). */
   ctaPhoto: "/images/landing/gedung-alam-sutera.jpg",
@@ -65,40 +69,41 @@ export const LANDING = {
     totalLabel: "Total sekitar 10 menit",
     /** Status pengembangan: ruangan 3D masih dikerjakan (ari, 14 Des 2026), jadi landing tidak boleh terkesan sudah final. */
     devNote:
-      "Gambar di atas diambil langsung dari kampus 3D BINUSVERSE. Kampus 3D ini masih versi awal dan terus dikembangkan, jadi bentuk ruangan dan detailnya belum sama persis dengan kampus asli dan masih bisa berubah.",
+      "Foto di atas adalah kampus asli. Kampus 3D ini masih versi awal dan terus dikembangkan, jadi bentuk ruangan dan detailnya belum sama persis dengan kampus asli dan masih bisa berubah.",
     /** Ringkasan tiap zona, urut sesuai ZONES. Menit = perkiraan waktu melihat-lihat. */
     stops: {
       lobby: {
         minutes: 2,
         body: "Titik mulai: pintu masuk, lobi berpilar, dan atrium.",
-        shot: "/images/landing/3d-lobi.jpg",
-        shotAlt:
-          "Lobi di kampus 3D: lantai granit mengilap, pilar putih, sofa hitam, dan papan informasi",
+        photo: "/images/landing/zona-lobi-pintu-kaca.jpg",
+        photoAlt:
+          "Pintu masuk gedung BINUS @Alam Sutera berdinding kaca dengan tanaman pot di kiri kanan pintu",
       },
       koridor: {
         minutes: 1,
         body: "Koridor berloker dan lift lobby menuju ruang-ruang lain.",
-        shot: "/images/landing/3d-koridor.jpg",
-        shotAlt: "Lift lobby di kampus 3D: deretan pintu lift, dinding marmer, dan poster BINUS",
+        photo: "/images/landing/zona-lift-lobby.jpg",
+        photoAlt:
+          "Lift lobby kampus dengan dinding marmer, deretan pintu lift, dan layar informasi di ujung lorong",
       },
       perpustakaan: {
         minutes: 2,
         body: "Rak buku, meja belajar, dan sudut baca yang tenang.",
-        shot: "/images/landing/3d-perpustakaan.jpg",
-        shotAlt: "Perpustakaan di kampus 3D: rak-rak buku kayu dan meja sirkulasi",
+        photo: "/images/landing/zona-perpustakaan.jpg",
+        photoAlt: "Perpustakaan kampus dengan rak buku dan meja belajar",
       },
       outdoor: {
         minutes: 2,
         body: "Selasar beratap, taman BINUS, dan area drop-off.",
-        shot: "/images/landing/3d-outdoor.jpg",
-        shotAlt:
-          "Taman di kampus 3D: jalan batu pijakan menuju huruf BINUS warna-warni, diapit gedung bertanaman rambat",
+        photo: "/images/landing/zona-outdoor.jpg",
+        photoAlt:
+          "Taman kampus dengan jalan setapak batu, huruf BINUS warna-warni, dan gedung bertanaman rambat",
       },
       kelas: {
         minutes: 3,
         body: "Ruang kuliah tempat kamu bisa mencoba simulasi absen WiFi.",
-        shot: "/images/landing/3d-kelas.jpg",
-        shotAlt: "Ruang kelas di kampus 3D: deretan kursi kuliah menghadap papan tulis",
+        photo: "/images/landing/zona-kelas.jpg",
+        photoAlt: "Ruang kelas dengan kursi kuliah warna-warni dan papan tulis",
       },
     },
   },

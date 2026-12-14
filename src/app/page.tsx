@@ -36,7 +36,8 @@ function Keycap({ children }: { children: string }) {
 }
 
 export default function Home() {
-  const { tour, simulation, studentLife, majors, howItWorks, finalCta, footer, heroShot } = LANDING;
+  const { tour, simulation, studentLife, majors, howItWorks, finalCta, footer, heroPhoto } =
+    LANDING;
   const m = simulation.mock;
 
   return (
@@ -84,7 +85,7 @@ export default function Home() {
         <ScrollSpyNav />
       </AutoHideHeader>
 
-      {/* 1. Hero: judul + ajakan di atas, tangkapan layar asli kampus 3D lebar di bawahnya */}
+      {/* 1. Hero: judul + ajakan di atas, foto gedung kampus lebar di bawahnya */}
       <section id="beranda" className="scroll-mt-24 lp-desk:scroll-mt-32">
         <div
           className={`${wrap} flex flex-col gap-10 pt-10 pb-16 lp-sm:pt-14 lp-desk:gap-14 lp-desk:pt-16 lp-desk:pb-24`}
@@ -114,34 +115,21 @@ export default function Home() {
             </div>
           </div>
 
-          {/* Bingkai jendela aplikasi berisi tangkapan layar /explore apa adanya */}
+          {/* Foto gedung kampus (sementara, sampai visual kampus 3D selesai) */}
           <figure className="flex flex-col gap-4">
-            <div className="keep-dark overflow-hidden rounded-xl bg-[#00203f] shadow-[0_40px_80px_-32px_rgba(0,8,24,0.75)] ring-1 ring-white/15">
-              <div
-                aria-hidden
-                className="flex h-9 items-center gap-3 border-b border-white/10 px-4"
-              >
-                <span className="flex gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-full bg-white/25" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-white/25" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-white/25" />
-                </span>
-                <span className="font-mono text-[0.6875rem] text-white/60">{heroShot.window}</span>
-              </div>
-              <div className="relative aspect-[16/10] bg-[#00203f]">
-                <Image
-                  src={heroShot.src}
-                  alt={heroShot.alt}
-                  fill
-                  priority
-                  sizes="(min-width: 1280px) 67rem, 100vw"
-                  className="object-cover"
-                />
-              </div>
+            <div className="keep-dark relative aspect-[16/10] overflow-hidden rounded-xl bg-[#00203f] shadow-[0_40px_80px_-32px_rgba(0,8,24,0.75)] ring-1 ring-white/15 lp-desk:aspect-[21/10]">
+              <Image
+                src={heroPhoto.src}
+                alt={heroPhoto.alt}
+                fill
+                priority
+                sizes="(min-width: 1280px) 67rem, 100vw"
+                className="object-cover object-[50%_38%]"
+              />
             </div>
             <div className="flex flex-col gap-5 lp-desk:flex-row lp-desk:items-start lp-desk:justify-between">
               <figcaption className="font-mono text-xs leading-5 text-slate-300">
-                {heroShot.caption}
+                {heroPhoto.caption}
               </figcaption>
               <dl className="grid grid-cols-3 lp-desk:flex">
                 {LANDING.stats.map((stat, i) => (
@@ -161,7 +149,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 2. Virtual Campus Tour: 5 zona dengan gambar dari kampus 3D */}
+      {/* 2. Virtual Campus Tour: 5 zona dengan foto kampus asli */}
       <section id="tur" className={`${section} border-t border-white/10`}>
         <div className={`${wrap} flex flex-col gap-10`}>
           <Reveal className="flex flex-col gap-6 lp-desk:flex-row lp-desk:items-end lp-desk:justify-between">
@@ -195,8 +183,8 @@ export default function Home() {
                     <article className={`${card} flex h-full flex-col overflow-hidden`}>
                       <div className="keep-dark relative aspect-[4/3] bg-[#00203f]">
                         <Image
-                          src={stop.shot}
-                          alt={stop.shotAlt}
+                          src={stop.photo}
+                          alt={stop.photoAlt}
                           fill
                           sizes="(min-width: 1280px) 14rem, (min-width: 768px) 33vw, 78vw"
                           className="object-cover"
