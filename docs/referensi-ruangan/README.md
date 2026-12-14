@@ -24,6 +24,7 @@ di-deploy).
 | 07, 23 | Auditorium kursi biru |
 | 12 | Dapur praktik |
 | 58, 59, 60 | Studio Fashion: dinding kaca dua lantai menghadap pepohonan, huruf FASHION merah muda di kaca depan, deretan mesin jahit industri berpenutup, kursi hitam, meja potong berkaca, lemari laci, manekin. Di 3D: ujung barat koridor utama, pintu dari koridor |
+| 61 | Koridor menuju Studio Fashion: dinding kiri abu gelap dengan pola garis putih bertingkat, lantai granit petak gelap-terang, kaca studio di kanan, kisi AC di plafon putih, ujung koridor terbuka ke taman dengan kanopi, hidran merah, pagar tanaman. Di 3D: ujung barat koridor utama (x -28..-16) |
 
 ## Batch ketiga (25–55)
 
