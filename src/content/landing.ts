@@ -363,8 +363,8 @@ export const LANDING = {
     count: "program studi",
     schools: [
       {
-        name: "School of Computing and Artificial Intelligence",
-        short: "Computing & AI",
+        name: "School of Computer Science",
+        short: "Computer Science",
         majors: [
           "Computer Science",
           "Computer Science – Global Class",
