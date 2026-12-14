@@ -29,21 +29,20 @@ export const LANDING = {
   /** Bagian pertama (hero), untuk sidebar kanan. */
   home: { href: "#beranda", label: "Beranda" },
   logoAlt: "Logo BINUS University",
-  eyebrow: "Tur kampus virtual 3D",
+  eyebrow: "Untuk calon mahasiswa BINUS",
   title: "Rasakan kampus masa depanmu,",
   titleAccent: "sebelum hari pertama kuliah.",
   /** Kalimat pertama menjawab "ini apa?", kalimat kedua "aku bisa apa?". */
   subtitle:
-    "BINUSVERSE adalah tur kampus 3D BINUS @Alam Sutera yang bisa kamu buka langsung dari browser. Jalan keliling lobi, perpustakaan, dan kelas, lalu coba simulasi absen kuliah, tanpa harus datang ke kampus.",
+    "BINUSVERSE membantu kamu mengenal BINUS @Alam Sutera langsung dari browser: lihat foto asli fasilitas kampus, cari jurusan, dan coba simulasi absen kuliah, tanpa harus datang ke kampus.",
+  /**
+   * Status kampus 3D di hero. Lingkup proyek (ari, 15 Des 2026): kampus 3D masih
+   * dikembangkan dan tidak boleh terkesan selesai; fitur web lainnya sudah jadi.
+   */
+  heroStatus: "Kampus 3D masih versi awal dan terus dikembangkan.",
   cta: "Masuk Kampus",
   /** Tombol kedua: menuju langkah-langkah memakai BINUSVERSE (#cara). */
   ctaSecondary: "Lihat cara kerjanya",
-  /** Angka di hero: hanya hal yang benar-benar ada di /explore saat ini. */
-  stats: [
-    { value: String(ROOM_COUNT), label: "ruangan & area 3D" },
-    { value: "5", label: "zona kampus" },
-    { value: "Gratis", label: "tanpa akun & instalasi" },
-  ],
   skipLink: "Langsung ke isi halaman",
   zonesLabel: "Zona yang bisa dijelajahi",
   /**
@@ -62,14 +61,14 @@ export const LANDING = {
 
   tour: {
     eyebrow: SECTION.tour,
-    title: "Jalan-jalan keliling kampus, seperti datang langsung",
-    body: `Jalan bebas ke mana saja, atau buka menu Teleport untuk langsung pindah ke ${ROOM_COUNT} ruangan dan area. Untuk kunjungan pertama, coba urutan lima zona ini.`,
+    title: "Lima zona kampus yang sedang dibangun dalam 3D",
+    body: `Kenali dulu lima zona ini lewat foto kampus asli. Versi awal kampus 3D-nya sudah bisa dicoba: jalan bebas, atau buka menu Teleport untuk pindah ke ${ROOM_COUNT} ruangan dan area.`,
     /** Zona n (bukan "checkpoint": tur berpemandu belum ada di /explore). */
     stopLabel: "Zona",
     totalLabel: "Total sekitar 10 menit",
-    /** Status pengembangan: ruangan 3D masih dikerjakan (ari, 14 Des 2026), jadi landing tidak boleh terkesan sudah final. */
+    /** Status pengembangan: kampus 3D masih dikerjakan (ari, 14-15 Des 2026), jadi landing tidak boleh terkesan sudah selesai. */
     devNote:
-      "Foto di atas adalah kampus asli. Kampus 3D ini masih versi awal dan terus dikembangkan, jadi bentuk ruangan dan detailnya belum sama persis dengan kampus asli dan masih bisa berubah.",
+      "Status: kampus 3D masih dalam pengembangan. Foto di atas adalah kampus asli; bentuk ruangan dan detail di versi 3D belum sama persis dan masih bisa berubah.",
     /** Ringkasan tiap zona, urut sesuai ZONES. Menit = perkiraan waktu melihat-lihat. */
     stops: {
       lobby: {
@@ -476,6 +475,7 @@ export const LANDING = {
         icon: "walk",
         title: "Jelajahi kampus",
         body: `Jalan bebas ke mana saja, atau buka menu Teleport untuk langsung pindah ke ${ROOM_COUNT} ruangan dan area.`,
+        hint: "Kampus 3D masih versi awal",
         /** Tombol di laptop (sama dengan panel Kontrol di /explore); HP memakai teks `touch`. */
         keys: [
           { keys: ["W", "A", "S", "D"], label: "jalan" },
@@ -498,7 +498,7 @@ export const LANDING = {
   finalCta: {
     eyebrow: "Siap?",
     title: "Masuk sekarang, mulai dari lobi.",
-    body: "Setelah kampus dimuat, kamu langsung berdiri di lobi. Pakai menu Teleport kalau ingin langsung ke ruangan tertentu.",
+    body: "Coba kampus 3D versi awal: setelah dimuat, kamu langsung berdiri di lobi. Pakai menu Teleport kalau ingin langsung ke ruangan tertentu.",
     perks: [
       "Laptop: WASD + mouse",
       "HP: joystick, layar miring",
@@ -512,7 +512,8 @@ export const LANDING = {
   },
 
   footer: {
-    tagline: "Tur kampus 3D BINUS @Alam Sutera untuk calon mahasiswa.",
+    tagline:
+      "Kenalan dengan kampus BINUS @Alam Sutera sebelum kuliah. Kampus 3D-nya masih dikembangkan.",
     madeBy: "Dibuat oleh mahasiswa BINUS Computer Science",
     linksTitle: "Jelajahi",
     backToTop: "Kembali ke atas",
@@ -526,5 +527,21 @@ export const LANDING = {
   unsupported:
     "Browser ini belum mendukung WebGL2, jadi kampus 3D tidak bisa dibuka. Coba Chrome, Edge, atau Safari versi terbaru.",
   disclaimer:
-    "Proyek independen mahasiswa BINUS Computer Science, tidak berafiliasi resmi dengan BINUS. Model 3D bersifat konseptual, bukan denah resmi.",
+    "Proyek independen mahasiswa BINUS Computer Science, tidak berafiliasi resmi dengan BINUS. Model 3D masih dalam pengembangan dan bersifat konseptual, bukan denah resmi.",
 } as const;
+
+/**
+ * Angka di hero, dihitung dari isi halaman: hanya fitur yang sudah selesai
+ * (Explore Majors, Student Life), bukan kampus 3D yang masih dikembangkan.
+ */
+export const HERO_STATS = [
+  {
+    value: String(LANDING.majors.schools.reduce((n, s) => n + s.majors.length, 0)),
+    label: "program studi",
+  },
+  {
+    value: String(LANDING.studentLife.items.reduce((n, item) => n + item.photos.length, 0)),
+    label: "foto kampus asli",
+  },
+  { value: "Gratis", label: "tanpa akun & instalasi" },
+];
