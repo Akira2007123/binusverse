@@ -1,7 +1,24 @@
 import { create } from "zustand";
+import type { Place } from "@/content/phone";
 
 export type PhoneScreen = "home" | "maya";
-export type MayaTab = "beranda" | "jadwal" | "kuliah" | "profil";
+export type MayaTab = "home" | "schedule" | "notifications" | "settings";
+
+/** Lembar bawah (bottom sheet) di aplikasi BinusMaya simulasi. */
+export type MayaSheet =
+  | { kind: "attendance"; ok: boolean; place: Place; course: string; at: number }
+  | { kind: "examPass" }
+  | { kind: "support" }
+  | { kind: "filter" }
+  | { kind: "lms" }
+  | { kind: "library" }
+  | { kind: "classMore" }
+  | { kind: "forum"; code: string }
+  | { kind: "courseAttendance"; code: string }
+  | { kind: "assessment"; code?: string };
+
+/** Jenis kelas yang bisa disembunyikan lewat filter jadwal. */
+export type ClassType = "onsite" | "online" | "virtual";
 
 /**
  * HP di dalam game. Saat terbuka, gerak, lompat, dan lihat sekeliling berhenti
@@ -11,20 +28,47 @@ type PhoneState = {
   open: boolean;
   screen: PhoneScreen;
   tab: MayaTab;
+  /** Halaman Classroom yang sedang dibuka (kode mata kuliah), menutupi tab. */
+  classroom: string | null;
+  sheet: MayaSheet | null;
+  toast: { text: string; seq: number } | null;
+  /** Kelas yang sudah diabsen di sesi ini: kunci kelas -> waktu absen (ms). */
+  attended: Record<string, number>;
+  notificationsRead: boolean;
+  /** Jenis kelas yang tampil di jadwal (filter). */
+  shownTypes: Record<ClassType, boolean>;
   setOpen: (open: boolean) => void;
   toggle: () => void;
   openApp: () => void;
   goHome: () => void;
   setTab: (tab: MayaTab) => void;
+  openClassroom: (code: string | null) => void;
+  openSheet: (sheet: MayaSheet | null) => void;
+  showToast: (text: string) => void;
+  markAttended: (key: string) => void;
+  markAllRead: () => void;
+  setShownTypes: (types: Record<ClassType, boolean>) => void;
 };
 
 export const usePhoneStore = create<PhoneState>()((set, get) => ({
   open: false,
   screen: "home",
-  tab: "beranda",
+  tab: "home",
+  classroom: null,
+  sheet: null,
+  toast: null,
+  attended: {},
+  notificationsRead: false,
+  shownTypes: { onsite: true, online: true, virtual: true },
   setOpen: (open) => set({ open }),
   toggle: () => set({ open: !get().open }),
   openApp: () => set({ screen: "maya" }),
-  goHome: () => set({ screen: "home", tab: "beranda" }),
-  setTab: (tab) => set({ tab }),
+  goHome: () => set({ screen: "home", tab: "home", classroom: null, sheet: null, toast: null }),
+  setTab: (tab) => set({ tab, classroom: null, sheet: null }),
+  openClassroom: (classroom) => set({ classroom, sheet: null }),
+  openSheet: (sheet) => set({ sheet }),
+  showToast: (text) => set({ toast: { text, seq: (get().toast?.seq ?? 0) + 1 } }),
+  markAttended: (key) => set({ attended: { ...get().attended, [key]: Date.now() } }),
+  markAllRead: () => set({ notificationsRead: true }),
+  setShownTypes: (shownTypes) => set({ shownTypes }),
 }));

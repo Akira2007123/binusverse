@@ -1,7 +1,12 @@
+import type { TeleportSpotId } from "@/scene/campus/layout";
+
 /**
- * Teks dan data contoh HP di dalam game. Aplikasinya tiruan (mock) bergaya
- * portal mahasiswa untuk tur BinusVerse: semua data di sini fiktif dan tidak
- * terhubung ke BinusMaya resmi milik BINUS.
+ * Teks dan data contoh HP di dalam game. Aplikasinya tiruan (mock) yang tata
+ * letaknya mengikuti aplikasi portal mahasiswa BinusMaya (label bahasa Inggris
+ * seperti aslinya), untuk tur BinusVerse. Nama mata kuliah dibuat realistis,
+ * tetapi semua nama orang, ID, foto, dan email fiktif (dianonimkan, ari
+ * 2026-12-14). Tidak terhubung ke BinusMaya resmi; logo dan ikon asli tidak
+ * dipakai.
  */
 export const PHONE = {
   button: "HP",
@@ -18,303 +23,305 @@ export const PHONE = {
     badge: "Simulasi",
     openLabel: "Buka aplikasi BinusMaya (simulasi)",
     disclaimer:
-      "Aplikasi tiruan untuk tur virtual BinusVerse. Semua data hanya contoh dan tidak terhubung ke BinusMaya resmi.",
+      "Aplikasi tiruan untuk tur virtual BinusVerse. Semua nama dan data hanya contoh dan tidak terhubung ke BinusMaya resmi.",
   },
 } as const;
 
-export const MAYA_TABS = [
-  { id: "beranda", label: "Beranda" },
-  { id: "jadwal", label: "Jadwal" },
-  { id: "kuliah", label: "Kuliah" },
-  { id: "profil", label: "Profil" },
-] as const;
-
-/** Profil mahasiswa contoh (fiktif). */
+/** Mahasiswa contoh (fiktif). */
 export const STUDENT = {
   name: "Calon Binusian",
-  shortName: "Binusian",
-  id: "BV-2026-0001",
-  major: "Computer Science",
-  faculty: "School of Computer Science",
-  campus: "Alam Sutera",
-  semester: "Semester 1 · 2026/2027 Ganjil",
-  advisor: "Dr. Rina Kartika (contoh)",
-  stats: [
-    { label: "SKS diambil", value: "18" },
-    { label: "Kehadiran", value: "96%" },
-    { label: "IPK", value: "3,72" },
-  ],
+  initials: "CB",
+  binusianId: "BV-000-2026",
+  studentId: "BV00000001",
+  role: "Student Undergraduate",
+  org: "BinusVerse · Simulasi",
+  program: "Computer Science",
+  semester: "2026, Odd Semester",
 } as const;
+
+/** Tempat kuliah. Yang punya `spot` ada di kampus 3D (bisa diteleport). */
+export type Place = "r0512" | "r0510" | "library" | "online";
+
+export const PLACES: Record<
+  Place,
+  { room: string; location: string; spot?: TeleportSpotId; where?: string }
+> = {
+  r0512: {
+    room: "R. 0512",
+    location: "Alam Sutera Main Campus - R. 0512",
+    spot: "kelas",
+    where: "ruang kelas R. 0512",
+  },
+  r0510: {
+    room: "R. 0510",
+    location: "Alam Sutera Main Campus - R. 0510",
+    spot: "ir",
+    where: "ruang International Relations (R. 0510)",
+  },
+  library: {
+    room: "Library",
+    location: "Alam Sutera Main Campus - Library",
+    spot: "perpus",
+    where: "perpustakaan",
+  },
+  online: { room: "Zoom", location: "Online - Zoom Meeting" },
+};
+
+export type ClassKind = "onsite" | "online" | "virtual";
+
+export const CLASS_KIND_LABEL: Record<ClassKind, string> = {
+  onsite: "Onsite Class",
+  online: "Online Class",
+  virtual: "Virtual Class",
+};
 
 export type Course = {
   code: string;
   name: string;
+  classCode: string;
+  component: "LEC" | "LAB";
   credits: number;
-  lecturer: string;
-  /** Sesi yang sudah lewat dari total sesi. */
-  session: number;
-  totalSessions: number;
-  attendance: number;
-  nextTopic: string;
-  task?: { title: string; due: string };
+  lecturers: string[];
   color: string;
+  /** Topik per sesi, diulang bila sesinya lebih banyak. */
+  topics: string[];
+  /** Kehadiran sejauh ini (persen), untuk ringkasan kehadiran. */
+  attendance: number;
 };
 
 export const COURSES: Course[] = [
   {
-    code: "CS-101",
-    name: "Algoritma dan Pemrograman",
+    code: "COMP6049001",
+    name: "Algorithm Design and Analysis",
+    classCode: "LM01",
+    component: "LEC",
     credits: 4,
-    lecturer: "Budi Santoso, M.Kom.",
-    session: 9,
-    totalSessions: 13,
-    attendance: 100,
-    nextTopic: "Array dua dimensi dan pencarian biner",
-    task: { title: "Tugas 4: program antrean kantin", due: "Jumat, 23.59" },
+    lecturers: ["Budi Santoso", "Rina Kartika"],
     color: "#2563eb",
+    topics: [
+      "Asymptotic Analysis",
+      "Divide and Conquer",
+      "Greedy Algorithms",
+      "Dynamic Programming",
+      "Graph Search",
+      "Shortest Paths",
+      "Network Flow",
+      "NP-Completeness",
+    ],
+    attendance: 96,
   },
   {
-    code: "CS-103",
-    name: "Matematika Diskrit",
+    code: "COMP6799001",
+    name: "Database Technology",
+    classCode: "LM01",
+    component: "LEC",
     credits: 4,
-    lecturer: "Dewi Lestari, Ph.D.",
-    session: 8,
-    totalSessions: 13,
-    attendance: 92,
-    nextTopic: "Relasi rekurensi",
-    task: { title: "Kuis 3 (online)", due: "Rabu, 20.00" },
-    color: "#7c3aed",
-  },
-  {
-    code: "CS-105",
-    name: "Pengantar Sistem Komputer",
-    credits: 4,
-    lecturer: "Andi Wijaya, M.T.",
-    session: 9,
-    totalSessions: 13,
-    attendance: 100,
-    nextTopic: "Memori cache dan virtual memory",
+    lecturers: ["Andi Wijaya", "Sari Puspita", "Dewi Lestari"],
     color: "#0891b2",
+    topics: [
+      "Database Environment",
+      "Relational Algebra",
+      "Advanced SQL",
+      "Query Processing",
+      "Indexing",
+      "Transactions",
+      "Concurency Control",
+      "Recovery",
+      "NoSQL Databases",
+    ],
+    attendance: 88,
   },
   {
-    code: "GE-110",
-    name: "Pendidikan Karakter: Pancasila",
+    code: "SCIE6063001",
+    name: "Computational Physics",
+    classCode: "LM01",
+    component: "LEC",
+    credits: 4,
+    lecturers: ["Hendra Gunawan"],
+    color: "#7c3aed",
+    topics: [
+      "Numerical Errors",
+      "Root Finding",
+      "Numerical Differentiation",
+      "Numerical Integration",
+      "Ordinary Differential Equations",
+      "Monte Carlo Methods",
+      "Simulation Project",
+    ],
+    attendance: 92,
+  },
+  {
+    code: "CHAR6015001",
+    name: "Character Building: Agama",
+    classCode: "LM01",
+    component: "LEC",
     credits: 2,
-    lecturer: "Sri Wahyuni, M.Pd.",
-    session: 7,
-    totalSessions: 13,
-    attendance: 86,
-    nextTopic: "Pancasila sebagai etika di dunia digital",
-    task: { title: "Refleksi kelompok", due: "Senin, 12.00" },
+    lecturers: ["Sri Wahyuni"],
     color: "#dc2626",
-  },
-  {
-    code: "EN-120",
-    name: "English for Academic Purposes",
-    credits: 2,
-    lecturer: "Michael Tan, M.A.",
-    session: 9,
-    totalSessions: 13,
-    attendance: 100,
-    nextTopic: "Writing a short research summary",
-    color: "#059669",
-  },
-  {
-    code: "GS-150",
-    name: "Kuliah Umum: Teknologi & Diplomasi Digital",
-    credits: 2,
-    lecturer: "Tim Dosen Hubungan Internasional",
-    session: 5,
-    totalSessions: 7,
-    attendance: 100,
-    nextTopic: "Simulasi sidang: tata kelola data lintas negara",
-    color: "#ea580c",
+    topics: [
+      "Agama dan Kemanusiaan",
+      "Etika Digital",
+      "Toleransi di Kampus",
+      "Studi Kasus Kelompok",
+    ],
+    attendance: 83,
   },
 ];
 
 export type ScheduleItem = {
-  /** Indeks hari: 1 = Senin sampai 6 = Sabtu. */
+  /** 1 = Senin sampai 6 = Sabtu. */
   day: number;
   start: string;
   end: string;
   code: string;
-  classCode: string;
-  room: string;
-  mode: "Onsite" | "Online";
-  kind: "Teori" | "Praktikum" | "Seminar";
+  kind: ClassKind;
+  place: Place;
 };
 
+/**
+ * Jadwal mingguan contoh (nama mata kuliah realistis, nama orang fiktif).
+ * Sebagian besar di R. 0512 supaya di jam kuliah sering ada kelas yang bisa
+ * diabsen di kampus 3D.
+ */
 export const SCHEDULE: ScheduleItem[] = [
-  {
-    day: 1,
-    start: "07.20",
-    end: "09.00",
-    code: "CS-101",
-    classCode: "LA01",
-    room: "R. 0512",
-    mode: "Onsite",
-    kind: "Teori",
-  },
-  {
-    day: 1,
-    start: "09.20",
-    end: "11.00",
-    code: "GE-110",
-    classCode: "LB03",
-    room: "R. 0512",
-    mode: "Onsite",
-    kind: "Teori",
-  },
-  {
-    day: 1,
-    start: "13.20",
-    end: "15.00",
-    code: "EN-120",
-    classCode: "LC02",
-    room: "Zoom",
-    mode: "Online",
-    kind: "Teori",
-  },
-  {
-    day: 2,
-    start: "09.20",
-    end: "11.00",
-    code: "CS-103",
-    classCode: "LA01",
-    room: "R. 0512",
-    mode: "Onsite",
-    kind: "Teori",
-  },
-  {
-    day: 2,
-    start: "11.20",
-    end: "13.00",
-    code: "CS-105",
-    classCode: "LA01",
-    room: "R. 0512",
-    mode: "Onsite",
-    kind: "Teori",
-  },
-  {
-    day: 3,
-    start: "07.20",
-    end: "09.00",
-    code: "CS-101",
-    classCode: "LA01",
-    room: "Lab Komputer",
-    mode: "Onsite",
-    kind: "Praktikum",
-  },
-  {
-    day: 3,
-    start: "15.20",
-    end: "17.00",
-    code: "GS-150",
-    classCode: "GS01",
-    room: "R. 0510 (IR Room)",
-    mode: "Onsite",
-    kind: "Seminar",
-  },
-  {
-    day: 4,
-    start: "09.20",
-    end: "11.00",
-    code: "CS-103",
-    classCode: "LA01",
-    room: "Zoom",
-    mode: "Online",
-    kind: "Teori",
-  },
-  {
-    day: 4,
-    start: "13.20",
-    end: "15.00",
-    code: "CS-105",
-    classCode: "LA01",
-    room: "R. 0512",
-    mode: "Onsite",
-    kind: "Teori",
-  },
-  {
-    day: 5,
-    start: "07.20",
-    end: "09.00",
-    code: "EN-120",
-    classCode: "LC02",
-    room: "Library · Ruang Diskusi",
-    mode: "Onsite",
-    kind: "Teori",
-  },
-  {
-    day: 5,
-    start: "10.20",
-    end: "12.00",
-    code: "GE-110",
-    classCode: "LB03",
-    room: "Zoom",
-    mode: "Online",
-    kind: "Teori",
-  },
-  {
-    day: 6,
-    start: "09.20",
-    end: "11.00",
-    code: "GS-150",
-    classCode: "GS01",
-    room: "R. 0510 (IR Room)",
-    mode: "Onsite",
-    kind: "Seminar",
-  },
+  { day: 1, start: "11:20", end: "13:00", code: "COMP6799001", kind: "onsite", place: "r0512" },
+  { day: 1, start: "13:20", end: "15:00", code: "COMP6049001", kind: "onsite", place: "r0512" },
+  { day: 1, start: "15:20", end: "17:00", code: "COMP6049001", kind: "onsite", place: "r0512" },
+  { day: 2, start: "07:20", end: "09:00", code: "SCIE6063001", kind: "onsite", place: "r0512" },
+  { day: 2, start: "09:20", end: "11:00", code: "CHAR6015001", kind: "onsite", place: "r0510" },
+  { day: 2, start: "19:20", end: "21:00", code: "COMP6799001", kind: "virtual", place: "online" },
+  { day: 3, start: "09:20", end: "11:00", code: "COMP6799001", kind: "onsite", place: "library" },
+  { day: 3, start: "13:20", end: "15:00", code: "SCIE6063001", kind: "onsite", place: "r0512" },
+  { day: 4, start: "13:20", end: "15:00", code: "COMP6049001", kind: "onsite", place: "r0512" },
+  { day: 4, start: "15:20", end: "17:00", code: "SCIE6063001", kind: "onsite", place: "r0512" },
+  { day: 5, start: "07:20", end: "09:00", code: "SCIE6063001", kind: "online", place: "online" },
+  { day: 5, start: "13:20", end: "15:00", code: "COMP6049001", kind: "onsite", place: "r0512" },
 ];
 
-export const DAYS = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"] as const;
-export const DAYS_LONG = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"] as const;
+/** Semester dimulai sekian pekan sebelum pekan ini, jadi selalu tampak tengah semester. */
+export const SEMESTER_WEEKS_BEFORE = 8;
+export const SEMESTER_WEEKS = 14;
 
-export const ANNOUNCEMENTS = [
-  {
-    tag: "Akademik",
-    title: "Ujian tengah semester mulai pekan depan",
-    body: "Cek ruang dan jam ujian di menu Jadwal. Bawa kartu mahasiswa.",
-    when: "2 jam lalu",
-  },
-  {
-    tag: "Library",
-    title: "Library buka sampai 21.00 selama masa ujian",
-    body: "Ruang diskusi bisa dipesan di meja sirkulasi lantai dasar.",
-    when: "Kemarin",
-  },
-  {
-    tag: "Kegiatan",
-    title: "Pendaftaran UKM dibuka",
-    body: "Ada 40+ UKM, dari robotik sampai paduan suara. Datang ke atrium hari Sabtu.",
-    when: "3 hari lalu",
-  },
+/** Tugas dan kuis; tenggat dihitung dari hari ini (dueInDays). */
+export const ASSESSMENTS = [
+  { code: "SCIE6063001", kind: "Quiz", title: "Numerical Integration", dueInDays: 2 },
+  { code: "COMP6049001", kind: "Case Study", title: "Greedy vs DP", dueInDays: 6 },
+  { code: "CHAR6015001", kind: "Assignment", title: "Refleksi Kelompok", dueInDays: 9 },
+  { code: "COMP6799001", kind: "Project", title: "AOL", dueInDays: 31 },
+  { code: "COMP6049001", kind: "Project", title: "AOL", dueInDays: 31 },
 ] as const;
 
-export const MAYA_TEXT = {
-  greeting: {
-    pagi: "Selamat pagi",
-    siang: "Selamat siang",
-    sore: "Selamat sore",
-    malam: "Selamat malam",
+export const MAILS = [
+  {
+    from: "Student Advisory (contoh)",
+    subject: "Jadwal ujian akhir semester sudah terbit",
+    when: "Mon 13:04",
   },
-  location: "Lokasi kamu di kampus",
-  nextClass: "Kelas berikutnya",
-  noClassToday: "Tidak ada kelas lagi hari ini",
-  tomorrow: "Besok",
-  quick: "Menu cepat",
-  announcements: "Pengumuman",
-  scheduleTitle: "Jadwal kuliah",
-  scheduleEmpty: "Libur, tidak ada kelas.",
-  coursesTitle: "Mata kuliah semester ini",
-  session: "Sesi",
-  attendance: "Kehadiran",
-  nextTopic: "Topik sesi berikutnya",
-  task: "Tugas",
-  lecturer: "Dosen",
-  credits: "SKS",
-  profileTitle: "Profil mahasiswa",
-  studentId: "ID contoh",
-  advisor: "Dosen pembimbing",
-  about: "Tentang aplikasi ini",
+  { from: "Library (contoh)", subject: "Perpanjangan jam buka selama ujian", when: "Sat 17:53" },
+] as const;
+
+/** Unggahan forum contoh per mata kuliah. */
+export const FORUM_POSTS: Record<string, { title: string; when: string }[]> = {
+  COMP6049001: [
+    { title: "(Optional) Exercise: Greedy vs Dynamic Programming", when: "1h" },
+    { title: "Pembahasan Kuis 2", when: "3d" },
+  ],
+  COMP6799001: [{ title: "Contoh Soal Concurrency Control", when: "2d" }],
+  SCIE6063001: [{ title: "Template Laporan Simulasi", when: "5d" }],
+  CHAR6015001: [{ title: "Pembagian Kelompok Studi Kasus", when: "1w" }],
+};
+
+/** Teks antarmuka aplikasi (label seperti aplikasi aslinya, pesan simulasi berbahasa Indonesia). */
+export const MAYA = {
+  greeting: { morning: "Good morning,", afternoon: "Good afternoon,", evening: "Good evening," },
+  apps: [
+    { id: "neksus", label: "Neksus" },
+    { id: "lms", label: "LMS" },
+    { id: "academic", label: "Academic Services", isNew: true },
+    { id: "beelingua", label: "Beelingua" },
+    { id: "library", label: "Library" },
+    { id: "activity", label: "Student Activity" },
+    { id: "support", label: "Support" },
+    { id: "more", label: "More" },
+  ],
+  ongoing: "Ongoing",
+  upcoming: "Upcoming",
+  takeAttendance: "Take Attendance",
+  attended: "Attendance Recorded",
+  assessment: "Assessment",
+  upcomingCount: "upcoming",
+  moreAssessments: (n: number) => `+${n} more assessments`,
+  support: { title: "NEED A HAND?", body: "Contact us below!", button: "Get Support" },
+  examPass: "Exam Pass",
+  outlook: "Outlook Mail",
+  attendanceSummary: "Attendance Summary",
+  attendanceStatus: "Attendance Status",
+  examEligibility: "Exam Eligibility",
+  good: "Good",
+  attention: "Attention",
+  exceeded: "Exceeded",
+  eligible: "Eligible",
+  notEligible: "Not Eligible",
+  schedule: "Schedule",
+  today: "Today",
+  noClass: "Tidak ada kelas di hari ini.",
+  session: "Session",
+  notifications: "Notifications",
+  markAllRead: "Mark All Read",
+  notifSource: "LMS - Undergraduate - BinusVerse",
+  settings: "Settings",
+  tagline: "Learn. Explore. Connect.",
+  viewProfile: "View Profile",
+  roleLabel: "Role",
+  menu: [
+    { id: "appearance", label: "Appearance" },
+    { id: "password", label: "Change Password" },
+    { id: "privacy", label: "Privacy Policy" },
+    { id: "terms", label: "Terms & Conditions" },
+    { id: "help", label: "Help and support" },
+  ],
+  about: "Tentang simulasi ini",
+  logout: "Log out",
+  classroom: "Classroom",
+  facilitators: "Facilitators",
+  classActions: {
+    forum: "Forum",
+    attendance: "Attendance",
+    assessment: "Assessment",
+    more: "More",
+  },
+  classMore: ["Syllabus", "People", "Gradebook"],
+  start: "START",
+  end: "END",
+  deliveryMode: "DELIVERY MODE",
+  thingsToDo: "Things to do in this session",
+  wifiAttendance: "Wifi Attendance",
+  vcAttendance: "Video Conference",
+  material: "Learning Material",
+  filter: {
+    title: "Filter",
+    learning: "Learning",
+    program: "Undergraduate - BinusVerse",
+    lms: "LMS",
+    apply: "APPLY",
+  },
+  notInSim: "Fitur ini tidak tersedia di simulasi.",
+  scanNotInSim: "Kamera pemindai tidak tersedia di simulasi.",
+  roleNotInSim: "Simulasi ini hanya punya satu peran.",
+  attendanceSheet: {
+    successTitle: "Kehadiran tercatat",
+    successBody: (room: string, time: string) =>
+      `Kamu absen di ${room} pukul ${time}. Ini simulasi, bukan absensi resmi.`,
+    failTitle: "Kamu belum di ruang kelas",
+    failBody: (where: string) =>
+      `Absen WiFi hanya bisa dari dalam kelas. Pergi ke ${where} di kampus 3D, lalu buka HP dan coba lagi.`,
+    teleport: (room: string) => `Teleport ke ${room}`,
+    online: "Kelas online: kehadiran tercatat lewat video conference.",
+    ok: "OK",
+  },
+  examPassBody: "Kartu ujian contoh. Di aplikasi aslinya, kartu ini ditunjukkan ke pengawas ujian.",
+  examPassNote: "SIMULASI · bukan kartu ujian resmi",
+  supportBody: "Di aplikasi aslinya, menu ini menghubungkan kamu ke layanan bantuan mahasiswa.",
+  libraryBody: "Perpustakaan ada di kampus 3D ini. Mau ke sana sekarang?",
+  lmsTitle: "Pilih kelas",
 } as const;
