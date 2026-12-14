@@ -4,6 +4,7 @@ import { ZONES, type ZoneId } from "@/content/zones";
 
 export type QualityChoice = "auto" | QualityLevel;
 const QUALITY_KEY = "bv-quality";
+const PERF_KEY = "bv-perf";
 
 /** Pilihan kualitas yang tersimpan di browser (hanya dibaca di sisi klien). */
 export function storedQualityChoice(): QualityChoice {
@@ -12,6 +13,29 @@ export function storedQualityChoice(): QualityChoice {
     return v === "high" || v === "medium" || v === "low" ? v : "auto";
   } catch {
     return "auto";
+  }
+}
+
+/**
+ * Langkah penurunan kualitas terakhir dari pengatur FPS di mode Otomatis
+ * (PERFORMANCE di config/experience), per tingkat kualitas. Kunjungan
+ * berikutnya langsung mulai dari langkah ini, jadi tidak patah-patah lagi.
+ */
+export function storedPerfStep(quality: QualityLevel): number {
+  try {
+    const v = JSON.parse(localStorage.getItem(PERF_KEY) ?? "{}")[quality];
+    return typeof v === "number" && v > 0 ? Math.floor(v) : 0;
+  } catch {
+    return 0;
+  }
+}
+
+export function storePerfStep(quality: QualityLevel, step: number) {
+  try {
+    const all = JSON.parse(localStorage.getItem(PERF_KEY) ?? "{}");
+    localStorage.setItem(PERF_KEY, JSON.stringify({ ...all, [quality]: step }));
+  } catch {
+    // Penyimpanan diblokir: diukur ulang di kunjungan berikutnya.
   }
 }
 
@@ -47,8 +71,11 @@ export const useExplorerStore = create<ExplorerState>()((set) => ({
   qualityChoice: null,
   setQualityChoice: (choice) => {
     try {
-      if (choice === "auto") localStorage.removeItem(QUALITY_KEY);
-      else localStorage.setItem(QUALITY_KEY, choice);
+      if (choice === "auto") {
+        localStorage.removeItem(QUALITY_KEY);
+        // Otomatis dipilih ulang: ukur lagi dari awal.
+        localStorage.removeItem(PERF_KEY);
+      } else localStorage.setItem(QUALITY_KEY, choice);
     } catch {
       // Penyimpanan diblokir: pilihan tetap berlaku untuk sesi ini.
     }

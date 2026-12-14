@@ -1,7 +1,7 @@
 "use client";
 
-import { useLoader, useThree } from "@react-three/fiber";
-import { useEffect, useMemo } from "react";
+import { useFrame, useLoader, useThree } from "@react-three/fiber";
+import { useEffect, useMemo, useRef } from "react";
 import {
   type BufferGeometry,
   Color,
@@ -21,7 +21,7 @@ import {
 } from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
-import type { QualityLevel } from "@/config/experience";
+import { QUALITY, type QualityLevel } from "@/config/experience";
 import {
   FASHION,
   CLASSROOM,
@@ -43,6 +43,7 @@ import {
   signTexture,
   surfaceMaps,
 } from "@/scene/campus/textures";
+import { useExplorerStore } from "@/stores/explorerStore";
 import { applyBakedPatch } from "./bakedMaterial";
 import { type HdKind, type HdMaps, hdMapsFrom, hdUrls, isHdKind } from "./hdTextures";
 import { BAKED } from "./manifest";
@@ -215,7 +216,8 @@ export function BakedCampus({
     loader.setMeshoptDecoder(MeshoptDecoder);
   });
   const zones = Object.keys(BAKED.zones);
-  const lmQuality = quality === "low" ? "low" : "high";
+  // High: lightmap penuh; Medium dan Low: setengah ukuran (memori GPU 4x lebih kecil).
+  const lmQuality = QUALITY[quality].lightmaps;
   const lightmaps = useLoader(
     TextureLoader,
     zones.map((z) => BAKED.lightmapUrl(z, lmQuality)),
@@ -273,6 +275,22 @@ export function BakedCampus({
       (window as unknown as { __baked: Object3D }).__baked = root;
   }, [root]);
 
+  // Pemanasan: selagi layar loading masih menutup, semua bagian kampus
+  // digambar sekali (frustum culling dimatikan), jadi shader dikompilasi dan
+  // tekstur diunggah ke GPU sekarang. Tanpa ini hal itu terjadi saat pemain
+  // menoleh atau masuk ruangan baru, dan layar tersendat (paling terasa di
+  // laptop Windows, yang lambat mengompilasi shader).
+  const warmup = useRef<{ frames: number; meshes: Object3D[] } | null>(null);
+  useFrame(() => {
+    const w = warmup.current;
+    if (!w) return;
+    w.frames -= 1;
+    if (w.frames > 0) return;
+    w.meshes.forEach((m) => (m.frustumCulled = true));
+    warmup.current = null;
+    useExplorerStore.getState().setSceneReady();
+  });
+
   // Probe pantulan per ruangan, dibuat sekali setelah tekstur termuat. Low (HP)
   // memakai probe kecil 64 px: lantai granit dan baja tetap memantulkan ruangan.
   useEffect(() => {
@@ -305,14 +323,26 @@ export function BakedCampus({
         pmrem.dispose();
         if (process.env.NODE_ENV !== "production")
           (window as unknown as { __probes: boolean }).__probes = true;
+        // Material sudah lengkap (envMap terpasang): mulai pemanasan.
+        const meshes: Object3D[] = [];
+        root.traverse((o) => {
+          if ((o as Mesh).isMesh && o.frustumCulled) {
+            o.frustumCulled = false;
+            meshes.push(o);
+          }
+        });
+        warmup.current = { frames: 2, meshes };
       });
     });
     return () => {
       cancelled = true;
       cancelAnimationFrame(raf);
       made.forEach((d) => d.dispose());
+      const w = warmup.current;
+      if (w) w.meshes.forEach((m) => (m.frustumCulled = true));
+      warmup.current = null;
     };
-  }, [byZone, gl, scene, quality]);
+  }, [byZone, gl, scene, quality, root]);
 
   return <primitive object={root} />;
 }

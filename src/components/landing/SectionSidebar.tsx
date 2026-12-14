@@ -4,7 +4,7 @@ import { LANDING } from "@/content/landing";
 import { useActiveSection } from "@/hooks/useActiveSection";
 import { useShowOnScrollUp } from "@/hooks/useShowOnScrollUp";
 
-const ITEMS = [{ href: "#beranda", label: "Beranda" }, ...LANDING.nav];
+const ITEMS = [LANDING.home, ...LANDING.nav];
 const IDS = ITEMS.map((n) => n.href.slice(1));
 
 /**

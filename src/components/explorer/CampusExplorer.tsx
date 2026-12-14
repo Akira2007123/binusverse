@@ -37,8 +37,9 @@ export function CampusExplorer() {
   const pickedQuality = useExplorerStore((s) => s.qualityChoice);
   // Pilihan tersimpan dibaca hanya setelah env ada (sisi klien), aman untuk hydration.
   const qualityChoice = pickedQuality ?? (env ? storedQualityChoice() : "auto");
+  // Laptop/PC menurut GPU (grafis bawaan prosesor = Medium), tablet Medium, HP Low.
   const autoQuality: QualityLevel =
-    env?.device === "desktop" ? "high" : env?.device === "tablet" ? "medium" : "low";
+    env?.device === "desktop" ? env.desktopQuality : env?.device === "tablet" ? "medium" : "low";
   const quality = qualityChoice === "auto" ? autoQuality : qualityChoice;
   const resetLoading = useExplorerStore((s) => s.resetLoading);
   const sceneReady = useExplorerStore((s) => s.sceneReady);
@@ -67,8 +68,10 @@ export function CampusExplorer() {
         {!env ? null : env.webgl2 ? (
           <SceneErrorBoundary onRetry={reloadScene}>
             <CampusScene
-              key={`${attempt}-${quality}`}
+              key={`${attempt}-${qualityChoice}-${quality}`}
               quality={quality}
+              adaptive={qualityChoice === "auto"}
+              touch={env.touch}
               onContextLost={reloadScene}
             />
           </SceneErrorBoundary>
@@ -98,7 +101,7 @@ export function CampusExplorer() {
       )}
 
       {(!env || env.webgl2) && (
-        <LoadingScreen key={`${attempt}-${quality}`} touch={env?.touch ?? false} />
+        <LoadingScreen key={`${attempt}-${qualityChoice}-${quality}`} touch={env?.touch ?? false} />
       )}
 
       {mustRotate && <RotateDeviceNotice />}

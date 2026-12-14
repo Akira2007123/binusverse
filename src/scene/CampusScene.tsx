@@ -2,8 +2,8 @@
 
 import { Environment, Lightformer, PerformanceMonitor, Sky } from "@react-three/drei";
 import { Canvas } from "@react-three/fiber";
-import { Suspense, useEffect, useRef, useState } from "react";
-import { CAMERA, QUALITY, type QualityLevel } from "@/config/experience";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { CAMERA, PERFORMANCE, QUALITY, type QualityLevel } from "@/config/experience";
 import { EXPLORER } from "@/content/explorer";
 import { CampusModel } from "@/scene/campus/CampusModel";
 import { SPAWN } from "@/scene/campus/layout";
@@ -12,24 +12,80 @@ import { Effects } from "@/scene/Effects";
 import { BakeExportHook } from "@/scene/bake/BakeExportHook";
 import { BakedCampus } from "@/scene/baked/BakedCampus";
 import { AssetProgressReporter, SceneReadySignal } from "@/scene/LoadingTracker";
-import { useExplorerStore } from "@/stores/explorerStore";
+import { storedPerfStep, storePerfStep, useExplorerStore } from "@/stores/explorerStore";
 import { PlayerController } from "@/scene/player/PlayerController";
 
 type CampusSceneProps = {
   quality: QualityLevel;
+  /** Mode Otomatis: pengatur FPS boleh menurunkan efek, bukan hanya resolusi. */
+  adaptive: boolean;
+  /** Layar sentuh (HP/tablet): resolusi tidak turun di bawah 1x, layarnya kecil. */
+  touch: boolean;
   /** Dipanggil saat WebGL context hilang, supaya scene dimuat ulang (N-10). */
   onContextLost: () => void;
 };
 
+/** Pengaturan yang boleh diubah pengatur FPS tanpa memuat ulang scene. */
+type PerfLevel = { dpr: number; ao: boolean; bloom: boolean; smaa: boolean };
+
+/**
+ * Daftar tingkat dari kualitas penuh ke paling ringan (PERFORMANCE.steps).
+ * Langkah yang tidak mengubah apa pun di perangkat ini dilewati, misalnya
+ * "resolusi 1x" di layar yang memang 1x.
+ */
+function perfLevels(quality: QualityLevel, adaptive: boolean, touch: boolean): PerfLevel[] {
+  const q = QUALITY[quality];
+  const device = typeof window === "undefined" ? 1 : window.devicePixelRatio || 1;
+  const pixels = (cap: number) => Math.min(Math.max(Math.min(q.dpr[0], cap), device), cap);
+  let cur: PerfLevel = { dpr: q.dpr[1], ao: Boolean(q.post), bloom: Boolean(q.post), smaa: true };
+  const levels = [cur];
+  // Kualitas dipilih sendiri: hanya resolusi yang boleh turun ke 1x.
+  const steps = adaptive ? PERFORMANCE.steps : [{ dpr: 1 }];
+  for (const s of steps) {
+    if (touch && s.dpr !== undefined && s.dpr < 1) continue;
+    const next: PerfLevel = {
+      dpr: Math.min(cur.dpr, s.dpr ?? cur.dpr),
+      ao: cur.ao && (s.ao ?? true),
+      bloom: cur.bloom && (s.bloom ?? true),
+      smaa: cur.smaa && (s.smaa ?? true),
+    };
+    const same =
+      pixels(next.dpr) === pixels(cur.dpr) &&
+      (!q.post || (next.ao === cur.ao && next.bloom === cur.bloom && next.smaa === cur.smaa));
+    if (same) continue;
+    levels.push(next);
+    cur = next;
+  }
+  return levels;
+}
+
 /** Kanvas 3D Campus Explorer. Hanya dirender di browser. */
-export default function CampusScene({ quality, onContextLost }: CampusSceneProps) {
+export default function CampusScene({ quality, adaptive, touch, onContextLost }: CampusSceneProps) {
   const q = QUALITY[quality];
   // Scene dibuat ulang setiap kualitas berganti (key di CampusExplorer),
   // jadi tekstur prosedural ikut dibuat ulang dengan resolusi yang sesuai.
   setTextureQuality(q.textureScale, q.anisotropy);
   const sceneBuilt = useRef(false);
-  // Resolusi turun ke 1x bila perangkat tidak kuat menjaga FPS.
-  const [dprDown, setDprDown] = useState(false);
+
+  // Pengatur FPS: bila FPS rendah terus-menerus, turun satu tingkat (resolusi,
+  // lalu efek). Di mode Otomatis tingkat terakhir diingat untuk kunjungan
+  // berikutnya.
+  const levels = useMemo(() => perfLevels(quality, adaptive, touch), [quality, adaptive, touch]);
+  const [level, setLevel] = useState(() =>
+    adaptive ? Math.min(storedPerfStep(quality), levels.length - 1) : 0,
+  );
+  const perf = levels[Math.min(level, levels.length - 1)]!;
+  useEffect(() => {
+    if (adaptive && level > 0) storePerfStep(quality, level);
+  }, [adaptive, quality, level]);
+  // Mulai mengukur sebentar setelah kampus tampil (loading tidak dihitung).
+  const sceneReady = useExplorerStore((s) => s.sceneReady);
+  const [measuring, setMeasuring] = useState(false);
+  useEffect(() => {
+    if (!sceneReady) return;
+    const t = setTimeout(() => setMeasuring(true), PERFORMANCE.startAfterMs);
+    return () => clearTimeout(t);
+  }, [sceneReady]);
   const params = typeof window !== "undefined" ? new URLSearchParams(window.location.search) : null;
   const bakeExport = params?.get("bake") === "export";
   // Kampus hasil bake (cahaya nyata dari Blender) kecuali ?live=1: versi dari kode
@@ -58,7 +114,7 @@ export default function CampusScene({ quality, onContextLost }: CampusSceneProps
     <Canvas
       aria-label={EXPLORER.canvasLabel}
       role="img"
-      dpr={dprDown ? 1 : q.dpr}
+      dpr={[Math.min(q.dpr[0], perf.dpr), perf.dpr]}
       shadows={q.shadows ? "percentage" : false}
       // Dengan efek pasca-proses, tone mapping dikerjakan oleh EffectComposer.
       flat={Boolean(q.post)}
@@ -146,17 +202,30 @@ export default function CampusScene({ quality, onContextLost }: CampusSceneProps
       )}
       <AssetProgressReporter />
       <PlayerController />
-      {q.dpr[1] > 1 && !dprDown && <PerformanceMonitor onDecline={() => setDprDown(true)} />}
+      {measuring && level < levels.length - 1 && (
+        <PerformanceMonitor
+          // Diukur ulang dari nol setelah setiap perubahan.
+          key={level}
+          bounds={(refresh) => [
+            refresh > 100 ? PERFORMANCE.minFpsHighRefresh : PERFORMANCE.minFps,
+            Infinity,
+          ]}
+          onDecline={() => setLevel((l) => Math.min(l + 1, levels.length - 1))}
+        />
+      )}
       <Suspense fallback={null}>
         {baked ? (
           <BakedCampus quality={quality} anisotropy={q.anisotropy} />
         ) : (
           <CampusModel shadows={q.shadows} />
         )}
-        <SceneReadySignal />
+        {/* Kampus hasil bake menandai siap sendiri setelah pemanasan shader. */}
+        {!baked && <SceneReadySignal />}
         {bakeExport && <BakeExportHook />}
       </Suspense>
-      {q.post && <Effects level={q.post} baked={baked} />}
+      {q.post && (
+        <Effects level={q.post} baked={baked} ao={perf.ao} bloom={perf.bloom} smaa={perf.smaa} />
+      )}
     </Canvas>
   );
 }
