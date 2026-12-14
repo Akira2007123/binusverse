@@ -15,10 +15,10 @@ import { LANDING } from "@/content/landing";
 import { ZONES } from "@/content/zones";
 
 const card =
-  "rounded-2xl bg-slate-900/60 p-6 ring-1 ring-white/10 backdrop-blur transition duration-300 desk:p-7";
+  "rounded-2xl bg-slate-900/60 p-6 ring-1 ring-white/10 backdrop-blur transition duration-300 lp-desk:p-7";
 /** Card yang bereaksi saat disorot (hover/fokus). */
 const interactiveCard = `${card} group hover:bg-slate-900/80 hover:ring-orange-400/50 motion-safe:hover:-translate-y-1`;
-const section = "scroll-mt-24 py-16 desk:py-24";
+const section = "scroll-mt-24 py-16 lp-desk:py-24";
 const glass = "rounded-2xl bg-[#00264d]/80 ring-1 ring-white/15 backdrop-blur-md shadow-xl";
 
 const ZONE_ICONS: IconName[] = ["door", "walk", "book", "tree", "class"];
@@ -32,7 +32,7 @@ export default function Home() {
       <LivelyBackground />
       {/* Header menempel di atas saat scroll */}
       <AutoHideHeader>
-        <div className="relative mx-auto flex max-w-6xl items-center justify-between gap-6 px-6 py-3 sm:px-16 xl:px-10">
+        <div className="relative mx-auto flex max-w-6xl items-center justify-between gap-6 px-6 py-3 lp-sm:px-16 lp-xl:px-10">
           <a href="#" className="flex items-center gap-4" aria-label="BINUSVERSE, ke atas halaman">
             <span className="flex h-11 shrink-0 items-center">
               <Image
@@ -40,6 +40,7 @@ export default function Home() {
                 alt={LANDING.logoAlt}
                 width={80}
                 height={45}
+                className="h-auto w-[5rem]"
                 priority
               />
             </span>
@@ -47,7 +48,7 @@ export default function Home() {
           </a>
           <ScrollSpyNav />
           <div className="flex items-center gap-3">
-            <div className="hidden sm:block">
+            <div className="hidden lp-sm:block">
               <EnterCampus size="small" />
             </div>
             <ThemeToggle />
@@ -56,18 +57,18 @@ export default function Home() {
         </div>
       </AutoHideHeader>
 
-      <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col px-6 sm:px-16 xl:px-10">
+      <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col px-6 lp-sm:px-16 lp-xl:px-10">
         {/* 1. Hero */}
         <div
           id="beranda"
-          className="scroll-mt-24 grid items-center gap-14 py-14 desk:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] desk:gap-16 desk:py-20"
+          className="scroll-mt-24 grid items-center gap-14 py-14 lp-desk:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lp-desk:gap-16 lp-desk:py-20"
         >
           <section className="flex flex-col justify-center gap-7">
             <p className="inline-flex w-fit items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold tracking-[0.15em] text-orange-200 uppercase ring-1 ring-white/15">
               <Icon name="spark" className="h-4 w-4" />
               {LANDING.eyebrow}
             </p>
-            <h1 className="text-[2.6rem] leading-[1.05] font-extrabold tracking-tight text-balance sm:text-6xl desk:text-5xl xl:text-[4.1rem]">
+            <h1 className="text-[2.6rem] leading-[1.05] font-extrabold tracking-tight text-balance lp-sm:text-6xl lp-desk:text-5xl lp-xl:text-[4.1rem]">
               {LANDING.title}{" "}
               <span className="bg-gradient-to-r from-orange-300 to-orange-500 bg-clip-text text-transparent">
                 {LANDING.titleAccent}
@@ -98,7 +99,7 @@ export default function Home() {
               {LANDING.stats.map((stat) => (
                 <div key={stat.label} className="flex flex-col gap-1">
                   <dt className="order-2 text-xs leading-5 text-slate-300">{stat.label}</dt>
-                  <dd className="order-1 text-2xl font-extrabold text-white sm:text-3xl">
+                  <dd className="order-1 text-2xl font-extrabold text-white lp-sm:text-3xl">
                     {stat.value}
                   </dd>
                 </div>
@@ -107,7 +108,7 @@ export default function Home() {
           </section>
 
           {/* Preview kampus: foto gedung + cuplikan tampilan di dalam tur */}
-          <figure className="keep-dark relative mx-auto w-full max-w-sm sm:max-w-md desk:mr-0 desk:max-w-[27rem]">
+          <figure className="keep-dark relative mx-auto w-full max-w-sm lp-sm:max-w-md lp-desk:mr-0 lp-desk:max-w-[27rem]">
             <div
               aria-hidden
               className="absolute -inset-3 -z-0 rounded-[2.5rem] bg-gradient-to-br from-orange-500/20 via-sky-400/10 to-transparent blur-2xl"
@@ -128,19 +129,19 @@ export default function Home() {
             </div>
             <div
               aria-hidden
-              className={`${glass} absolute top-6 -left-4 flex items-center gap-3 px-4 py-3 sm:-left-8`}
+              className={`${glass} absolute top-6 -left-4 flex items-center gap-3 px-4 py-3 lp-sm:-left-8`}
             >
               <span className="flex h-9 w-9 items-center justify-center rounded-full bg-orange-500 text-white">
                 <Icon name="pin" className="h-5 w-5" />
               </span>
               <span className="flex flex-col">
-                <span className="text-[11px] text-slate-300">{preview.zoneLabel}</span>
+                <span className="text-[0.6875rem] text-slate-300">{preview.zoneLabel}</span>
                 <span className="text-sm font-semibold">{preview.zone}</span>
               </span>
             </div>
             <div
               aria-hidden
-              className={`${glass} absolute top-28 -right-3 [animation-delay:1.2s] px-4 py-3 text-sm font-semibold sm:-right-6`}
+              className={`${glass} absolute top-28 -right-3 [animation-delay:1.2s] px-4 py-3 text-sm font-semibold lp-sm:-right-6`}
             >
               <span className="mb-2 block">{preview.checkpoint}</span>
               <span className="block h-1.5 w-28 overflow-hidden rounded-full bg-white/15">
@@ -149,13 +150,13 @@ export default function Home() {
             </div>
             <div
               aria-hidden
-              className={`${glass} absolute bottom-16 -left-3 [animation-delay:2.4s] flex items-center gap-3 px-4 py-3 sm:-left-6`}
+              className={`${glass} absolute bottom-16 -left-3 [animation-delay:2.4s] flex items-center gap-3 px-4 py-3 lp-sm:-left-6`}
             >
               <span className="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-300">
                 <Icon name="wifi" className="h-5 w-5" />
               </span>
               <span className="flex flex-col">
-                <span className="text-[11px] text-slate-300">{preview.wifi}</span>
+                <span className="text-[0.6875rem] text-slate-300">{preview.wifi}</span>
                 <span className="text-sm font-semibold text-emerald-300">{preview.wifiStatus}</span>
               </span>
             </div>
@@ -164,7 +165,7 @@ export default function Home() {
 
         {/* 2. Virtual Campus Tour: timeline 5 checkpoint */}
         <section id="tur" className={`${section} flex flex-col gap-10 border-t border-white/10`}>
-          <Reveal className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+          <Reveal className="flex flex-col gap-6 lp-sm:flex-row lp-sm:items-end lp-sm:justify-between">
             <SectionHeading eyebrow={tour.eyebrow} title={tour.title} body={tour.body} />
             <span className="inline-flex w-fit shrink-0 items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-sm font-semibold ring-1 ring-white/15">
               <Icon name="clock" className="h-4 w-4 text-orange-300" />
@@ -173,11 +174,11 @@ export default function Home() {
           </Reveal>
           <ol
             aria-label={LANDING.zonesLabel}
-            className="relative grid gap-4 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5"
+            className="relative grid gap-4 lp-sm:grid-cols-2 lp-md:grid-cols-3 lp-xl:grid-cols-5"
           >
             <span
               aria-hidden
-              className="absolute top-[3.25rem] right-[10%] left-[10%] hidden h-0.5 bg-gradient-to-r from-orange-500 via-orange-400/60 to-sky-400/60 xl:block"
+              className="absolute top-[3.25rem] right-[10%] left-[10%] hidden h-0.5 bg-gradient-to-r from-orange-500 via-orange-400/60 to-sky-400/60 lp-xl:block"
             />
             {ZONES.map((zone, index) => {
               const stop = tour.stops[zone.id];
@@ -209,7 +210,7 @@ export default function Home() {
         {/* 3. Learning Simulation */}
         <section
           id="simulasi"
-          className={`${section} grid items-center gap-12 border-t border-white/10 desk:grid-cols-2 desk:gap-16`}
+          className={`${section} grid items-center gap-12 border-t border-white/10 lp-desk:grid-cols-2 lp-desk:gap-16`}
         >
           <Reveal className="flex flex-col gap-8">
             <SectionHeading
@@ -243,7 +244,7 @@ export default function Home() {
               <div className="flex flex-col overflow-hidden rounded-[2.2rem] bg-white">
                 {/* Bagian atas biru */}
                 <div className="bg-gradient-to-b from-sky-500 to-indigo-500 px-4 pt-11 pb-4 text-white">
-                  <div className="flex items-center justify-between text-[10px] font-semibold text-white/90">
+                  <div className="flex items-center justify-between text-[0.625rem] font-semibold text-white/90">
                     <span>07.25</span>
                     <span className="flex items-center gap-1">
                       <Icon name="wifi" className="h-3 w-3" />
@@ -251,9 +252,9 @@ export default function Home() {
                     </span>
                   </div>
                   <p className="mt-3 text-sm">‹ {m.back}</p>
-                  <p className="mt-3 text-[11px] font-bold">{m.classCode}</p>
+                  <p className="mt-3 text-[0.6875rem] font-bold">{m.classCode}</p>
                   <p className="text-lg leading-tight">{m.course}</p>
-                  <p className="mt-3 border-t border-white/30 pt-2 text-[11px] font-bold">
+                  <p className="mt-3 border-t border-white/30 pt-2 text-[0.6875rem] font-bold">
                     {m.facilitators}
                   </p>
                   <div className="mt-2 flex gap-1.5">
@@ -278,7 +279,7 @@ export default function Home() {
                             className="h-4 w-4"
                           />
                         </span>
-                        <span className="text-[9px] text-slate-700">{label}</span>
+                        <span className="text-[0.5625rem] text-slate-700">{label}</span>
                       </span>
                     ))}
                   </div>
@@ -300,7 +301,7 @@ export default function Home() {
                   </div>
                   <div className="rounded-lg bg-gradient-to-b from-orange-400 to-orange-600 p-3 text-white">
                     <p className="text-sm leading-snug">{m.sessionTitle}</p>
-                    <div className="mt-2 grid grid-cols-2 gap-2 text-[9px] leading-tight">
+                    <div className="mt-2 grid grid-cols-2 gap-2 text-[0.5625rem] leading-tight">
                       <span>
                         <span className="block font-bold">{m.startLabel}</span>
                         {m.start}
@@ -314,7 +315,7 @@ export default function Home() {
                         {m.mode}
                       </span>
                     </div>
-                    <p className="mt-2 border-t border-white/40 pt-2 text-[10px]">{m.todo}</p>
+                    <p className="mt-2 border-t border-white/40 pt-2 text-[0.625rem]">{m.todo}</p>
                     <div className="mt-2 flex items-center gap-2.5 border-t border-white/40 pt-2">
                       <span className="relative flex h-8 w-8 items-center justify-center rounded-md bg-white text-slate-500">
                         <Icon name="wifi" className="h-4 w-4" />
@@ -322,7 +323,7 @@ export default function Home() {
                           <Icon name="check" className="h-2.5 w-2.5" />
                         </span>
                       </span>
-                      <span className="text-[11px] leading-tight">
+                      <span className="text-[0.6875rem] leading-tight">
                         <span className="block font-semibold">{m.wifi}</span>
                         {m.wifiStatus}
                       </span>
@@ -331,13 +332,13 @@ export default function Home() {
                       <span className="flex h-8 w-8 items-center justify-center rounded-md bg-white text-slate-500">
                         <Icon name="book" className="h-4 w-4" />
                       </span>
-                      <span className="text-[11px] leading-tight">
+                      <span className="text-[0.6875rem] leading-tight">
                         <span className="block font-semibold">{m.task}</span>
                         {m.taskDue}
                       </span>
                     </div>
                   </div>
-                  <span className="text-center text-[10px] text-slate-500">
+                  <span className="text-center text-[0.625rem] text-slate-500">
                     Demonstrasi, data contoh
                   </span>
                 </div>
@@ -354,7 +355,7 @@ export default function Home() {
           <Reveal>
             <SectionHeading eyebrow={studentLife.eyebrow} title={studentLife.title} />
           </Reveal>
-          <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4 xl:gap-6">
+          <div className="grid gap-5 lp-sm:grid-cols-2 lp-xl:grid-cols-4 lp-xl:gap-6">
             {studentLife.items.map((item, index) => (
               <Reveal key={item.title} delay={index * 90} className="h-full">
                 <article className={`${interactiveCard} flex h-full flex-col overflow-hidden !p-0`}>
@@ -387,7 +388,7 @@ export default function Home() {
                       {item.tags.map((tag) => (
                         <li
                           key={tag}
-                          className="rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-slate-100"
+                          className="rounded-full bg-white/10 px-2.5 py-1 text-[0.6875rem] font-semibold text-slate-100"
                         >
                           {tag}
                         </li>
@@ -426,7 +427,7 @@ export default function Home() {
           <Reveal>
             <SectionHeading eyebrow={howItWorks.eyebrow} title={howItWorks.title} center />
           </Reveal>
-          <ol className="grid gap-5 md:grid-cols-3 md:gap-6">
+          <ol className="grid gap-5 lp-md:grid-cols-3 lp-md:gap-6">
             {howItWorks.steps.map((step, index) => (
               <li key={step.title} className="relative">
                 <Reveal delay={index * 80} className="h-full">
@@ -456,7 +457,7 @@ export default function Home() {
                 {index < howItWorks.steps.length - 1 && (
                   <span
                     aria-hidden
-                    className="absolute top-1/2 -right-5 z-10 hidden h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-[#00336a] text-orange-300 ring-1 ring-orange-400/50 md:flex"
+                    className="absolute top-1/2 -right-5 z-10 hidden h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-[#00336a] text-orange-300 ring-1 ring-orange-400/50 lp-md:flex"
                   >
                     →
                   </span>
@@ -470,7 +471,7 @@ export default function Home() {
         </section>
 
         {/* 7. Call to Action */}
-        <section className="keep-dark relative my-10 overflow-hidden rounded-3xl bg-gradient-to-br from-[#0a6fc2] via-[#0057a8] to-[#1b2f7a] p-8 shadow-[0_20px_50px_rgba(0,20,60,0.3)] ring-1 ring-white/20 sm:p-14">
+        <section className="keep-dark relative my-10 overflow-hidden rounded-3xl bg-gradient-to-br from-[#0a6fc2] via-[#0057a8] to-[#1b2f7a] p-8 shadow-[0_20px_50px_rgba(0,20,60,0.3)] ring-1 ring-white/20 lp-sm:p-14">
           <Image
             src="/images/landing/gedung-alam-sutera.jpg"
             alt=""
@@ -483,12 +484,12 @@ export default function Home() {
             aria-hidden
             className="absolute -top-24 -right-20 h-72 w-72 rounded-full bg-orange-500/40 blur-3xl"
           />
-          <div className="relative flex flex-col items-start gap-6 desk:flex-row desk:items-center desk:justify-between">
+          <div className="relative flex flex-col items-start gap-6 lp-desk:flex-row lp-desk:items-center lp-desk:justify-between">
             <div className="flex max-w-xl flex-col gap-3">
               <p className="text-xs font-semibold tracking-[0.2em] text-orange-300 uppercase">
                 {finalCta.eyebrow}
               </p>
-              <h2 className="text-3xl leading-tight font-extrabold text-balance sm:text-4xl">
+              <h2 className="text-3xl leading-tight font-extrabold text-balance lp-sm:text-4xl">
                 {finalCta.title}
               </h2>
               <p className="text-base leading-7 text-slate-200">{finalCta.body}</p>
@@ -514,10 +515,16 @@ export default function Home() {
 
       {/* Footer: identitas proyek */}
       <footer className="relative z-10 border-t border-white/10 bg-[#00213f]/80 backdrop-blur">
-        <div className="mx-auto grid max-w-6xl gap-10 px-6 py-12 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] sm:px-16 xl:px-10">
+        <div className="mx-auto grid max-w-6xl gap-10 px-6 py-12 lp-sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lp-sm:px-16 lp-xl:px-10">
           <div className="flex flex-col gap-4">
             <span className="flex items-center gap-4">
-              <Image src="/images/landing/binus-logo.png" alt="" width={72} height={41} />
+              <Image
+                src="/images/landing/binus-logo.png"
+                alt=""
+                width={72}
+                height={41}
+                className="h-auto w-[4.5rem]"
+              />
               <span className="font-brand text-base font-semibold tracking-[0.25em]">
                 BINUSVERSE
               </span>
@@ -541,7 +548,7 @@ export default function Home() {
           </nav>
         </div>
         <div className="border-t border-white/10">
-          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-6 py-5 text-xs text-slate-300 sm:px-16 xl:px-10">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-6 py-5 text-xs text-slate-300 lp-sm:px-16 lp-xl:px-10">
             <p>
               © {footer.year} BINUSVERSE · {footer.madeBy}
             </p>
