@@ -239,6 +239,10 @@ export default function Home() {
               );
             })}
           </ol>
+          <p className="flex gap-2.5 rounded-xl bg-amber-400/10 p-4 text-sm leading-6 text-amber-200 ring-1 ring-amber-300/30">
+            <Icon name="info" className="mt-0.5 h-5 w-5 shrink-0" />
+            {tour.devNote}
+          </p>
         </section>
 
         {/* 3. Learning Simulation */}
@@ -393,6 +397,9 @@ export default function Home() {
                 </div>
               </div>
             </div>
+            <p className="mt-5 text-center text-sm leading-6 text-slate-300">
+              {simulation.mockCaption}
+            </p>
           </Reveal>
         </section>
 

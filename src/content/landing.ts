@@ -65,6 +65,9 @@ export const LANDING = {
     /** Zona n (bukan "checkpoint": tur berpemandu belum ada di /explore). */
     stopLabel: "Zona",
     totalLabel: "Total sekitar 10 menit",
+    /** Status pengembangan: ruangan 3D masih dikerjakan (ari, 14 Des 2026), jadi landing tidak boleh terkesan sudah final. */
+    devNote:
+      "Kampus 3D ini masih versi awal dan terus dikembangkan. Bentuk ruangan dan detailnya belum sama persis dengan kampus asli dan masih bisa berubah.",
     /** Ringkasan tiap zona, urut sesuai ZONES. Menit = perkiraan waktu melihat-lihat. */
     stops: {
       lobby: { minutes: 2, body: "Titik mulai: pintu masuk, lobi berpilar, dan atrium." },
@@ -113,6 +116,9 @@ export const LANDING = {
       taskDue: "Tenggat 2 minggu lagi",
       footnote: "Demonstrasi, data contoh",
     },
+    /** Keterangan di bawah mockup: gambar ini hanya pratinjau, bukan aplikasi yang bisa dipakai di landing. */
+    mockCaption:
+      "Gambar ini hanya contoh tampilan aplikasi BinusMaya tiruan di dalam game. Untuk mencoba absennya, masuk ke ruang kelas di kampus 3D.",
     note: "Simulasi, bukan sistem absensi resmi BINUS. Tidak terhubung ke BinusMaya asli dan tidak meminta login atau data akun.",
   },
 
@@ -475,6 +481,8 @@ export const LANDING = {
     backToTop: "Kembali ke atas",
     menu: "Menu",
     closeMenu: "Tutup menu",
+    /** Nama daftar tautan di dalam panel menu. */
+    menuNav: "Bagian halaman",
     year: "2026",
   },
 
