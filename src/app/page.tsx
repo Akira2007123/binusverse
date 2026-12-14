@@ -11,6 +11,7 @@ import { Reveal } from "@/components/landing/Reveal";
 import { ScrollSpyNav } from "@/components/landing/ScrollSpyNav";
 import { SectionSidebar } from "@/components/landing/SectionSidebar";
 import { SectionHeading } from "@/components/landing/SectionHeading";
+import { ZoneGallery } from "@/components/landing/ZoneGallery";
 import { LANDING } from "@/content/landing";
 import { ZONES } from "@/content/zones";
 
@@ -372,28 +373,21 @@ export default function Home() {
             {studentLife.items.map((item, index) => (
               <Reveal key={item.title} delay={index * 90} className="h-full">
                 <article className={`${interactiveCard} flex h-full flex-col overflow-hidden !p-0`}>
-                  {/* Foto asli fasilitas + ikon zona di pojok */}
-                  <div
-                    className={`keep-dark relative aspect-[4/3] overflow-hidden bg-gradient-to-br ${item.tone}`}
-                  >
-                    <Image
-                      src={item.photo}
-                      alt={item.photoAlt}
-                      fill
-                      sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
-                      className="object-cover transition duration-500 motion-safe:group-hover:scale-105"
-                    />
-                    <span
-                      aria-hidden
-                      className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-slate-950/55 to-transparent"
-                    />
-                    <span
-                      aria-hidden
-                      className="absolute bottom-3 left-3 flex h-10 w-10 items-center justify-center rounded-full bg-[#003a6b]/85 text-orange-300 ring-1 ring-white/25 backdrop-blur"
-                    >
-                      <Icon name={item.icon} className="h-5 w-5" />
-                    </span>
-                  </div>
+                  {/* Galeri foto asli fasilitas, ikon zona di pojok */}
+                  <ZoneGallery
+                    photos={item.photos}
+                    label={item.title}
+                    tone={item.tone}
+                    sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
+                    badge={
+                      <span
+                        aria-hidden
+                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#003a6b]/85 text-orange-300 ring-1 ring-white/25 backdrop-blur"
+                      >
+                        <Icon name={item.icon} className="h-5 w-5" />
+                      </span>
+                    }
+                  />
                   <div className="flex flex-1 flex-col gap-3 p-6">
                     <h3 className="text-lg font-bold">{item.title}</h3>
                     <p className="text-sm leading-6 text-slate-300">{item.body}</p>
