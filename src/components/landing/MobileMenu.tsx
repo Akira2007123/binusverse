@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { LANDING } from "@/content/landing";
@@ -11,9 +11,15 @@ const noop = () => () => {};
  * Menu navigasi untuk semua ukuran layar: panel samping yang
  * meluncur dari kanan ke kiri. Dirender lewat portal ke body karena header
  * memakai backdrop-blur, yang mengurung elemen fixed di dalamnya.
+ *
+ * Keyboard: saat dibuka fokus pindah ke tombol Tutup, Tab berputar di dalam
+ * panel, Esc menutup, dan setelah ditutup fokus kembali ke tombol menu.
  */
 export function MobileMenu() {
   const [open, setOpen] = useState(false);
+  const openButton = useRef<HTMLButtonElement>(null);
+  const closeButton = useRef<HTMLButtonElement>(null);
+  const panel = useRef<HTMLElement>(null);
   const mounted = useSyncExternalStore(
     noop,
     () => true,
@@ -23,13 +29,41 @@ export function MobileMenu() {
 
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const el = panel.current;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpen(false);
+        return;
+      }
+      // Jebakan fokus: Tab dari elemen terakhir kembali ke yang pertama, dan sebaliknya.
+      if (e.key !== "Tab" || !el) return;
+      const items = el.querySelectorAll<HTMLElement>("a[href], button");
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (!first || !last) return;
+      const active = document.activeElement;
+      if (e.shiftKey && (active === first || !el.contains(active))) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && (active === last || !el.contains(active))) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
     window.addEventListener("keydown", onKey);
     const overflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    // Tunggu panel tidak inert lagi, baru pindahkan fokus ke tombol Tutup.
+    const frame = requestAnimationFrame(() => closeButton.current?.focus());
+    const opener = openButton.current;
     return () => {
+      cancelAnimationFrame(frame);
       window.removeEventListener("keydown", onKey);
       document.body.style.overflow = overflow;
+      // Kembalikan fokus ke tombol menu hanya bila fokus masih di dalam panel.
+      if (el?.contains(document.activeElement) || document.activeElement === document.body) {
+        opener?.focus({ preventScroll: true });
+      }
     };
   }, [open]);
 
@@ -42,6 +76,7 @@ export function MobileMenu() {
         }`}
       />
       <nav
+        ref={panel}
         id="menu-hp"
         aria-label="Menu"
         inert={!open}
@@ -52,6 +87,7 @@ export function MobileMenu() {
         <div className="flex items-center justify-between">
           <span className="font-brand text-sm font-semibold tracking-[0.25em]">BINUSVERSE</span>
           <button
+            ref={closeButton}
             type="button"
             aria-label={f.closeMenu}
             onClick={() => setOpen(false)}
@@ -91,7 +127,7 @@ export function MobileMenu() {
         </ul>
         <Link
           href="/explore"
-          className="mt-auto flex items-center justify-center gap-2 rounded-full bg-orange-500 py-3.5 font-semibold text-white active:scale-95"
+          className="mt-auto flex items-center justify-center gap-2 rounded-full bg-orange-600 py-3.5 font-semibold text-white transition hover:bg-orange-700 active:scale-95"
         >
           {LANDING.cta} <span aria-hidden>→</span>
         </Link>
@@ -102,6 +138,7 @@ export function MobileMenu() {
   return (
     <div>
       <button
+        ref={openButton}
         type="button"
         aria-expanded={open}
         aria-controls="menu-hp"

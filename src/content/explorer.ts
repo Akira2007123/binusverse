@@ -27,8 +27,8 @@ export const EXPLORER = {
         "Ketuk tombol Teleport di atas untuk langsung pindah ke ruangan lain.",
       ],
       general: [
-        "Ikuti tur berpemandu: 5 checkpoint, sekitar 10 menit.",
-        "Coba simulasi absen lewat WiFi kampus di dalam kelas.",
+        "Mulai dari lobi, lalu jelajahi lima zona kampus dengan urutanmu sendiri.",
+        "Di ruang kelas, buka HP lalu coba simulasi absen lewat aplikasi BinusMaya.",
       ],
     },
     failed: "Kampus gagal dimuat. Periksa koneksi internet, lalu coba lagi.",

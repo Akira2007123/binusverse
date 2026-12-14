@@ -24,7 +24,7 @@ export function ScrollSpyNav() {
             <li key={item.href}>
               <a
                 href={item.href}
-                aria-current={on ? "true" : undefined}
+                aria-current={on ? "location" : undefined}
                 className={`block rounded-full px-3 py-1.5 transition ${
                   on
                     ? "bg-white/15 font-semibold text-white"

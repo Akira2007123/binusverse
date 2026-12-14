@@ -1,3 +1,5 @@
+import { TELEPORT } from "@/content/teleport";
+
 /**
  * Nama tiap bagian landing. Dipakai untuk judul kecil di atas bagian itu DAN
  * untuk navbar, sidebar kanan, menu, dan footer, jadi namanya selalu sama
@@ -10,6 +12,9 @@ const SECTION = {
   majors: "Explore Majors",
   howItWorks: "How It Works",
 } as const;
+
+/** Jumlah tempat di menu Teleport /explore, supaya angka di landing selalu sesuai isi kampus 3D. */
+const ROOM_COUNT = TELEPORT.groups.reduce((n, g) => n + g.spots.length, 0);
 
 /** Teks landing page (F-01). Semua teks UI dikumpulkan di src/content/. */
 export const LANDING = {
@@ -24,94 +29,104 @@ export const LANDING = {
   /** Bagian pertama (hero), untuk sidebar kanan. */
   home: { href: "#beranda", label: "Beranda" },
   logoAlt: "Logo BINUS University",
-  eyebrow: "BINUS @Alam Sutera · Tur kampus 3D",
+  eyebrow: "Tur kampus virtual 3D",
   title: "Rasakan kampus masa depanmu,",
   titleAccent: "sebelum hari pertama kuliah.",
+  /** Kalimat pertama menjawab "ini apa?", kalimat kedua "aku bisa apa?". */
   subtitle:
-    "Jelajahi BINUS @Alam Sutera secara virtual. Kenali lingkungan kampus dan rasakan pengalaman perkuliahan sebelum menjadi mahasiswa.",
-  /** Tiga hal yang bisa dilakukan, supaya jelas dalam sekejap. */
-  highlights: [
-    { icon: "walk", label: "Jalan bebas di kampus 3D" },
-    { icon: "pin", label: "Tur 5 checkpoint" },
-    { icon: "wifi", label: "Simulasi absen WiFi" },
-  ],
+    "BINUSVERSE adalah tur kampus 3D BINUS @Alam Sutera yang bisa kamu buka langsung dari browser. Jalan keliling lobi, perpustakaan, dan kelas, lalu coba simulasi absen kuliah, tanpa harus datang ke kampus.",
   cta: "Masuk Kampus",
+  /** Tombol kedua: menuju langkah-langkah memakai BINUSVERSE (#cara). */
   ctaSecondary: "Lihat cara kerjanya",
-  duration: "Sekitar 10 menit",
+  /** Angka di hero: hanya hal yang benar-benar ada di /explore saat ini. */
   stats: [
+    { value: String(ROOM_COUNT), label: "ruangan & area 3D" },
     { value: "5", label: "zona kampus" },
-    { value: "±10", label: "menit eksplorasi" },
-    { value: "Tanpa", label: "akun dan instalasi" },
+    { value: "Gratis", label: "tanpa akun & instalasi" },
   ],
+  skipLink: "Langsung ke isi halaman",
   zonesLabel: "Zona yang bisa dijelajahi",
   heroImageAlt: "Gedung tinggi kampus BINUS @Alam Sutera dengan pohon palem di depannya",
   heroImageCaption: "Kampus Alam Sutera, Tangerang",
+  /** Cuplikan tampilan di dalam /explore (label zona, menu Teleport, hasil simulasi absen). */
   preview: {
     zone: "Entrance & Lobby",
     zoneLabel: "Kamu di",
-    checkpoint: "Checkpoint 1/5",
-    wifi: "WiFi Kampus",
-    wifiStatus: "Hadir · 07.25",
+    teleport: "Teleport",
+    teleportStatus: `${ROOM_COUNT} ruangan`,
+    wifi: "Absen WiFi · simulasi",
+    wifiStatus: "Attendance Recorded",
   },
 
   tour: {
     eyebrow: SECTION.tour,
     title: "Jalan-jalan keliling kampus, seperti datang langsung",
-    body: "Ikuti tur berpemandu lima checkpoint atau jalan bebas ke mana saja.",
-    cta: "Mulai tur",
+    body: `Jalan bebas ke mana saja, atau buka menu Teleport untuk langsung pindah ke ${ROOM_COUNT} ruangan dan area. Untuk kunjungan pertama, coba urutan lima zona ini.`,
+    /** Zona n (bukan "checkpoint": tur berpemandu belum ada di /explore). */
+    stopLabel: "Zona",
     totalLabel: "Total sekitar 10 menit",
-    /** Ringkasan tiap checkpoint, urut sesuai ZONES. Menit = perkiraan. */
+    /** Ringkasan tiap zona, urut sesuai ZONES. Menit = perkiraan waktu melihat-lihat. */
     stops: {
-      lobby: { minutes: 2, body: "Titik mulai: kenali pintu masuk dan meja informasi." },
-      koridor: { minutes: 1, body: "Ikuti koridor menuju lift lobby dan ruang lain." },
-      perpustakaan: { minutes: 2, body: "Tempat belajar mandiri dan diskusi kelompok." },
-      outdoor: { minutes: 2, body: "Ruang terbuka untuk istirahat di sela kuliah." },
-      kelas: { minutes: 3, body: "Akhir tur: coba simulasi absen lewat WiFi." },
+      lobby: { minutes: 2, body: "Titik mulai: pintu masuk, lobi berpilar, dan atrium." },
+      koridor: { minutes: 1, body: "Koridor berloker dan lift lobby menuju ruang-ruang lain." },
+      perpustakaan: { minutes: 2, body: "Rak buku, meja belajar, dan sudut baca yang tenang." },
+      outdoor: { minutes: 2, body: "Selasar beratap, taman BINUS, dan area drop-off." },
+      kelas: { minutes: 3, body: "Ruang kuliah tempat kamu bisa mencoba simulasi absen WiFi." },
     },
   },
 
   simulation: {
     eyebrow: SECTION.simulation,
     title: "Yuk, coba sendiri absen kuliah lewat WiFi kampus!",
-    body: "Begini cara kehadiran dicatat di kelas BINUS. Cuma tiga ketukan.",
+    body: "Di kelas BINUS, kehadiran dicatat lewat aplikasi saat kamu tersambung ke WiFi kampus. Di BINUSVERSE kamu bisa mencobanya dengan HP di dalam game.",
+    stepLabel: "Langkah",
+    /** Urutan sesuai alur asli di /explore (HP di HUD, aplikasi BinusMaya tiruan). */
     steps: [
-      { title: "Masuk kelas", body: "Notifikasi WiFi kampus muncul." },
-      { title: "Connect", body: "Sambungkan ke jaringan simulasi." },
-      { title: "Check-in", body: "Status Hadir tercatat." },
+      {
+        icon: "door",
+        title: "Masuk ke ruang kelas",
+        body: "Jalan atau teleport ke Ruang Kelas di kampus 3D.",
+      },
+      {
+        icon: "phone",
+        title: "Buka HP, pilih kelasnya",
+        body: "Ketuk tombol HP (atau tekan P), buka BinusMaya, lalu pilih kelas yang sedang berlangsung.",
+      },
+      {
+        icon: "check",
+        title: "Ambil absen",
+        body: "Ketuk Take Attendance. Absen hanya tercatat kalau kamu ada di dalam kelas; di luar kelas kamu diajak teleport ke sana.",
+      },
     ],
-    /** Data dummy untuk mockup layar kelas (bukan data asli). */
+    /** Label badge di mockup, sama dengan badge aplikasi di dalam game. */
+    mockBadge: "SIMULASI",
+    /** Data contoh untuk mockup layar kelas (bukan data asli). Label mengikuti aplikasi di /explore. */
     mock: {
-      back: "Kelas",
       classCode: "XX01 - LEC",
       course: "Contoh Mata Kuliah",
-      facilitators: "Fasilitator",
-      actions: ["Forum", "Kehadiran", "Penilaian", "Lainnya"],
-      session: "Sesi",
       sessionTitle: "Pertemuan 1: Pengenalan",
-      startLabel: "MULAI",
       start: "1 Sep 2026 · 07.20",
-      endLabel: "SELESAI",
       end: "1 Sep 2026 · 09.00",
-      modeLabel: "MODE",
-      mode: "Tatap muka (onsite)",
-      todo: "Yang perlu dilakukan di sesi ini",
-      wifi: "Absen WiFi",
-      wifiStatus: "Hadir · tercatat",
+      mode: "Onsite · Ruang Kelas",
+      wifiStatus: "Attendance Recorded · 07.25",
       task: "Tugas contoh",
       taskDue: "Tenggat 2 minggu lagi",
+      footnote: "Demonstrasi, data contoh",
     },
-    note: "Demonstrasi, bukan sistem absensi resmi BINUS. Tidak meminta login atau data akun.",
+    note: "Simulasi, bukan sistem absensi resmi BINUS. Tidak terhubung ke BinusMaya asli dan tidak meminta login atau data akun.",
   },
 
   studentLife: {
     eyebrow: SECTION.studentLife,
     title: "Kenali tempat yang akan jadi keseharianmu",
+    body: "Foto fasilitas di kampus Alam Sutera. Geser foto di tiap kartu untuk melihat sudut lainnya.",
+    photoUnavailable: "Foto belum bisa dimuat",
     items: [
       {
         icon: "door",
         title: "Entrance & Lobby",
-        body: "Lewati taman hijau dan selasar teduh, lalu sambut harimu di lobi yang megah.",
-        tags: ["Taman hijau", "Titik kumpul"],
+        body: "Pintu masuk utama dengan lobi berpilar, papan informasi, dan sofa untuk menunggu. Selasar beratap dan taman di depannya jadi tempat berkumpul sebelum kelas.",
+        tags: ["Lobi & atrium", "Taman & selasar"],
         tone: "from-sky-500/50 to-blue-950/60",
         /** Foto asli kiriman ari (referensi-ruangan), dipotong 4:3; foto pertama tampil duluan. */
         photos: [
@@ -175,8 +190,8 @@ export const LANDING = {
       {
         icon: "book",
         title: "Perpustakaan",
-        body: "Tenggelam di antara rak buku, atau ngerjain tugas bareng di learning space yang lega.",
-        tags: ["Sudut fokus", "Learning space"],
+        body: "Koleksi buku dan ruang baca yang tenang untuk belajar mandiri, plus learning space dengan meja bundar untuk kerja kelompok. Peminjaman buku dilayani di meja sirkulasi.",
+        tags: ["Ruang baca", "Learning space"],
         tone: "from-amber-400/50 to-orange-950/50",
         /** Foto asli kiriman ari (referensi-ruangan), dipotong 4:3; foto pertama tampil duluan. */
         photos: [
@@ -215,8 +230,8 @@ export const LANDING = {
       {
         icon: "class",
         title: "Ruang Kelas",
-        body: "Kelas yang bikin betah diskusi, plus absen cukup lewat WiFi kampus.",
-        tags: ["Kuliah", "Absen WiFi"],
+        body: "Ruang kuliah dengan proyektor dan layar presentasi, ditambah ruang diskusi dan bilik belajar. Kehadiran dicatat lewat WiFi kampus saat kamu di dalam kelas.",
+        tags: ["Proyektor", "Absen WiFi"],
         tone: "from-indigo-400/50 to-blue-950/60",
         /** Foto asli kiriman ari (referensi-ruangan), dipotong 4:3; foto pertama tampil duluan. */
         photos: [
@@ -255,8 +270,8 @@ export const LANDING = {
       {
         icon: "lab",
         title: "Lab & Ruang Khusus",
-        body: "Ngoding di lab Mac, debat ala PBB di lab MUN, sampai masak di lab dapur.",
-        tags: ["Praktikum", "Auditorium"],
+        body: "Ruang praktik sesuai jurusan: lab komputer dan lab Mac, lab Model United Nations untuk simulasi sidang, auditorium untuk acara besar, sampai lab dapur.",
+        tags: ["Lab praktikum", "Auditorium"],
         tone: "from-emerald-400/50 to-teal-950/60",
         /** Foto asli kiriman ari (referensi-ruangan), dipotong 4:3; dipisah dari Ruang Kelas (ari 2026-12-14). */
         photos: [
@@ -306,6 +321,8 @@ export const LANDING = {
     emptyHint: "Coba kata kunci lainnya, misalnya:",
     emptySuggestions: ["Computer Science", "Business", "Design"],
     reset: "Tampilkan semua jurusan",
+    /** Tombol kecil di samping jumlah hasil saat ada kata kunci atau filter. */
+    clear: "Hapus pencarian & filter",
     perSchool: "prodi",
     count: "program studi",
     schools: [
@@ -410,34 +427,40 @@ export const LANDING = {
     eyebrow: SECTION.howItWorks,
     title: "Mulai dalam tiga langkah",
     stepLabel: "Langkah",
+    /** Sesuai pengalaman asli di /explore saat ini (lihat juga content/explorer.ts). */
     steps: [
       {
         icon: "click",
         title: "Klik Masuk Kampus",
-        body: "Buka dari browser HP atau laptop. Tidak perlu daftar akun.",
-        hint: "Waktu pemuatan bergantung pada perangkat dan koneksi",
+        body: "Buka dari browser HP atau laptop, tanpa daftar akun. Tunggu kampus selesai dimuat; di HP, putar layar ke posisi miring.",
+        hint: "Lama memuat tergantung koneksi",
       },
       {
         icon: "walk",
         title: "Jelajahi kampus",
-        body: "Ikuti panah tur lima checkpoint, atau jalan bebas ke mana saja.",
+        body: `Jalan bebas ke mana saja, atau buka menu Teleport untuk langsung pindah ke ${ROOM_COUNT} ruangan dan area.`,
         hint: "Laptop: WASD + mouse",
         hintTouch: "HP: joystick di layar",
       },
       {
-        icon: "check",
-        title: "Coba aktivitasnya",
-        body: "Absen lewat WiFi di kelas dan lihat info tiap fasilitas.",
-        hint: "Selesai ± 10 menit",
+        icon: "phone",
+        title: "Coba simulasi absen",
+        body: "Di ruang kelas, buka HP di dalam game dan ambil absen lewat aplikasi BinusMaya tiruan.",
+        hint: "Simulasi, bukan absensi resmi",
       },
     ],
   },
 
+  /** Penutup: ajakan + hal praktis sebelum masuk (bukan mengulang isi hero). */
   finalCta: {
     eyebrow: "Siap?",
-    title: "Perjalanan kampusmu dimulai di sini.",
-    body: "Tinggal satu klik. Lobi, kelas, perpustakaan, dan taman kampus sudah menunggumu.",
-    perks: ["Gratis", "Tanpa login", "HP & laptop", "± 10 menit"],
+    title: "Masuk sekarang, mulai dari lobi.",
+    body: "Setelah kampus dimuat, kamu langsung berdiri di lobi. Pakai menu Teleport kalau ingin langsung ke ruangan tertentu.",
+    perks: [
+      "Laptop: WASD + mouse",
+      "HP: joystick, layar miring",
+      `Teleport ke ${ROOM_COUNT} ruangan`,
+    ],
   },
 
   theme: {

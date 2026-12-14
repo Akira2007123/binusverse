@@ -46,6 +46,17 @@ html {
   scroll-behavior: smooth;
 }
 
+/* Fokus keyboard di landing selalu terlihat jelas: garis oranye muda di tema
+   gelap, oranye tua di tema terang. Hanya untuk keyboard (:focus-visible),
+   klik mouse tidak memunculkan garis. */
+.landing :focus-visible {
+  outline: 2px solid #fdba74;
+  outline-offset: 3px;
+}
+html.light .landing :focus-visible:not(.keep-dark *) {
+  outline-color: #c2410c;
+}
+
 /* HP dengan mode "situs desktop": perbesar landing sebesar rasio lebar
    viewport (980px) terhadap lebar layar HP, supaya teks terbaca seperti
    mode biasa. Hanya saat halaman landing tampil. */
@@ -104,22 +115,6 @@ body {
   .rotate-hint {
     animation: none;
     transform: translate(-50%, -50%) rotate(-90deg);
-  }
-}
-
-/* Chip preview di hero melayang pelan. */
-@keyframes float-slow {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-8px);
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .float-slow {
-    animation: float-slow 6s ease-in-out infinite;
   }
 }
 
@@ -224,11 +219,13 @@ body {
   }
 }
 
-/* Label bagian aktif meluncur dari kanan ke kiri; di HP/tablet lalu menghilang */
+/* Label bagian aktif meluncur dari kanan ke kiri, lalu menghilang. Hanya di
+   layar 1440px ke atas label tetap tampil: di bawah itu label menutupi isi
+   halaman (misalnya kartu "Checkpoint 1/5" di hero pada laptop 1280px). */
 .label-in {
   animation: label-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
-@media (max-width: 1279px) {
+@media (max-width: 1439px) {
   .label-in {
     animation:
       label-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both,

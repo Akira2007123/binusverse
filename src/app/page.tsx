@@ -13,6 +13,7 @@ import { SectionSidebar } from "@/components/landing/SectionSidebar";
 import { SectionHeading } from "@/components/landing/SectionHeading";
 import { ZoneGallery } from "@/components/landing/ZoneGallery";
 import { LANDING } from "@/content/landing";
+import { MAYA } from "@/content/phone";
 import { ZONES } from "@/content/zones";
 
 // Tanpa backdrop-blur: latar di belakang kartu sudah lembut, sedangkan blur di
@@ -24,6 +25,9 @@ const interactiveCard = `${card} group hover:bg-slate-900/80 hover:ring-orange-4
 // Header dua baris mulai lp-desk, jadi jarak berhenti saat lompat ke bagian lebih besar.
 const section = "scroll-mt-24 py-16 lp-desk:scroll-mt-32 lp-desk:py-24";
 const glass = "rounded-2xl bg-[#00264d]/80 ring-1 ring-white/15 shadow-xl";
+/** Ikon fitur/lokasi: lingkaran biru BINUS dengan cincin oranye (dipakai di beberapa bagian). */
+const featureIcon =
+  "flex shrink-0 items-center justify-center rounded-full bg-[#003a6b] text-orange-300 ring-2 ring-orange-400";
 
 const ZONE_ICONS: IconName[] = ["door", "walk", "book", "tree", "class"];
 
@@ -33,6 +37,12 @@ export default function Home() {
 
   return (
     <main className="landing relative flex min-h-full flex-1 flex-col overflow-x-clip bg-[#00336a] text-slate-100">
+      <a
+        href="#beranda"
+        className="sr-only rounded-full bg-orange-600 px-4 py-2 text-sm font-semibold text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50"
+      >
+        {LANDING.skipLink}
+      </a>
       <LivelyBackground />
       {/* Header menempel di atas saat scroll */}
       <AutoHideHeader>
@@ -75,9 +85,9 @@ export default function Home() {
         {/* 1. Hero */}
         <div
           id="beranda"
-          className="scroll-mt-24 lp-desk:scroll-mt-32 grid items-center gap-14 py-14 lp-desk:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lp-desk:gap-16 lp-desk:py-20"
+          className="scroll-mt-24 lp-desk:scroll-mt-32 grid items-center gap-14 pt-10 pb-16 lp-sm:pt-14 lp-desk:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lp-desk:gap-16 lp-desk:pt-16 lp-desk:pb-20"
         >
-          <section className="flex flex-col justify-center gap-7">
+          <section className="flex flex-col justify-center gap-6 lp-sm:gap-7">
             <p className="inline-flex w-fit items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold tracking-[0.15em] text-orange-200 uppercase ring-1 ring-white/15">
               <Icon name="spark" className="h-4 w-4" />
               {LANDING.eyebrow}
@@ -88,19 +98,10 @@ export default function Home() {
                 {LANDING.titleAccent}
               </span>
             </h1>
-            <p className="max-w-xl text-lg leading-8 text-slate-100">{LANDING.subtitle}</p>
-            <ul className="flex flex-wrap gap-2.5">
-              {LANDING.highlights.map((h) => (
-                <li
-                  key={h.label}
-                  className="flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-2 text-sm font-semibold ring-1 ring-white/15"
-                >
-                  <Icon name={h.icon} className="h-4 w-4 text-orange-300" />
-                  {h.label}
-                </li>
-              ))}
-            </ul>
-            <div className="flex flex-wrap items-center gap-4">
+            <p className="max-w-xl text-base leading-7 text-slate-100 lp-sm:text-lg lp-sm:leading-8">
+              {LANDING.subtitle}
+            </p>
+            <div className="flex flex-wrap items-center gap-3 lp-sm:gap-4">
               <EnterCampus />
               <a
                 href="#cara"
@@ -109,7 +110,7 @@ export default function Home() {
                 {LANDING.ctaSecondary}
               </a>
             </div>
-            <dl className="mt-2 grid max-w-md grid-cols-3 gap-4 border-t border-white/15 pt-6">
+            <dl className="mt-1 grid max-w-md grid-cols-3 gap-4 border-t border-white/15 pt-6">
               {LANDING.stats.map((stat) => (
                 <div key={stat.label} className="flex flex-col gap-1">
                   <dt className="order-2 text-xs leading-5 text-slate-300">{stat.label}</dt>
@@ -127,7 +128,8 @@ export default function Home() {
               aria-hidden
               className="absolute -inset-3 -z-0 rounded-[2.5rem] bg-gradient-to-br from-orange-500/20 via-sky-400/10 to-transparent blur-2xl"
             />
-            <div className="relative aspect-[4/5] overflow-hidden rounded-3xl shadow-[0_18px_40px_rgba(0,20,50,0.28)] ring-1 ring-white/15">
+            {/* Latar gradasi = cadangan bila foto gagal dimuat */}
+            <div className="relative aspect-[4/5] overflow-hidden rounded-3xl bg-gradient-to-b from-[#0a6fc2] to-[#00264d] shadow-[0_18px_40px_rgba(0,20,50,0.28)] ring-1 ring-white/15">
               <Image
                 src="/images/landing/gedung-alam-sutera.jpg"
                 alt={LANDING.heroImageAlt}
@@ -155,16 +157,19 @@ export default function Home() {
             </div>
             <div
               aria-hidden
-              className={`${glass} absolute top-28 -right-3 [animation-delay:1.2s] px-4 py-3 text-sm font-semibold lp-sm:-right-6`}
+              className={`${glass} absolute top-28 -right-3 flex items-center gap-3 px-4 py-3 lp-sm:-right-6`}
             >
-              <span className="mb-2 block">{preview.checkpoint}</span>
-              <span className="block h-1.5 w-28 overflow-hidden rounded-full bg-white/15">
-                <span className="block h-full w-1/5 rounded-full bg-orange-500" />
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-sky-400/20 text-sky-200">
+                <Icon name="compass" className="h-5 w-5" />
+              </span>
+              <span className="flex flex-col">
+                <span className="text-[0.6875rem] text-slate-300">{preview.teleport}</span>
+                <span className="text-sm font-semibold">{preview.teleportStatus}</span>
               </span>
             </div>
             <div
               aria-hidden
-              className={`${glass} absolute bottom-16 -left-3 [animation-delay:2.4s] flex items-center gap-3 px-4 py-3 lp-sm:-left-6`}
+              className={`${glass} absolute bottom-16 -left-3 flex items-center gap-3 px-4 py-3 lp-sm:-left-6`}
             >
               <span className="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-300">
                 <Icon name="wifi" className="h-5 w-5" />
@@ -177,7 +182,7 @@ export default function Home() {
           </figure>
         </div>
 
-        {/* 2. Virtual Campus Tour: timeline 5 checkpoint */}
+        {/* 2. Virtual Campus Tour: 5 zona, urutan yang disarankan */}
         <section id="tur" className={`${section} flex flex-col gap-10 border-t border-white/10`}>
           <Reveal className="flex flex-col gap-6 lp-sm:flex-row lp-sm:items-end lp-sm:justify-between">
             <SectionHeading eyebrow={tour.eyebrow} title={tour.title} body={tour.body} />
@@ -186,35 +191,50 @@ export default function Home() {
               {tour.totalLabel}
             </span>
           </Reveal>
+          {/* Tablet: 3 + 2 kartu memenuhi baris (grid 6 kolom), tanpa slot kosong.
+              Panah antarkartu sama dengan How It Works: ke bawah saat bertumpuk,
+              ke kanan saat 5 kolom. Menit ada di bawah kartu supaya baris atas rapi. */}
           <ol
             aria-label={LANDING.zonesLabel}
-            className="relative grid gap-4 lp-sm:grid-cols-2 lp-md:grid-cols-3 lp-xl:grid-cols-5"
+            className="grid gap-4 lp-sm:grid-cols-2 lp-md:grid-cols-6 lp-xl:grid-cols-5"
           >
-            <span
-              aria-hidden
-              className="absolute top-[3.25rem] right-[10%] left-[10%] hidden h-0.5 bg-gradient-to-r from-orange-500 via-orange-400/60 to-sky-400/60 lp-xl:block"
-            />
             {ZONES.map((zone, index) => {
               const stop = tour.stops[zone.id];
+              const last = index === ZONES.length - 1;
               return (
-                <li key={zone.id}>
+                <li
+                  key={zone.id}
+                  className={`relative ${index < 3 ? "lp-md:col-span-2" : "lp-md:col-span-3"} ${
+                    last ? "lp-sm:col-span-2" : ""
+                  } lp-xl:col-span-1`}
+                >
                   <Reveal delay={index * 90} className="h-full">
-                    <div className={`${interactiveCard} relative flex h-full flex-col gap-3 !p-5`}>
-                      <span className="flex items-center justify-between">
-                        <span className="relative z-10 flex h-12 w-12 items-center justify-center rounded-full bg-[#003a6b] text-orange-300 ring-2 ring-orange-400 transition group-hover:bg-orange-500 group-hover:text-white">
-                          <Icon name={ZONE_ICONS[index] ?? "pin"} />
-                        </span>
-                        <span className="rounded-full bg-white/10 px-2.5 py-1 text-xs font-semibold whitespace-nowrap text-slate-200">
-                          ±{stop.minutes} menit
-                        </span>
+                    <div className={`${interactiveCard} flex h-full flex-col gap-3 !p-5`}>
+                      <span
+                        className={`${featureIcon} h-12 w-12 transition group-hover:bg-orange-500 group-hover:text-white`}
+                      >
+                        <Icon name={ZONE_ICONS[index] ?? "pin"} />
                       </span>
                       <span className="mt-2 text-xs font-semibold tracking-[0.15em] text-orange-300 uppercase">
-                        Checkpoint {index + 1}
+                        {tour.stopLabel} {index + 1}
                       </span>
-                      <span className="leading-6 font-semibold">{zone.name}</span>
-                      <span className="text-sm leading-6 text-slate-300">{stop.body}</span>
+                      <h3 className="leading-6 font-bold">{zone.name}</h3>
+                      <p className="text-sm leading-6 text-slate-300">{stop.body}</p>
+                      <span className="mt-auto flex items-center gap-1.5 pt-1 text-xs font-semibold text-slate-200">
+                        <Icon name="clock" className="h-3.5 w-3.5 text-orange-300" />±{stop.minutes}{" "}
+                        menit
+                      </span>
                     </div>
                   </Reveal>
+                  {!last && (
+                    <span
+                      aria-hidden
+                      className="absolute -bottom-[1.375rem] left-1/2 z-10 flex h-7 w-7 -translate-x-1/2 items-center justify-center rounded-full bg-[#00336a] text-orange-300 ring-1 ring-orange-400/50 lp-sm:hidden lp-xl:top-[2.75rem] lp-xl:-right-[1.375rem] lp-xl:bottom-auto lp-xl:left-auto lp-xl:flex lp-xl:translate-x-0 lp-xl:-translate-y-1/2"
+                    >
+                      <Icon name="down" className="h-3.5 w-3.5 lp-xl:hidden" />
+                      <Icon name="right" className="hidden h-3.5 w-3.5 lp-xl:block" />
+                    </span>
+                  )}
                 </li>
               );
             })}
@@ -232,44 +252,59 @@ export default function Home() {
               title={simulation.title}
               body={simulation.body}
             />
-            <ol className="flex flex-col gap-4">
+            {/* Tiap langkah punya ikon sendiri, dihubungkan garis vertikal */}
+            <ol className="flex flex-col">
               {simulation.steps.map((step, index) => (
-                <li key={step.title} className="flex items-center gap-4">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/10 text-sm font-bold ring-1 ring-white/20">
-                    {index + 1}
+                <li key={step.title} className="relative flex gap-4 pb-6 last:pb-0">
+                  {index < simulation.steps.length - 1 && (
+                    <span
+                      aria-hidden
+                      className="absolute top-11 bottom-1 left-[1.375rem] w-0.5 -translate-x-1/2 rounded-full bg-orange-400/40"
+                    />
+                  )}
+                  <span className={`${featureIcon} h-11 w-11`}>
+                    <Icon name={step.icon} className="h-5 w-5" />
                   </span>
-                  <span>
-                    <span className="block font-semibold">{step.title}</span>
-                    <span className="block text-sm text-slate-300">{step.body}</span>
+                  <span className="flex flex-col gap-1 pt-0.5">
+                    <span className="text-xs font-semibold tracking-[0.15em] text-orange-300 uppercase">
+                      {simulation.stepLabel} {index + 1}
+                    </span>
+                    <span className="font-bold">{step.title}</span>
+                    <span className="text-sm leading-6 text-slate-300">{step.body}</span>
                   </span>
                 </li>
               ))}
             </ol>
-            <p className="text-sm text-amber-200">{simulation.note}</p>
+            <p className="flex gap-2.5 rounded-xl bg-amber-400/10 p-4 text-sm leading-6 text-amber-200 ring-1 ring-amber-300/30">
+              <Icon name="info" className="mt-0.5 h-5 w-5 shrink-0" />
+              {simulation.note}
+            </p>
           </Reveal>
 
-          {/* Mockup layar kelas di HP: semua data dummy, tanpa foto atau logo asli */}
+          {/* Mockup layar kelas di HP: semua data contoh, tanpa foto atau logo asli.
+              Label (MAYA) diambil dari aplikasi BinusMaya simulasi di /explore,
+              jadi selalu sama dengan yang dilihat pemain. */}
           <Reveal className="mx-auto w-full max-w-[19rem]">
             <div
               aria-hidden
               className="keep-dark relative rounded-[2.75rem] bg-slate-950 p-3 shadow-[0_20px_45px_rgba(0,10,30,0.3)] ring-1 ring-white/20 motion-safe:transition motion-safe:duration-500 motion-safe:hover:-rotate-1"
             >
               <span className="absolute top-5 left-1/2 z-10 h-5 w-24 -translate-x-1/2 rounded-full bg-black" />
+              <span className="absolute -top-3 -right-3 z-20 rounded-full bg-orange-600 px-3 py-1 text-[0.6875rem] font-bold tracking-[0.15em] text-white shadow-lg ring-2 ring-white/80">
+                {simulation.mockBadge}
+              </span>
               <div className="flex flex-col overflow-hidden rounded-[2.2rem] bg-white">
                 {/* Bagian atas biru */}
                 <div className="bg-gradient-to-b from-sky-500 to-indigo-500 px-4 pt-11 pb-4 text-white">
                   <div className="flex items-center justify-between text-[0.625rem] font-semibold text-white/90">
                     <span>07.25</span>
-                    <span className="flex items-center gap-1">
-                      <Icon name="wifi" className="h-3 w-3" />
-                      4G
-                    </span>
+                    <Icon name="wifi" className="h-3 w-3" />
                   </div>
-                  <p className="mt-3 text-sm">‹ {m.back}</p>
+                  <p className="mt-3 text-sm">‹ {MAYA.classroom}</p>
                   <p className="mt-3 text-[0.6875rem] font-bold">{m.classCode}</p>
                   <p className="text-lg leading-tight">{m.course}</p>
                   <p className="mt-3 border-t border-white/30 pt-2 text-[0.6875rem] font-bold">
-                    {m.facilitators}
+                    {MAYA.facilitators}
                   </p>
                   <div className="mt-2 flex gap-1.5">
                     {[0, 1, 2, 3, 4].map((i) => (
@@ -285,7 +320,7 @@ export default function Home() {
                 {/* Menu oranye */}
                 <div className="-mt-1 bg-indigo-500 px-3 pb-3">
                   <div className="grid grid-cols-4 gap-1 rounded-lg bg-white px-1 py-2 shadow">
-                    {m.actions.map((label, i) => (
+                    {Object.values(MAYA.classActions).map((label, i) => (
                       <span key={label} className="flex flex-col items-center gap-1">
                         <span className="flex h-7 w-7 items-center justify-center rounded-full bg-orange-500 text-white">
                           <Icon
@@ -300,7 +335,7 @@ export default function Home() {
                 </div>
                 {/* Sesi */}
                 <div className="flex flex-col gap-2.5 px-3 pt-3 pb-5">
-                  <p className="text-sm text-slate-800">{m.session}</p>
+                  <p className="text-sm text-slate-800">{MAYA.session}</p>
                   <div className="flex gap-1.5">
                     {[1, 2, 3, 4, 5].map((n) => (
                       <span
@@ -317,19 +352,21 @@ export default function Home() {
                     <p className="text-sm leading-snug">{m.sessionTitle}</p>
                     <div className="mt-2 grid grid-cols-2 gap-2 text-[0.5625rem] leading-tight">
                       <span>
-                        <span className="block font-bold">{m.startLabel}</span>
+                        <span className="block font-bold">{MAYA.start}</span>
                         {m.start}
                       </span>
                       <span>
-                        <span className="block font-bold">{m.endLabel}</span>
+                        <span className="block font-bold">{MAYA.end}</span>
                         {m.end}
                       </span>
                       <span className="col-span-2">
-                        <span className="block font-bold">{m.modeLabel}</span>
+                        <span className="block font-bold">{MAYA.deliveryMode}</span>
                         {m.mode}
                       </span>
                     </div>
-                    <p className="mt-2 border-t border-white/40 pt-2 text-[0.625rem]">{m.todo}</p>
+                    <p className="mt-2 border-t border-white/40 pt-2 text-[0.625rem]">
+                      {MAYA.thingsToDo}
+                    </p>
                     <div className="mt-2 flex items-center gap-2.5 border-t border-white/40 pt-2">
                       <span className="relative flex h-8 w-8 items-center justify-center rounded-md bg-white text-slate-500">
                         <Icon name="wifi" className="h-4 w-4" />
@@ -338,7 +375,7 @@ export default function Home() {
                         </span>
                       </span>
                       <span className="text-[0.6875rem] leading-tight">
-                        <span className="block font-semibold">{m.wifi}</span>
+                        <span className="block font-semibold">{MAYA.wifiAttendance}</span>
                         {m.wifiStatus}
                       </span>
                     </div>
@@ -352,9 +389,7 @@ export default function Home() {
                       </span>
                     </div>
                   </div>
-                  <span className="text-center text-[0.625rem] text-slate-500">
-                    Demonstrasi, data contoh
-                  </span>
+                  <span className="text-center text-[0.625rem] text-slate-500">{m.footnote}</span>
                 </div>
               </div>
             </div>
@@ -367,7 +402,11 @@ export default function Home() {
           className={`${section} flex flex-col gap-10 border-t border-white/10`}
         >
           <Reveal>
-            <SectionHeading eyebrow={studentLife.eyebrow} title={studentLife.title} />
+            <SectionHeading
+              eyebrow={studentLife.eyebrow}
+              title={studentLife.title}
+              body={studentLife.body}
+            />
           </Reveal>
           <div className="grid gap-5 lp-sm:grid-cols-2 lp-xl:grid-cols-4 lp-xl:gap-6">
             {studentLife.items.map((item, index) => (
@@ -378,6 +417,7 @@ export default function Home() {
                     photos={item.photos}
                     label={item.title}
                     tone={item.tone}
+                    unavailable={studentLife.photoUnavailable}
                     sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
                     badge={
                       <span
@@ -434,7 +474,7 @@ export default function Home() {
           <Reveal>
             <SectionHeading eyebrow={howItWorks.eyebrow} title={howItWorks.title} center />
           </Reveal>
-          <ol className="grid gap-5 lp-md:grid-cols-3 lp-md:gap-6">
+          <ol className="grid gap-5 lp-desk:grid-cols-3 lp-desk:gap-6">
             {howItWorks.steps.map((step, index) => (
               <li key={step.title} className="relative">
                 <Reveal delay={index * 80} className="h-full">
@@ -463,13 +503,13 @@ export default function Home() {
                 </Reveal>
                 {index < howItWorks.steps.length - 1 && (
                   // Panah antarlangkah, tepat di tengah celah antarkartu: ke bawah
-                  // saat kartu bertumpuk (celah 20 px), ke kanan saat 3 kolom (celah 24 px).
+                  // saat kartu bertumpuk (celah 1.25rem), ke kanan saat 3 kolom (celah 1.5rem).
                   <span
                     aria-hidden
-                    className="absolute -bottom-[26px] left-1/2 z-10 flex h-8 w-8 -translate-x-1/2 items-center justify-center rounded-full bg-[#00336a] text-orange-300 ring-1 ring-orange-400/50 lp-md:top-1/2 lp-md:-right-7 lp-md:bottom-auto lp-md:left-auto lp-md:translate-x-0 lp-md:-translate-y-1/2"
+                    className="absolute -bottom-[1.625rem] left-1/2 z-10 flex h-8 w-8 -translate-x-1/2 items-center justify-center rounded-full bg-[#00336a] text-orange-300 ring-1 ring-orange-400/50 lp-desk:top-1/2 lp-desk:-right-7 lp-desk:bottom-auto lp-desk:left-auto lp-desk:translate-x-0 lp-desk:-translate-y-1/2"
                   >
-                    <Icon name="down" className="h-4 w-4 lp-md:hidden" />
-                    <Icon name="right" className="hidden h-4 w-4 lp-md:block" />
+                    <Icon name="down" className="h-4 w-4 lp-desk:hidden" />
+                    <Icon name="right" className="hidden h-4 w-4 lp-desk:block" />
                   </span>
                 )}
               </li>

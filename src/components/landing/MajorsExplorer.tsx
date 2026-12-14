@@ -5,13 +5,21 @@ import { LANDING } from "@/content/landing";
 
 /**
  * Jurusan: pencarian, filter fakultas, dan accordion per fakultas.
- * Saat mencari, fakultas yang punya hasil otomatis terbuka.
+ *
+ * Pencarian/filter hanya menentukan fakultas MANA yang tampil. Buka-tutup
+ * accordion dipegang pengguna: saat mencari atau memfilter, fakultas yang
+ * cocok terbuka sebagai bawaan, tetapi tetap bisa ditutup (dan dibuka lagi)
+ * tanpa menghapus kata kunci atau filter. Pilihan buka-tutup pengguna
+ * disimpan per fakultas di `toggled` dan dimulai ulang setiap kali kata kunci
+ * atau filter berganti (hasil baru tampil terbuka lagi); Reset mengosongkan
+ * semuanya.
  */
 export function MajorsExplorer() {
   const m = LANDING.majors;
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<string>("");
-  const [open, setOpen] = useState<string>("");
+  /** Pilihan pengguna per fakultas (true = buka, false = tutup); kosong = ikut bawaan. */
+  const [toggled, setToggled] = useState<Record<string, boolean>>({});
   const searchId = useId();
 
   const q = query.trim().toLowerCase();
@@ -30,6 +38,23 @@ export function MajorsExplorer() {
     [m.schools, filter, q],
   );
   const total = results.reduce((n, s) => n + s.hits.length, 0);
+  // Bawaan: semua tertutup; saat mencari atau memfilter, fakultas yang tampil terbuka.
+  const openByDefault = q !== "" || filter !== "";
+  const isOpen = (name: string) => toggled[name] ?? openByDefault;
+  const toggle = (name: string) =>
+    setToggled((t) => ({ ...t, [name]: !(t[name] ?? openByDefault) }));
+  const search = (value: string) => {
+    setQuery(value);
+    setToggled({});
+  };
+  const pickFilter = (name: string) => {
+    setFilter(name);
+    setToggled({});
+  };
+  const reset = () => {
+    search("");
+    pickFilter("");
+  };
 
   const chip = (on: boolean) =>
     `rounded-full px-3.5 py-1.5 text-xs font-semibold transition active:scale-95 ${
@@ -61,7 +86,7 @@ export function MajorsExplorer() {
             id={searchId}
             type="search"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => search(e.target.value)}
             placeholder={m.searchPlaceholder}
             className="w-full rounded-full bg-white/10 py-3 pr-4 pl-12 text-sm text-white ring-1 ring-white/20 placeholder:text-slate-300 focus:bg-white/15 focus:ring-2 focus:ring-orange-300 focus:outline-none"
           />
@@ -74,7 +99,7 @@ export function MajorsExplorer() {
           <button
             type="button"
             aria-pressed={!filter}
-            onClick={() => setFilter("")}
+            onClick={() => pickFilter("")}
             className={`${chip(!filter)} shrink-0 snap-start`}
           >
             {m.all}
@@ -84,10 +109,7 @@ export function MajorsExplorer() {
               key={s.name}
               type="button"
               aria-pressed={filter === s.name}
-              onClick={() => {
-                setFilter(filter === s.name ? "" : s.name);
-                setOpen(s.name);
-              }}
+              onClick={() => pickFilter(filter === s.name ? "" : s.name)}
               title={s.name}
               className={`${chip(filter === s.name)} shrink-0 snap-start`}
             >
@@ -95,9 +117,20 @@ export function MajorsExplorer() {
             </button>
           ))}
         </div>
-        <p aria-live="polite" className="text-sm text-slate-300">
-          {total} {m.count}
-        </p>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <p aria-live="polite" className="text-sm text-slate-300">
+            {total} {m.count}
+          </p>
+          {(q !== "" || filter !== "") && results.length > 0 && (
+            <button
+              type="button"
+              onClick={reset}
+              className="py-1 text-sm font-semibold text-orange-300 underline-offset-4 hover:text-orange-200 hover:underline"
+            >
+              {m.clear}
+            </button>
+          )}
+        </div>
       </div>
 
       {results.length === 0 ? (
@@ -112,8 +145,8 @@ export function MajorsExplorer() {
                 key={word}
                 type="button"
                 onClick={() => {
-                  setQuery(word);
-                  setFilter("");
+                  search(word);
+                  pickFilter("");
                 }}
                 className="rounded-full bg-white/10 px-3 py-1 text-xs font-semibold ring-1 ring-white/15 transition hover:bg-white/15"
               >
@@ -123,11 +156,8 @@ export function MajorsExplorer() {
           </p>
           <button
             type="button"
-            onClick={() => {
-              setQuery("");
-              setFilter("");
-            }}
-            className="rounded-full bg-orange-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-orange-400 active:scale-95"
+            onClick={reset}
+            className="rounded-full bg-orange-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-orange-700 active:scale-95"
           >
             {m.reset}
           </button>
@@ -135,7 +165,7 @@ export function MajorsExplorer() {
       ) : (
         <ul className="flex flex-col gap-3">
           {results.map((s) => {
-            const expanded = q !== "" || filter !== "" || open === s.name;
+            const expanded = isOpen(s.name);
             const panelId = `${searchId}-${s.name.replace(/\W+/g, "-")}`;
             return (
               <li
@@ -149,7 +179,7 @@ export function MajorsExplorer() {
                     type="button"
                     aria-expanded={expanded}
                     aria-controls={panelId}
-                    onClick={() => setOpen(open === s.name ? "" : s.name)}
+                    onClick={() => toggle(s.name)}
                     className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left font-semibold transition hover:bg-white/5"
                   >
                     <span>{s.name}</span>
