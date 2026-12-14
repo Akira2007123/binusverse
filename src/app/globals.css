@@ -3,10 +3,40 @@
 /* Layar pendek posisi landscape (HP miring): HP di dalam game ikut miring. */
 @custom-variant short (@media (max-height: 520px) and (orientation: landscape));
 
+/* Varian responsif khusus landing (lp-sm 640, lp-md 768, lp-desk 960,
+   lp-xl 1280). Sama seperti sm/md/xl, tetapi mati di HP yang memakai mode
+   "situs desktop" (html.hp-desktop, dipasang skrip di layout): di sana Chrome
+   memaksa lebar 980px, jadi landing diperbesar dan memakai tata letak HP. */
+@custom-variant lp-sm {
+  @media (width >= 40rem) {
+    &:where(html:not(.hp-desktop) *) {
+      @slot;
+    }
+  }
+}
+@custom-variant lp-md {
+  @media (width >= 48rem) {
+    &:where(html:not(.hp-desktop) *) {
+      @slot;
+    }
+  }
+}
+@custom-variant lp-desk {
+  @media (width >= 60rem) {
+    &:where(html:not(.hp-desktop) *) {
+      @slot;
+    }
+  }
+}
+@custom-variant lp-xl {
+  @media (width >= 80rem) {
+    &:where(html:not(.hp-desktop) *) {
+      @slot;
+    }
+  }
+}
+
 @theme inline {
-  /* Layout desktop landing mulai 960px, supaya HP dengan mode "situs desktop"
-     (viewport 980px) ikut tampil seperti desktop. */
-  --breakpoint-desk: 60rem;
   --font-sans: var(--font-jakarta);
   --font-brand: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
@@ -14,6 +44,13 @@
 
 html {
   scroll-behavior: smooth;
+}
+
+/* HP dengan mode "situs desktop": perbesar landing sebesar rasio lebar
+   viewport (980px) terhadap lebar layar HP, supaya teks terbaca seperti
+   mode biasa. Hanya saat halaman landing tampil. */
+html.hp-desktop:has(.landing) {
+  font-size: calc(100% * var(--hp-scale, 1));
 }
 
 html,
