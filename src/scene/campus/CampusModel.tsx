@@ -14,6 +14,7 @@ import {
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import {
   FASHION,
+  FASHION_HALL,
   CLASSROOM,
   CORRIDOR,
   IR_ROOM,
@@ -28,6 +29,7 @@ import { muralTexture, posterTexture, screenTexture, signTexture, surfaceMaps } 
 import { Atrium } from "./Atrium";
 import { Building } from "./Building";
 import { Courtyard } from "./Courtyard";
+import { FashionHall } from "./FashionHall";
 import { FashionStudio } from "./FashionStudio";
 import { InteriorDetails } from "./InteriorDetails";
 import { type ChairSpec, TaskChairs } from "./furniture";
@@ -1053,8 +1055,6 @@ function PosterCorridor({ shadows }: { shadows: boolean }) {
   const posters: number[] = [];
   // Dinding selatan: grafis dinding lebar di barat (foto 20), poster di sisanya.
   for (let x = -7.4; x < r.x1 - 1; x += 2.6) posters.push(x);
-  // Ujung barat koridor (depan Studio Fashion)
-  posters.push(-26.2, -23.6, -21.0, -18.0);
   const tex = useMemo(
     () => ({
       mural: muralTexture("Bergabunglah dengan Komunitas Berkelas Dunia"),
@@ -1070,19 +1070,18 @@ function PosterCorridor({ shadows }: { shadows: boolean }) {
   return (
     <group>
       <Room
-        rect={r}
+        rect={{ ...r, x0: FASHION_HALL.x1 }}
         height={H}
         floor={C.tile}
         floorMap={{ kind: "tile", tile: 0.6, roughness: 0.3, aspect: 2 }}
         wall={C.wallWhite}
         plainCeiling
+        open={["w"]}
         openings={{
           s: [[-2, 2]],
           // Depan perpustakaan seluruhnya kaca (foto b3): dinding koridor
           // hanya menyisakan bulkhead di atasnya.
           n: [
-            // Depan Studio Fashion seluruhnya kaca (foto 59)
-            [FASHION.rect.x0, CLASSROOM.rect.x0],
             [CLASSROOM.door.from, CLASSROOM.door.to],
             [IR_ROOM.door.from, IR_ROOM.door.to],
             [LIBRARY.rect.x0, LIBRARY.rect.x1],
@@ -1090,6 +1089,20 @@ function PosterCorridor({ shadows }: { shadows: boolean }) {
         }}
         shadows={shadows}
       />
+      {/* Koridor depan Studio Fashion (foto 61): lantai granit abu ubin
+          120 x 60 cm, sisi utara langsung kaca studio sampai plafon, ujung
+          barat terbuka ke taman kecil. Detail lain di FashionHall. */}
+      <Room
+        rect={{ ...r, x0: FASHION_HALL.x0, x1: FASHION_HALL.x1 }}
+        height={H}
+        floor="#55585d"
+        floorMap={{ kind: "granite", tile: 1.2, roughness: 0.18, aspect: 2 }}
+        wall={C.wallWhite}
+        plainCeiling
+        open={["n", "e", "w"]}
+        shadows={shadows}
+      />
+      <FashionHall />
       {/* Grafis dinding lebar (foto 20) */}
       <group position={[-12.2, 1.55, r.z1 - 0.085]} rotation-y={Math.PI}>
         <mesh position={[0, 0, -0.01]}>
@@ -1121,8 +1134,8 @@ function PosterCorridor({ shadows }: { shadows: boolean }) {
           </group>
         ))}
       {/* Garis kuning penanda di lantai */}
-      <mesh rotation-x={-Math.PI / 2} position={[(r.x0 + r.x1) / 2, 0.006, r.z0 + 0.4]}>
-        <planeGeometry args={[r.x1 - r.x0, 0.08]} />
+      <mesh rotation-x={-Math.PI / 2} position={[(FASHION_HALL.x1 + r.x1) / 2, 0.006, r.z0 + 0.4]}>
+        <planeGeometry args={[r.x1 - FASHION_HALL.x1, 0.08]} />
         <meshStandardMaterial color={C.yellow} />
       </mesh>
       {/* Loker kayu berpintu dengan pegangan (foto 15) */}
@@ -1274,8 +1287,9 @@ function FashionRoom({ shadows }: { shadows: boolean }) {
       <Room
         rect={FASHION.rect}
         height={FASHION.height}
-        floor="#6f655c"
-        floorMap={{ kind: "tile", tile: 0.8, roughness: 0.25, tint: "#6c5d50" }}
+        floor="#c9cbcd"
+        // Lantai abu terang seperti foto 58-60 (dulu cokelat tua, studio jadi gelap).
+        floorMap={{ kind: "tile", tile: 0.8, roughness: 0.25, tint: "#d2d4d6" }}
         wall={C.wallWhite}
         plainCeiling
         ceiling="#f4f4f2"

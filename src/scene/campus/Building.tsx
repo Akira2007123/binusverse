@@ -5,7 +5,7 @@ import { Instance, Instances } from "@react-three/drei";
 import { DoubleSide } from "three";
 import { type CurtainLine, type Vine, VineCurtain, vineLine, Vines } from "./vines";
 import { surfaceMaps } from "./textures";
-import { COURTYARD, FASHION } from "./layout";
+import { CORRIDOR, COURTYARD, FASHION } from "./layout";
 
 /**
  * Kulit luar gedung: semua zona berada dalam satu gedung kampus.
@@ -184,7 +184,8 @@ export function Building() {
       <Face a={[18, -31]} b={[FASHION.rect.x1, -31]} y0={0} y1={R} />
       <Face a={[FASHION.rect.x1, -31]} b={[-28, -31]} y0={FASHION.height} y1={R} />
       <Face a={[-28, -31]} b={[-28, FASHION.rect.z1]} y0={FASHION.height} y1={R} />
-      <Face a={[-28, FASHION.rect.z1]} b={[-28, -16]} y0={0} y1={R} />
+      {/* Ujung barat koridor terbuka ke taman kecil (foto 61) */}
+      <Face a={[-28, FASHION.rect.z1]} b={[-28, -16]} y0={CORRIDOR.height + 0.3} y1={R} />
       <Roof x0={-28} x1={18} z0={-31} z1={-16} y={R} />
 
       {/* Blok tengah (lift lobby): x -28..10, z -16..-4 */}

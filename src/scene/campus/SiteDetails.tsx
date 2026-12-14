@@ -4,7 +4,16 @@ import { Instance, Instances } from "@react-three/drei";
 import { useMemo } from "react";
 import { Color, Euler, ExtrudeGeometry, Shape } from "three";
 import { TaskChairs } from "./furniture";
-import { FASHION, ATRIUM, DROPOFF, GARDEN, LEAF_GREEN, VLIGHT_FLAT, WALKWAY } from "./layout";
+import {
+  FASHION,
+  FASHION_HALL,
+  ATRIUM,
+  DROPOFF,
+  GARDEN,
+  LEAF_GREEN,
+  VLIGHT_FLAT,
+  WALKWAY,
+} from "./layout";
 import { BUSH_GEO } from "./Outdoor";
 import { C } from "./palette";
 import { posterTexture, signTexture, surfaceMaps } from "./textures";
@@ -279,7 +288,7 @@ const GARDEN_TREES: TreeSpec[] = GARDEN.trees.map((t, i) => ({
   seed: 500 + i,
 }));
 /** Pohon trembesi besar di luar kaca Studio Fashion (foto 58, 60). */
-const FASHION_TREES: TreeSpec[] = FASHION.trees.map((t, i) => ({
+const FASHION_TREES: TreeSpec[] = [...FASHION.trees, ...FASHION_HALL.trees].map((t, i) => ({
   x: t.x,
   z: t.z,
   h: t.h,
@@ -293,7 +302,8 @@ const FASHION_SHRUBS: Lump[] = (() => {
   const R = FASHION.rect;
   const out: Lump[] = [];
   const tone = (i: number) => (i % 3 === 0 ? "#5c9a45" : i % 3 === 1 ? LEAF_GREEN : "#6aa548");
-  for (let z = R.z0 - 2.5; z <= R.z1 + 0.5; z += 0.85) {
+  // Berhenti sebelum kanopi ujung koridor (foto 61) supaya semak tidak naik ke lantainya.
+  for (let z = R.z0 - 2.5; z <= R.z1 - 1.2; z += 0.85) {
     out.push({
       x: -29.2 - r() * 0.3,
       y: 0.45,
@@ -308,6 +318,26 @@ const FASHION_SHRUBS: Lump[] = (() => {
       z: z + 0.4,
       s: 1.0 + r() * 0.3,
       h: 1.0,
+      color: tone(out.length),
+    });
+  }
+  // Pagar semak melintang di depan ujung koridor, di belakang hidran merah.
+  const hg = FASHION_HALL.hedge;
+  for (let z = hg.z0; z <= hg.z1; z += 0.62) {
+    out.push({
+      x: hg.x + (r() - 0.5) * 0.2,
+      y: 0.5,
+      z,
+      s: 0.62 + r() * 0.12,
+      h: 1.0,
+      color: tone(out.length),
+    });
+    out.push({
+      x: hg.x - 0.25 + (r() - 0.5) * 0.2,
+      y: 1.0,
+      z: z + 0.3,
+      s: 0.5 + r() * 0.1,
+      h: 0.9,
       color: tone(out.length),
     });
   }

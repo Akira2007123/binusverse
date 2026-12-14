@@ -517,7 +517,6 @@ export function CorridorExtras() {
           <meshStandardMaterial color="#d32f2f" roughness={0.35} metalness={0.2} />
         </mesh>
       </group>
-      <WallClock p={[r.x0 + 0.1, 2.45, cz]} ry={Math.PI / 2} />
       {/* Kisi AC persegi dan kamera CCTV di plafon */}
       <Instances limit={grilles.length}>
         <boxGeometry args={[0.55, 0.012, 0.55]} />

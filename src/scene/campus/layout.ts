@@ -25,6 +25,8 @@ export const WALKABLE: { rect: Rect; zone: ZoneId }[] = [
   // Lift lobby: lebar sampai rangka pintu lift baja (x +-1,8), bukan dinding marmer
   { rect: { x0: -1.85, x1: 1.85, z0: -17, z1: -3 }, zone: "koridor" },
   { rect: { x0: -28, x1: 18, z0: -19, z1: -16 }, zone: "koridor" },
+  // Ujung barat koridor terbuka ke taman kecil di bawah kanopi (foto 61)
+  { rect: { x0: -29.8, x1: -27, z0: -19, z1: -16 }, zone: "koridor" },
   // Studio Fashion (foto 58-60) di ujung barat koridor, dengan pintunya
   { rect: { x0: -27.9, x1: -16.2, z0: -30.9, z1: -19.2 }, zone: "kelas" },
   { rect: { x0: -21, x1: -19, z0: -20.2, z1: -18 }, zone: "koridor" },
@@ -91,6 +93,7 @@ export const TELEPORT_SPOTS = {
   ir: { x: -3, z: -29, deg: -135 },
   perpus: { x: 6.95, z: -20.05, deg: -40 },
   fashion: { x: -17.25, z: -20.75, deg: 45 },
+  koridorFashion: { x: -15.0, z: -17.6, deg: 90 },
   beratap: { x: 12.9, z: 10.2, deg: 0 },
   taman: { x: 17.2, z: 1, deg: -90 },
   dropoff: { x: 0, z: 22, deg: 0 },
@@ -585,6 +588,32 @@ export const FASHION = {
   ],
 } as const;
 
+/**
+ * Koridor menuju Studio Fashion (foto 61): bagian barat koridor utama di
+ * depan kaca studio. Dinding selatan abu gelap dengan grafis garis putih
+ * bertangga, lantai granit abu berpetak hitam dan abu terang, kisi AC besar
+ * di plafon putih, dan ujung barat terbuka ke taman kecil di bawah kanopi:
+ * pagar semak, dua hidran pilar merah, pepohonan.
+ */
+export const FASHION_HALL = {
+  x0: -28,
+  x1: -16,
+  /** Kanopi dan lantai menjorok keluar gedung sampai x ini. */
+  canopyX0: -29.8,
+  grilles: [-18.4, -22.2, -26.0],
+  hydrants: [
+    { x: -30.3, z: -18.55 },
+    { x: -30.3, z: -16.55 },
+  ],
+  /** Pagar semak melintang di depan ujung koridor. */
+  hedge: { x: -31.1, z0: -20.0, z1: -15.0 },
+  wetSign: { x: -23.4, z: -16.75 },
+  trees: [
+    { x: -33.8, z: -17.6, h: 6.0 },
+    { x: -33.8, z: -13.4, h: 7.2 },
+  ],
+} as const;
+
 /** Ruang kelas kolaboratif (foto 03, 14, 05): meja putih, kursi warna-warni. */
 export const CLASSROOM = {
   rect: { x0: -16, x1: -6, z0: -29, z1: -19 },
@@ -917,6 +946,7 @@ export const CIRCLES: Circle[] = [
   { x: COURTYARD.link.x0 - 0.7, z: COURTYARD.link.z0 + 0.6, r: 0.2 },
   ...INTERIOR.library.opac.map((p) => ({ ...p, r: 0.3 })),
   { ...INTERIOR.corridor.dispenser, r: 0.24 },
+  { ...FASHION_HALL.wetSign, r: 0.28 },
   ...INTERIOR.corridor.plants.map((p) => ({ ...p, r: 0.28 })),
   ...FASHION.forms.map((f) => ({ x: f.x, z: f.z, r: 0.3 })),
 ];

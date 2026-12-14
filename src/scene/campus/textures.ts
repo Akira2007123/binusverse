@@ -422,6 +422,36 @@ export function signTexture(text: string, fg = "#3d4148", bg = "rgba(0,0,0,0)"):
   return t;
 }
 
+const boldCache = new Map<string, CanvasTexture>();
+
+/**
+ * Huruf besar tebal berlatar transparan, rapat (tulisan FASHION di kaca
+ * studio, foto 59). Kanvas 4:1, jadi pasang di bidang berukuran 4:1.
+ */
+export function boldSignTexture(text: string, fg: string): Texture {
+  const key = `${text}:${fg}:${scale}`;
+  let t = boldCache.get(key);
+  if (!t) {
+    const c = document.createElement("canvas");
+    c.width = 1024 * scale;
+    c.height = 256 * scale;
+    const g = c.getContext("2d")!;
+    g.scale(scale, scale);
+    g.fillStyle = fg;
+    g.font = "800 188px 'Plus Jakarta Sans', Arial, sans-serif";
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.letterSpacing = "-4px";
+    g.fillText(text, 512, 136, 1000);
+    t = new CanvasTexture(c);
+    t.colorSpace = SRGBColorSpace;
+    t.anisotropy = aniso;
+    t.userData = { sign: { text, fg, bg: "rgba(0,0,0,0)", kind: "bold" } };
+    boldCache.set(key, t);
+  }
+  return t;
+}
+
 const posterCache = new Map<string, CanvasTexture>();
 
 const muralCache = new Map<string, CanvasTexture>();

@@ -29,6 +29,11 @@ export const TELEPORT = {
         },
         { id: "perpus", name: "Perpustakaan", desc: "Rak buku, carrel, meja belajar" },
         { id: "fashion", name: "Studio Fashion", desc: "Mesin jahit, manekin, meja potong" },
+        {
+          id: "koridorFashion",
+          name: "Koridor Studio Fashion",
+          desc: "Dinding abu bergaris, ujung ke taman",
+        },
       ],
     },
     {

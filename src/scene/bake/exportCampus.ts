@@ -37,7 +37,12 @@ type MatInfo = {
   doubleSide: boolean;
   surf?: string;
   normal?: boolean;
-  sign?: { text: string; fg: string; bg: string; kind?: "poster" | "screen" | "mural" | "perf" };
+  sign?: {
+    text: string;
+    fg: string;
+    bg: string;
+    kind?: "poster" | "screen" | "mural" | "perf" | "bold";
+  };
   envMapIntensity: number;
   /** Paksa cahaya per vertex saat bake (duct, pipa, balok, ubin lepas). */
   vlight?: boolean;
