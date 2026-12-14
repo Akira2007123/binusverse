@@ -4,9 +4,12 @@ import Link from "next/link";
 import { LANDING } from "@/content/landing";
 import { useClientEnvironment } from "@/hooks/useClientEnvironment";
 
-/** Gaya tombol utama, dipakai juga oleh tombol lain di landing. */
+/**
+ * Gaya tombol utama, dipakai juga oleh tombol lain di landing. Oranye 600
+ * (bukan 500) supaya teks putih lebih kontras: 3,6:1 dibanding 2,8:1.
+ */
 export const PRIMARY_BUTTON =
-  "inline-flex items-center justify-center gap-2 rounded-full bg-orange-500 font-semibold text-white shadow-[0_0_40px_rgba(247,148,29,0.35)] transition hover:bg-orange-400 motion-safe:hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-300 active:scale-95";
+  "inline-flex items-center justify-center gap-2 rounded-full bg-orange-600 font-semibold text-white shadow-[0_0_40px_rgba(247,148,29,0.35)] transition hover:bg-orange-700 motion-safe:hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-300 active:scale-95";
 
 const SIZES = {
   small: "px-4 py-2 text-sm",

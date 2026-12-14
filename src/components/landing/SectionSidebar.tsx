@@ -24,7 +24,9 @@ export function SectionSidebar() {
     >
       <div
         className={`transition duration-500 ease-out motion-reduce:transition-none ${
-          visible ? "translate-x-0 opacity-100" : "pointer-events-none translate-x-[160%] opacity-0"
+          visible
+            ? "translate-x-0 opacity-100"
+            : "pointer-events-none translate-x-[160%] opacity-0 has-[:focus-visible]:pointer-events-auto has-[:focus-visible]:translate-x-0 has-[:focus-visible]:opacity-100"
         }`}
       >
         <div className="sidebar-in relative flex flex-col items-end gap-3.5 rounded-full bg-[#00264d]/60 px-1.5 py-3.5 lp-sm:gap-5 lp-sm:px-3 lp-sm:py-5 ring-1 ring-white/10 backdrop-blur-md">
@@ -43,14 +45,14 @@ export function SectionSidebar() {
               <a
                 key={item.href}
                 href={item.href}
-                aria-current={on ? "true" : undefined}
+                aria-current={on ? "location" : undefined}
                 className="group relative flex items-center gap-3"
               >
                 <span
                   key={on ? "on" : "off"}
                   className={`pointer-events-none absolute right-7 hidden rounded-full lp-sm:block px-3 py-1 text-xs font-semibold whitespace-nowrap transition ${
                     on
-                      ? "label-in bg-orange-500 text-white opacity-100"
+                      ? "label-in bg-orange-600 text-white opacity-100"
                       : "bg-[#00264d] text-slate-100 opacity-0 ring-1 ring-white/15 group-hover:opacity-100 group-focus-visible:opacity-100"
                   }`}
                 >

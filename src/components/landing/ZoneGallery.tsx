@@ -9,7 +9,8 @@ export type GalleryPhoto = { src: string; alt: string; caption: string };
  * Galeri foto geser di kartu Student Life: geser jari (scroll-snap) di HP,
  * tombol panah di kiri/kanan, dan penghitung "2 / 9". Keterangan foto hanya
  * dibacakan pembaca layar (ari minta labelnya tidak tampil, 2026-12-14).
- * Isi `badge` (ikon zona) tampil di pojok kiri bawah.
+ * Isi `badge` (ikon zona) tampil di pojok kiri bawah. Foto yang gagal dimuat
+ * diganti kotak keterangan di atas gradasi warna kartu (bukan ikon gambar rusak).
  */
 export function ZoneGallery({
   photos,
@@ -17,15 +18,19 @@ export function ZoneGallery({
   tone,
   sizes,
   badge,
+  unavailable,
 }: {
   photos: readonly GalleryPhoto[];
   label: string;
   tone: string;
   sizes: string;
   badge?: ReactNode;
+  /** Teks pengganti saat foto gagal dimuat. */
+  unavailable: string;
 }) {
   const scroller = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
+  const [failed, setFailed] = useState<Record<string, true>>({});
   const count = photos.length;
 
   function go(step: number) {
@@ -45,7 +50,7 @@ export function ZoneGallery({
 
   // Tombol panah: selalu tampil di layar sentuh, muncul saat kartu disorot di mouse.
   const arrow =
-    "absolute top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-slate-950/55 text-white ring-1 ring-white/30 transition hover:bg-[#003a6b] focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-orange-300 pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100";
+    "absolute top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-slate-950/55 text-white ring-1 ring-white/30 transition hover:bg-[#003a6b] focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-orange-300 pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100";
 
   return (
     <div
@@ -69,13 +74,21 @@ export function ZoneGallery({
             aria-label={`${i + 1} dari ${count}: ${photo.caption}`}
             className="relative h-full w-full shrink-0 snap-center snap-always overflow-hidden"
           >
-            <Image
-              src={photo.src}
-              alt={photo.alt}
-              fill
-              sizes={sizes}
-              className="object-cover transition duration-500 motion-safe:group-hover:scale-105"
-            />
+            {failed[photo.src] ? (
+              <div className="flex h-full w-full flex-col items-center justify-center gap-1 p-6 text-center text-white">
+                <span className="text-sm font-semibold">{photo.caption}</span>
+                <span className="text-xs text-white/80">{unavailable}</span>
+              </div>
+            ) : (
+              <Image
+                src={photo.src}
+                alt={photo.alt}
+                fill
+                sizes={sizes}
+                onError={() => setFailed((f) => ({ ...f, [photo.src]: true }))}
+                className="object-cover transition duration-500 motion-safe:group-hover:scale-105"
+              />
+            )}
           </div>
         ))}
       </div>
