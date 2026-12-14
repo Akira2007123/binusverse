@@ -215,7 +215,7 @@ function FloorMat({ x, z, w, d }: { x: number; z: number; w: number; d: number }
 }
 
 /** Jam dinding bundar: menghadap +z lokal. */
-function WallClock({ p, ry, r = 0.17 }: { p: V3; ry: number; r?: number }) {
+export function WallClock({ p, ry, r = 0.17 }: { p: V3; ry: number; r?: number }) {
   return (
     <group position={p} rotation-y={ry}>
       <mesh rotation-x={Math.PI / 2}>
@@ -543,72 +543,83 @@ export function CorridorExtras() {
 }
 
 // ------------------------------------------------------------------ kelas
-const LAPTOPS: { t: number; dx: number; dz: number; ry: number; text: string }[] = [
-  { t: 0, dx: -0.6, dz: 0.38, ry: 0, text: "Presentasi Kelompok" },
-  { t: 0, dx: 0.55, dz: -0.36, ry: Math.PI, text: "Algoritma" },
-  { t: 1, dx: 0.1, dz: 0.4, ry: 0.1, text: "Desain UI" },
-  { t: 2, dx: -0.2, dz: -0.38, ry: Math.PI, text: "Basis Data" },
-  { t: 3, dx: 0.6, dz: 0.36, ry: -0.08, text: "Laporan Proyek" },
+/** Kursi kuliah ke-n (baris demi baris, lihat CLASSROOM.seats). */
+function seatAt(n: number) {
+  const S = CLASSROOM.seats;
+  const x = S.rows[Math.floor(n / S.cols.length) % S.rows.length]!;
+  const z = S.cols[n % S.cols.length]!;
+  return { x, z };
+}
+/** Barang di meja lipat kursi (atasnya di y 0,731, pusat 6 cm di depan, 33 cm ke kanan). */
+const TABLET_Y = 0.731;
+const LAPTOPS: { seat: number; text: string }[] = [
+  { seat: 1, text: "Algoritma" },
+  { seat: 6, text: "Basis Data" },
+  { seat: 10, text: "Desain UI" },
+  { seat: 13, text: "Presentasi Kelompok" },
+  { seat: 19, text: "Laporan Proyek" },
+  { seat: 26, text: "Struktur Data" },
 ];
-const NOTEBOOKS: { t: number; dx: number; dz: number; c: string }[] = [
-  { t: 0, dx: 0.1, dz: 0.3, c: "#1e3a8a" },
-  { t: 1, dx: -0.6, dz: -0.3, c: "#be123c" },
-  { t: 1, dx: 0.7, dz: 0.28, c: "#f59e0b" },
-  { t: 2, dx: 0.55, dz: 0.32, c: "#15803d" },
-  { t: 3, dx: -0.5, dz: -0.3, c: "#7c3aed" },
-  { t: 3, dx: -0.1, dz: 0.34, c: "#0e7490" },
+const NOTEBOOKS: { seat: number; c: string }[] = [
+  { seat: 3, c: "#1e3a8a" },
+  { seat: 8, c: "#be123c" },
+  { seat: 15, c: "#f59e0b" },
+  { seat: 22, c: "#15803d" },
+  { seat: 29, c: "#7c3aed" },
 ];
-const BOTTLES: { t: number; dx: number; dz: number; c: string }[] = [
-  { t: 0, dx: -0.2, dz: -0.2, c: "#0ea5e9" },
-  { t: 1, dx: 0.45, dz: -0.15, c: "#f1f5f9" },
-  { t: 2, dx: -0.75, dz: 0.15, c: "#22c55e" },
-  { t: 3, dx: 0.2, dz: -0.25, c: "#ef4444" },
+/** Botol minum di lantai di samping kursi (foto 66). */
+const BOTTLES: { seat: number; c: string }[] = [
+  { seat: 2, c: "#e2e8f0" },
+  { seat: 12, c: "#0ea5e9" },
+  { seat: 21, c: "#1f2937" },
 ];
-const TABLE_TOP = 0.774;
 
 export function ClassroomExtras() {
   const r = CLASSROOM.rect;
-  const T = CLASSROOM.tables;
   return (
     <group>
-      {LAPTOPS.map((l, i) => (
-        <Laptop
-          key={`lp${i}`}
-          p={[T[l.t]!.x + l.dx, TABLE_TOP, T[l.t]!.z + l.dz]}
-          ry={l.ry}
-          text={l.text}
-        />
-      ))}
-      {NOTEBOOKS.map((n, i) => (
-        <group
-          key={`nb${i}`}
-          position={[T[n.t]!.x + n.dx, TABLE_TOP, T[n.t]!.z + n.dz]}
-          rotation-y={i * 0.7}
-        >
-          <mesh position={[0, 0.006, 0]}>
-            <boxGeometry args={[0.21, 0.012, 0.28]} />
-            <meshStandardMaterial color={n.c} roughness={0.7} />
-          </mesh>
-          <mesh position={[0.06, 0.016, 0]} rotation-z={Math.PI / 2} rotation-y={0.4}>
-            <cylinderGeometry args={[0.005, 0.005, 0.14, 6]} />
-            <meshStandardMaterial color="#1d4ed8" roughness={0.4} />
-          </mesh>
-        </group>
-      ))}
-      {BOTTLES.map((b, i) => (
-        <group key={`bt${i}`} position={[T[b.t]!.x + b.dx, TABLE_TOP, T[b.t]!.z + b.dz]}>
-          <mesh position={[0, 0.1, 0]}>
-            <cylinderGeometry args={[0.035, 0.035, 0.2, 16]} />
-            <meshStandardMaterial color={b.c} roughness={0.3} metalness={0.3} />
-          </mesh>
-          <mesh position={[0, 0.215, 0]}>
-            <cylinderGeometry args={[0.025, 0.025, 0.03, 12]} />
-            <meshStandardMaterial color="#1f2124" roughness={0.4} />
-          </mesh>
-        </group>
-      ))}
-      {/* Jam dinding di dinding belakang dan tempat sampah di dekat pintu */}
-      <WallClock p={[-7.6, 2.0, r.z1 - 0.1]} ry={Math.PI} />
+      {LAPTOPS.map((l) => {
+        const s = seatAt(l.seat);
+        return (
+          <Laptop
+            key={`lp${l.seat}`}
+            p={[s.x + 0.08, TABLET_Y, s.z + 0.33]}
+            ry={-Math.PI / 2}
+            text={l.text}
+          />
+        );
+      })}
+      {NOTEBOOKS.map((n) => {
+        const s = seatAt(n.seat);
+        return (
+          <group key={`nb${n.seat}`} position={[s.x + 0.06, TABLET_Y, s.z + 0.33]} rotation-y={0.2}>
+            <mesh position={[0, 0.006, 0]}>
+              <boxGeometry args={[0.28, 0.012, 0.21]} />
+              <meshStandardMaterial color={n.c} roughness={0.7} />
+            </mesh>
+            <mesh position={[0.03, 0.014, 0.02]} rotation-y={0.5} rotation-z={Math.PI / 2}>
+              <cylinderGeometry args={[0.005, 0.005, 0.14, 6]} />
+              <meshStandardMaterial color="#1d4ed8" roughness={0.4} />
+            </mesh>
+          </group>
+        );
+      })}
+      {BOTTLES.map((b) => {
+        const s = seatAt(b.seat);
+        return (
+          <group key={`bt${b.seat}`} position={[s.x + 0.32, 0, s.z - 0.22]}>
+            <mesh position={[0, 0.13, 0]}>
+              <cylinderGeometry args={[0.045, 0.045, 0.26, 16]} />
+              <meshStandardMaterial color={b.c} roughness={0.3} metalness={0.3} />
+            </mesh>
+            <mesh position={[0, 0.28, 0]}>
+              <cylinderGeometry args={[0.03, 0.03, 0.04, 12]} />
+              <meshStandardMaterial color="#1f2124" roughness={0.4} />
+            </mesh>
+          </group>
+        );
+      })}
+      {/* Tempat sampah di dekat pintu */}
       <group position={[-9.4, 0, -19.55]}>
         <mesh position={[0, 0.3, 0]}>
           <cylinderGeometry args={[0.16, 0.14, 0.6, 20]} />
