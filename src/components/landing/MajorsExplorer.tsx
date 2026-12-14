@@ -69,7 +69,7 @@ export function MajorsExplorer() {
         <div
           role="group"
           aria-label="Filter fakultas"
-          className="-mx-6 flex snap-x gap-2 overflow-x-auto px-6 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
+          className="-mx-6 flex snap-x gap-2 overflow-x-auto px-6 pb-1 [scrollbar-width:none] lp-sm:mx-0 lp-sm:flex-wrap lp-sm:overflow-visible lp-sm:px-0"
         >
           <button
             type="button"
@@ -101,7 +101,7 @@ export function MajorsExplorer() {
       </div>
 
       {results.length === 0 ? (
-        <div className="flex flex-col items-start gap-4 rounded-2xl bg-white/5 p-6 text-sm text-slate-200 ring-1 ring-white/10 sm:p-8">
+        <div className="flex flex-col items-start gap-4 rounded-2xl bg-white/5 p-6 text-sm text-slate-200 ring-1 ring-white/10 lp-sm:p-8">
           <p className="text-base font-semibold text-white">
             {m.empty} &ldquo;{query.trim()}&rdquo;.
           </p>
@@ -176,7 +176,7 @@ export function MajorsExplorer() {
                 <ul
                   id={panelId}
                   hidden={!expanded}
-                  className="grid gap-2 px-5 pb-5 sm:grid-cols-2 lg:grid-cols-3"
+                  className="grid gap-2 px-5 pb-5 lp-sm:grid-cols-2 lp-desk:grid-cols-3"
                 >
                   {s.hits.map((major) => (
                     <li key={major}>

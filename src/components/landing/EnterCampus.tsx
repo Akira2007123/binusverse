@@ -11,7 +11,7 @@ export const PRIMARY_BUTTON =
 const SIZES = {
   small: "px-4 py-2 text-sm",
   large: "px-8 py-4 text-lg ring-4 ring-orange-400/25",
-  xl: "w-full px-10 py-5 text-xl ring-4 ring-orange-300/40 sm:w-auto lg:shrink-0",
+  xl: "w-full px-10 py-5 text-xl ring-4 ring-orange-300/40 lp-sm:w-auto lp-desk:shrink-0",
 } as const;
 
 type EnterCampusProps = {
