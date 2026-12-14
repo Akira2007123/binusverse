@@ -1,20 +1,40 @@
 export type DeviceKind = "desktop" | "tablet" | "mobile";
 
 export type ClientEnvironment = {
+  /** Penentu kualitas grafis otomatis dan kewajiban landscape. */
   device: DeviceKind;
+  /** Pakai kontrol sentuh (joystick, geser untuk melihat, tombol Lompat). */
+  touch: boolean;
   webgl2: boolean;
 };
 
+function matches(query: string): boolean {
+  return window.matchMedia(query).matches;
+}
+
+/** Layar bisa disentuh (tidak berarti tidak ada mouse). */
+export function hasTouchScreen(): boolean {
+  return navigator.maxTouchPoints > 0 || "ontouchstart" in window;
+}
+
+/** HP atau tablet menurut ukuran layar: sisi terpendek minimal 600 px = tablet. */
+export function touchDeviceKind(): DeviceKind {
+  return Math.min(window.screen.width, window.screen.height) >= 600 ? "tablet" : "mobile";
+}
+
 /**
- * Layar sentuh dengan pointer kasar = HP atau tablet (F-01, F-15).
- * Tablet = sisi layar terpendek minimal 600 px. Tablet memakai kontrol
- * dan kualitas grafis yang sama dengan HP.
+ * Layar sentuh dengan pointer kasar = HP atau tablet (F-01, F-15). Tablet
+ * memakai kontrol dan kualitas grafis yang sama dengan HP.
+ *
+ * Mode "situs desktop" di Chrome HP bisa melaporkan pointer utama halus. Layar
+ * sentuh tanpa mouse atau trackpad sama sekali (any-pointer: fine) tetap
+ * dianggap HP/tablet. Laptop layar sentuh (punya trackpad) tetap desktop,
+ * sampai layarnya benar-benar disentuh (lihat useClientEnvironment).
  */
 export function detectDevice(): DeviceKind {
-  const coarsePointer = window.matchMedia("(pointer: coarse)").matches;
-  const touch = navigator.maxTouchPoints > 0;
-  if (!(coarsePointer && touch)) return "desktop";
-  return Math.min(window.screen.width, window.screen.height) >= 600 ? "tablet" : "mobile";
+  if (!hasTouchScreen()) return "desktop";
+  const coarse = matches("(pointer: coarse)") || !matches("(any-pointer: fine)");
+  return coarse ? touchDeviceKind() : "desktop";
 }
 
 /** HP dan tablet memakai kontrol sentuh. */

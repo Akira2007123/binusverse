@@ -6,7 +6,7 @@ import Link from "next/link";
 import { EXPLORER } from "@/content/explorer";
 import { LANDING } from "@/content/landing";
 import { ZONES } from "@/content/zones";
-import { useClientEnvironment } from "@/hooks/useClientEnvironment";
+import { holdDeviceKind, useClientEnvironment } from "@/hooks/useClientEnvironment";
 import { storedQualityChoice, useExplorerStore } from "@/stores/explorerStore";
 import type { QualityLevel } from "@/config/experience";
 import { QualityMenu } from "./QualityMenu";
@@ -16,7 +16,6 @@ import { RotateDeviceNotice } from "./RotateDeviceNotice";
 import { useIsPortrait } from "@/hooks/useIsPortrait";
 import { DesktopControlsHint } from "@/components/controls/DesktopControlsHint";
 import { TouchControls } from "@/components/controls/TouchControls";
-import { isTouchDevice } from "@/lib/environment";
 import { InGamePhone } from "@/components/phone/InGamePhone";
 import { PhoneIcon } from "@/components/phone/icons";
 import { PHONE } from "@/content/phone";
@@ -57,6 +56,8 @@ export function CampusExplorer() {
 
   // Mulai dari 0 lagi setiap kali halaman ini dibuka.
   useEffect(() => resetLoading, [resetLoading]);
+  // Sentuhan pertama di sini hanya menyalakan kontrol sentuh, kualitas tetap.
+  useEffect(() => holdDeviceKind(), []);
   // HP tertutup lagi saat keluar dari /explore.
   useEffect(() => () => setPhoneOpen(false), [setPhoneOpen]);
 
@@ -86,8 +87,8 @@ export function CampusExplorer() {
       {/* UI kontrol (gerak sungguhan menyusul di Week 3) */}
       {env?.webgl2 && (
         <div className="pointer-events-none absolute inset-0">
-          {isTouchDevice(env.device) ? <TouchControls /> : <DesktopControlsHint />}
-          {!isTouchDevice(env.device) && (
+          {env.touch ? <TouchControls /> : <DesktopControlsHint />}
+          {!env.touch && (
             <span
               aria-hidden
               className="absolute top-1/2 left-1/2 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white shadow-[0_0_0_2px_rgba(0,58,107,0.6)]"
@@ -97,10 +98,7 @@ export function CampusExplorer() {
       )}
 
       {(!env || env.webgl2) && (
-        <LoadingScreen
-          key={`${attempt}-${quality}`}
-          touch={env ? isTouchDevice(env.device) : false}
-        />
+        <LoadingScreen key={`${attempt}-${quality}`} touch={env?.touch ?? false} />
       )}
 
       {mustRotate && <RotateDeviceNotice />}
@@ -129,14 +127,14 @@ export function CampusExplorer() {
             >
               <PhoneIcon className="h-4 w-4 text-orange-300" />
               {PHONE.button}
-              {!isTouchDevice(env.device) && (
+              {!env.touch && (
                 <kbd className="ml-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded border border-white/25 border-b-2 bg-white/10 px-1 font-sans text-[10px] font-semibold">
                   {PHONE.shortcut}
                 </kbd>
               )}
             </button>
           )}
-          {env?.webgl2 && sceneReady && <TeleportButton touch={isTouchDevice(env.device)} />}
+          {env?.webgl2 && sceneReady && <TeleportButton touch={env.touch} />}
         </div>
 
         <div className="rounded-2xl bg-[#003a6b]/85 px-4 py-2 text-right shadow-lg ring-1 ring-white/15 backdrop-blur">
@@ -155,8 +153,8 @@ export function CampusExplorer() {
         {EXPLORER.placeholderNote}
       </p>
 
-      {env?.webgl2 && <TeleportMenu touch={isTouchDevice(env.device)} />}
-      {env?.webgl2 && <InGamePhone touch={isTouchDevice(env.device)} />}
+      {env?.webgl2 && <TeleportMenu touch={env.touch} />}
+      {env?.webgl2 && <InGamePhone touch={env.touch} />}
     </main>
   );
 }
