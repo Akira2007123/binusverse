@@ -31,10 +31,12 @@ import {
   LIFT,
   LOBBY,
   type Rect,
+  TOWER_BASE,
 } from "@/scene/campus/layout";
 import {
   boldSignTexture,
   muralTexture,
+  concreteTexture,
   perforatedTexture,
   posterTexture,
   screenTexture,
@@ -66,7 +68,7 @@ type Extras = {
     text: string;
     fg: string;
     bg: string;
-    kind?: "poster" | "screen" | "mural" | "perf" | "bold";
+    kind?: "poster" | "screen" | "mural" | "perf" | "bold" | "concrete";
   } | null;
   envMapIntensity?: number;
   emissiveIntensity?: number;
@@ -91,6 +93,7 @@ const PROBES: Record<string, Probe> = {
   fashion: roomProbe(FASHION.rect, FASHION.height),
   perpus: roomProbe(LIBRARY.rect, LIBRARY.height),
   hi: roomProbe(IR_ROOM.rect, IR_ROOM.height, -0.2, -21.5),
+  aula: roomProbe(TOWER_BASE.hall.rect, TOWER_BASE.hall.height),
   atrium: { pos: new Vector3(-19, 1.8, 5) },
   luar: { pos: new Vector3(14, 2, 14) },
 };
@@ -157,9 +160,11 @@ function buildMaterial(
             ? screenTexture(x.sign.text, x.sign.fg, x.sign.bg)
             : k === "perf"
               ? perforatedTexture(x.sign.fg, x.sign.bg)
-              : k === "bold"
-                ? boldSignTexture(x.sign.text, x.sign.fg)
-                : signTexture(x.sign.text, x.sign.fg, x.sign.bg);
+              : k === "concrete"
+                ? concreteTexture()
+                : k === "bold"
+                  ? boldSignTexture(x.sign.text, x.sign.fg)
+                  : signTexture(x.sign.text, x.sign.fg, x.sign.bg);
     // Tulisan tanpa latar (biasa atau tebal) tembus pandang di sekelilingnya.
     m.transparent = !k || k === "bold";
     // Layar menyala: gambar yang sama sebagai cahaya.

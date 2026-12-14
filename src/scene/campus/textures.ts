@@ -703,3 +703,91 @@ export function perforatedTexture(fg = "#5b5f66", bg = "#141518"): Texture {
   }
   return t;
 }
+
+let concreteTex: CanvasTexture | null = null;
+let concreteScale = 0;
+
+/**
+ * Beton plaza kaki gedung tertinggi (foto 67, 68): abu muda belang bekas air,
+ * garis nat pengecoran, dan retak halus. Satu ubin = CONCRETE_TILE m, diulang
+ * lewat UV geometri. Gambar berkisar di sekitar putih: warna dasar beton ada di
+ * warna material supaya pantulan saat bake tetap abu. Dibawa ke hasil bake
+ * sebagai sign kind "concrete".
+ */
+export const CONCRETE_TILE = 7.2;
+export function concreteTexture(): Texture {
+  if (concreteTex && concreteScale === scale) return concreteTex;
+  const S = 512;
+  const c = document.createElement("canvas");
+  c.width = c.height = S * scale;
+  const g = c.getContext("2d")!;
+  g.scale(scale, scale);
+  seed = 4242;
+  g.fillStyle = "#f2f2f0";
+  g.fillRect(0, 0, S, S);
+  // Belang besar: noda air gelap dan bagian kering lebih terang, digambar
+  // berulang di 9 posisi supaya ubin menyambung tanpa garis.
+  const blot = (x: number, y: number, r: number, color: string) => {
+    for (const ox of [-S, 0, S])
+      for (const oy of [-S, 0, S]) {
+        const gr = g.createRadialGradient(x + ox, y + oy, 0, x + ox, y + oy, r);
+        gr.addColorStop(0, color);
+        gr.addColorStop(1, "rgba(0,0,0,0)");
+        g.fillStyle = gr;
+        g.fillRect(x + ox - r, y + oy - r, r * 2, r * 2);
+      }
+  };
+  for (let i = 0; i < 26; i++)
+    blot(rnd() * S, rnd() * S, 40 + rnd() * 120, `rgba(70,68,62,${0.06 + rnd() * 0.1})`);
+  for (let i = 0; i < 14; i++)
+    blot(rnd() * S, rnd() * S, 30 + rnd() * 90, `rgba(255,255,252,${0.08 + rnd() * 0.12})`);
+  // Pasir halus
+  for (let i = 0; i < 16000; i++) {
+    const v = rnd() < 0.5 ? 0 : 255;
+    g.fillStyle = `rgba(${v},${v},${v},${0.04 + rnd() * 0.06})`;
+    g.fillRect(rnd() * S, rnd() * S, 1, 1);
+  }
+  // Nat pengecoran di tepi ubin (satu sisi saja, ubin sebelah melanjutkan)
+  g.strokeStyle = "rgba(60,58,54,0.55)";
+  g.lineWidth = 2;
+  g.beginPath();
+  g.moveTo(0, 1);
+  g.lineTo(S, 1);
+  g.moveTo(1, 0);
+  g.lineTo(1, S);
+  g.stroke();
+  // Retak halus: jalan acak, juga digambar berulang supaya menyambung
+  const cracks: [number, number][][] = [];
+  for (let k = 0; k < 5; k++) {
+    let x = rnd() * S;
+    let y = rnd() * S;
+    let a = rnd() * Math.PI * 2;
+    const pts: [number, number][] = [[x, y]];
+    const n = 8 + Math.floor(rnd() * 14);
+    for (let i = 0; i < n; i++) {
+      a += (rnd() - 0.5) * 0.9;
+      const step = 6 + rnd() * 12;
+      x += Math.cos(a) * step;
+      y += Math.sin(a) * step;
+      pts.push([x, y]);
+    }
+    cracks.push(pts);
+  }
+  for (const pts of cracks)
+    for (const ox of [-S, 0, S])
+      for (const oy of [-S, 0, S]) {
+        g.strokeStyle = "rgba(45,43,40,0.3)";
+        g.lineWidth = 0.8;
+        g.beginPath();
+        pts.forEach(([x, y], i) => (i ? g.lineTo(x + ox, y + oy) : g.moveTo(x + ox, y + oy)));
+        g.stroke();
+      }
+  const t = new CanvasTexture(c);
+  t.colorSpace = SRGBColorSpace;
+  t.wrapS = t.wrapT = RepeatWrapping;
+  t.anisotropy = aniso;
+  t.userData = { sign: { text: "concrete", fg: "#000000", bg: "#ffffff", kind: "concrete" } };
+  concreteTex = t;
+  concreteScale = scale;
+  return t;
+}

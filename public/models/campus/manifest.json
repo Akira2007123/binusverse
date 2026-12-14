@@ -1,8 +1,11 @@
 {
-  "version": "mxmztzcc",
+  "version": "mxn90yno",
   "range": 4,
   "zones": {
     "atrium": {
+      "size": 2048
+    },
+    "aula": {
       "size": 2048
     },
     "beratap": {
@@ -34,6 +37,9 @@
     },
     "perpus": {
       "size": 4096
+    },
+    "plaza": {
+      "size": 2048
     },
     "taman": {
       "size": 2048

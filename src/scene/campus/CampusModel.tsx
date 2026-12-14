@@ -15,6 +15,7 @@ import {
   LIFT,
   LOBBY,
   type Rect,
+  TOWER_BASE,
   VLIGHT,
 } from "./layout";
 import { C } from "./palette";
@@ -40,6 +41,7 @@ import {
 } from "./Extras";
 import { Outdoor } from "./Outdoor";
 import { SiteDetails } from "./SiteDetails";
+import { TowerBase } from "./TowerBase";
 import { TowerFacade } from "./TowerFacade";
 
 /**
@@ -1472,6 +1474,27 @@ function Classroom({ shadows }: { shadows: boolean }) {
   );
 }
 
+/**
+ * Aula pajang di lantai dasar gedung tertinggi (foto 69): keramik putih besar
+ * mengilap, dinding abu muda, plafon putih. Dinding timur (berpintu kaca dari
+ * lorong) dan isinya ada di TowerBase.
+ */
+function TowerHall({ shadows }: { shadows: boolean }) {
+  return (
+    <Room
+      rect={TOWER_BASE.hall.rect}
+      height={TOWER_BASE.hall.height}
+      floor="#f3f3f1"
+      floorMap={{ kind: "tile", tile: 0.8, roughness: 0.1, tint: "#ffffff" }}
+      wall="#c9cacb"
+      plainCeiling
+      ceiling="#f1f0ec"
+      open={["e"]}
+      shadows={shadows}
+    />
+  );
+}
+
 /** Tinggi papan rak ke-k (6 papan, rak 2,1 m, foto 25/44). */
 const SHELF_BOARD = (k: number) => 0.08 + k * 0.4;
 
@@ -1929,6 +1952,8 @@ export function CampusModel({ shadows }: { shadows: boolean }) {
       <Building />
       <Courtyard />
       <TowerFacade />
+      <TowerHall shadows={shadows} />
+      <TowerBase />
       <InteriorDetails />
       <LobbyExtras />
       <LiftExtras />

@@ -16,6 +16,8 @@ export const BAKE_ZONES = [
   "beratap",
   "taman",
   "dropoff",
+  "aula",
+  "plaza",
   "luar",
   "tanah",
 ] as const;
@@ -41,6 +43,10 @@ const AREAS: Area[] = [
   // lightmap-nya cukup rapat; di atlas luar ia gelap dan kasar.
   { zone: "taman", x0: 14.5, x1: 37, z0: -12.6, z1: 12.6, maxY: 6 },
   { zone: "dropoff", x0: -12, x1: 24, z0: 12.3, z1: 34, maxY: 6 },
+  // Kaki gedung tertinggi (foto 67-70): aula, lorong, dan fasad dua lantai,
+  // lalu plaza beton di sekelilingnya. Fasad menara di atasnya tetap "luar".
+  { zone: "aula", x0: 41.4, x1: 56.4, z0: -8.2, z1: 10.4, maxY: 7.6 },
+  { zone: "plaza", x0: 24, x1: 80, z0: -20, z1: 32, maxY: 15 },
 ];
 
 export function bakeZoneAt(box: Box3): BakeZone {

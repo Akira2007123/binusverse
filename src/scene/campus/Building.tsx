@@ -5,7 +5,7 @@ import { Instance, Instances } from "@react-three/drei";
 import { DoubleSide } from "three";
 import { type CurtainLine, type Vine, VineCurtain, vineLine, Vines } from "./vines";
 import { surfaceMaps } from "./textures";
-import { CORRIDOR, COURTYARD, FASHION } from "./layout";
+import { CORRIDOR, COURTYARD, FASHION, TOWER_BASE } from "./layout";
 
 /**
  * Kulit luar gedung: semua zona berada dalam satu gedung kampus.
@@ -112,13 +112,20 @@ const TOWER = { ...COURTYARD.tower, top: TOWER_TOP };
 const LINK = COURTYARD.link;
 const SOUTH = COURTYARD.south;
 
-/** Sirip putih vertikal di sisi utara, timur, dan selatan menara. */
-const FINS: { x: number; z: number; alongX: boolean }[] = [];
+/**
+ * Sirip putih vertikal di sisi utara, timur, dan selatan menara. Di selatan
+ * mulai di atas kaki menara, di timur di atas panel bergaris lantai 3-4
+ * (foto 67, 68: kaki menara berkaca tanpa sirip).
+ */
+const FINS: { x: number; z: number; alongX: boolean; y0: number }[] = [];
 for (let x = TOWER.x0 + 1; x <= TOWER.x1 - 0.99; x += 2) {
-  FINS.push({ x, z: TOWER.z1 + 0.3, alongX: true }, { x, z: TOWER.z0 - 0.3, alongX: true });
+  FINS.push(
+    { x, z: TOWER.z1 + 0.3, alongX: true, y0: TOWER_BASE.podium },
+    { x, z: TOWER.z0 - 0.3, alongX: true, y0: 0 },
+  );
 }
 for (let z = TOWER.z0 + 1; z < TOWER.z1; z += 2) {
-  FINS.push({ x: TOWER.x1 + 0.3, z, alongX: false });
+  FINS.push({ x: TOWER.x1 + 0.3, z, alongX: false, y0: FLOOR_H * 4 });
 }
 
 /**
@@ -238,10 +245,11 @@ export function Building() {
         kind="tower"
         tile={7.2}
       />
+      {/* Muka timur di atas kaki menara (kaki menara ada di TowerBase) */}
       <Face
         a={[TOWER.x1, TOWER.z1]}
         b={[TOWER.x1, TOWER.z0]}
-        y0={0}
+        y0={TOWER_BASE.podium}
         y1={TOWER.top}
         kind="tower"
         tile={7.2}
@@ -264,13 +272,14 @@ export function Building() {
       />
       <Roof x0={TOWER.x0} x1={TOWER.x1} z0={TOWER.z0} z1={TOWER.z1} y={TOWER.top} />
       <Instances limit={FINS.length}>
-        <boxGeometry args={[0.22, TOWER.top, 0.6]} />
+        <boxGeometry args={[0.22, 1, 0.6]} />
         <meshStandardMaterial color="#f3f3f0" roughness={0.6} />
         {FINS.map((f, i) => (
           <Instance
             key={i}
-            position={[f.x, TOWER.top / 2, f.z]}
+            position={[f.x, (f.y0 + TOWER.top) / 2, f.z]}
             rotation-y={f.alongX ? 0 : Math.PI / 2}
+            scale={[1, TOWER.top - f.y0, 1]}
           />
         ))}
       </Instances>
