@@ -3,7 +3,7 @@
 import { Instance, Instances } from "@react-three/drei";
 import { useMemo } from "react";
 import { FASHION } from "./layout";
-import { signTexture } from "./textures";
+import { boldSignTexture } from "./textures";
 
 /**
  * Isi Studio Fashion (foto 58-60). Lantai, plafon, dan dinding kacanya dibuat
@@ -25,7 +25,7 @@ const LAMPS = [-26.5, -23.5, -20.6, -17.7].flatMap((x) =>
 );
 
 export function FashionStudio() {
-  const sign = useMemo(() => signTexture("FASHION", "#e0399b"), []);
+  const sign = useMemo(() => boldSignTexture("FASHION", "#e0399b"), []);
   const m = FASHION.machines;
   const covered = m.filter((_, i) => !OPEN.has(i));
   const open = m.filter((_, i) => OPEN.has(i));
@@ -46,9 +46,9 @@ export function FashionStudio() {
 
   return (
     <group>
-      {/* Tulisan FASHION merah muda di kaca depan, dibaca dari koridor */}
-      <mesh position={[(R.x0 + R.x1) / 2 - 0.8, 1.75, R.z1 + 0.085]}>
-        <planeGeometry args={[3.4, 0.425]} />
+      {/* Tulisan FASHION merah muda tebal di kaca depan, dibaca dari koridor (foto 59) */}
+      <mesh position={[(R.x0 + R.x1) / 2 - 0.8, 1.8, R.z1 + 0.085]}>
+        <planeGeometry args={[2.6, 0.65]} />
         <meshStandardMaterial map={sign} transparent roughness={0.4} />
       </mesh>
 
@@ -61,7 +61,7 @@ export function FashionStudio() {
       {/* Downlight di plafon putih tinggi */}
       <Instances limit={LAMPS.length}>
         <cylinderGeometry args={[0.2, 0.2, 0.02, 24]} />
-        <meshStandardMaterial color="#ffffff" emissive="#ffffff" emissiveIntensity={12} />
+        <meshStandardMaterial color="#ffffff" emissive="#ffffff" emissiveIntensity={16} />
         {LAMPS.map((l) => (
           <Instance key={`${l.x}:${l.z}`} position={[l.x, FASHION.height - 0.012, l.z]} />
         ))}

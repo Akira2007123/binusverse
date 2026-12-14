@@ -33,6 +33,7 @@ import {
   type Rect,
 } from "@/scene/campus/layout";
 import {
+  boldSignTexture,
   muralTexture,
   perforatedTexture,
   posterTexture,
@@ -57,7 +58,7 @@ type Extras = {
     text: string;
     fg: string;
     bg: string;
-    kind?: "poster" | "screen" | "mural" | "perf";
+    kind?: "poster" | "screen" | "mural" | "perf" | "bold";
   } | null;
   envMapIntensity?: number;
   emissiveIntensity?: number;
@@ -148,8 +149,11 @@ function buildMaterial(
             ? screenTexture(x.sign.text, x.sign.fg, x.sign.bg)
             : k === "perf"
               ? perforatedTexture(x.sign.fg, x.sign.bg)
-              : signTexture(x.sign.text, x.sign.fg, x.sign.bg);
-    m.transparent = !k;
+              : k === "bold"
+                ? boldSignTexture(x.sign.text, x.sign.fg)
+                : signTexture(x.sign.text, x.sign.fg, x.sign.bg);
+    // Tulisan tanpa latar (biasa atau tebal) tembus pandang di sekelilingnya.
+    m.transparent = !k || k === "bold";
     // Layar menyala: gambar yang sama sebagai cahaya.
     if (m.emissive.getHex() !== 0) m.emissiveMap = m.map;
   }

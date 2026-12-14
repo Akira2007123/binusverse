@@ -130,7 +130,11 @@ def is_decal(mat):
     ikut gelap dan terlihat sebagai kotak hitam di runtime."""
     sg = mat.get("sign")
     try:
-        return sg is not None and not sg.get("kind") and sg.get("bg") == "rgba(0,0,0,0)"
+        return (
+            sg is not None
+            and sg.get("kind") in (None, "", "bold")
+            and sg.get("bg") == "rgba(0,0,0,0)"
+        )
     except AttributeError:
         return False
 

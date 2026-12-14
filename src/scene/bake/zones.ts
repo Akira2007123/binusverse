@@ -31,7 +31,8 @@ const AREAS: Area[] = [
   { zone: "fashion", x0: -28.3, x1: -16.08, z0: -31.3, z1: -19.1, maxY: 7.2 },
   { zone: "kelas", x0: -16.3, x1: -5.7, z0: -29.3, z1: -19.0, maxY: 4.2 },
   { zone: "perpus", x0: 5.7, x1: 18.3, z0: -31.3, z1: -19.0, maxY: 4.2 },
-  { zone: "koridor", x0: -28.3, x1: 18.3, z0: -19.3, z1: -15.9, maxY: 4.2 },
+  // Termasuk kanopi di ujung barat yang menjorok ke taman kecil (foto 61).
+  { zone: "koridor", x0: -29.9, x1: 18.3, z0: -19.3, z1: -15.9, maxY: 4.2 },
   { zone: "lift", x0: -2.3, x1: 2.3, z0: -16.1, z1: -3.9, maxY: 4.2 },
   { zone: "lobi", x0: -10.3, x1: 10.3, z0: -4.3, z1: 12.3, maxY: 6.6 },
   { zone: "atrium", x0: -28.6, x1: -10.0, z0: -4.6, z1: 14.6, maxY: 15 },
