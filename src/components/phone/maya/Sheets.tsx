@@ -29,10 +29,14 @@ function AttendanceSheet({ s }: { s: Extract<MayaSheet, { kind: "attendance" }> 
           <span className="flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
             <CheckIcon className="h-8 w-8" />
           </span>
-          <p className="text-base font-bold">{t.successTitle}</p>
+          <p className="text-base font-bold">{s.early ? t.earlyTitle : t.successTitle}</p>
           <p className="text-[12px] font-semibold text-slate-700">{s.course}</p>
           <p className="text-[12px] leading-snug text-slate-600">
-            {s.place === "online" ? t.online : t.successBody(place.room, hhmm(new Date(s.at)))}
+            {s.early
+              ? t.earlyBody(`${shortDate(new Date(s.early))}, ${hhmm(new Date(s.early))}`)
+              : s.place === "online"
+                ? t.online
+                : t.successBody(place.room, hhmm(new Date(s.at)))}
           </p>
           <div className="mt-2 w-full">
             <PrimaryButton onClick={() => openSheet(null)}>{t.ok}</PrimaryButton>

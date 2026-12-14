@@ -317,6 +317,10 @@ export const MAYA = {
       `Absen WiFi hanya bisa dari dalam kelas. Pergi ke ${where} di kampus 3D, lalu buka HP dan coba lagi.`,
     teleport: (room: string) => `Teleport ke ${room}`,
     online: "Kelas online: kehadiran tercatat lewat video conference.",
+    /** Absen dicoba sebelum kelasnya dimulai: tetap boleh, tetapi diberi tahu dengan jujur. */
+    earlyTitle: "Latihan absen berhasil",
+    earlyBody: (start: string) =>
+      `Kelas ini baru mulai ${start}. Di aplikasi aslinya, absen baru dibuka saat kelas berlangsung. Ini simulasi, bukan absensi resmi.`,
     ok: "OK",
   },
   examPassBody: "Kartu ujian contoh. Di aplikasi aslinya, kartu ini ditunjukkan ke pengawas ujian.",
