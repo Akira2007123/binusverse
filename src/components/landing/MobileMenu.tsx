@@ -14,12 +14,14 @@ const noop = () => () => {};
  *
  * Keyboard: saat dibuka fokus pindah ke tombol Tutup, Tab berputar di dalam
  * panel, Esc menutup, dan setelah ditutup fokus kembali ke tombol menu.
+ * Panel adalah dialog modal (role="dialog", aria-modal) supaya pembaca layar
+ * tahu isi halaman di belakangnya sedang tidak aktif.
  */
 export function MobileMenu() {
   const [open, setOpen] = useState(false);
   const openButton = useRef<HTMLButtonElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
-  const panel = useRef<HTMLElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
   const mounted = useSyncExternalStore(
     noop,
     () => true,
@@ -75,10 +77,12 @@ export function MobileMenu() {
           open ? "opacity-100" : "pointer-events-none opacity-0"
         }`}
       />
-      <nav
+      <div
         ref={panel}
         id="menu-hp"
-        aria-label="Menu"
+        role="dialog"
+        aria-modal="true"
+        aria-label={f.menu}
         inert={!open}
         className={`fixed top-0 right-0 z-50 flex h-dvh w-[82%] max-w-sm flex-col bg-[#00336a] px-6 pt-5 pb-8 ring-1 ring-white/10 transition-transform duration-300 ease-out motion-reduce:transition-none ${
           open ? "translate-x-0 shadow-[-20px_0_60px_rgba(0,0,0,0.45)]" : "translate-x-full"
@@ -106,32 +110,34 @@ export function MobileMenu() {
             </svg>
           </button>
         </div>
-        <ul className="mt-6 flex flex-col">
-          {[LANDING.home, ...LANDING.nav].map((item, i) => (
-            <li
-              key={item.href}
-              style={{ transitionDelay: open ? `${120 + i * 50}ms` : "0ms" }}
-              className={`transition duration-300 motion-reduce:transition-none ${
-                open ? "translate-x-0 opacity-100" : "translate-x-6 opacity-0"
-              }`}
-            >
-              <a
-                href={item.href}
-                onClick={() => setOpen(false)}
-                className="block border-b border-white/10 py-4 text-base font-semibold"
+        <nav aria-label={f.menuNav}>
+          <ul className="mt-6 flex flex-col">
+            {[LANDING.home, ...LANDING.nav].map((item, i) => (
+              <li
+                key={item.href}
+                style={{ transitionDelay: open ? `${120 + i * 50}ms` : "0ms" }}
+                className={`transition duration-300 motion-reduce:transition-none ${
+                  open ? "translate-x-0 opacity-100" : "translate-x-6 opacity-0"
+                }`}
               >
-                {item.label}
-              </a>
-            </li>
-          ))}
-        </ul>
+                <a
+                  href={item.href}
+                  onClick={() => setOpen(false)}
+                  className="block border-b border-white/10 py-4 text-base font-semibold"
+                >
+                  {item.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
         <Link
           href="/explore"
           className="mt-auto flex items-center justify-center gap-2 rounded-full bg-orange-600 py-3.5 font-semibold text-white transition hover:bg-orange-700 active:scale-95"
         >
           {LANDING.cta} <span aria-hidden>→</span>
         </Link>
-      </nav>
+      </div>
     </div>
   );
 
