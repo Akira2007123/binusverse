@@ -110,8 +110,8 @@ export const LANDING = {
       {
         icon: "door",
         title: "Entrance & Lobby",
-        body: "Kesan pertama saat tiba di kampus.",
-        tags: ["Info kampus", "Titik kumpul"],
+        body: "Lewati taman hijau dan selasar teduh, lalu sambut harimu di lobi yang megah.",
+        tags: ["Taman hijau", "Titik kumpul"],
         tone: "from-sky-500/50 to-blue-950/60",
         /** Foto asli kiriman ari (referensi-ruangan), dipotong 4:3; foto pertama tampil duluan. */
         photos: [
@@ -175,8 +175,8 @@ export const LANDING = {
       {
         icon: "book",
         title: "Perpustakaan",
-        body: "Belajar mandiri dan kerja kelompok.",
-        tags: ["Baca", "Diskusi"],
+        body: "Tenggelam di antara rak buku, atau ngerjain tugas bareng di learning space yang lega.",
+        tags: ["Sudut fokus", "Learning space"],
         tone: "from-amber-400/50 to-orange-950/50",
         /** Foto asli kiriman ari (referensi-ruangan), dipotong 4:3; foto pertama tampil duluan. */
         photos: [
@@ -215,7 +215,7 @@ export const LANDING = {
       {
         icon: "class",
         title: "Ruang Kelas",
-        body: "Tempat kuliah, lengkap dengan simulasi absen.",
+        body: "Kelas yang bikin betah diskusi, plus absen cukup lewat WiFi kampus.",
         tags: ["Kuliah", "Absen WiFi"],
         tone: "from-indigo-400/50 to-blue-950/60",
         /** Foto asli kiriman ari (referensi-ruangan), dipotong 4:3; foto pertama tampil duluan. */
@@ -255,7 +255,7 @@ export const LANDING = {
       {
         icon: "lab",
         title: "Lab & Ruang Khusus",
-        body: "Praktikum komputer, seminar di auditorium, hingga lab dapur.",
+        body: "Ngoding di lab Mac, debat ala PBB di lab MUN, sampai masak di lab dapur.",
         tags: ["Praktikum", "Auditorium"],
         tone: "from-emerald-400/50 to-teal-950/60",
         /** Foto asli kiriman ari (referensi-ruangan), dipotong 4:3; dipisah dari Ruang Kelas (ari 2026-12-14). */
