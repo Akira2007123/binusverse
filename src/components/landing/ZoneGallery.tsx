@@ -7,8 +7,9 @@ export type GalleryPhoto = { src: string; alt: string; caption: string };
 
 /**
  * Galeri foto geser di kartu Student Life: geser jari (scroll-snap) di HP,
- * tombol panah di kiri/kanan, penghitung "2 / 9" dan keterangan foto di bawah.
- * Isi `badge` (ikon zona) tampil di pojok kiri bawah di samping keterangan.
+ * tombol panah di kiri/kanan, dan penghitung "2 / 9". Keterangan foto hanya
+ * dibacakan pembaca layar (ari minta labelnya tidak tampil, 2026-12-14).
+ * Isi `badge` (ikon zona) tampil di pojok kiri bawah.
  */
 export function ZoneGallery({
   photos,
@@ -26,7 +27,6 @@ export function ZoneGallery({
   const scroller = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
   const count = photos.length;
-  const current = photos[Math.min(index, count - 1)];
 
   function go(step: number) {
     const el = scroller.current;
@@ -114,14 +114,6 @@ export function ZoneGallery({
 
       <div className="pointer-events-none absolute right-3 bottom-3 left-3 flex items-center gap-2">
         {badge}
-        {current && (
-          <span
-            aria-hidden
-            className="min-w-0 truncate rounded-full bg-slate-950/60 px-2.5 py-1 text-xs font-semibold text-white ring-1 ring-white/15"
-          >
-            {current.caption}
-          </span>
-        )}
       </div>
     </div>
   );
