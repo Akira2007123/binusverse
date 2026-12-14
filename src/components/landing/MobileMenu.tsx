@@ -37,7 +37,7 @@ export function MobileMenu() {
     <div className="landing" aria-hidden={!open}>
       <div
         onClick={() => setOpen(false)}
-        className={`fixed inset-0 z-40 bg-[#001a33]/60 backdrop-blur-sm transition-opacity duration-300 ${
+        className={`fixed inset-0 z-40 bg-[#001a33]/70 transition-opacity duration-300 ${
           open ? "opacity-100" : "pointer-events-none opacity-0"
         }`}
       />
@@ -71,7 +71,7 @@ export function MobileMenu() {
           </button>
         </div>
         <ul className="mt-6 flex flex-col">
-          {LANDING.nav.map((item, i) => (
+          {[LANDING.home, ...LANDING.nav].map((item, i) => (
             <li
               key={item.href}
               style={{ transitionDelay: open ? `${120 + i * 50}ms` : "0ms" }}

@@ -123,42 +123,61 @@ body {
   }
 }
 
-/* Cahaya bergerak di latar landing (LivelyBackground). */
+/* Cahaya bergerak di latar landing (LivelyBackground). Bentuknya gradasi
+   radial yang memudar ke tepi, tampak seperti lingkaran yang di-blur tetapi
+   tanpa filter: GPU cukup menggeser gambar yang sama setiap frame. Kotaknya
+   lebih besar dari lingkaran lama supaya pudarnya selebar blur 90px dulu. */
 .aurora {
   position: absolute;
   border-radius: 9999px;
-  filter: blur(90px);
+  background: radial-gradient(
+    circle closest-side,
+    rgb(var(--aurora) / var(--aurora-a)) 0%,
+    rgb(var(--aurora) / calc(var(--aurora-a) * 0.92)) 40%,
+    rgb(var(--aurora) / calc(var(--aurora-a) * 0.45)) 70%,
+    rgb(var(--aurora) / 0) 100%
+  );
   will-change: transform;
 }
 .aurora-a {
-  width: 55vw;
-  height: 55vw;
-  top: -20vw;
-  right: -12vw;
+  --aurora: 56 189 248;
+  --aurora-a: 0.65;
+  width: 75vw;
+  height: 75vw;
+  top: -30vw;
+  right: -22vw;
 }
 .aurora-b {
-  width: 38vw;
-  height: 38vw;
-  top: 18vh;
-  left: -14vw;
+  --aurora: 249 115 22;
+  --aurora-a: 0.55;
+  width: 58vw;
+  height: 58vw;
+  top: calc(18vh - 10vw);
+  left: -24vw;
 }
 .aurora-c {
-  width: 45vw;
-  height: 45vw;
-  bottom: -18vw;
-  right: 5vw;
+  --aurora: 139 92 246;
+  --aurora-a: 0.55;
+  width: 65vw;
+  height: 65vw;
+  bottom: -28vw;
+  right: -5vw;
 }
 .aurora-d {
-  width: 30vw;
-  height: 30vw;
-  top: 45vh;
-  left: 35vw;
-}
-.aurora-e {
+  --aurora: 34 211 238;
+  --aurora-a: 0.5;
   width: 50vw;
   height: 50vw;
-  bottom: -25vw;
-  left: -10vw;
+  top: calc(45vh - 10vw);
+  left: 25vw;
+}
+.aurora-e {
+  --aurora: 37 99 235;
+  --aurora-a: 0.6;
+  width: 70vw;
+  height: 70vw;
+  bottom: -35vw;
+  left: -20vw;
 }
 @keyframes aurora-drift-1 {
   0%,
