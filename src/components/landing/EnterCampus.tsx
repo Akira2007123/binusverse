@@ -5,16 +5,18 @@ import { LANDING } from "@/content/landing";
 import { useClientEnvironment } from "@/hooks/useClientEnvironment";
 
 /**
- * Gaya tombol utama, dipakai juga oleh tombol lain di landing. Oranye 600
- * (bukan 500) supaya teks putih lebih kontras: 3,6:1 dibanding 2,8:1.
+ * Gaya tombol utama, dipakai juga oleh tombol lain di landing: oranye BINUS
+ * dengan teks biru gelap. Kontrasnya sekitar 5,7:1 (lulus WCAG AA), sedangkan teks
+ * putih di oranye hanya 2,8:1 (oranye 500) atau 3,6:1 (oranye 600).
+ * Tanpa cahaya/bayangan berpendar: warna tombol sudah cukup menonjol.
  */
 export const PRIMARY_BUTTON =
-  "inline-flex items-center justify-center gap-2 rounded-full bg-orange-600 font-semibold text-white shadow-[0_0_40px_rgba(247,148,29,0.35)] transition hover:bg-orange-700 motion-safe:hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-300 active:scale-95";
+  "inline-flex items-center justify-center gap-2 rounded-full bg-orange-500 font-bold text-[#00203f] transition hover:bg-orange-400 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-300 active:scale-[0.98]";
 
 const SIZES = {
   small: "px-4 py-2 text-sm",
-  large: "px-8 py-4 text-lg ring-4 ring-orange-400/25",
-  xl: "w-full px-10 py-5 text-xl ring-4 ring-orange-300/40 lp-sm:w-auto lp-desk:shrink-0",
+  large: "px-7 py-3.5 text-base lp-sm:text-lg",
+  xl: "w-full px-9 py-4 text-lg lp-sm:w-auto lp-desk:shrink-0",
 } as const;
 
 type EnterCampusProps = {

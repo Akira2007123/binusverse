@@ -133,7 +133,7 @@ export function MobileMenu() {
         </nav>
         <Link
           href="/explore"
-          className="mt-auto flex items-center justify-center gap-2 rounded-full bg-orange-600 py-3.5 font-semibold text-white transition hover:bg-orange-700 active:scale-95"
+          className="mt-auto flex items-center justify-center gap-2 rounded-full bg-orange-500 py-3.5 font-bold text-[#00203f] transition hover:bg-orange-400 active:scale-95"
         >
           {LANDING.cta} <span aria-hidden>→</span>
         </Link>

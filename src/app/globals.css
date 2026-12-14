@@ -76,7 +76,24 @@ body {
   word-spacing: 0.08em;
 }
 
-/* Latar landing page: cahaya lembut di atas lantai grid berperspektif. */
+/* Token warna landing. Satu tempat untuk warna permukaan, supaya tiap bagian
+   memakai warna yang sama dan mode terang cukup mengganti nilainya di sini.
+   --lp-bg = latar dasar, --lp-band = pita bagian yang diselang-seling,
+   --lp-card = kartu/panel, --lp-deep = footer & bingkai produk. */
+.landing {
+  --lp-bg: #00336a;
+  --lp-band: #002b5c;
+  --lp-card: #003b78;
+  --lp-deep: #00203f;
+}
+html.light .landing {
+  --lp-bg: #f3f7fc;
+  --lp-band: #ffffff;
+  --lp-card: #ffffff;
+  --lp-deep: #e8f0f9;
+}
+
+/* Latar layar muat & peringatan di /explore: cahaya lembut di atas biru BINUS. */
 .landing-bg {
   background:
     radial-gradient(40% 28% at 88% 6%, rgba(56, 189, 248, 0.4), transparent 70%),
@@ -118,92 +135,6 @@ body {
   }
 }
 
-/* Cahaya bergerak di latar landing (LivelyBackground). Bentuknya gradasi
-   radial yang memudar ke tepi, tampak seperti lingkaran yang di-blur tetapi
-   tanpa filter: GPU cukup menggeser gambar yang sama setiap frame. Kotaknya
-   lebih besar dari lingkaran lama supaya pudarnya selebar blur 90px dulu. */
-.aurora {
-  position: absolute;
-  border-radius: 9999px;
-  background: radial-gradient(
-    circle closest-side,
-    rgb(var(--aurora) / var(--aurora-a)) 0%,
-    rgb(var(--aurora) / calc(var(--aurora-a) * 0.92)) 40%,
-    rgb(var(--aurora) / calc(var(--aurora-a) * 0.45)) 70%,
-    rgb(var(--aurora) / 0) 100%
-  );
-  will-change: transform;
-}
-.aurora-a {
-  --aurora: 56 189 248;
-  --aurora-a: 0.65;
-  width: 75vw;
-  height: 75vw;
-  top: -30vw;
-  right: -22vw;
-}
-.aurora-b {
-  --aurora: 249 115 22;
-  --aurora-a: 0.55;
-  width: 58vw;
-  height: 58vw;
-  top: calc(18vh - 10vw);
-  left: -24vw;
-}
-.aurora-c {
-  --aurora: 139 92 246;
-  --aurora-a: 0.55;
-  width: 65vw;
-  height: 65vw;
-  bottom: -28vw;
-  right: -5vw;
-}
-.aurora-d {
-  --aurora: 34 211 238;
-  --aurora-a: 0.5;
-  width: 50vw;
-  height: 50vw;
-  top: calc(45vh - 10vw);
-  left: 25vw;
-}
-.aurora-e {
-  --aurora: 37 99 235;
-  --aurora-a: 0.6;
-  width: 70vw;
-  height: 70vw;
-  bottom: -35vw;
-  left: -20vw;
-}
-@keyframes aurora-drift-1 {
-  0%,
-  100% {
-    transform: translate(0, 0) scale(1);
-  }
-  50% {
-    transform: translate(-6vw, 5vh) scale(1.12);
-  }
-}
-@keyframes aurora-drift-2 {
-  0%,
-  100% {
-    transform: translate(0, 0) scale(1);
-  }
-  50% {
-    transform: translate(8vw, -6vh) scale(0.9);
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .aurora-a,
-  .aurora-c {
-    animation: aurora-drift-1 18s ease-in-out infinite;
-  }
-  .aurora-b,
-  .aurora-d,
-  .aurora-e {
-    animation: aurora-drift-2 22s ease-in-out infinite;
-  }
-}
-
 /* Sidebar kanan masuk dari samping (kanan ke kiri), bukan dari atas */
 .sidebar-in {
   animation: sidebar-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.3s both;
@@ -221,7 +152,7 @@ body {
 
 /* Label bagian aktif meluncur dari kanan ke kiri, lalu menghilang. Hanya di
    layar 1440px ke atas label tetap tampil: di bawah itu label menutupi isi
-   halaman (misalnya kartu "Checkpoint 1/5" di hero pada laptop 1280px). */
+   halaman (misalnya gambar di hero pada laptop 1280px). */
 .label-in {
   animation: label-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
@@ -275,6 +206,7 @@ html.light .landing .text-slate-200:not(.keep-dark, .keep-dark *) {
 html.light .landing .text-slate-300:not(.keep-dark, .keep-dark *) {
   color: #3d5a80;
 }
+html.light .landing .text-orange-400:not(.keep-dark, .keep-dark *),
 html.light .landing .text-orange-300:not(.keep-dark, .keep-dark *),
 html.light .landing .text-orange-200:not(.keep-dark, .keep-dark *) {
   color: #c2410c;
@@ -305,7 +237,8 @@ html.light .landing .hover\:bg-white\/5:hover:not(.keep-dark, .keep-dark *) {
 html.light .landing [class*="ring-white"]:not(.keep-dark, .keep-dark *) {
   --tw-ring-color: rgba(0, 58, 107, 0.16);
 }
-html.light .landing [class*="border-white"]:not(.keep-dark, .keep-dark *) {
+html.light .landing [class*="border-white"]:not(.keep-dark, .keep-dark *),
+html.light .landing [class*="divide-white"]:not(.keep-dark, .keep-dark *) > * {
   border-color: rgba(0, 58, 107, 0.12);
 }
 html.light .landing .bg-slate-900\/50:not(.keep-dark, .keep-dark *),
@@ -337,17 +270,8 @@ html.light .landing .from-orange-300:not(.keep-dark, .keep-dark *) {
 html.light .landing .to-orange-500:not(.keep-dark, .keep-dark *) {
   --tw-gradient-to: #c2410c;
 }
-html.light .landing.relative,
-html.light .lively-bg {
-  background-color: #eef4fb;
-}
-html.light .lively-bg .aurora {
-  opacity: 0.22;
-}
-html.light .lively-shade {
-  display: none;
-}
-html.light .landing button[aria-pressed="true"] {
+html.light .landing button[aria-pressed="true"],
+html.light .landing button[aria-selected="true"] {
   background-color: #003a6b;
   color: #ffffff;
 }
@@ -356,9 +280,6 @@ html.light .landing {
 }
 html.light .landing .keep-dark {
   color: #f1f5f9;
-}
-html.light .lively-bg .aurora-e {
-  display: none;
 }
 
 /* HP di dalam game (/explore). Di layar kecil atau pendek HP berada di tengah;

@@ -36,7 +36,7 @@ export function SectionSidebar() {
           />
           <span
             aria-hidden
-            className="absolute top-7 right-[0.68rem] w-px lp-sm:right-[1.05rem] bg-gradient-to-b from-orange-400 to-sky-300 transition-all duration-500"
+            className="absolute top-7 right-[0.68rem] w-px lp-sm:right-[1.05rem] bg-orange-400 transition-all duration-500"
             style={{ height: `calc((100% - 3.5rem) * ${index / (IDS.length - 1)})` }}
           />
           {ITEMS.map((item) => {
@@ -52,7 +52,7 @@ export function SectionSidebar() {
                   key={on ? "on" : "off"}
                   className={`pointer-events-none absolute right-7 hidden rounded-full lp-sm:block px-3 py-1 text-xs font-semibold whitespace-nowrap transition ${
                     on
-                      ? "label-in bg-orange-600 text-white opacity-100"
+                      ? "label-in bg-orange-500 text-[#00203f] opacity-100"
                       : "bg-[#00264d] text-slate-100 opacity-0 ring-1 ring-white/15 group-hover:opacity-100 group-focus-visible:opacity-100"
                   }`}
                 >
@@ -61,7 +61,7 @@ export function SectionSidebar() {
                 <span
                   className={`relative z-10 block rounded-full transition-all ${
                     on
-                      ? "h-3 w-3 bg-orange-400 lp-sm:h-3.5 lp-sm:w-3.5 shadow-[0_0_12px_rgba(251,146,60,0.9)]"
+                      ? "h-3 w-3 bg-orange-400 lp-sm:h-3.5 lp-sm:w-3.5"
                       : "h-2 w-2 bg-white/50 lp-sm:h-2.5 lp-sm:w-2.5 group-hover:bg-white"
                   }`}
                 />
