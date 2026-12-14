@@ -255,7 +255,7 @@ export const LANDING = {
       {
         icon: "lab",
         title: "Lab & Ruang Khusus",
-        body: "Praktikum, presentasi besar, dan sidang simulasi.",
+        body: "Praktikum komputer, seminar di auditorium, hingga lab dapur.",
         tags: ["Praktikum", "Auditorium"],
         tone: "from-emerald-400/50 to-teal-950/60",
         /** Foto asli kiriman ari (referensi-ruangan), dipotong 4:3; dipisah dari Ruang Kelas (ari 2026-12-14). */
