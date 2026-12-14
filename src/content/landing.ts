@@ -265,8 +265,8 @@ export const LANDING = {
       {
         icon: "class",
         title: "Ruang Kelas",
-        body: "Ruang kuliah berproyektor, ruang diskusi, dan bilik belajar. Kehadiran dicatat lewat WiFi kampus saat kamu di kelas.",
-        tags: ["Proyektor", "Absen WiFi"],
+        body: "Ruang kuliah berproyektor, ruang diskusi, auditorium, sampai ruang sidang ala PBB untuk latihan MUN. Kehadiran dicatat lewat WiFi kampus saat kamu di kelas.",
+        tags: ["Auditorium", "Absen WiFi"],
         /** Foto asli kiriman ari (referensi-ruangan), dipotong 4:3; foto pertama tampil duluan. */
         photos: [
           {
@@ -295,18 +295,23 @@ export const LANDING = {
             alt: "Ruang kelas memanjang dengan kursi kuliah berlengan, loker di dinding, dan TV di depan",
           },
           {
-            src: "/images/landing/zona-kelas-carrel.jpg",
-            caption: "Bilik belajar",
-            alt: "Deretan bilik belajar berdinding kayu abu dengan kursi hitam",
+            src: "/images/landing/zona-kelas-auditorium.jpg",
+            caption: "Auditorium",
+            alt: "Auditorium dengan deretan kursi teater biru, panggung, dan layar besar",
+          },
+          {
+            src: "/images/landing/zona-kelas-lab-mun.jpg",
+            caption: "Ruang MUN",
+            alt: "Ruang Model United Nations dengan meja cincin, kursi hitam, plafon lingkaran hitam, dan tribun kursi",
           },
         ],
       },
       {
         icon: "lab",
         title: "Lab & Ruang Khusus",
-        body: "Ruang praktik sesuai jurusan: lab komputer dan Mac, lab Model United Nations, auditorium, sampai lab dapur.",
-        tags: ["Lab praktikum", "Auditorium"],
-        /** Foto asli kiriman ari (referensi-ruangan), dipotong 4:3; dipisah dari Ruang Kelas (ari 2026-12-14). */
+        body: "Ruang praktik sesuai jurusan: lab komputer dan Mac, bilik belajar untuk fokus sendiri, sampai lab dapur.",
+        tags: ["Lab praktikum", "Bilik belajar"],
+        /** Foto asli kiriman ari (referensi-ruangan), dipotong 4:3; dipisah dari Ruang Kelas (ari 2026-12-14). Bilik belajar pindah ke sini, auditorium dan ruang MUN ke Ruang Kelas (ari 2026-12-15). */
         photos: [
           {
             src: "/images/landing/zona-kelas-lab-mac.jpg",
@@ -324,14 +329,9 @@ export const LANDING = {
             alt: "Lab komputer dengan dinding aksen biru, bilik meja kayu berpanel merah, dan dinding partisi lipat",
           },
           {
-            src: "/images/landing/zona-kelas-auditorium.jpg",
-            caption: "Auditorium",
-            alt: "Auditorium dengan deretan kursi teater biru, panggung, dan layar besar",
-          },
-          {
-            src: "/images/landing/zona-kelas-lab-mun.jpg",
-            caption: "Lab MUN",
-            alt: "Lab Model United Nations dengan meja cincin, kursi hitam, plafon lingkaran hitam, dan tribun kursi",
+            src: "/images/landing/zona-kelas-carrel.jpg",
+            caption: "Bilik belajar",
+            alt: "Deretan bilik belajar berdinding kayu abu dengan kursi hitam",
           },
           {
             src: "/images/landing/zona-kelas-dapur.jpg",
