@@ -354,32 +354,27 @@ export default function Home() {
             {studentLife.items.map((item, index) => (
               <Reveal key={item.title} delay={index * 90} className="h-full">
                 <article className={`${interactiveCard} flex h-full flex-col overflow-hidden !p-0`}>
-                  {/* Visual fasilitas: ilustrasi sementara, diganti foto bila item.photo diisi */}
+                  {/* Foto asli fasilitas + ikon zona di pojok */}
                   <div
                     className={`keep-dark relative aspect-[4/3] overflow-hidden bg-gradient-to-br ${item.tone}`}
                   >
-                    {item.photo ? (
-                      <Image
-                        src={item.photo}
-                        alt={item.title}
-                        fill
-                        sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
-                        className="object-cover transition duration-500 group-hover:scale-105"
-                      />
-                    ) : (
-                      <>
-                        <span
-                          aria-hidden
-                          className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.07)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.07)_1px,transparent_1px)] bg-[size:24px_24px]"
-                        />
-                        <span
-                          aria-hidden
-                          className="absolute inset-0 flex items-center justify-center text-white/85 transition duration-500 motion-safe:group-hover:scale-110"
-                        >
-                          <Icon name={item.icon} className="h-16 w-16" />
-                        </span>
-                      </>
-                    )}
+                    <Image
+                      src={item.photo}
+                      alt={item.photoAlt}
+                      fill
+                      sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
+                      className="object-cover transition duration-500 motion-safe:group-hover:scale-105"
+                    />
+                    <span
+                      aria-hidden
+                      className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-slate-950/55 to-transparent"
+                    />
+                    <span
+                      aria-hidden
+                      className="absolute bottom-3 left-3 flex h-10 w-10 items-center justify-center rounded-full bg-[#003a6b]/85 text-orange-300 ring-1 ring-white/25 backdrop-blur"
+                    >
+                      <Icon name={item.icon} className="h-5 w-5" />
+                    </span>
                   </div>
                   <div className="flex flex-1 flex-col gap-3 p-6">
                     <h3 className="text-lg font-bold">{item.title}</h3>

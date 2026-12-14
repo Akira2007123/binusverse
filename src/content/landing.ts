@@ -97,8 +97,10 @@ export const LANDING = {
         body: "Kesan pertama saat tiba di kampus.",
         tags: ["Info kampus", "Titik kumpul"],
         tone: "from-sky-500/50 to-blue-950/60",
-        /** Isi path foto (mis. /images/landing/lobby.jpg) saat foto dari ari tersedia. */
-        photo: "",
+        /** Foto asli kiriman ari (referensi-ruangan), dipotong 4:3. */
+        photo: "/images/landing/zona-lobi.jpg",
+        photoAlt:
+          "Lobi kampus dengan pilar putih, lantai granit mengilap, sofa hitam, dan dinding kaca yang menghadap taman",
       },
       {
         icon: "book",
@@ -106,8 +108,10 @@ export const LANDING = {
         body: "Belajar mandiri dan kerja kelompok.",
         tags: ["Baca", "Diskusi"],
         tone: "from-amber-400/50 to-orange-950/50",
-        /** Isi path foto (mis. /images/landing/lobby.jpg) saat foto dari ari tersedia. */
-        photo: "",
+        /** Foto asli kiriman ari (referensi-ruangan), dipotong 4:3. */
+        photo: "/images/landing/zona-perpustakaan.jpg",
+        photoAlt:
+          "Perpustakaan dengan rak buku kayu tinggi dan deretan meja belajar oranye di dekat jendela besar",
       },
       {
         icon: "class",
@@ -115,8 +119,10 @@ export const LANDING = {
         body: "Tempat kuliah, lengkap dengan simulasi absen.",
         tags: ["Kuliah", "Absen WiFi"],
         tone: "from-indigo-400/50 to-blue-950/60",
-        /** Isi path foto (mis. /images/landing/lobby.jpg) saat foto dari ari tersedia. */
-        photo: "",
+        /** Foto asli kiriman ari (referensi-ruangan), dipotong 4:3. */
+        photo: "/images/landing/zona-kelas.jpg",
+        photoAlt:
+          "Ruang kelas dengan meja putih, kursi warna-warni, proyektor, dan layar presentasi",
       },
       {
         icon: "tree",
@@ -124,8 +130,10 @@ export const LANDING = {
         body: "Istirahat dan nongkrong di sela kuliah.",
         tags: ["Santai", "Komunitas"],
         tone: "from-emerald-400/50 to-teal-950/60",
-        /** Isi path foto (mis. /images/landing/lobby.jpg) saat foto dari ari tersedia. */
-        photo: "",
+        /** Foto asli kiriman ari (referensi-ruangan), dipotong 4:3. */
+        photo: "/images/landing/zona-outdoor.jpg",
+        photoAlt:
+          "Taman kampus dengan jalan setapak batu, semak hijau, huruf BINUS warna-warni, dan gedung bertanaman rambat",
       },
     ],
   },
