@@ -92,7 +92,7 @@ export function PlayerController() {
       .map(Number);
     if (plan.length !== 5 || plan.some((n) => Number.isNaN(n))) return;
     const [x0 = 0, z0 = 0, x1 = 0, z1 = 0, cut = 2.4] = plan;
-    const { camera: cam, gl: renderer } = getThree();
+    const { camera: cam, gl: renderer, scene } = getThree();
     if (!(cam instanceof PerspectiveCamera)) return;
     free.current = true;
     topView.current = true;
@@ -102,12 +102,19 @@ export function PlayerController() {
     // Tinggi kamera supaya persegi (plus tepi 6%) pas di layar.
     const half = Math.max((z1 - z0) / 2, (x1 - x0) / 2 / cam.aspect) * 1.06;
     const h = half / Math.tan(((fov / 2) * Math.PI) / 180);
+    // Bidang dekat tepat di atas benda tertinggi yang digambar: presisi depth
+    // tetap baik walau kamera ratusan meter di atas (AO tidak menghitamkan lantai).
+    cam.near = Math.max(0.05, h - Math.min(cut, 80) - 5);
     cam.updateProjectionMatrix();
     cam.position.set((x0 + x1) / 2, h, (z0 + z1) / 2);
     cam.rotation.set(-Math.PI / 2, 0, 0, "YXZ");
     renderer.clippingPlanes = [new Plane(new Vector3(0, -1, 0), cut)];
+    // Kamera denah area besar bisa ratusan meter di atas tanah: tanpa kabut.
+    const fog = scene.fog;
+    scene.fog = null;
     return () => {
       renderer.clippingPlanes = [];
+      scene.fog = fog;
     };
   }, [getThree]);
 

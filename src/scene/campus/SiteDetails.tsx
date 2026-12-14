@@ -13,6 +13,7 @@ import {
   LEAF_GREEN,
   VLIGHT_FLAT,
   WALKWAY,
+  TOWER_BASE,
 } from "./layout";
 import { BUSH_GEO } from "./Outdoor";
 import { C } from "./palette";
@@ -361,7 +362,34 @@ const FASHION_SHRUBS: Lump[] = (() => {
   }
   return out;
 })();
-const ALL_TREES = [...PARK_TREES, ...GARDEN_TREES, ...FASHION_TREES];
+/** Pohon rindang di tepi plaza kaki gedung tertinggi (foto 68). */
+const TOWER_TREES: TreeSpec[] = TOWER_BASE.trees.map((t, i) => ({
+  ...t,
+  h: 5.4 + (i % 3) * 0.6,
+  spread: 2.1,
+  seed: 950 + i,
+}));
+const ALL_TREES = [...PARK_TREES, ...GARDEN_TREES, ...FASHION_TREES, ...TOWER_TREES];
+
+/** Semak hijau rapat di planter beton plaza (foto 67, 68). */
+const PLANTER_SHRUBS: Lump[] = TOWER_BASE.planters.flatMap((p, pi) => {
+  const r = rng(960 + pi);
+  const out: Lump[] = [];
+  const tone = (i: number) => (i % 3 === 0 ? "#5c9a45" : i % 3 === 1 ? LEAF_GREEN : "#6aa548");
+  for (let x = p.x0 + 0.45; x <= p.x1 - 0.4; x += 0.7)
+    for (let z = p.z0 + 0.45; z <= p.z1 - 0.4; z += 0.7) {
+      if (r() < 0.35) continue;
+      out.push({
+        x: x + (r() - 0.5) * 0.2,
+        y: 0.75 + r() * 0.1,
+        z: z + (r() - 0.5) * 0.2,
+        s: 0.42 + r() * 0.12,
+        h: 0.85,
+        color: tone(out.length),
+      });
+    }
+  return out;
+});
 const TREE_LUMPS: Lump[] = ALL_TREES.flatMap((t) =>
   crownLumps(t.x, t.z, t.h * 0.78, t.spread, t.seed),
 );
@@ -396,6 +424,31 @@ const SPIKY: Blade[] = GARDEN.bushes
       };
     });
   });
+
+/** Hanjuang merah (cordyline) di planter plaza: daun lebar merah tua (foto 67, 68). */
+const CORDYLINE: Blade[] = TOWER_BASE.planters.flatMap((p, pi) => {
+  const r = rng(980 + pi);
+  const out: Blade[] = [];
+  const n = Math.max(2, Math.round(((p.x1 - p.x0) * (p.z1 - p.z0)) / 3.5));
+  for (let k = 0; k < n; k++) {
+    const cx = p.x0 + 0.5 + r() * (p.x1 - p.x0 - 1);
+    const cz = p.z0 + 0.5 + r() * (p.z1 - p.z0 - 1);
+    for (let j = 0; j < 12; j++) {
+      const a = (j / 12) * Math.PI * 2 + r() * 0.4;
+      const tilt = 0.25 + r() * 0.7;
+      const len = 0.6 + r() * 0.35;
+      out.push({
+        x: cx - (Math.sin(tilt) * Math.cos(a) * len) / 2,
+        y: 0.55 + r() * 0.25 + (Math.cos(tilt) * len) / 2,
+        z: cz + (Math.sin(tilt) * Math.sin(a) * len) / 2,
+        rot: new Euler(0, a, tilt, "YZX"),
+        len,
+        color: j % 3 === 0 ? "#5e1a2c" : j % 3 === 1 ? "#7a2437" : "#4a2a2f",
+      });
+    }
+  }
+  return out;
+});
 
 /** Pot tanaman di selasar atrium dan pulau tanaman di lantai bawah. */
 const LOWER = ATRIUM.lowerY;
@@ -456,7 +509,13 @@ export function SiteDetails() {
     }),
     [],
   );
-  const lumps = [...TREE_LUMPS, ...ATRIUM_LUMPS, ...ATRIUM_TREE_LUMPS, ...FASHION_SHRUBS];
+  const lumps = [
+    ...TREE_LUMPS,
+    ...ATRIUM_LUMPS,
+    ...ATRIUM_TREE_LUMPS,
+    ...FASHION_SHRUBS,
+    ...PLANTER_SHRUBS,
+  ];
 
   return (
     <group>
@@ -663,6 +722,19 @@ export function SiteDetails() {
             position={[b.x, b.y, b.z]}
             rotation={b.rot}
             scale={[0.045, b.len / 2, 0.012]}
+            color={b.color}
+          />
+        ))}
+      </Instances>
+      <Instances limit={CORDYLINE.length}>
+        <sphereGeometry args={[1, 5, 6]} />
+        <meshStandardMaterial roughness={0.6} userData={VLIGHT_FLAT} />
+        {CORDYLINE.map((b, i) => (
+          <Instance
+            key={i}
+            position={[b.x, b.y, b.z]}
+            rotation={b.rot}
+            scale={[0.075, b.len / 2, 0.012]}
             color={b.color}
           />
         ))}

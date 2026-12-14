@@ -60,7 +60,7 @@ const SW_BALC = {
 const SW_BAY: Box = { x0: 34.2, x1: S.x1, y0: F, y1: 4 * F, z0: SZ, z1: SZ + 0.6 };
 
 /** Gugus garis gelap: tiga baris batang pendek yang bergeser (foto 62). */
-function dashCluster(seed: number, x0: number, x1: number, cy: number) {
+export function dashCluster(seed: number, x0: number, x1: number, cy: number) {
   const r = rng(seed);
   const out: { x: number; y: number; w: number }[] = [];
   for (const dy of [0.55, 0, -0.55]) {

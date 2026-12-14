@@ -21,7 +21,7 @@ export const TELEPORT = {
         { id: "atrium", name: "Atrium", desc: "Area belajar terbuka dan void tinggi" },
         { id: "lift", name: "Lift lobby", desc: "Lift ke lantai atas" },
         { id: "koridor", name: "Koridor utama", desc: "Loker, papan info, pintu ruangan" },
-        { id: "kelas", name: "Ruang kelas", desc: "Meja heksagon, proyektor, whiteboard" },
+        { id: "kelas", name: "Ruang kelas", desc: "Kursi kuliah, whiteboard, proyektor" },
         {
           id: "ir",
           name: "Ruang International Relations",
@@ -34,6 +34,11 @@ export const TELEPORT = {
           name: "Koridor Studio Fashion",
           desc: "Dinding abu bergaris, ujung ke taman",
         },
+        {
+          id: "aulaMenara",
+          name: "Aula gedung tertinggi",
+          desc: "Lemari pajang kayu dan rak kisi hitam",
+        },
       ],
     },
     {
@@ -42,6 +47,11 @@ export const TELEPORT = {
         { id: "beratap", name: "Koridor beratap", desc: "Jalan tertutup menuju taman" },
         { id: "taman", name: "Taman BINUS", desc: "Huruf BINUS dan menara tertinggi" },
         { id: "dropoff", name: "Drop-off", desc: "Tempat turun mobil dan parkir" },
+        {
+          id: "plazaMenara",
+          name: "Plaza gedung tertinggi",
+          desc: "Plaza beton, bolar, lorong dua lantai",
+        },
       ],
     },
   ],

@@ -56,6 +56,16 @@ export const WALKABLE: { rect: Rect; zone: ZoneId }[] = [
   { rect: { x0: -28, x1: -10.3, z0: -3.7, z1: 0 }, zone: "lobby" },
   { rect: { x0: -27.7, x1: -24, z0: -3.7, z1: 13.7 }, zone: "lobby" },
   { rect: { x0: -14, x1: -10.3, z0: -3.7, z1: 13.7 }, zone: "lobby" },
+  // Jalan drop-off terus ke timur sampai plaza kaki gedung tertinggi (foto 67-68)
+  { rect: { x0: 21, x1: 45.4, z0: 19.7, z1: 23.8 }, zone: "outdoor" },
+  { rect: { x0: 44.1, x1: 76, z0: 12.95, z1: 30 }, zone: "outdoor" },
+  { rect: { x0: 46.5, x1: 56.6, z0: 10.4, z1: 14 }, zone: "outdoor" },
+  { rect: { x0: 56.25, x1: 76, z0: -18, z1: 14 }, zone: "outdoor" },
+  { rect: { x0: 44.1, x1: 58, z0: -18, z1: -8.65 }, zone: "outdoor" },
+  // Lorong dua lantai, pintu kaca, lalu aula pajang di dalam menara (foto 69-70)
+  { rect: { x0: 51.6, x1: 58, z0: 1.4, z1: 5.8 }, zone: "outdoor" },
+  { rect: { x0: 50.6, x1: 52.6, z0: 2.7, z1: 4.5 }, zone: "lobby" },
+  { rect: { x0: 41.8, x1: 51.4, z0: -7.7, z1: 9.7 }, zone: "lobby" },
 ];
 
 /** Nama area di dalam zona, ditampilkan di HUD (zona · area). */
@@ -66,6 +76,10 @@ export const AREAS: { rect: Rect; name: string }[] = [
   { rect: { x0: -10, x1: 22, z0: 12.3, z1: 24 }, name: "Drop-off" },
   { rect: { x0: -5.8, x1: 5.8, z0: -30.5, z1: -19.2 }, name: "Ruang International Relations" },
   { rect: { x0: -28, x1: -16.15, z0: -31, z1: -19.2 }, name: "Studio Fashion" },
+  { rect: { x0: 51.5, x1: 58, z0: 1.4, z1: 5.8 }, name: "Lorong gedung tertinggi" },
+  { rect: { x0: 41.5, x1: 51.5, z0: -8, z1: 10 }, name: "Aula gedung tertinggi" },
+  { rect: { x0: 22, x1: 80, z0: 12.3, z1: 32 }, name: "Plaza gedung tertinggi" },
+  { rect: { x0: 44, x1: 80, z0: -20, z1: 12.3 }, name: "Plaza gedung tertinggi" },
 ];
 
 export function areaAt(x: number, z: number): string | null {
@@ -97,6 +111,8 @@ export const TELEPORT_SPOTS = {
   beratap: { x: 12.9, z: 10.2, deg: 0 },
   taman: { x: 17.2, z: 1, deg: -90 },
   dropoff: { x: 0, z: 22, deg: 0 },
+  plazaMenara: { x: 66, z: 22, deg: 35 },
+  aulaMenara: { x: 47.4, z: 8.8, deg: 0 },
 } as const satisfies Record<string, { x: number; z: number; deg: number }>;
 
 export type TeleportSpotId = keyof typeof TELEPORT_SPOTS;
@@ -450,6 +466,72 @@ export const COURTYARD = {
   south: { x0: 14.5, x1: 44, z0: 12.8, z1: 18 },
   /** Selasar berpilar di kaki gedung utara (kiri di foto 57). */
   colonnade: { z: -10.45, x0: 12.2, x1: 35.6, pitch: 3.9, roofY: 3.9 },
+} as const;
+
+/**
+ * Kaki gedung tertinggi (foto 67-70, ari 2026-12-14): plaza beton retak di
+ * utara, timur, dan selatan menara, bolar kubus beton, planter tinggi berisi
+ * hanjuang merah dan semak. Muka timur: dinding kaca dua lantai bertirai gulung
+ * krem, lorong setinggi dua lantai yang berujung pintu kaca bermezanin (foto 70)
+ * ke aula pajang (foto 69), lalu kaca gelap satu lantai. Di bawah blok balkon
+ * selatan: pintu kayu dan kaca bertirai abu (foto 68).
+ */
+export const TOWER_BASE = {
+  /** Tinggi kaki menara (dua lantai): di atasnya fasad menara biasa. */
+  podium: 7.2,
+  /** Plaza beton [x0, x1, z0, z1]; tepi selatan jalan ikut dibeton. */
+  plaza: [
+    [44, 76, 10, 30],
+    [41.5, 44, 10, 12.8],
+    [56, 76, -18, 10],
+    [44, 56, -18, -8],
+    [26, 44, 18, 18.5],
+    [26, 44, 23.5, 24.1],
+  ] as const,
+  /** Lanjutan jalan drop-off ke timur sampai plaza. */
+  road: { x0: 26, x1: 44 },
+  /** Lorong dua lantai menembus muka timur menara. */
+  passage: { x0: 51.5, x1: 56, z0: 1.4, z1: 5.8, h: 7.2 },
+  /** Pintu kaca aula di ujung lorong (foto 70): dua daun di tengah. */
+  doors: { z0: 2.7, z1: 4.5, h: 2.6, top: 3.4 },
+  /** Mezanin berpagar kaca di atas pintu kaca. */
+  mezz: { x0: 49.6, floor: 4.4, rail: 5.5 },
+  /** Dinding kaca dua lantai bertirai gulung krem (foto 67 kanan). */
+  blinds: { z0: -8, z1: 1.4 },
+  /** Kaca gelap satu lantai di selatan lorong. */
+  lowGlass: { z0: 5.8, z1: 10, h: 3.9 },
+  /** Muka selatan di bawah blok balkon (foto 68). */
+  south: { door: { x0: 46.6, x1: 47.7 }, glass: { x0: 48.2, x1: 55.8 }, h: 3.3 },
+  /** Aula pajang (foto 69): lantai keramik putih mengilap, dinding abu muda. */
+  hall: { rect: { x0: 41.7, x1: 51.5, z0: -7.8, z1: 9.8 }, height: 3.6 },
+  /** Lemari pajang kayu muda berkaca menghadap timur, di dinding barat aula. */
+  cabinets: [-5.6, -2.8, 0, 2.8, 5.6].map((z) => ({ x: 42.25, z })),
+  /** Rak kisi hitam di atas karpet merah, di dinding timur aula. */
+  racks: [-6.3, -4.1, -1.9, 0.3, 7.4].map((z) => ({ x: 50.7, z })),
+  /** Kolom abu di tengah aula dan sudut TV di ujung utara. */
+  column: { x: 46.6, z: -1.2, size: 0.6 },
+  tv: { x: 46.6, z: -7.2 },
+  table: { x: 49, z: -6.9 },
+  /** Bolar kubus beton (foto 67, 68). */
+  bollards: [
+    ...[19.2, 20.6, 22.0, 23.4].map((z) => ({ x: 44.7, z })),
+    ...[47.2, 51.0, 54.8].map((x) => ({ x, z: 15.4 })),
+    ...[-9.6, -5.6, -1.6, 12.6].map((z) => ({ x: 61.4, z })),
+  ],
+  /** Planter beton tinggi berisi semak dan hanjuang merah. */
+  planters: [
+    { x0: 61, x1: 67, z0: 14, z1: 17 },
+    { x0: 63, x1: 66, z0: -13, z1: -5 },
+    { x0: 48, x1: 54, z0: 24, z1: 26.4 },
+    { x0: 66, x1: 72, z0: 2.5, z1: 5.5 },
+    { x0: 58.4, x1: 60.4, z0: 6.6, z1: 11.4 },
+  ],
+  /** Pohon rindang di tepi plaza. */
+  trees: [
+    ...[-14, -4, 6, 16, 26].map((z) => ({ x: 74.4, z })),
+    ...[48, 58, 66].map((x) => ({ x, z: 28.6 })),
+    { x: 50, z: -15 },
+  ],
 } as const;
 
 /** Atrium (foto 56): selasar dengan pagar bilah putih, void bertanaman gantung. */
@@ -903,6 +985,39 @@ export const BOXES: Box[] = [
     CLASSROOM.teacher.z - 0.85,
     CLASSROOM.teacher.z + 0.85,
   ),
+  // Kaki gedung tertinggi: bolar kubus, planter, kolom blok balkon (foto 67-68)
+  ...TOWER_BASE.bollards.map((b) => ({ x: b.x, z: b.z, w: 0.5, d: 0.5 })),
+  ...TOWER_BASE.planters.map((p) => span(p.x0, p.x1, p.z0, p.z1)),
+  ...[51.05, 55.85].map((x) => ({ x, z: 12.3, w: 0.45, d: 0.45 })),
+  // Aula pajang (foto 69): lemari kayu, rak kisi hitam, kolom, sudut TV
+  ...TOWER_BASE.cabinets.map((c) =>
+    span(TOWER_BASE.hall.rect.x0, c.x + 0.33, c.z - 0.65, c.z + 0.65),
+  ),
+  ...TOWER_BASE.racks.map((r) => span(r.x - 0.3, TOWER_BASE.hall.rect.x1, r.z - 0.8, r.z + 0.8)),
+  {
+    x: TOWER_BASE.column.x,
+    z: TOWER_BASE.column.z,
+    w: TOWER_BASE.column.size,
+    d: TOWER_BASE.column.size,
+  },
+  span(
+    TOWER_BASE.tv.x - 0.7,
+    TOWER_BASE.tv.x + 0.7,
+    TOWER_BASE.hall.rect.z0,
+    TOWER_BASE.tv.z + 0.4,
+  ),
+  // Daun pintu kaca aula yang terbuka ke dalam
+  ...[TOWER_BASE.doors.z0 + 0.05, TOWER_BASE.doors.z1 - 0.05].map((z) =>
+    span(TOWER_BASE.passage.x0 - 0.9, TOWER_BASE.passage.x0, z - 0.03, z + 0.03),
+  ),
+  // Tumpukan kardus putih dan tempat sampah di sudut utara aula
+  span(44.2, 45.85, TOWER_BASE.hall.rect.z0, -7.05),
+  span(
+    TOWER_BASE.table.x - 0.9,
+    TOWER_BASE.table.x + 0.9,
+    TOWER_BASE.hall.rect.z0,
+    TOWER_BASE.table.z + 0.9,
+  ),
 ];
 
 /** Meja cincin (dengan kursinya) didekati lingkaran-lingkaran sepanjang cincin; celah tetap terbuka. */
@@ -1007,6 +1122,8 @@ export const CIRCLES: Circle[] = [
   { ...FASHION_HALL.wetSign, r: 0.28 },
   ...INTERIOR.corridor.plants.map((p) => ({ ...p, r: 0.28 })),
   ...FASHION.forms.map((f) => ({ x: f.x, z: f.z, r: 0.3 })),
+  // Batang pohon di tepi plaza gedung tertinggi
+  ...TOWER_BASE.trees.map((t) => ({ x: t.x, z: t.z, r: 0.3 })),
 ];
 
 /** Pilar selasar utara taman. */

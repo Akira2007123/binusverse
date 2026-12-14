@@ -41,7 +41,7 @@ type MatInfo = {
     text: string;
     fg: string;
     bg: string;
-    kind?: "poster" | "screen" | "mural" | "perf" | "bold";
+    kind?: "poster" | "screen" | "mural" | "perf" | "bold" | "concrete";
   };
   envMapIntensity: number;
   /** Paksa cahaya per vertex saat bake (duct, pipa, balok, ubin lepas). */

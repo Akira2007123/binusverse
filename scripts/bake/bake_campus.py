@@ -57,6 +57,8 @@ ATLAS = {
     "hi": 4096,
     "beratap": 2048,
     "dropoff": 2048,
+    "aula": 2048,
+    "plaza": 2048,
     "tanah": 256,
 }
 
@@ -351,6 +353,7 @@ CEILINGS = {
     "lobi": 6.0,
     "hi": 4.2,
     "fashion": 6.6,
+    "aula": 3.6,
 }
 
 
