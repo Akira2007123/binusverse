@@ -176,7 +176,7 @@ export function MajorsExplorer() {
                 <ul
                   id={panelId}
                   hidden={!expanded}
-                  className="grid gap-2 px-5 pb-5 sm:grid-cols-2 lg:grid-cols-3"
+                  className="grid gap-2 px-5 pb-5 sm:grid-cols-2 desk:grid-cols-3"
                 >
                   {s.hits.map((major) => (
                     <li key={major}>

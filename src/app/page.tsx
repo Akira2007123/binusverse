@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { AutoHideHeader } from "@/components/landing/AutoHideHeader";
+import { BackToTop } from "@/components/landing/BackToTop";
 import { EnterCampus } from "@/components/landing/EnterCampus";
 import { Icon, type IconName } from "@/components/landing/Icon";
 import { LivelyBackground } from "@/components/landing/LivelyBackground";
@@ -14,10 +15,10 @@ import { LANDING } from "@/content/landing";
 import { ZONES } from "@/content/zones";
 
 const card =
-  "rounded-2xl bg-slate-900/60 p-6 ring-1 ring-white/10 backdrop-blur transition duration-300 lg:p-7";
+  "rounded-2xl bg-slate-900/60 p-6 ring-1 ring-white/10 backdrop-blur transition duration-300 desk:p-7";
 /** Card yang bereaksi saat disorot (hover/fokus). */
 const interactiveCard = `${card} group hover:bg-slate-900/80 hover:ring-orange-400/50 motion-safe:hover:-translate-y-1`;
-const section = "scroll-mt-24 py-16 lg:py-24";
+const section = "scroll-mt-24 py-16 desk:py-24";
 const glass = "rounded-2xl bg-[#00264d]/80 ring-1 ring-white/15 backdrop-blur-md shadow-xl";
 
 const ZONE_ICONS: IconName[] = ["door", "walk", "book", "tree", "class"];
@@ -31,7 +32,7 @@ export default function Home() {
       <LivelyBackground />
       {/* Header menempel di atas saat scroll */}
       <AutoHideHeader>
-        <div className="relative mx-auto flex max-w-6xl items-center justify-between gap-6 px-6 py-3 sm:px-10">
+        <div className="relative mx-auto flex max-w-6xl items-center justify-between gap-6 px-6 py-3 sm:px-16 xl:px-10">
           <a href="#" className="flex items-center gap-4" aria-label="BINUSVERSE, ke atas halaman">
             <span className="flex h-11 shrink-0 items-center">
               <Image
@@ -55,18 +56,18 @@ export default function Home() {
         </div>
       </AutoHideHeader>
 
-      <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col px-6 sm:px-10">
+      <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col px-6 sm:px-16 xl:px-10">
         {/* 1. Hero */}
         <div
           id="beranda"
-          className="scroll-mt-24 grid items-center gap-14 py-14 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-16 lg:py-20"
+          className="scroll-mt-24 grid items-center gap-14 py-14 desk:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] desk:gap-16 desk:py-20"
         >
           <section className="flex flex-col justify-center gap-7">
             <p className="inline-flex w-fit items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold tracking-[0.15em] text-orange-200 uppercase ring-1 ring-white/15">
               <Icon name="spark" className="h-4 w-4" />
               {LANDING.eyebrow}
             </p>
-            <h1 className="text-[2.6rem] leading-[1.05] font-extrabold tracking-tight text-balance sm:text-6xl lg:text-[4.1rem]">
+            <h1 className="text-[2.6rem] leading-[1.05] font-extrabold tracking-tight text-balance sm:text-6xl desk:text-5xl xl:text-[4.1rem]">
               {LANDING.title}{" "}
               <span className="bg-gradient-to-r from-orange-300 to-orange-500 bg-clip-text text-transparent">
                 {LANDING.titleAccent}
@@ -106,12 +107,12 @@ export default function Home() {
           </section>
 
           {/* Preview kampus: foto gedung + cuplikan tampilan di dalam tur */}
-          <figure className="keep-dark relative mx-auto w-full max-w-sm sm:max-w-md lg:mr-0 lg:max-w-[27rem]">
+          <figure className="keep-dark relative mx-auto w-full max-w-sm sm:max-w-md desk:mr-0 desk:max-w-[27rem]">
             <div
               aria-hidden
-              className="absolute -inset-6 -z-0 rounded-[2.5rem] bg-gradient-to-br from-orange-500/30 via-sky-400/20 to-transparent blur-2xl"
+              className="absolute -inset-3 -z-0 rounded-[2.5rem] bg-gradient-to-br from-orange-500/20 via-sky-400/10 to-transparent blur-2xl"
             />
-            <div className="relative aspect-[4/5] overflow-hidden rounded-3xl shadow-[0_30px_80px_rgba(0,20,50,0.6)] ring-1 ring-white/15">
+            <div className="relative aspect-[4/5] overflow-hidden rounded-3xl shadow-[0_18px_40px_rgba(0,20,50,0.28)] ring-1 ring-white/15">
               <Image
                 src="/images/landing/gedung-alam-sutera.jpg"
                 alt={LANDING.heroImageAlt}
@@ -170,10 +171,13 @@ export default function Home() {
               {tour.totalLabel}
             </span>
           </Reveal>
-          <ol aria-label={LANDING.zonesLabel} className="relative grid gap-4 lg:grid-cols-5">
+          <ol
+            aria-label={LANDING.zonesLabel}
+            className="relative grid gap-4 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5"
+          >
             <span
               aria-hidden
-              className="absolute top-[3.25rem] right-[10%] left-[10%] hidden h-0.5 bg-gradient-to-r from-orange-500 via-orange-400/60 to-sky-400/60 lg:block"
+              className="absolute top-[3.25rem] right-[10%] left-[10%] hidden h-0.5 bg-gradient-to-r from-orange-500 via-orange-400/60 to-sky-400/60 xl:block"
             />
             {ZONES.map((zone, index) => {
               const stop = tour.stops[zone.id];
@@ -185,7 +189,7 @@ export default function Home() {
                         <span className="relative z-10 flex h-12 w-12 items-center justify-center rounded-full bg-[#003a6b] text-orange-300 ring-2 ring-orange-400 transition group-hover:bg-orange-500 group-hover:text-white">
                           <Icon name={ZONE_ICONS[index] ?? "pin"} />
                         </span>
-                        <span className="rounded-full bg-white/10 px-2.5 py-1 text-xs font-semibold text-slate-200">
+                        <span className="rounded-full bg-white/10 px-2.5 py-1 text-xs font-semibold whitespace-nowrap text-slate-200">
                           ±{stop.minutes} menit
                         </span>
                       </span>
@@ -205,7 +209,7 @@ export default function Home() {
         {/* 3. Learning Simulation */}
         <section
           id="simulasi"
-          className={`${section} grid items-center gap-12 border-t border-white/10 lg:grid-cols-2 lg:gap-16`}
+          className={`${section} grid items-center gap-12 border-t border-white/10 desk:grid-cols-2 desk:gap-16`}
         >
           <Reveal className="flex flex-col gap-8">
             <SectionHeading
@@ -233,7 +237,7 @@ export default function Home() {
           <Reveal className="mx-auto w-full max-w-[19rem]">
             <div
               aria-hidden
-              className="keep-dark relative rounded-[2.75rem] bg-slate-950 p-3 shadow-[0_40px_90px_rgba(0,10,30,0.7)] ring-1 ring-white/20 motion-safe:transition motion-safe:duration-500 motion-safe:hover:-rotate-1"
+              className="keep-dark relative rounded-[2.75rem] bg-slate-950 p-3 shadow-[0_20px_45px_rgba(0,10,30,0.3)] ring-1 ring-white/20 motion-safe:transition motion-safe:duration-500 motion-safe:hover:-rotate-1"
             >
               <span className="absolute top-5 left-1/2 z-10 h-5 w-24 -translate-x-1/2 rounded-full bg-black" />
               <div className="flex flex-col overflow-hidden rounded-[2.2rem] bg-white">
@@ -350,7 +354,7 @@ export default function Home() {
           <Reveal>
             <SectionHeading eyebrow={studentLife.eyebrow} title={studentLife.title} />
           </Reveal>
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
+          <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4 xl:gap-6">
             {studentLife.items.map((item, index) => (
               <Reveal key={item.title} delay={index * 90} className="h-full">
                 <article className={`${interactiveCard} flex h-full flex-col overflow-hidden !p-0`}>
@@ -466,7 +470,7 @@ export default function Home() {
         </section>
 
         {/* 7. Call to Action */}
-        <section className="keep-dark relative my-10 overflow-hidden rounded-3xl bg-gradient-to-br from-[#0a6fc2] via-[#0057a8] to-[#1b2f7a] p-8 shadow-[0_30px_80px_rgba(0,20,60,0.5)] ring-1 ring-white/20 sm:p-14">
+        <section className="keep-dark relative my-10 overflow-hidden rounded-3xl bg-gradient-to-br from-[#0a6fc2] via-[#0057a8] to-[#1b2f7a] p-8 shadow-[0_20px_50px_rgba(0,20,60,0.3)] ring-1 ring-white/20 sm:p-14">
           <Image
             src="/images/landing/gedung-alam-sutera.jpg"
             alt=""
@@ -479,7 +483,7 @@ export default function Home() {
             aria-hidden
             className="absolute -top-24 -right-20 h-72 w-72 rounded-full bg-orange-500/40 blur-3xl"
           />
-          <div className="relative flex flex-col items-start gap-6 lg:flex-row lg:items-center lg:justify-between">
+          <div className="relative flex flex-col items-start gap-6 desk:flex-row desk:items-center desk:justify-between">
             <div className="flex max-w-xl flex-col gap-3">
               <p className="text-xs font-semibold tracking-[0.2em] text-orange-300 uppercase">
                 {finalCta.eyebrow}
@@ -506,10 +510,11 @@ export default function Home() {
       </div>
 
       <SectionSidebar />
+      <BackToTop />
 
       {/* Footer: identitas proyek */}
       <footer className="relative z-10 border-t border-white/10 bg-[#00213f]/80 backdrop-blur">
-        <div className="mx-auto grid max-w-6xl gap-10 px-6 py-12 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] sm:px-10">
+        <div className="mx-auto grid max-w-6xl gap-10 px-6 py-12 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] sm:px-16 xl:px-10">
           <div className="flex flex-col gap-4">
             <span className="flex items-center gap-4">
               <Image src="/images/landing/binus-logo.png" alt="" width={72} height={41} />
@@ -536,7 +541,7 @@ export default function Home() {
           </nav>
         </div>
         <div className="border-t border-white/10">
-          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-6 py-5 text-xs text-slate-300 sm:px-10">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-6 py-5 text-xs text-slate-300 sm:px-16 xl:px-10">
             <p>
               © {footer.year} BINUSVERSE · {footer.madeBy}
             </p>
