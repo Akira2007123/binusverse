@@ -13,7 +13,7 @@ export function ScrollSpyNav() {
   return (
     <nav
       aria-label="Bagian halaman"
-      className="hidden items-center gap-1 text-sm whitespace-nowrap lg:flex"
+      className="hidden items-center gap-1 text-sm whitespace-nowrap lp-xl:flex"
     >
       {LANDING.nav.map((item) => {
         const on = active === item.href.slice(1);
