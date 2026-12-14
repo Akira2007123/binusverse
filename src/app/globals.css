@@ -4,6 +4,9 @@
 @custom-variant short (@media (max-height: 520px) and (orientation: landscape));
 
 @theme inline {
+  /* Layout desktop landing mulai 960px, supaya HP dengan mode "situs desktop"
+     (viewport 980px) ikut tampil seperti desktop. */
+  --breakpoint-desk: 60rem;
   --font-sans: var(--font-jakarta);
   --font-brand: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
