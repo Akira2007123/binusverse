@@ -1,12 +1,28 @@
+/**
+ * Nama tiap bagian landing. Dipakai untuk judul kecil di atas bagian itu DAN
+ * untuk navbar, sidebar kanan, menu, dan footer, jadi namanya selalu sama
+ * dengan bagian yang dituju (ari, 14 Des 2026).
+ */
+const SECTION = {
+  tour: "Virtual Campus Tour",
+  simulation: "Learning Simulation",
+  studentLife: "Student Life",
+  majors: "Explore Majors",
+  howItWorks: "How It Works",
+} as const;
+
 /** Teks landing page (F-01). Semua teks UI dikumpulkan di src/content/. */
 export const LANDING = {
+  /** Urutan sama dengan urutan bagian di halaman. */
   nav: [
-    { href: "#tur", label: "Campus Tour" },
-    { href: "#simulasi", label: "Simulasi" },
-    { href: "#student-life", label: "Student Life" },
-    { href: "#jurusan", label: "Jurusan" },
-    { href: "#cara", label: "Cara Pakai" },
+    { href: "#tur", label: SECTION.tour },
+    { href: "#simulasi", label: SECTION.simulation },
+    { href: "#student-life", label: SECTION.studentLife },
+    { href: "#jurusan", label: SECTION.majors },
+    { href: "#cara", label: SECTION.howItWorks },
   ],
+  /** Bagian pertama (hero), untuk sidebar kanan. */
+  home: { href: "#beranda", label: "Beranda" },
   logoAlt: "Logo BINUS University",
   eyebrow: "BINUS @Alam Sutera · Tur kampus 3D",
   title: "Rasakan kampus masa depanmu,",
@@ -39,7 +55,7 @@ export const LANDING = {
   },
 
   tour: {
-    eyebrow: "Virtual Campus Tour",
+    eyebrow: SECTION.tour,
     title: "Jalan-jalan keliling kampus, seperti datang langsung",
     body: "Ikuti tur berpemandu lima checkpoint atau jalan bebas ke mana saja.",
     cta: "Mulai tur",
@@ -55,7 +71,7 @@ export const LANDING = {
   },
 
   simulation: {
-    eyebrow: "Learning Simulation",
+    eyebrow: SECTION.simulation,
     title: "Yuk, coba sendiri absen kuliah lewat WiFi kampus!",
     body: "Begini cara kehadiran dicatat di kelas BINUS. Cuma tiga ketukan.",
     steps: [
@@ -88,7 +104,7 @@ export const LANDING = {
   },
 
   studentLife: {
-    eyebrow: "Student Life",
+    eyebrow: SECTION.studentLife,
     title: "Kenali tempat yang akan jadi keseharianmu",
     items: [
       {
@@ -139,7 +155,7 @@ export const LANDING = {
   },
 
   majors: {
-    eyebrow: "Explore Majors",
+    eyebrow: SECTION.majors,
     title: "Jurusan di BINUS @Alam Sutera",
     body: "23 program studi di kampus Alam Sutera. Cari nama jurusan atau fakultas, atau pilih fakultas di bawah.",
     searchLabel: "Cari program studi",
@@ -250,7 +266,7 @@ export const LANDING = {
   },
 
   howItWorks: {
-    eyebrow: "How It Works",
+    eyebrow: SECTION.howItWorks,
     title: "Mulai dalam tiga langkah",
     stepLabel: "Langkah",
     steps: [

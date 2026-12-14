@@ -3,8 +3,8 @@
 import { useSyncExternalStore } from "react";
 import {
   detectDevice,
-  hasWebGL2,
   isTouchDevice,
+  probeWebGL,
   touchDeviceKind,
   type ClientEnvironment,
 } from "@/lib/environment";
@@ -17,7 +17,7 @@ let holds = 0;
 function getSnapshot(): ClientEnvironment | null {
   if (!cached) {
     const device = detectDevice();
-    cached = { device, touch: isTouchDevice(device), webgl2: hasWebGL2() };
+    cached = { device, touch: isTouchDevice(device), ...probeWebGL() };
   }
   return cached;
 }
