@@ -25,6 +25,8 @@ di-deploy).
 | 12 | Dapur praktik |
 | 58, 59, 60 | Studio Fashion: dinding kaca dua lantai menghadap pepohonan, huruf FASHION merah muda di kaca depan, deretan mesin jahit industri berpenutup, kursi hitam, meja potong berkaca, lemari laci, manekin. Di 3D: ujung barat koridor utama, pintu dari koridor |
 | 61 | Koridor menuju Studio Fashion: dinding kiri abu gelap dengan pola garis putih bertingkat, lantai granit petak gelap-terang, kaca studio di kanan, kisi AC di plafon putih, ujung koridor terbuka ke taman dengan kanopi, hidran merah, pagar tanaman. Di 3D: ujung barat koridor utama (x -28..-16) |
+| 62 | Gedung tertinggi dilihat dari parkiran: kotak beton putih bertumpuk dan bergeser, celah abu bertirai tanaman rambat, panel putih tinggi berpola garis gelap putus-putus, blok bawah berbalkon. Di 3D: muka selatan menara dan muka selatan gedung selatan taman (TowerFacade) |
+| 63, 64, 65, 66 | Ruang kelas biasa (R. 0512): dinding abu terang dengan jendela persegi bertingkat, dinding depan berpanel kayu terang dengan dua papan tulis mengapit layar dan jam di atasnya, pintu cokelat bertanda dilarang makan-minum, plafon terbuka dengan saluran AC putih dan proyektor gantung, lantai keramik putih mengilap, kursi kuliah cangkang kayu berkaki krom dengan meja lipat. Di 3D: kelas antara Studio Fashion dan ruang IR, depan di timur, jendela di utara |
 
 ## Batch ketiga (25–55)
 

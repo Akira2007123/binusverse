@@ -2,17 +2,10 @@
 
 import { Instance, Instances, RoundedBox } from "@react-three/drei";
 import { useLayoutEffect, useMemo, useRef } from "react";
-import {
-  Color,
-  CylinderGeometry,
-  Euler,
-  ExtrudeGeometry,
-  InstancedMesh,
-  Object3D,
-  Shape,
-} from "three";
+import { Color, CylinderGeometry, Euler, InstancedMesh, Object3D } from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import {
+  ATRIUM,
   FASHION,
   FASHION_HALL,
   CLASSROOM,
@@ -27,13 +20,15 @@ import {
 import { C } from "./palette";
 import { muralTexture, posterTexture, screenTexture, signTexture, surfaceMaps } from "./textures";
 import { Atrium } from "./Atrium";
+import { Backdrop } from "./Backdrop";
 import { Building } from "./Building";
 import { Courtyard } from "./Courtyard";
 import { FashionHall } from "./FashionHall";
 import { FashionStudio } from "./FashionStudio";
 import { InteriorDetails } from "./InteriorDetails";
-import { type ChairSpec, TaskChairs } from "./furniture";
+import { type ChairSpec } from "./furniture";
 import { IrRoom } from "./IrRoom";
+import { ClassFront, ClassWindows, LectureChairs, TeacherDesk } from "./LectureRoom";
 import {
   AtriumExtras,
   ClassroomExtras,
@@ -45,6 +40,7 @@ import {
 } from "./Extras";
 import { Outdoor } from "./Outdoor";
 import { SiteDetails } from "./SiteDetails";
+import { TowerFacade } from "./TowerFacade";
 
 /**
  * Kampus 3D sementara dari bentuk sederhana, mengikuti foto referensi
@@ -913,6 +909,7 @@ function LiftLobby({ shadows }: { shadows: boolean }) {
   const r = LIFT.rect;
   const tv = useMemo(() => screenTexture("Info Kampus Hari Ini"), []);
   const tvSide = useMemo(() => screenTexture("Jadwal Kelas", "#ffffff", "#0d47a1"), []);
+  const tvWelcome = useMemo(() => screenTexture("Selamat Datang", "#ffffff", "#0b4f9c"), []);
   const wood = useMemo(() => surfaceMaps("wood", 0.6, r.z1 - r.z0, 1.2), [r.z0, r.z1]);
   const len = r.z1 - r.z0;
   const cz = (r.z0 + r.z1) / 2;
@@ -1019,17 +1016,41 @@ function LiftLobby({ shadows }: { shadows: boolean }) {
           </mesh>
         </group>
       ))}
-      {/* Tempat sampah baja di antara pintu */}
-      {([-1, 1] as const).map((side) => (
-        <mesh key={side} position={[side * (r.x1 - 0.3), 0.36, -8.5]} castShadow={shadows}>
-          <boxGeometry args={[0.32, 0.72, 0.32]} />
+      {/* TV dinding dekat pintu masuk lift lobby, sisi barat (foto 16) */}
+      <group position={[r.x0 + 0.1, 1.95, -5.35]}>
+        <mesh>
+          <boxGeometry args={[0.05, 0.62, 1.05]} />
+          <meshStandardMaterial color="#111214" roughness={0.4} />
+        </mesh>
+        <mesh position={[0.033, 0, 0]} rotation-y={Math.PI / 2}>
+          <planeGeometry args={[0.99, 0.56]} />
           <meshStandardMaterial
-            {...surfaceMaps("steel", 0.32, 0.72, 0.6)}
-            color="#d7dade"
-            metalness={0.7}
-            roughness={0.35}
+            map={tvWelcome}
+            emissiveMap={tvWelcome}
+            color="#111111"
+            emissive="#ffffff"
+            emissiveIntensity={0.8}
           />
         </mesh>
+      </group>
+      {/* Tempat sampah baja tinggi di antara pintu (foto 16); logam tidak
+          terlalu mengilap supaya tidak hitam di hasil bake */}
+      {([-1, 1] as const).map((side) => (
+        <group key={side} position={[side * (r.x1 - 0.3), 0, -8.5]}>
+          <mesh position={[0, 0.44, 0]} castShadow={shadows}>
+            <boxGeometry args={[0.34, 0.88, 0.34]} />
+            <meshStandardMaterial
+              {...surfaceMaps("steel", 0.34, 0.88, 0.6)}
+              color="#dfe2e6"
+              metalness={0.3}
+              roughness={0.4}
+            />
+          </mesh>
+          <mesh position={[side * -0.171, 0.74, 0]} rotation-y={(side * -Math.PI) / 2}>
+            <planeGeometry args={[0.22, 0.08]} />
+            <meshStandardMaterial color="#1c1d20" roughness={0.6} />
+          </mesh>
+        </group>
       ))}
     </group>
   );
@@ -1302,49 +1323,6 @@ function FashionRoom({ shadows }: { shadows: boolean }) {
   );
 }
 
-/** Warna jok kursi kelas (foto 03, 14): merah, oranye, hijau muda, biru. */
-const CHAIR_COLORS = ["#d62d2d", "#f07a1a", "#7cc242", "#2f8fd8", "#f07a1a"];
-
-/** Kursi kerja beroda: 3 di tiap sisi panjang meja, 1 di tiap ujung. */
-const CLASS_CHAIRS: ChairSpec[] = CLASSROOM.tables
-  .flatMap((t, ti) => {
-    const c = CLASSROOM.chairs;
-    return [
-      ...c.dx.flatMap((dx, ci) => [
-        { x: t.x + dx, z: t.z - c.dz, rot: Math.PI, color: pick(CHAIR_COLORS, ti + ci) },
-        { x: t.x + dx, z: t.z + c.dz, rot: 0, color: pick(CHAIR_COLORS, ti + ci + 2) },
-      ]),
-      { x: t.x - c.endDx, z: t.z, rot: -Math.PI / 2, color: pick(CHAIR_COLORS, ti + 1) },
-      { x: t.x + c.endDx, z: t.z, rot: Math.PI / 2, color: pick(CHAIR_COLORS, ti + 3) },
-    ];
-  })
-  .concat([{ ...CLASSROOM.teacher.chair, rot: Math.PI, color: "#2b2d31" }]);
-
-/** Daun meja kelompok segi enam memanjang bersudut bulat (meja modular foto 14). */
-const HEX_TOP = (() => {
-  const sh = new Shape();
-  const pts: [number, number][] = [
-    [-1.25, 0],
-    [-0.85, -0.62],
-    [0.85, -0.62],
-    [1.25, 0],
-    [0.85, 0.62],
-    [-0.85, 0.62],
-  ];
-  sh.moveTo(pts[0]![0], pts[0]![1]);
-  for (const [x, y] of pts.slice(1)) sh.lineTo(x, y);
-  sh.closePath();
-  const g = new ExtrudeGeometry(sh, {
-    depth: 0.035,
-    bevelEnabled: true,
-    bevelSize: 0.012,
-    bevelThickness: 0.008,
-    bevelSegments: 2,
-  });
-  g.rotateX(Math.PI / 2);
-  return g;
-})();
-
 /**
  * Plafon terbuka kelas (foto 03, 14): pelat dicat putih, balok beton
  * melintang, saluran AC persegi dengan kisi, pipa, lampu TL gantung,
@@ -1426,26 +1404,26 @@ function ClassroomCeiling() {
           )),
         )}
       </Instances>
-      {/* Proyektor gantung */}
-      <group position={[-11, 0, -25.6]}>
-        <mesh position={[0, H - 0.35, 0]}>
-          <boxGeometry args={[0.04, 0.7, 0.04]} />
+      {/* Proyektor gantung di tengah kelas, lensa ke dinding depan (timur), foto 66 */}
+      <group position={[-11.2, 0, (CLASSROOM.front.z0 + CLASSROOM.front.z1) / 2]}>
+        <mesh position={[0, H - 0.45, 0]} userData={VLIGHT}>
+          <boxGeometry args={[0.04, 0.9, 0.04]} />
           <meshStandardMaterial color="#d9dbde" />
         </mesh>
-        <mesh position={[0, H - 0.76, 0]}>
-          <boxGeometry args={[0.38, 0.13, 0.32]} />
+        <mesh position={[0, H - 0.96, 0]}>
+          <boxGeometry args={[0.36, 0.13, 0.4]} />
           <meshStandardMaterial color="#f2f2f0" roughness={0.4} />
         </mesh>
-        <mesh position={[0, H - 0.76, -0.162]}>
-          <circleGeometry args={[0.04, 16]} />
+        <mesh position={[0.181, H - 0.96, 0.08]} rotation-y={Math.PI / 2}>
+          <circleGeometry args={[0.045, 16]} />
           <meshStandardMaterial color="#1c1d20" roughness={0.1} />
         </mesh>
       </group>
-      {/* Speaker di sudut depan */}
-      {[r.x0 + 0.3, r.x1 - 0.3].map((x) => (
-        <mesh key={x} position={[x, 2.75, r.z0 + 0.25]}>
-          <boxGeometry args={[0.24, 0.34, 0.22]} />
-          <meshStandardMaterial color="#f4f4f2" roughness={0.5} />
+      {/* Access point wifi putih di plafon (foto 65, 66) */}
+      {[-13.6, -8.4].map((x, i) => (
+        <mesh key={x} position={[x, H - 0.05, i ? -21.4 : -26.2]}>
+          <boxGeometry args={[0.24, 0.05, 0.24]} />
+          <meshStandardMaterial color="#f6f6f4" roughness={0.4} />
         </mesh>
       ))}
     </group>
@@ -1455,21 +1433,15 @@ function ClassroomCeiling() {
 function Classroom({ shadows }: { shadows: boolean }) {
   const r = CLASSROOM.rect;
   const H = CLASSROOM.height;
-  const tv = useMemo(() => screenTexture("Selamat Datang di Kelas"), []);
-  // Panel papan tulis putih mengilap di dinding samping di bawah pita kuning (foto 03, 14).
-  const boards: { x: number; z: number; ry: number; w: number }[] = [];
-  for (const z of [-27.6, -25.2, -22.8, -20.4]) {
-    boards.push({ x: r.x0 + 0.1, z, ry: Math.PI / 2, w: 2.3 });
-    boards.push({ x: r.x1 - 0.1, z, ry: -Math.PI / 2, w: 2.3 });
-  }
   return (
     <group>
       <Room
         rect={r}
         height={H}
-        floor="#efeeea"
-        floorMap={{ kind: "tile", tile: 0.6, roughness: 0.3, tint: "#fbfbfa" }}
-        wall={C.wallWhite}
+        floor="#f4f4f2"
+        // Keramik putih mengilap 60 cm (foto 64-66)
+        floorMap={{ kind: "tile", tile: 0.6, roughness: 0.14, tint: "#ffffff" }}
+        wall="#d9d7d3"
         plainCeiling
         ceiling="#e9e7e3"
         // Dinding selatan = dinding koridor (berpintu), jangan digambar dua kali.
@@ -1479,100 +1451,22 @@ function Classroom({ shadows }: { shadows: boolean }) {
       {/* Dinding koridor hanya setinggi 3,2 m: tutup celah sampai plafon kelas */}
       <mesh position={[(r.x0 + r.x1) / 2, (3.2 + H) / 2, r.z1]}>
         <boxGeometry args={[r.x1 - r.x0, H - 3.2, 0.15]} />
-        <meshStandardMaterial color={C.wallWhite} roughness={0.85} />
+        <meshStandardMaterial color="#d9d7d3" roughness={0.85} />
       </mesh>
-      {/* Pita kuning di dinding (foto 14) */}
+      {/* Plint keramik putih di kaki dinding */}
       {[
-        { pos: [(r.x0 + r.x1) / 2, 2.3, r.z0 + 0.09] as const, size: [r.x1 - r.x0, 0.25, 0.02] },
-        { pos: [r.x0 + 0.09, 2.3, (r.z0 + r.z1) / 2] as const, size: [0.02, 0.25, r.z1 - r.z0] },
-        { pos: [r.x1 - 0.09, 2.3, (r.z0 + r.z1) / 2] as const, size: [0.02, 0.25, r.z1 - r.z0] },
+        { pos: [(r.x0 + r.x1) / 2, 0.05, r.z0 + 0.087] as const, size: [r.x1 - r.x0, 0.1, 0.02] },
+        { pos: [r.x0 + 0.087, 0.05, (r.z0 + r.z1) / 2] as const, size: [0.02, 0.1, r.z1 - r.z0] },
       ].map((b, i) => (
-        <mesh key={i} position={[...b.pos]}>
+        <mesh key={i} position={[...b.pos]} userData={VLIGHT}>
           <boxGeometry args={b.size as [number, number, number]} />
-          <meshStandardMaterial color={C.yellow} />
+          <meshStandardMaterial color="#f7f7f5" roughness={0.2} />
         </mesh>
       ))}
-      {boards.map((b, i) => (
-        <group key={`wb${i}`} position={[b.x, 1.5, b.z]} rotation-y={b.ry}>
-          <mesh>
-            <boxGeometry args={[b.w, 1.15, 0.02]} />
-            <meshStandardMaterial color="#fbfbfa" roughness={0.12} />
-          </mesh>
-          <mesh position={[0, -0.6, 0.03]}>
-            <boxGeometry args={[b.w, 0.03, 0.06]} />
-            <meshStandardMaterial color="#b8bcc2" metalness={0.6} roughness={0.3} />
-          </mesh>
-        </group>
-      ))}
-      {/* Layar proyektor tarik di tengah dinding depan, TV di kiri-kanan */}
-      <mesh position={[-11, 3.05, r.z0 + 0.16]}>
-        <boxGeometry args={[2.7, 0.12, 0.12]} />
-        <meshStandardMaterial color="#2b2d31" roughness={0.4} />
-      </mesh>
-      <mesh position={[-11, 2.15, r.z0 + 0.14]}>
-        <boxGeometry args={[2.5, 1.65, 0.01]} />
-        <meshStandardMaterial color="#f7f7f5" roughness={0.8} />
-      </mesh>
-      {[-14.2, -7.8].map((x) => (
-        <group key={x} position={[x, 1.6, r.z0 + 0.12]}>
-          <mesh>
-            <boxGeometry args={[1.4, 0.8, 0.06]} />
-            <meshStandardMaterial color="#111318" roughness={0.3} />
-          </mesh>
-          <mesh position={[0, 0, 0.038]}>
-            <planeGeometry args={[1.32, 0.72]} />
-            <meshStandardMaterial
-              map={tv}
-              emissiveMap={tv}
-              color="#111111"
-              emissive="#ffffff"
-              emissiveIntensity={0.8}
-            />
-          </mesh>
-        </group>
-      ))}
-      {/* Meja dosen putih dengan monitor */}
-      <group position={[CLASSROOM.teacher.x, 0, CLASSROOM.teacher.z]}>
-        <mesh position={[0, 0.74, 0]} castShadow={shadows}>
-          <boxGeometry args={[1.6, 0.04, 0.7]} />
-          <meshStandardMaterial color="#f4f4f2" roughness={0.35} />
-        </mesh>
-        <mesh position={[0, 0.37, -0.32]}>
-          <boxGeometry args={[1.56, 0.72, 0.03]} />
-          <meshStandardMaterial color="#d9dbde" roughness={0.5} />
-        </mesh>
-        {[-0.76, 0.76].map((x) => (
-          <mesh key={x} position={[x, 0.37, 0]}>
-            <boxGeometry args={[0.04, 0.72, 0.66]} />
-            <meshStandardMaterial color="#d9dbde" roughness={0.5} />
-          </mesh>
-        ))}
-        <mesh position={[0.2, 1.0, -0.12]} rotation-y={Math.PI}>
-          <boxGeometry args={[0.52, 0.32, 0.025]} />
-          <meshStandardMaterial color="#141518" roughness={0.3} />
-        </mesh>
-      </group>
-      {/* Meja kelompok segi enam putih berkaki krom (foto 14) */}
-      {CLASSROOM.tables.map((t, ti) => (
-        <group key={ti} position={[t.x, 0, t.z]}>
-          <mesh geometry={HEX_TOP} position={[0, 0.765, 0]} castShadow={shadows}>
-            <meshStandardMaterial color="#f5f5f3" roughness={0.3} />
-          </mesh>
-          {[-0.85, 0.85].flatMap((dx) =>
-            [-0.5, 0.5].map((dz) => (
-              <mesh key={`${dx}:${dz}`} position={[dx, 0.36, dz]}>
-                <cylinderGeometry args={[0.022, 0.022, 0.72, 8]} />
-                <meshStandardMaterial color="#b9bdc3" metalness={0.6} roughness={0.3} />
-              </mesh>
-            )),
-          )}
-          <mesh position={[0, 0.7, 0]}>
-            <boxGeometry args={[1.7, 0.04, 0.04]} />
-            <meshStandardMaterial color="#b9bdc3" metalness={0.6} roughness={0.3} />
-          </mesh>
-        </group>
-      ))}
-      <TaskChairs items={CLASS_CHAIRS} />
+      <ClassWindows />
+      <ClassFront />
+      <TeacherDesk />
+      <LectureChairs />
       <ClassroomCeiling />
     </group>
   );
@@ -1993,14 +1887,35 @@ function Library({ shadows }: { shadows: boolean }) {
   );
 }
 
+/**
+ * Tanah 600 x 600 m dibagi empat bidang mengelilingi void atrium, supaya
+ * lantai bawah atrium (4,5 m di bawah tanah) terlihat dari pagar.
+ */
+const GROUND: Rect[] = (() => {
+  const V = ATRIUM.void;
+  const E = 300;
+  return [
+    { x0: -E, x1: E, z0: -E, z1: V.z0 },
+    { x0: -E, x1: E, z0: V.z1, z1: E },
+    { x0: -E, x1: V.x0, z0: V.z0, z1: V.z1 },
+    { x0: V.x1, x1: E, z0: V.z0, z1: V.z1 },
+  ];
+})();
+
 export function CampusModel({ shadows }: { shadows: boolean }) {
   return (
     <group name="campus-root">
-      {/* Tanah di luar gedung */}
-      <mesh rotation-x={-Math.PI / 2} position={[0, -0.02, 0]}>
-        <planeGeometry args={[600, 600]} />
-        <meshStandardMaterial color="#a4aa9c" roughness={0.95} />
-      </mesh>
+      {/* Tanah di luar gedung, berlubang di atas void atrium */}
+      {GROUND.map((g, i) => (
+        <mesh
+          key={i}
+          rotation-x={-Math.PI / 2}
+          position={[(g.x0 + g.x1) / 2, -0.02, (g.z0 + g.z1) / 2]}
+        >
+          <planeGeometry args={[g.x1 - g.x0, g.z1 - g.z0]} />
+          <meshStandardMaterial color="#a4aa9c" roughness={0.95} />
+        </mesh>
+      ))}
       <Lobby shadows={shadows} />
       <LiftLobby shadows={shadows} />
       <PosterCorridor shadows={shadows} />
@@ -2010,8 +1925,10 @@ export function CampusModel({ shadows }: { shadows: boolean }) {
       <IrRoom />
       <Outdoor shadows={shadows} />
       <Atrium shadows={shadows} />
+      <Backdrop />
       <Building />
       <Courtyard />
+      <TowerFacade />
       <InteriorDetails />
       <LobbyExtras />
       <LiftExtras />

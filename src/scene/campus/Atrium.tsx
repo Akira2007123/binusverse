@@ -5,11 +5,13 @@ import { useMemo } from "react";
 import { ATRIUM, type Rect } from "./layout";
 import { type CurtainLine, type Vine, VineCurtain, Vines, vineLine } from "./vines";
 import { surfaceMaps } from "./textures";
+import { AtriumCourt } from "./AtriumCourt";
 
 /**
- * Atrium (foto 56): selasar berlantai keramik putih mengelilingi void.
- * Pagar bilah putih, tanaman gantung dari tepi tiap lantai, dan lantai bawah
- * dengan meja-bangku kayu yang terlihat dari pagar.
+ * Atrium (foto 56): selasar berlantai keramik abu terang 60 x 30 cm
+ * mengelilingi void, plafon putih polos dengan difuser garis. Pagar bilah
+ * putih, tanaman gantung dari tepi tiap lantai, dan lantai bawah seperti
+ * foto 40 (AtriumCourt) yang terlihat dari pagar.
  */
 
 const { rect: R, void: V, height: H, lowerY, floors } = ATRIUM;
@@ -64,13 +66,8 @@ const CURTAINS: CurtainLine[] = [0, 1, 2].flatMap((f) => {
   ];
 });
 
-/** Meja-bangku kayu di lantai bawah. */
-const LOWER_BENCHES = [
-  { x: -21.5, z: 2.5 },
-  { x: -21.5, z: 5.5 },
-  { x: -21.5, z: 8.5 },
-  { x: -17, z: 7 },
-];
+/** Meja-bangku kayu di lantai bawah (sisanya kursi acara, lihat AtriumCourt). */
+const LOWER_BENCHES = [{ x: -21.5, z: 2.5 }];
 
 function BenchTable({ x, y, z, rot = 0 }: { x: number; y: number; z: number; rot?: number }) {
   return (
@@ -138,15 +135,11 @@ function Railings({ y }: { y: number }) {
 }
 
 export function Atrium({ shadows }: { shadows: boolean }) {
+  // Ubin memanjang 60 x 30 cm abu terang (foto 56)
   const ringTex = useMemo(
-    () => RING.map((r) => surfaceMaps("tile", r.x1 - r.x0, r.z1 - r.z0, 0.8)),
+    () => RING.map((r) => surfaceMaps("tile", (r.x1 - r.x0) / 2, r.z1 - r.z0, 0.6)),
     [],
   );
-  const ceilTex = useMemo(
-    () => RING.map((r) => surfaceMaps("ceiling", r.x1 - r.x0, r.z1 - r.z0, 1.2)),
-    [],
-  );
-  const lowerTex = useMemo(() => surfaceMaps("tile", V.x1 - V.x0, V.z1 - V.z0, 0.8), []);
   const lights = useMemo(() => {
     const out: [number, number][] = [];
     for (const r of RING)
@@ -166,14 +159,19 @@ export function Atrium({ shadows }: { shadows: boolean }) {
             receiveShadow={shadows}
           >
             <planeGeometry args={[r.x1 - r.x0, r.z1 - r.z0]} />
-            <meshStandardMaterial {...ringTex[i]} roughness={0.3} envMapIntensity={0.6} />
+            <meshStandardMaterial
+              {...ringTex[i]}
+              color="#dcdddb"
+              roughness={0.28}
+              envMapIntensity={0.6}
+            />
           </mesh>
           <mesh
             rotation-x={Math.PI / 2}
             position={[(r.x0 + r.x1) / 2, H - 0.01, (r.z0 + r.z1) / 2]}
           >
             <planeGeometry args={[r.x1 - r.x0, r.z1 - r.z0]} />
-            <meshStandardMaterial {...ceilTex[i]} roughness={0.9} />
+            <meshStandardMaterial color="#f1f1ee" roughness={0.9} />
           </mesh>
         </group>
       ))}
@@ -187,6 +185,14 @@ export function Atrium({ shadows }: { shadows: boolean }) {
         />
         {lights.map(([x, z]) => (
           <Instance key={`${x}:${z}`} position={[x, H - 0.03, z]} />
+        ))}
+      </Instances>
+      {/* Difuser AC garis di plafon polos (foto 56) */}
+      <Instances limit={lights.length}>
+        <boxGeometry args={[1.4, 0.012, 0.07]} />
+        <meshStandardMaterial color="#3a3d42" roughness={0.8} />
+        {lights.map(([x, z]) => (
+          <Instance key={`${x}:${z}`} position={[x, H - 0.012, z + 0.75]} />
         ))}
       </Instances>
       {/* Plat lantai atas dan atap kaca di atas void */}
@@ -230,11 +236,8 @@ export function Atrium({ shadows }: { shadows: boolean }) {
       {ATRIUM.benches.map((b) => (
         <BenchTable key={`${b.x}:${b.z}`} x={b.x} y={0} z={b.z} rot={b.x < -26 ? Math.PI / 2 : 0} />
       ))}
-      {/* Lantai bawah yang terlihat dari pagar */}
-      <mesh rotation-x={-Math.PI / 2} position={[(V.x0 + V.x1) / 2, lowerY, (V.z0 + V.z1) / 2]}>
-        <planeGeometry args={[V.x1 - V.x0, V.z1 - V.z0]} />
-        <meshStandardMaterial {...lowerTex} roughness={0.35} />
-      </mesh>
+      {/* Lantai bawah yang terlihat dari pagar (foto 40) */}
+      <AtriumCourt />
       {(
         [
           [(V.x0 + V.x1) / 2, V.z0, V.x1 - V.x0, 0.1],

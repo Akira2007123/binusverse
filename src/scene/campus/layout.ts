@@ -89,7 +89,7 @@ export const TELEPORT_SPOTS = {
   atrium: { x: -12, z: 12.5, deg: 50 },
   lift: { x: 0, z: -5, deg: 0 },
   koridor: { x: -14.5, z: -17.5, deg: -90 },
-  kelas: { x: -7, z: -20, deg: 40 },
+  kelas: { x: -15.3, z: -25.0, deg: -90 },
   ir: { x: -3, z: -29, deg: -135 },
   perpus: { x: 6.95, z: -20.05, deg: -40 },
   fashion: { x: -17.25, z: -20.75, deg: 45 },
@@ -209,6 +209,11 @@ export const DROPOFF = {
     { x: 23.6, z: 21 },
   ],
   conifers: [-14.6, -10.2, -9.2, -4.6, -3.6, 1.0, 2.0, 6.6, 7.6, 12.2, 13.2, 17.8, 18.8, 22.4],
+  /**
+   * Gedung abu panjang di seberang parkir (foto 36 kiri): fasad abu terang
+   * dengan garis-garis putih mendatar putus-putus, lantai dasar kaca gelap.
+   */
+  backdrop: { x0: -40, x1: 16, z0: 38, z1: 50, h: 8.6 },
   /** Lampu jalan di tepi trotoar dan di jalur hijau parkir. */
   lamps: [
     { x: -9.2, z: 18.35 },
@@ -473,6 +478,25 @@ export const ATRIUM = {
     { x: -24.5, z: 10.5 },
     { x: -13.5, z: 10.5 },
   ],
+  /**
+   * Lantai bawah void (foto 40): kursi acara menghadap layar berdiri, kipas,
+   * gerobak kios, kolom miring abu ke plat lantai 2, banner bergambar.
+   */
+  court: {
+    chairRows: [5.3, 6.1, 6.9],
+    chairCols: [-21.4, -20.8, -20.2, -19.6, -19.0, -18.4],
+    screen: { x: -19.9, z: 4.3 },
+    fans: [
+      { x: -22.4, z: 4.4, rot: 0.6 },
+      { x: -17.4, z: 4.7, rot: -0.5 },
+    ],
+    cart: { x: -17.6, z: 9.1 },
+    strut: { x0: -22.8, x1: -15.4, y1: 3.9, z: 0.5, w: 0.8, d: 0.9 },
+    bannerRows: [
+      { z: 3.4, drop: 2.6, xs: [-22.6, -21.2, -19.8, -18.4, -17.0, -15.6] },
+      { z: 6.6, drop: 4.4, xs: [-22.0, -20.4, -18.8, -17.2] },
+    ],
+  },
 } as const;
 
 /**
@@ -614,22 +638,48 @@ export const FASHION_HALL = {
   ],
 } as const;
 
-/** Ruang kelas kolaboratif (foto 03, 14, 05): meja putih, kursi warna-warni. */
+/**
+ * Ruang kelas biasa R. 0512 (foto 63-66, ari 2026-12-14): dinding abu terang,
+ * jendela persegi bertingkat di dinding luar (utara), dinding depan di timur
+ * berpanel kayu terang dengan dua papan tulis mengapit layar proyektor dan jam
+ * di atasnya, pintu cokelat di ujung kanan, plafon terbuka dengan saluran AC
+ * putih, lantai keramik putih mengilap, dan kursi kuliah cangkang kayu berkaki
+ * krom dengan meja lipat di lengan kanan, berbaris menghadap depan.
+ */
 export const CLASSROOM = {
   rect: { x0: -16, x1: -6, z0: -29, z1: -19 },
-  /** Plafon terbuka (balok, saluran AC, lampu gantung) seperti foto 03 dan 14. */
   height: 3.5,
   door: { from: -12, to: -10 },
-  tables: [
-    { x: -13.2, z: -22.6 },
-    { x: -8.8, z: -22.6 },
-    { x: -13.2, z: -26.2 },
-    { x: -8.8, z: -26.2 },
+  /** Baris kursi (x) dan posisi kursi di tiap baris (z), menghadap timur (+x). */
+  seats: {
+    rows: [-9.7, -10.9, -12.1, -13.3, -14.5],
+    cols: [-28.0, -27.25, -26.5, -25.75, -24.25, -23.5, -22.75, -22.0],
+  },
+  /** Panel kayu dinding depan (timur): rentang z dan tinggi. */
+  front: { z0: -28.3, z1: -20.9, y0: 0.75, y1: 3.05 },
+  /** Pintu cokelat tertutup di ujung kanan dinding depan (foto 66). */
+  sideDoor: { z0: -20.45, z1: -19.55 },
+  /** Meja dosen di depan, menghadap kelas (barat), kursinya di belakang meja. */
+  teacher: { x: -7.0, z: -27.0, chair: { x: -6.45, z: -27.0 } },
+  /** Jendela di dinding luar (utara), foto 63-64: pusat x, y, lebar, tinggi. */
+  windows: [
+    { x: -15.0, y: 2.95, w: 1.7, h: 0.36 },
+    { x: -14.55, y: 2.32, w: 1.25, h: 0.42 },
+    { x: -15.35, y: 2.18, w: 0.95, h: 0.3 },
+    { x: -14.95, y: 1.42, w: 1.0, h: 0.38 },
+    { x: -14.25, y: 1.16, w: 0.85, h: 0.36 },
+    { x: -12.35, y: 2.62, w: 1.15, h: 0.44 },
+    { x: -12.05, y: 1.85, w: 0.75, h: 0.32 },
+    { x: -12.65, y: 1.2, w: 0.95, h: 0.36 },
+    { x: -9.85, y: 2.3, w: 0.7, h: 0.3 },
+    { x: -10.25, y: 1.45, w: 1.25, h: 0.5 },
+    { x: -9.45, y: 1.05, w: 0.6, h: 0.3 },
+    { x: -7.3, y: 2.72, w: 1.3, h: 0.4 },
+    { x: -7.05, y: 1.95, w: 0.62, h: 0.3 },
+    { x: -7.6, y: 1.22, w: 1.05, h: 0.4 },
   ],
-  /** Kursi tiap meja: 3 di tiap sisi panjang (geser dx, jarak dz), 1 di tiap ujung (endDx). */
-  chairs: { dx: [-0.75, 0, 0.75], dz: 0.95, endDx: 1.55 },
-  /** Meja dosen di depan dinding layar, kursinya di belakang meja. */
-  teacher: { x: -13.6, z: -27.7, chair: { x: -13.4, z: -28.45 } },
+  /** Sambungan panel beton dinding jendela (garis tegak). */
+  seams: [-13.55, -11.05, -8.55],
 } as const;
 
 /**
@@ -744,6 +794,9 @@ const WALL_PROPS: Box[] = [
 
 /** Rintangan kotak (dihitung dari data ruangan di atas). */
 export const BOXES: Box[] = [
+  // Tempat sampah baja tinggi di lift lobby (foto 16)
+  { x: -1.7, z: -8.5, w: 0.36, d: 0.36 },
+  { x: 1.7, z: -8.5, w: 0.36, d: 0.36 },
   ...LOBBY.pillars.map((p) => ({ x: p.x, z: p.z, w: LOBBY.pillarSize, d: LOBBY.pillarSize })),
   ...LOBBY.sofas.map((s) =>
     Math.abs(Math.sin(s.rot)) > 0.5
@@ -779,7 +832,19 @@ export const BOXES: Box[] = [
   { x: CORRIDOR.kiosk.x, z: CORRIDOR.kiosk.z, w: 0.6, d: 0.6 },
   { x: WALKWAY.vending.x, z: WALKWAY.vending.z, w: 0.85, d: 0.95 },
   ...WALKWAY.benches.map((b) => ({ x: b.x, z: b.z, w: 0.55, d: 1.7 })),
-  ...CLASSROOM.tables.map((t) => ({ x: t.x, z: t.z, w: 2.6, d: 1.9 })),
+  // Blok kursi kuliah: tiap baris dua blok (dipisah lorong tengah)
+  ...CLASSROOM.seats.rows.flatMap((x) =>
+    (
+      [
+        [0, 3],
+        [4, 7],
+      ] as const
+    ).map(([i, j]) => {
+      const a = CLASSROOM.seats.cols[i];
+      const b = CLASSROOM.seats.cols[j];
+      return { x, z: (a + b) / 2 + 0.05, w: 0.56, d: b - a + 0.62 };
+    }),
+  ),
   ...LIBRARY.shelves.map((s) => ({ x: s.x, z: s.z, w: shelfDepth, d: s.len })),
   ...LIBRARY.desks.map((d) => ({ x: d.x, z: d.z, w: d.w, d: d.d + 0.9 })),
   ...LIBRARY.tables.map((t) => ({ x: t.x, z: t.z, w: 2.5, d: 1.3 })),
@@ -831,12 +896,12 @@ export const BOXES: Box[] = [
     d: 0.5,
   },
   span(INTERIOR.corridor.recycle.x - 0.58, INTERIOR.corridor.recycle.x + 0.58, -18.95, -18.45),
-  // Meja dosen beserta kursinya sampai dinding layar
+  // Meja dosen beserta kursinya sampai dinding depan
   span(
-    CLASSROOM.teacher.x - 0.85,
-    CLASSROOM.teacher.x + 0.85,
-    CLASSROOM.rect.z0,
-    CLASSROOM.teacher.z + 0.4,
+    CLASSROOM.teacher.x - 0.4,
+    CLASSROOM.rect.x1,
+    CLASSROOM.teacher.z - 0.85,
+    CLASSROOM.teacher.z + 0.85,
   ),
 ];
 
@@ -906,14 +971,7 @@ export const CIRCLES: Circle[] = [
   ...WALKWAY.pots.map((p) => ({ x: p.x, z: p.z, r: 0.85 })),
   ...DROPOFF.cones.map((c) => ({ x: c.x, z: c.z, r: 0.2 })),
   ...GARDEN.bushes.map((b) => ({ x: b.x, z: b.z, r: b.r * 0.9 })),
-  // Kursi: kelas, meja besar dan bilik perpustakaan, meja jaga koridor beratap
-  ...CLASSROOM.tables.flatMap((t) => {
-    const c = CLASSROOM.chairs;
-    return [
-      ...c.dx.flatMap((dx) => [-1, 1].map((s) => ({ x: t.x + dx, z: t.z + s * c.dz, r: 0.3 }))),
-      ...[-1, 1].map((s) => ({ x: t.x + s * c.endDx, z: t.z, r: 0.3 })),
-    ];
-  }),
+  // Kursi: meja besar dan bilik perpustakaan, meja jaga koridor beratap
   ...LIBRARY.tables.flatMap((t) =>
     LIBRARY.tableChairs.dx.flatMap((dx) =>
       [-1, 1].map((s) => ({ x: t.x + dx, z: t.z + s * LIBRARY.tableChairs.dz, r: 0.3 })),
