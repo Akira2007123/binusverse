@@ -46,6 +46,14 @@ import { type HdKind, type HdMaps, hdMapsFrom, hdUrls, isHdKind } from "./hdText
 import { BAKED } from "./manifest";
 
 /**
+ * Kekuatan cahaya hasil bake saat ditampilkan (1 = apa adanya). ari
+ * 2026-12-14: "bake lighting nya agak dikurangin", jadi diredam sedikit tanpa
+ * bake ulang. Lampu, layar, dan kaca bercahaya tidak ikut diredam.
+ */
+const BAKE_STRENGTH = 0.8;
+const BAKE_GAIN = Math.PI * BAKED.range * BAKE_STRENGTH;
+
+/**
  * Kampus hasil bake Blender (scripts/bake): geometri dari GLB, cahaya dari
  * lightmap (permukaan besar) dan warna vertex (benda kecil). Material dan
  * tekstur HD dipasang ulang di sini dari extras tiap material. Tiap ruangan
@@ -168,10 +176,10 @@ function buildMaterial(
   }
   if (mode === "lightmap" && lightMap) {
     m.lightMap = lightMap;
-    m.lightMapIntensity = Math.PI * BAKED.range;
-    applyBakedPatch(m, { vertexLit: false, intensity: Math.PI * BAKED.range });
+    m.lightMapIntensity = BAKE_GAIN;
+    applyBakedPatch(m, { vertexLit: false, intensity: BAKE_GAIN });
   } else if (mode === "vertex") {
-    applyBakedPatch(m, { vertexLit: true, intensity: Math.PI * BAKED.range });
+    applyBakedPatch(m, { vertexLit: true, intensity: BAKE_GAIN });
   } else if (m.emissive.getHex() !== 0) {
     m.toneMapped = false;
   }

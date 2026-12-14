@@ -2,7 +2,7 @@
 
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useRef } from "react";
-import type { Camera } from "three";
+import { type Camera, PerspectiveCamera, Plane, Vector3 } from "three";
 import { CAMERA, MOVEMENT } from "@/config/experience";
 import { useInputStore } from "@/stores/inputStore";
 import { areaAt, TELEPORT_SPOTS, zoneAt } from "@/scene/campus/layout";
@@ -51,6 +51,8 @@ export function PlayerController() {
   const running = useRef(false);
   /** Kamera bebas dari ?cam= (tampilan atas seluruh gedung), tanpa gerak jalan. */
   const free = useRef(false);
+  /** Tampak atas lurus untuk gambar denah (?denah=...), kamera tidak diputar lagi. */
+  const topView = useRef(false);
   /** Lompat: tinggi kaki di atas lantai (m) dan kecepatan naik (m/s). */
   const jumpY = useRef(0);
   const velY = useRef(0);
@@ -79,6 +81,35 @@ export function PlayerController() {
     yaw.current = ((deg ?? 0) * Math.PI) / 180;
     queueMicrotask(() => placePlayer(camera, x, z));
   }, [camera]);
+
+  const getThree = useThree((s) => s.get);
+  useEffect(() => {
+    // ?denah=x0,z0,x1,z1,potong: tampak atas lurus (utara di atas) yang membingkai
+    // persegi itu, dengan semua yang lebih tinggi dari `potong` meter dibuang
+    // supaya isi ruangan terlihat. Hanya untuk membuat gambar denah.
+    const plan = (new URLSearchParams(window.location.search).get("denah") ?? "")
+      .split(",")
+      .map(Number);
+    if (plan.length !== 5 || plan.some((n) => Number.isNaN(n))) return;
+    const [x0 = 0, z0 = 0, x1 = 0, z1 = 0, cut = 2.4] = plan;
+    const { camera: cam, gl: renderer } = getThree();
+    if (!(cam instanceof PerspectiveCamera)) return;
+    free.current = true;
+    topView.current = true;
+    const fov = 12;
+    cam.fov = fov;
+    cam.far = 2000;
+    // Tinggi kamera supaya persegi (plus tepi 6%) pas di layar.
+    const half = Math.max((z1 - z0) / 2, (x1 - x0) / 2 / cam.aspect) * 1.06;
+    const h = half / Math.tan(((fov / 2) * Math.PI) / 180);
+    cam.updateProjectionMatrix();
+    cam.position.set((x0 + x1) / 2, h, (z0 + z1) / 2);
+    cam.rotation.set(-Math.PI / 2, 0, 0, "YXZ");
+    renderer.clippingPlanes = [new Plane(new Vector3(0, -1, 0), cut)];
+    return () => {
+      renderer.clippingPlanes = [];
+    };
+  }, [getThree]);
 
   // Teleport: pindah ke titik ruangan yang dipilih di menu, menghadap ke dalam ruangan.
   useEffect(
@@ -164,6 +195,7 @@ export function PlayerController() {
   }, [canvas]);
 
   useFrame(({ camera }, rawDelta) => {
+    if (topView.current) return;
     const delta = Math.min(rawDelta, 0.1);
     const input = useInputStore.getState();
     const paused = uiOpen();
