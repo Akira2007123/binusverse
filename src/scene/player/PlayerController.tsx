@@ -2,11 +2,13 @@
 
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useRef } from "react";
+import type { Camera } from "three";
 import { CAMERA, MOVEMENT } from "@/config/experience";
 import { useInputStore } from "@/stores/inputStore";
-import { areaAt, zoneAt } from "@/scene/campus/layout";
+import { areaAt, TELEPORT_SPOTS, zoneAt } from "@/scene/campus/layout";
 import { useExplorerStore } from "@/stores/explorerStore";
 import { usePhoneStore } from "@/stores/phoneStore";
+import { useTeleportStore } from "@/stores/teleportStore";
 import { resolveCollision } from "./collision";
 
 const KEYS: Record<string, "forward" | "back" | "left" | "right"> = {
@@ -20,11 +22,25 @@ const KEYS: Record<string, "forward" | "back" | "left" | "right"> = {
   ArrowRight: "right",
 };
 
+/** HP atau menu Teleport terbuka: pemain diam dan tombol dipakai UI itu. */
+const uiOpen = () => usePhoneStore.getState().open || useTeleportStore.getState().menuOpen;
+
+/** Taruh pemain di lantai pada (x, z), keluar dari dinding/perabot, dan perbarui HUD. */
+function placePlayer(camera: Camera, x: number, z: number) {
+  const p = resolveCollision(x, z, x, z, MOVEMENT.bodyRadius);
+  camera.position.set(p.x, CAMERA.eyeHeight, p.z);
+  const zone = zoneAt(p.x, p.z);
+  const store = useExplorerStore.getState();
+  if (zone) store.setCurrentZone(zone);
+  store.setCurrentArea(areaAt(p.x, p.z));
+}
+
 /**
  * Gerakan dasar first-person (dimajukan dari Week 3 untuk ruang uji):
  * WASD/panah + mouse look (pointer lock) di desktop, joystick + geser layar
  * di HP dan tablet. Spasi atau tombol Lompat untuk melompat. Kamera dibuat
- * menghadap -Z saat mulai. Selama HP di dalam game terbuka, pemain diam.
+ * menghadap -Z saat mulai. Selama HP di dalam game atau menu Teleport
+ * terbuka, pemain diam. Memilih ruangan di menu Teleport memindahkan pemain.
  */
 export function PlayerController() {
   const canvas = useThree((s) => s.gl.domElement);
@@ -60,22 +76,33 @@ export function PlayerController() {
     const raw = new URLSearchParams(window.location.search).get("pos");
     const [x, z, deg] = (raw ?? "").split(",").map(Number);
     if (x === undefined || z === undefined || Number.isNaN(x) || Number.isNaN(z)) return;
-    const p = resolveCollision(x, z, x, z, MOVEMENT.bodyRadius);
     yaw.current = ((deg ?? 0) * Math.PI) / 180;
-    queueMicrotask(() => {
-      camera.position.set(p.x, CAMERA.eyeHeight, p.z);
-      const zone = zoneAt(p.x, p.z);
-      const store = useExplorerStore.getState();
-      if (zone) store.setCurrentZone(zone);
-      store.setCurrentArea(areaAt(p.x, p.z));
-    });
+    queueMicrotask(() => placePlayer(camera, x, z));
   }, [camera]);
+
+  // Teleport: pindah ke titik ruangan yang dipilih di menu, menghadap ke dalam ruangan.
+  useEffect(
+    () =>
+      useTeleportStore.subscribe((s, prev) => {
+        if (!s.request || s.request === prev.request) return;
+        const spot = TELEPORT_SPOTS[s.request.id];
+        free.current = false;
+        yaw.current = (spot.deg * Math.PI) / 180;
+        pitch.current = 0;
+        jumpY.current = 0;
+        velY.current = 0;
+        jumpBuffer.current = 0;
+        dip.current = 0;
+        placePlayer(camera, spot.x, spot.z);
+      }),
+    [camera],
+  );
 
   // Keyboard
   useEffect(() => {
     const set = (e: KeyboardEvent, down: boolean) => {
-      // HP terbuka: tombol dipakai aplikasi di HP, bukan untuk bergerak.
-      if (usePhoneStore.getState().open) return;
+      // HP atau menu Teleport terbuka: tombol dipakai UI itu, bukan untuk bergerak.
+      if (uiOpen()) return;
       if (e.code === "Space") {
         // Jangan sampai Spasi menekan tombol HUD yang sedang fokus.
         e.preventDefault();
@@ -100,22 +127,26 @@ export function PlayerController() {
     window.addEventListener("keydown", onDown);
     window.addEventListener("keyup", onUp);
     window.addEventListener("blur", clear);
-    // Membuka HP melepas semua tombol yang sedang ditahan.
-    const unsub = usePhoneStore.subscribe((s, prev) => {
+    // Membuka HP atau menu Teleport melepas semua tombol yang sedang ditahan.
+    const unsubPhone = usePhoneStore.subscribe((s, prev) => {
       if (s.open && !prev.open) clear();
+    });
+    const unsubMenu = useTeleportStore.subscribe((s, prev) => {
+      if (s.menuOpen && !prev.menuOpen) clear();
     });
     return () => {
       window.removeEventListener("keydown", onDown);
       window.removeEventListener("keyup", onUp);
       window.removeEventListener("blur", clear);
-      unsub();
+      unsubPhone();
+      unsubMenu();
     };
   }, []);
 
   // Mouse look dengan pointer lock: klik kanvas untuk mulai, Esc untuk lepas.
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
-      if (usePhoneStore.getState().open) return;
+      if (uiOpen()) return;
       if (e.button === 0 && document.pointerLockElement !== canvas) {
         canvas.requestPointerLock()?.catch?.(() => {});
       }
@@ -135,10 +166,10 @@ export function PlayerController() {
   useFrame(({ camera }, rawDelta) => {
     const delta = Math.min(rawDelta, 0.1);
     const input = useInputStore.getState();
-    const phoneOpen = usePhoneStore.getState().open;
+    const paused = uiOpen();
 
     const look = input.takeLook();
-    if (phoneOpen) look.x = look.y = 0;
+    if (paused) look.x = look.y = 0;
     const touch = document.pointerLockElement !== canvas;
     const sens = touch ? MOVEMENT.touchSensitivity : MOVEMENT.mouseSensitivity;
     yaw.current -= look.x * sens;
@@ -151,7 +182,7 @@ export function PlayerController() {
 
     // Lompat: hanya dari lantai. Tekan sedikit sebelum mendarat tetap dihitung.
     const wantsJump = input.takeJump();
-    if (wantsJump && !phoneOpen) jumpBuffer.current = MOVEMENT.jumpBuffer;
+    if (wantsJump && !paused) jumpBuffer.current = MOVEMENT.jumpBuffer;
     else jumpBuffer.current = Math.max(0, jumpBuffer.current - delta);
     const grounded = jumpY.current <= 0 && velY.current <= 0;
     if (grounded && jumpBuffer.current > 0) {
@@ -173,8 +204,8 @@ export function PlayerController() {
     const eyeY = CAMERA.eyeHeight + jumpY.current - dip.current;
 
     const k = pressed.current;
-    const moveX = phoneOpen ? 0 : input.move.x;
-    const moveY = phoneOpen ? 0 : input.move.y;
+    const moveX = paused ? 0 : input.move.x;
+    const moveY = paused ? 0 : input.move.y;
     let forward = (k.forward ? 1 : 0) - (k.back ? 1 : 0) + moveY;
     let strafe = (k.right ? 1 : 0) - (k.left ? 1 : 0) + moveX;
     const len = Math.hypot(forward, strafe);

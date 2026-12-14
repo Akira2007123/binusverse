@@ -630,3 +630,46 @@ export function screenTexture(text: string, fg = "#ffffff", bg = "#1565c0"): Tex
   }
   return t;
 }
+
+const perfCache = new Map<string, CanvasTexture>();
+
+/**
+ * Pelat besi hitam berlubang (panel depan meja cincin lab MUN di video ari,
+ * 2026-12-14): satu ubin 8 x 8 lubang, diulang lewat UV geometri. Dibawa ke
+ * hasil bake sebagai sign kind "perf" supaya runtime menggambarnya lagi.
+ */
+export function perforatedTexture(fg = "#5b5f66", bg = "#141518"): Texture {
+  const key = `${fg}:${bg}:${scale}`;
+  let t = perfCache.get(key);
+  if (!t) {
+    const S = 128;
+    const c = document.createElement("canvas");
+    c.width = c.height = S * scale;
+    const g = c.getContext("2d")!;
+    g.scale(scale, scale);
+    g.fillStyle = bg;
+    g.fillRect(0, 0, S, S);
+    const pitch = S / 8;
+    for (let i = 0; i < 8; i++) {
+      for (let j = 0; j < 8; j++) {
+        const x = pitch * (i + 0.5);
+        const y = pitch * (j + 0.5);
+        g.fillStyle = fg;
+        g.beginPath();
+        g.arc(x, y, pitch * 0.27, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = "rgba(0,0,0,0.55)";
+        g.beginPath();
+        g.arc(x + pitch * 0.05, y + pitch * 0.06, pitch * 0.17, 0, Math.PI * 2);
+        g.fill();
+      }
+    }
+    t = new CanvasTexture(c);
+    t.colorSpace = SRGBColorSpace;
+    t.wrapS = t.wrapT = RepeatWrapping;
+    t.anisotropy = aniso;
+    t.userData = { sign: { text: "perf", fg, bg, kind: "perf" } };
+    perfCache.set(key, t);
+  }
+  return t;
+}

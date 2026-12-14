@@ -18,11 +18,13 @@ export const EXPLORER = {
         "Klik layar, lalu gerakkan mouse untuk melihat sekeliling. Tekan Esc untuk melepas mouse.",
         "Pakai W A S D atau tombol panah untuk berjalan.",
         "Tekan Spasi untuk lompat, dan P untuk membuka HP.",
+        "Tekan T untuk teleport langsung ke ruangan lain.",
       ],
       touch: [
         "Geser joystick di kiri bawah untuk berjalan.",
         "Geser jari di separuh layar kanan untuk melihat sekeliling.",
         "Ketuk tombol Lompat untuk melompat, dan tombol HP untuk membuka aplikasi kampus.",
+        "Ketuk tombol Teleport di atas untuk langsung pindah ke ruangan lain.",
       ],
       general: [
         "Ikuti tur berpemandu: 5 checkpoint, sekitar 10 menit.",
@@ -57,6 +59,7 @@ export const EXPLORER = {
       { keys: ["Shift"], alt: "tahan sambil berjalan", action: "Lari" },
       { keys: ["Spasi"], action: "Lompat" },
       { keys: ["P"], action: "Buka/tutup HP" },
+      { keys: ["T"], action: "Teleport ke ruangan" },
       { keys: ["Mouse"], action: "Lihat sekeliling (klik layar dulu)" },
       { keys: ["Klik"], action: "Jalan ke titik di lantai" },
       { keys: ["Esc"], action: "Lepas mouse" },

@@ -77,6 +77,27 @@ export function areaAt(x: number, z: number): string | null {
 /** Posisi awal pemain: dekat pintu masuk lobi, menghadap utara. */
 export const SPAWN = { x: 0, z: 9.5 };
 
+/**
+ * Titik tujuan menu Teleport di HUD: tempat berdiri dan arah pandang
+ * (derajat, 0 = utara/-z, -90 = timur) yang memperlihatkan ruangan sebanyak
+ * mungkin. Nama dan keterangannya ada di src/content/teleport.ts.
+ */
+export const TELEPORT_SPOTS = {
+  lobi: { x: 0, z: 10.5, deg: 0 },
+  atrium: { x: -12, z: 12.5, deg: 50 },
+  lift: { x: 0, z: -5, deg: 0 },
+  koridor: { x: -14.5, z: -17.5, deg: -90 },
+  kelas: { x: -7, z: -20, deg: 40 },
+  ir: { x: -3, z: -29, deg: -135 },
+  perpus: { x: 6.95, z: -20.05, deg: -40 },
+  fashion: { x: -17.25, z: -20.75, deg: 45 },
+  beratap: { x: 12.9, z: 10.2, deg: 0 },
+  taman: { x: 17.2, z: 1, deg: -90 },
+  dropoff: { x: 0, z: 22, deg: 0 },
+} as const satisfies Record<string, { x: number; z: number; deg: number }>;
+
+export type TeleportSpotId = keyof typeof TELEPORT_SPOTS;
+
 export type Box = { x: number; z: number; w: number; d: number };
 export type Circle = { x: number; z: number; r: number };
 
@@ -583,10 +604,11 @@ export const CLASSROOM = {
 } as const;
 
 /**
- * Ruang International Relations (foto 09): meja cincin kayu dengan celah di
- * sisi layar, kursi jaring hitam di dalam dan luar cincin, plafon drum hitam
- * dengan downlight, tribun tiga undakan di sisi timur berlatar dinding oranye
- * dengan panel lampu putih, dinding layar di utara.
+ * Ruang International Relations = lab MUN di video ari (2026-12-14) dan foto
+ * 09: meja cincin abu gelap berpanel besi berlubang dengan celah di sisi layar,
+ * kursi kantor hitam di dalam dan luar cincin, plafon drum hitam dua tingkat,
+ * tribun kursi teater berbentuk U, dinding abu-cokelat berpanel lampu putih,
+ * dinding layar di utara.
  */
 export const IR_ROOM = {
   rect: { x0: -5.8, x1: 5.8, z0: -30.5, z1: -19 },
@@ -595,12 +617,20 @@ export const IR_ROOM = {
   /** Meja cincin: pusat, jari-jari dalam/luar, lebar celah (radian, menghadap utara). */
   ring: { x: 0, z: -24.9, rIn: 1.65, rOut: 2.4, gap: 0.8 },
   /**
-   * Meja delegasi berbentuk U mengelilingi meja cincin, terbuka ke dinding
-   * layar (utara), kursi di belakang meja (permintaan ari 2026-12-13).
-   * inner = jarak tepi depan lengan dari sumbu x ruang, front = tepi depan
-   * meja dasar (selatan), end = ujung utara lengan, aisle = jalur dari pintu.
+   * Tribun kursi teater hitam dua undakan berbentuk U (video lab MUN, pilihan
+   * ari 2026-12-14; menggantikan meja delegasi U). inner = tepi depan sisi
+   * barat/timur dari sumbu x ruang, front = tepi depan sisi selatan, end =
+   * ujung utara sisi barat/timur, row = kedalaman undakan, rise = tinggi
+   * tiap undakan, aisle = lorong tengah dari pintu.
    */
-  u: { inner: 3.85, depth: 0.6, front: -21.05, end: -28.0, aisle: { from: -1.5, to: 1.1 } },
+  tiers: {
+    inner: 3.85,
+    front: -21.0,
+    end: -28.0,
+    row: 0.94,
+    rise: 0.22,
+    aisle: { from: -1.4, to: 1.0 },
+  },
   /** Bendera berdiri di dinding barat dan timur, di sisi dinding layar. */
   flags: { inset: 0.5, z: [-28.4, -29.4] },
   /** Mimbar kayu di sudut layar. */
@@ -796,10 +826,10 @@ function ringColliders(): Circle[] {
   return out;
 }
 
-/** Meja U ruang IR beserta area kursinya sampai ke dinding. */
+/** Tribun ruang IR (undakan dan kursi) sampai ke dinding. */
 function irDeskColliders(): Box[] {
   const R = IR_ROOM.rect;
-  const u = IR_ROOM.u;
+  const u = IR_ROOM.tiers;
   const box = (x0: number, x1: number, z0: number, z1: number): Box => ({
     x: (x0 + x1) / 2,
     z: (z0 + z1) / 2,
@@ -807,8 +837,8 @@ function irDeskColliders(): Box[] {
     d: z1 - z0,
   });
   return [
-    box(R.x0, -u.inner, u.end - 0.05, u.front),
-    box(u.inner, R.x1, u.end - 0.05, u.front),
+    box(R.x0, -u.inner, u.end, u.front),
+    box(u.inner, R.x1, u.end, u.front),
     box(R.x0, u.aisle.from, u.front, R.z1),
     box(u.aisle.to, R.x1, u.front, R.z1),
   ];
