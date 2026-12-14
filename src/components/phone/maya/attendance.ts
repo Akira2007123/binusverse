@@ -16,18 +16,25 @@ export function isAt(place: Place): boolean {
   return currentZone === "perpustakaan";
 }
 
-/** Tombol Take Attendance / Wifi Attendance: absen bila di ruangan, lalu tampilkan hasilnya. */
+/**
+ * Tombol Take Attendance / Wifi Attendance: absen bila di ruangan, lalu
+ * tampilkan hasilnya. Kelas yang belum mulai tetap bisa dicoba (supaya
+ * simulasi bisa dimainkan kapan saja), tetapi hasilnya ditandai `early` agar
+ * tidak tampak seperti absen sungguhan untuk kelas yang belum berlangsung.
+ */
 export function tryAttendance(m: ClassMeeting) {
   const store = usePhoneStore.getState();
   const already = store.attended[m.key];
   const ok = Boolean(already) || isAt(m.item.place);
   if (ok && !already) store.markAttended(m.key);
+  const start = m.start.getTime();
   store.openSheet({
     kind: "attendance",
     ok,
     place: m.item.place,
     course: m.course.name,
     at: already ?? Date.now(),
+    early: start > Date.now() ? start : undefined,
   });
 }
 

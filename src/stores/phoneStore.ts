@@ -6,7 +6,15 @@ export type MayaTab = "home" | "schedule" | "notifications" | "settings";
 
 /** Lembar bawah (bottom sheet) di aplikasi BinusMaya simulasi. */
 export type MayaSheet =
-  | { kind: "attendance"; ok: boolean; place: Place; course: string; at: number }
+  | {
+      kind: "attendance";
+      ok: boolean;
+      place: Place;
+      course: string;
+      at: number;
+      /** Jam mulai kelas (ms) bila diabsen sebelum kelasnya dimulai. */
+      early?: number;
+    }
   | { kind: "examPass" }
   | { kind: "support" }
   | { kind: "filter" }
