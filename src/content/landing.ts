@@ -41,6 +41,12 @@ export const LANDING = {
    */
   heroStatus: "Kampus 3D masih versi awal dan terus dikembangkan.",
   cta: "Masuk Kampus",
+  /**
+   * Notif saat tombol Masuk Kampus diklik (teks dari ari, 15 Des 2026). Tombol
+   * tidak membuka /explore selama kampus 3D masih dikembangkan.
+   */
+  ctaNotice: "Sedang dalam tahap pengembangan dan optimizing 3D",
+  ctaNoticeClose: "Tutup notifikasi",
   /** Tombol kedua: menuju langkah-langkah memakai BINUSVERSE (#cara). */
   ctaSecondary: "Lihat cara kerjanya",
   skipLink: "Langsung ke isi halaman",
