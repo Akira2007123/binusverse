@@ -85,7 +85,7 @@ export default function Home() {
         <ScrollSpyNav />
       </AutoHideHeader>
 
-      {/* 1. Hero: di laptop judul + ajakan di kiri, foto gedung di kanan; di HP foto pendek di bawah tombol */}
+      {/* 1. Hero: di laptop judul + ajakan di kiri, foto gedung di kanan; di HP foto utuh di bawah tombol */}
       <section id="beranda" className="scroll-mt-24 lp-desk:scroll-mt-32">
         <div
           className={`${wrap} grid grid-cols-[minmax(0,1fr)] gap-10 pt-10 pb-16 lp-sm:pt-14 lp-desk:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lp-desk:gap-x-14 lp-desk:gap-y-12 lp-desk:pt-16 lp-desk:pb-24`}
@@ -117,16 +117,16 @@ export default function Home() {
             </p>
           </div>
 
-          {/* Foto gedung kampus (sementara, sampai visual kampus 3D selesai): kanan di laptop, pendek di HP */}
+          {/* Foto gedung kampus (sementara, sampai visual kampus 3D selesai): kanan di laptop (4:5), utuh 4:3 di HP */}
           <figure className="flex flex-col gap-3 lp-desk:col-start-2 lp-desk:row-span-2 lp-desk:row-start-1 lp-desk:self-center">
-            <div className="keep-dark relative aspect-[2/1] overflow-hidden rounded-xl bg-[#00203f] shadow-[0_40px_80px_-32px_rgba(0,8,24,0.75)] ring-1 ring-white/15 lp-desk:aspect-[4/5]">
+            <div className="keep-dark relative aspect-[4/3] overflow-hidden rounded-xl bg-[#00203f] shadow-[0_40px_80px_-32px_rgba(0,8,24,0.75)] ring-1 ring-white/15 lp-desk:aspect-[4/5]">
               <Image
                 src={heroPhoto.src}
                 alt={heroPhoto.alt}
                 fill
                 priority
                 sizes="(min-width: 960px) 28rem, 100vw"
-                className="object-cover object-[50%_38%] lp-desk:object-[52%_50%]"
+                className="object-cover object-center lp-desk:object-[52%_50%]"
               />
             </div>
             <figcaption className="font-mono text-xs leading-5 text-slate-300">
