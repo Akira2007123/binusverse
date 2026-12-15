@@ -8,9 +8,10 @@ const ITEMS = [LANDING.home, ...LANDING.nav];
 const IDS = ITEMS.map((n) => n.href.slice(1));
 
 /**
- * Sidebar kanan di semua perangkat: titik per bagian halaman dengan garis
- * progres. Di layar lebar label muncul saat disorot atau aktif; di HP dan
- * tablet bentuknya ringkas, label hanya muncul sebentar untuk bagian aktif.
+ * Sidebar kanan: titik per bagian halaman dengan garis progres. Hanya di layar
+ * lebar yang mendatar (lp-desk + landscape); di HP, tablet tegak, dan jendela
+ * sempit titiknya menutupi isi, jadi disembunyikan (masukan pengguna, 15 Des
+ * 2026). Di sana navigasi lewat tombol menu.
  */
 export function SectionSidebar() {
   const active = useActiveSection(IDS);
@@ -20,7 +21,7 @@ export function SectionSidebar() {
   return (
     <nav
       aria-label="Navigasi samping"
-      className="fixed top-1/2 right-1 z-20 opacity-80 lp-sm:opacity-100 -translate-y-1/2 lp-sm:right-3 lp-xl:right-6"
+      className="fixed top-1/2 right-3 z-20 hidden -translate-y-1/2 lp-desk:block lp-xl:right-6 portrait:hidden"
     >
       <div
         className={`transition duration-500 ease-out motion-reduce:transition-none ${
