@@ -162,7 +162,7 @@ export const LANDING = {
       {
         icon: "door",
         title: "Entrance & Lobby",
-        body: "Ini pintu yang bakal kamu lewati tiap pagi. Sambil nunggu teman, kamu bisa duduk di sofa lobi, lalu jalan bareng lewat selasar dan taman sebelum masuk kelas.",
+        body: "Ini tempat yang bakal kamu lewati tiap pagi. Sambil nunggu teman, kamu bisa duduk di sofa lobi, lalu jalan bareng sebelum masuk kelas.",
         tags: ["Lobi & atrium", "Taman & selasar"],
         /** Foto asli kiriman ari (referensi-ruangan), dipotong 4:3; foto pertama tampil duluan. */
         photos: [
@@ -226,7 +226,7 @@ export const LANDING = {
       {
         icon: "book",
         title: "Perpustakaan",
-        body: "Butuh tempat sepi buat belajar sendiri? Ada ruang baca yang tenang. Mau kerja kelompok? Pakai learning space. Kalau mau pinjam buku, tinggal ke meja sirkulasi.",
+        body: "Butuh tempat sepi buat belajar sendiri? Ada ruang baca yang tenang. Mau kerja kelompok? Pakai learning space. Kalau mau pinjam buku, tinggal ke meja peminjaman.",
         tags: ["Ruang baca", "Learning space"],
         /** Foto asli kiriman ari (referensi-ruangan), dipotong 4:3; foto pertama tampil duluan. */
         photos: [
@@ -265,7 +265,7 @@ export const LANDING = {
       {
         icon: "class",
         title: "Ruang Kelas",
-        body: "Di sinilah kamu bakal paling sering duduk. Ada kelas biasa, ruang diskusi buat kerja kelompok, auditorium buat seminar, sampai ruangan ala sidang PBB buat latihan MUN. Absennya lewat aplikasi, cukup saat HP-mu tersambung ke WiFi kampus.",
+        body: "Di sinilah kamu bakal paling sering duduk. Dari kelas biasa buat belajar, ruang diskusi buat kerja kelompok, sampai auditorium. Absennya lewat aplikasi, cukup saat HP-mu tersambung ke WiFi kampus.",
         tags: ["Auditorium", "Absen WiFi"],
         /** Foto asli kiriman ari (referensi-ruangan), dipotong 4:3; foto pertama tampil duluan. */
         photos: [
@@ -309,8 +309,8 @@ export const LANDING = {
       {
         icon: "lab",
         title: "Lab & Ruang Khusus",
-        body: "Tempat praktik sesuai jurusanmu. Kamu bisa ngoding di lab komputer atau lab Mac, belajar sendiri dengan tenang di bilik belajar, sampai masak di lab dapur.",
-        tags: ["Lab praktikum", "Bilik belajar"],
+        body: "Tempat praktik sesuai jurusanmu. Kamu bisa ngoding di lab komputer atau lab Mac, sampai lab dapur dan kimia untuk melakukan penelitian.",
+        tags: ["Lab praktikum", "Penelitian"],
         /** Foto asli kiriman ari (referensi-ruangan), dipotong 4:3; dipisah dari Ruang Kelas (ari 2026-12-14). Bilik belajar pindah ke sini, auditorium dan ruang MUN ke Ruang Kelas (ari 2026-12-15). */
         photos: [
           {
