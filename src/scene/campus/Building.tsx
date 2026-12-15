@@ -100,8 +100,8 @@ function Roof({
   );
 }
 
-/** Puncak menara tertinggi kampus (13 lantai di atas atap gedung lain). */
-export const TOWER_TOP = ROOF_Y + FLOOR_H * 13;
+/** Puncak menara tertinggi kampus: 21 lantai (ari 2026-12-15). */
+export const TOWER_TOP = FLOOR_H * COURTYARD.tower.floors;
 
 /**
  * Menara tertinggi berdiri di belakang huruf BINUS di ujung timur taman

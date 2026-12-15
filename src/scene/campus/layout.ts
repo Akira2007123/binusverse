@@ -459,7 +459,8 @@ export const GARDEN = {
  */
 export const COURTYARD = {
   link: { x0: 36.2, x1: 41.5, z0: -10.2, z1: 18, h: 4.4 },
-  tower: { x0: 41.5, x1: 56, z0: -8, z1: 10, floors: 17 },
+  /** Menara 21 lantai (ari 2026-12-15). */
+  tower: { x0: 41.5, x1: 56, z0: -8, z1: 10, floors: 21 },
   /** Inti beton di muka barat menara, menonjol ke arah taman. */
   core: { z0: -1.2, z1: 3.2, out: 0.9 },
   /** Gedung selatan taman: muka utara menghadap taman, muka selatan ke jalan drop-off. */

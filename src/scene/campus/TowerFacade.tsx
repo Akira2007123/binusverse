@@ -30,15 +30,17 @@ const STACK: Box[] = [
   { x0: 41.7, x1: 48.8, y0: 6 * F, y1: 8 * F, z0: TZ, z1: TZ + 1.2 },
   { x0: 42.3, x1: 49.3, y0: 10 * F, y1: 12 * F, z0: TZ, z1: TZ + 1.2 },
   { x0: 41.7, x1: 48.6, y0: 14 * F, y1: 16 * F, z0: TZ, z1: TZ + 1.2 },
+  { x0: 42.3, x1: 49.3, y0: 18 * F, y1: 20 * F, z0: TZ, z1: TZ + 1.2 },
 ];
 /** Celah abu di antara kotak (dan di bawah kotak terbawah). */
 const BAYS: Box[] = [
   { x0: 41.6, x1: 46, y0: 4 * F, y1: 6 * F, z0: TZ, z1: TZ + 0.66 },
   { x0: 41.6, x1: 49.2, y0: 8 * F, y1: 10 * F, z0: TZ, z1: TZ + 0.66 },
   { x0: 41.6, x1: 49.2, y0: 12 * F, y1: 14 * F, z0: TZ, z1: TZ + 0.66 },
+  { x0: 41.6, x1: 49.2, y0: 16 * F, y1: 18 * F, z0: TZ, z1: TZ + 0.66 },
 ];
 /** Panel putih tinggi di kanan dengan gugus garis gelap. */
-const TALL: Box = { x0: 49.2, x1: 56.2, y0: 6 * F, y1: 16 * F, z0: TZ, z1: TZ + 0.95 };
+const TALL: Box = { x0: 49.2, x1: 56.2, y0: 6 * F, y1: 20 * F, z0: TZ, z1: TZ + 0.95 };
 /** Blok bawah berbalkon (6 lantai) di depan kaki menara, timur gedung selatan. */
 const BALC = { x0: 46, x1: 56.1, z0: TZ, z1: TZ + 2.6, floors: 6, cols: [46.25, 51.05, 55.85] };
 
@@ -74,7 +76,7 @@ export function dashCluster(seed: number, x0: number, x1: number, cy: number) {
   return out;
 }
 
-const TOWER_DASHES = [1, 3, 5, 7, 9].flatMap((k, i) =>
+const TOWER_DASHES = [1, 3, 5, 7, 9, 11, 13].flatMap((k, i) =>
   dashCluster(6200 + i, TALL.x0 + 1.0, TALL.x1 - 0.8, TALL.y0 + k * F),
 );
 const SW_DASHES = [
