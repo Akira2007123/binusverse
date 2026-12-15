@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { AutoHideHeader } from "@/components/landing/AutoHideHeader";
 import { BackToTop } from "@/components/landing/BackToTop";
+import { CampusNotice } from "@/components/landing/CampusNotice";
 import { EnterCampus } from "@/components/landing/EnterCampus";
 import { Icon } from "@/components/landing/Icon";
 import { MajorsExplorer } from "@/components/landing/MajorsExplorer";
@@ -513,6 +514,7 @@ export default function Home() {
 
       <SectionSidebar />
       <BackToTop />
+      <CampusNotice />
 
       {/* Footer: identitas proyek */}
       <footer className="relative border-t border-white/10 bg-[var(--lp-deep)]">

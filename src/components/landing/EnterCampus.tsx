@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { showCampusNotice } from "@/components/landing/CampusNotice";
 import { LANDING } from "@/content/landing";
 import { useClientEnvironment } from "@/hooks/useClientEnvironment";
 
@@ -24,6 +24,10 @@ type EnterCampusProps = {
   size?: "large" | "small" | "xl";
 };
 
+/**
+ * Tombol "Masuk Kampus". Sementara tidak membuka /explore: kampus 3D masih
+ * dikembangkan dan dioptimalkan, jadi klik hanya menampilkan notif (CampusNotice).
+ */
 export function EnterCampus({ size = "large" }: EnterCampusProps) {
   const env = useClientEnvironment();
 
@@ -40,9 +44,9 @@ export function EnterCampus({ size = "large" }: EnterCampusProps) {
   }
 
   return (
-    <Link href="/explore" className={`${PRIMARY_BUTTON} ${SIZES[size]}`}>
+    <button type="button" onClick={showCampusNotice} className={`${PRIMARY_BUTTON} ${SIZES[size]}`}>
       {LANDING.cta}
       <span aria-hidden>→</span>
-    </Link>
+    </button>
   );
 }
