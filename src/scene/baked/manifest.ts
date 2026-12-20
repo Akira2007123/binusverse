@@ -9,6 +9,8 @@ export type BakedQuality = "high" | "low";
 type Manifest = {
   version: string;
   range: number;
+  /** Ukuran campus.glb dalam byte, untuk progres loading (tidak ada di manifest lama). */
+  glbBytes?: number;
   zones: Record<string, { size: number }>;
 };
 
@@ -17,6 +19,7 @@ const base = "/models/campus";
 
 export const BAKED = {
   range: m.range,
+  glbBytes: m.glbBytes ?? 0,
   zones: m.zones,
   glb: `${base}/campus.glb?v=${m.version}`,
   lightmapUrl(zone: string, quality: BakedQuality) {

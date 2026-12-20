@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { PinIcon } from "@/components/phone/icons";
 import { TELEPORT } from "@/content/teleport";
 import { useExplorerStore } from "@/stores/explorerStore";
+import { useGuideStore } from "@/stores/guideStore";
 import { usePhoneStore } from "@/stores/phoneStore";
 import { useTeleportStore } from "@/stores/teleportStore";
 
@@ -21,7 +22,6 @@ export function TeleportButton({ touch }: { touch: boolean }) {
   return (
     <button
       type="button"
-      aria-label={TELEPORT.open}
       aria-expanded={open}
       onClick={(e) => {
         setOpen(true);
@@ -31,8 +31,12 @@ export function TeleportButton({ touch }: { touch: boolean }) {
     >
       <PinIcon className="h-4 w-4 text-orange-300" />
       {TELEPORT.button}
+      <span className="sr-only">, {TELEPORT.open}</span>
       {!touch && (
-        <kbd className="ml-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded border border-white/25 border-b-2 bg-white/10 px-1 font-sans text-[10px] font-semibold">
+        <kbd
+          aria-hidden
+          className="ml-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded border border-white/25 border-b-2 bg-white/10 px-1 font-sans text-[10px] font-semibold"
+        >
           {TELEPORT.shortcut}
         </kbd>
       )}
@@ -87,7 +91,7 @@ export function TeleportMenu({ touch }: { touch: boolean }) {
       if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
       const state = useTeleportStore.getState();
       if (e.code === "KeyT") {
-        if (usePhoneStore.getState().open) return;
+        if (usePhoneStore.getState().open || useGuideStore.getState().open) return;
         if (!state.menuOpen && !useExplorerStore.getState().sceneReady) return;
         e.preventDefault();
         state.toggleMenu();

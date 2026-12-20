@@ -6,7 +6,7 @@ import type { TeleportSpotId } from "@/scene/campus/layout";
  */
 export const TELEPORT = {
   button: "Teleport",
-  open: "Buka menu teleport ke ruangan",
+  open: "buka menu teleport ke ruangan",
   shortcut: "T",
   title: "Teleport ke ruangan",
   subtitle: "Pilih ruangan, kamu langsung pindah ke sana untuk melihatnya dari dekat.",

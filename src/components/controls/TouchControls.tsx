@@ -53,8 +53,6 @@ export function TouchControls() {
             </span>
             <span className="rounded-xl bg-[#003a6b]/70 px-3 py-1.5 text-xs leading-5 text-slate-100">
               {EXPLORER.controls.lookHint}
-              <br />
-              {EXPLORER.controls.tapHint}
             </span>
           </div>
         )}

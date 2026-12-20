@@ -1,0 +1,214 @@
+import { EXPLORER } from "@/content/explorer";
+import { HERO_STATS, LANDING } from "@/content/landing";
+import { TELEPORT } from "@/content/teleport";
+import { ZONES } from "@/content/zones";
+
+/**
+ * Isi panduan Ariya (F-18, spec v3): menu bertingkat
+ * Kategori -> Pertanyaan -> Jawaban yang sudah disiapkan. Tanpa ketik bebas,
+ * tanpa AI/LLM, tanpa riwayat percakapan.
+ *
+ * Aturan isi (F-19): jawaban DIAMBIL dari teks situs yang sudah tampil di
+ * landing dan /explore (konstanta yang sama, jadi selalu sesuai dan tidak ada
+ * info kampus baru). `source` menyebut bagian asalnya. Kalimat yang ditulis
+ * baru untuk Ariya diberi `draft: true` dan tampil berlabel "Draf" sampai
+ * ditinjau ari.
+ *
+ * Bentuknya bisa dipetakan ke tabel ERD v1.0 saat backend dibuat:
+ * kategori = GuideCategory, pertanyaan = GuideOption (category_id),
+ * jawaban = GuideOption.response_text, urutan array = display_order.
+ */
+export type GuideAnswer = {
+  paragraphs: readonly string[];
+  list?: readonly string[];
+  /** Tautan lanjutan. Diawali "/" = bagian situs ini, selain itu situs luar. */
+  link?: { label: string; href: string };
+  /** Bagian situs asal teks jawaban. */
+  source: string;
+  /** Kalimat baru untuk Ariya, belum ditinjau pemilik konten. */
+  draft?: boolean;
+};
+
+export type GuideOption = { id: string; title: string; answer: GuideAnswer };
+
+export type GuideCategory = {
+  id: string;
+  title: string;
+  description: string;
+  options: readonly GuideOption[];
+};
+
+const { tour, simulation, studentLife, majors, howItWorks } = LANDING;
+// "Gratis, tanpa akun & instalasi" dari angka di hero.
+const free = HERO_STATS[2]!;
+
+export const GUIDE: readonly GuideCategory[] = [
+  {
+    id: "tentang",
+    title: "Tentang BINUSVERSE",
+    description: "Apa ini, siapa pembuatnya, dan data apa yang disimpan",
+    options: [
+      {
+        id: "apa",
+        title: "Apa itu BINUSVERSE?",
+        answer: { paragraphs: [LANDING.subtitle], source: "Halaman utama, bagian Beranda" },
+      },
+      {
+        id: "resmi",
+        title: "Apakah ini situs resmi BINUS?",
+        answer: { paragraphs: [LANDING.disclaimer], source: "Halaman utama, footer" },
+      },
+      {
+        id: "akun",
+        title: "Perlu daftar akun atau bayar?",
+        answer: {
+          paragraphs: [`${free.value}, ${free.label}.`, howItWorks.steps[0].body],
+          source: "Halaman utama, Beranda dan How It Works",
+        },
+      },
+      {
+        id: "data",
+        title: "Data apa yang disimpan?",
+        answer: {
+          paragraphs: [
+            "BINUSVERSE tidak meminta nama, email, nomor HP, atau login, dan tidak memasang alat pelacak pengunjung.",
+            "Browser kamu hanya menyimpan pilihan tema terang/gelap dan kualitas grafis kampus 3D, supaya tidak perlu diatur ulang di kunjungan berikutnya. Absen di simulasi hilang saat halaman ditutup.",
+          ],
+          source: "Ditulis untuk Ariya dari cara kerja situs",
+          draft: true,
+        },
+      },
+    ],
+  },
+  {
+    id: "kampus-3d",
+    title: "Kampus 3D",
+    description: "Status pengembangan, zona, ruangan, dan cara bergerak",
+    options: [
+      {
+        id: "status",
+        title: "Apakah kampus 3D sudah selesai?",
+        answer: {
+          paragraphs: [LANDING.heroStatus, tour.devNote],
+          source: "Halaman utama, Beranda dan Virtual Campus Tour",
+        },
+      },
+      {
+        id: "zona",
+        title: "Zona apa saja yang ada?",
+        answer: {
+          paragraphs: [`${tour.title}:`],
+          list: ZONES.map((z) => `${z.name}. ${tour.stops[z.id].body}`),
+          link: { label: "Lihat foto tiap zona", href: "/#tur" },
+          source: "Halaman utama, Virtual Campus Tour",
+        },
+      },
+      {
+        id: "ruangan",
+        title: "Ruangan apa saja yang bisa dikunjungi?",
+        answer: {
+          paragraphs: [TELEPORT.subtitle],
+          list: TELEPORT.groups.flatMap((g) => g.spots.map((s) => `${s.name}: ${s.desc}`)),
+          source: "Kampus 3D, menu Teleport",
+        },
+      },
+      {
+        id: "laptop",
+        title: "Cara bergerak di laptop",
+        answer: {
+          paragraphs: [EXPLORER.loading.tips.desktop[0]],
+          list: EXPLORER.controls.desktop.map(
+            (row) => `${row.keys.join(" ")}: ${row.action}${"alt" in row ? ` (${row.alt})` : ""}`,
+          ),
+          source: "Kampus 3D, panel Kontrol",
+        },
+      },
+      {
+        id: "hp",
+        title: "Cara bergerak di HP",
+        answer: {
+          paragraphs: [EXPLORER.rotate.body],
+          list: EXPLORER.loading.tips.touch,
+          source: "Kampus 3D, tips saat memuat",
+        },
+      },
+    ],
+  },
+  {
+    id: "absensi",
+    title: "Simulasi absensi",
+    description: "Cara mencoba dan batasannya",
+    options: [
+      {
+        id: "apa",
+        title: "Apa itu simulasi absensi?",
+        answer: {
+          paragraphs: [`${simulation.title}.`, simulation.body],
+          source: "Halaman utama, Learning Simulation",
+        },
+      },
+      {
+        id: "langkah",
+        title: "Bagaimana cara mencobanya?",
+        answer: {
+          paragraphs: [],
+          list: simulation.steps.map((s) => `${s.title}. ${s.body}`),
+          link: { label: "Lihat contoh tampilannya", href: "/#simulasi" },
+          source: "Halaman utama, Learning Simulation",
+        },
+      },
+      {
+        id: "resmi",
+        title: "Apakah absensinya resmi?",
+        answer: {
+          paragraphs: [`${simulation.limits.title}.`],
+          list: simulation.limits.items,
+          source: "Halaman utama, Learning Simulation",
+        },
+      },
+    ],
+  },
+  {
+    id: "fasilitas",
+    title: "Fasilitas kampus",
+    description: "Tempat yang akan jadi keseharianmu di Alam Sutera",
+    options: studentLife.items.map((item) => ({
+      id: item.title.toLowerCase().replace(/[^a-z]+/g, "-"),
+      title: item.title,
+      answer: {
+        paragraphs: [item.body],
+        link: {
+          label: `Lihat ${item.photos.length} foto asli di Student Life`,
+          href: "/#student-life",
+        },
+        source: "Halaman utama, Student Life",
+      },
+    })),
+  },
+  {
+    id: "jurusan",
+    title: "Jurusan",
+    description: "Program studi S1 di kampus Alam Sutera",
+    options: [
+      {
+        id: "jumlah",
+        title: "Ada berapa program studi?",
+        answer: {
+          paragraphs: [majors.body],
+          link: { label: "Cari jurusan di halaman utama", href: "/#jurusan" },
+          source: "Halaman utama, Explore Majors",
+        },
+      },
+      {
+        id: "fakultas",
+        title: "Fakultas dan program studinya",
+        answer: {
+          paragraphs: [],
+          list: majors.schools.map((s) => `${s.name}: ${s.majors.join(", ")}`),
+          link: { label: majors.sourceLabel, href: majors.sourceHref },
+          source: "Halaman utama, Explore Majors",
+        },
+      },
+    ],
+  },
+];

@@ -10,7 +10,7 @@ import type { TeleportSpotId } from "@/scene/campus/layout";
  */
 export const PHONE = {
   button: "HP",
-  open: "Buka HP",
+  open: "buka HP di dalam game",
   close: "Tutup HP",
   shortcut: "P",
   dialogLabel: "HP kamu",
@@ -23,7 +23,7 @@ export const PHONE = {
     badge: "Simulasi",
     openLabel: "Buka aplikasi BinusMaya (simulasi)",
     disclaimer:
-      "Aplikasi tiruan untuk tur virtual BinusVerse. Semua nama dan data hanya contoh dan tidak terhubung ke BinusMaya resmi.",
+      "Aplikasi tiruan untuk tur virtual BinusVerse. Semua nama dan data hanya contoh dan tidak terhubung ke BinusMaya resmi. WiFi kampus tidak diperiksa sungguhan.",
   },
 } as const;
 
@@ -311,10 +311,10 @@ export const MAYA = {
   attendanceSheet: {
     successTitle: "Kehadiran tercatat",
     successBody: (room: string, time: string) =>
-      `Kamu absen di ${room} pukul ${time}. Ini simulasi, bukan absensi resmi.`,
+      `Kamu absen di ${room} pukul ${time}. Ini simulasi, bukan absensi resmi: WiFi tidak benar-benar diperiksa, kamu dianggap tersambung karena berada di dalam ruangan.`,
     failTitle: "Kamu belum di ruang kelas",
     failBody: (where: string) =>
-      `Absen WiFi hanya bisa dari dalam kelas. Pergi ke ${where} di kampus 3D, lalu buka HP dan coba lagi.`,
+      `Di simulasi ini, "tersambung ke WiFi kampus" berarti berdiri di dalam ruangannya. Pergi ke ${where} di kampus 3D, lalu buka HP dan coba lagi.`,
     teleport: (room: string) => `Teleport ke ${room}`,
     online: "Kelas online: kehadiran tercatat lewat video conference.",
     /** Absen dicoba sebelum kelasnya dimulai: tetap boleh, tetapi diberi tahu dengan jujur. */

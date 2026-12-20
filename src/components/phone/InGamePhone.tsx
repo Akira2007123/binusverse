@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { PHONE } from "@/content/phone";
 import { useExplorerStore } from "@/stores/explorerStore";
+import { useGuideStore } from "@/stores/guideStore";
 import { usePhoneStore } from "@/stores/phoneStore";
 import { MayaApp } from "./maya/MayaApp";
 import { MayaAppIcon, StatusIcons } from "./icons";
@@ -102,6 +103,7 @@ export function InGamePhone({ touch }: { touch: boolean }) {
       const state = usePhoneStore.getState();
       if (e.code === "KeyP") {
         if (!state.open && !useExplorerStore.getState().sceneReady) return;
+        if (useGuideStore.getState().open) return;
         e.preventDefault();
         state.toggle();
       } else if (e.code === "Escape" && state.open) {

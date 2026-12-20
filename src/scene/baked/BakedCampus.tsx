@@ -203,6 +203,16 @@ function zoneOf(o: Object3D): { zone: string; mode: Mode } {
   return { zone: "fx", mode: "fx" };
 }
 
+const withMeshopt = (loader: GLTFLoader) => {
+  loader.setMeshoptDecoder(MeshoptDecoder);
+};
+
+/** Progres unduhan campus.glb per byte untuk layar loading (lihat AssetProgressReporter). */
+function reportGlbBytes(e: ProgressEvent) {
+  if (BAKED.glbBytes > 0)
+    useExplorerStore.getState().setGlbProgress(Math.min(e.loaded / BAKED.glbBytes, 1));
+}
+
 export function BakedCampus({
   quality,
   anisotropy,
@@ -212,18 +222,20 @@ export function BakedCampus({
 }) {
   const gl = useThree((s) => s.gl);
   const scene = useThree((s) => s.scene);
-  const gltf = useLoader(GLTFLoader, BAKED.glb, (loader) => {
-    loader.setMeshoptDecoder(MeshoptDecoder);
-  });
   const zones = Object.keys(BAKED.zones);
   // High: lightmap penuh; Medium dan Low: setengah ukuran (memori GPU 4x lebih kecil).
   const lmQuality = QUALITY[quality].lightmaps;
-  const lightmaps = useLoader(
-    TextureLoader,
-    zones.map((z) => BAKED.lightmapUrl(z, lmQuality)),
-  );
+  const lightmapUrls = zones.map((z) => BAKED.lightmapUrl(z, lmQuality));
   const low = quality === "low";
-  const hdTextures = useLoader(TextureLoader, hdUrls(low));
+  const hdTextureUrls = hdUrls(low);
+  // Semua unduhan dimulai bersamaan. Tanpa ini useLoader menunggu satu per satu
+  // (GLB selesai dulu, baru lightmap, baru tekstur), karena tiap useLoader
+  // menangguhkan render sampai filenya selesai.
+  useLoader.preload(TextureLoader, lightmapUrls);
+  useLoader.preload(TextureLoader, hdTextureUrls);
+  const gltf = useLoader(GLTFLoader, BAKED.glb, withMeshopt, reportGlbBytes);
+  const lightmaps = useLoader(TextureLoader, lightmapUrls);
+  const hdTextures = useLoader(TextureLoader, hdTextureUrls);
 
   const { root, byZone } = useMemo(() => {
     const lmByZone = new Map<string, Texture>();
