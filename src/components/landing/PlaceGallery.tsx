@@ -80,7 +80,7 @@ export function PlaceGallery({ places, labels }: { places: readonly Place[]; lab
               className={`flex shrink-0 snap-start items-center gap-3 rounded-xl px-4 py-3 text-left ring-1 transition ${
                 on
                   ? "bg-white text-[#00336a] ring-white"
-                  : "bg-white/5 text-slate-100 ring-white/10 hover:bg-white/10"
+                  : "lp-surface bg-[var(--lp-card)] text-slate-100 ring-white/10 hover:ring-white/25"
               }`}
             >
               <Icon name={p.icon} className="h-5 w-5 shrink-0" />
@@ -172,7 +172,7 @@ function Stage({ place, unavailable }: { place: Place; unavailable: string }) {
         role="group"
         aria-roledescription="carousel"
         aria-label={`Foto ${place.title}`}
-        className="keep-dark relative aspect-[3/2] overflow-hidden rounded-xl bg-[#00203f]"
+        className="keep-dark lp-surface relative aspect-[3/2] overflow-hidden rounded-2xl bg-[#00203f]"
       >
         <div
           ref={scroller}

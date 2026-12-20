@@ -21,7 +21,7 @@ const wrap = "mx-auto w-full max-w-6xl px-6 lp-sm:px-16 lp-xl:px-10";
 // Header dua baris mulai lp-desk, jadi jarak berhenti saat lompat ke bagian lebih besar.
 const section = "scroll-mt-24 py-16 lp-desk:scroll-mt-32 lp-desk:py-24";
 /** Kartu dan panel: satu gaya permukaan untuk seluruh landing (token di globals.css). */
-const card = "rounded-xl bg-[var(--lp-card)] ring-1 ring-white/10";
+const card = "lp-surface rounded-xl bg-[var(--lp-card)] ring-1 ring-white/10";
 
 /** Nomor bagian ("01") sesuai urutan navbar. */
 const numberOf = (href: string) =>
@@ -51,8 +51,12 @@ export default function Home() {
       </a>
       {/* Header menempel di atas saat scroll */}
       <AutoHideHeader>
-        <div className="relative mx-auto flex max-w-6xl items-center justify-between gap-6 px-6 py-3 lp-sm:px-16 lp-xl:px-10">
-          <a href="#" className="flex items-center gap-4" aria-label="BINUSVERSE, ke atas halaman">
+        <div className="relative mx-auto flex max-w-6xl items-center justify-between gap-3 px-6 py-3 lp-sm:gap-6 lp-sm:px-16 lp-xl:px-10">
+          <a
+            href="#"
+            className="flex min-w-0 items-center gap-3 lp-sm:gap-4"
+            aria-label="BINUSVERSE, ke atas halaman"
+          >
             <span className="flex h-11 shrink-0 items-center">
               {/* Logo versi putih untuk tema gelap, logo asli untuk tema terang */}
               <Image
@@ -60,7 +64,7 @@ export default function Home() {
                 alt={LANDING.logoAlt}
                 width={80}
                 height={45}
-                className="h-auto w-[5rem] [html.light_&]:hidden"
+                className="h-auto w-[4.25rem] lp-sm:w-[5rem] [html.light_&]:hidden"
                 priority
               />
               <Image
@@ -68,13 +72,15 @@ export default function Home() {
                 alt={LANDING.logoAlt}
                 width={80}
                 height={45}
-                className="hidden h-auto w-[5rem] [html.light_&]:block"
+                className="hidden h-auto w-[4.25rem] lp-sm:w-[5rem] [html.light_&]:block"
                 priority
               />
             </span>
-            <span className="font-brand text-base font-semibold tracking-[0.25em]">BINUSVERSE</span>
+            <span className="font-brand text-sm font-semibold tracking-[0.18em] lp-sm:text-base lp-sm:tracking-[0.25em]">
+              BINUSVERSE
+            </span>
           </a>
-          <div className="flex items-center gap-3">
+          <div className="flex shrink-0 items-center gap-2 lp-sm:gap-3">
             <div className="hidden lp-sm:block">
               <EnterCampus size="small" />
             </div>
@@ -86,12 +92,17 @@ export default function Home() {
         <ScrollSpyNav />
       </AutoHideHeader>
 
-      {/* 1. Hero: di laptop judul + ajakan di kiri, foto gedung di kanan; di HP foto utuh di bawah tombol */}
-      <section id="beranda" className="scroll-mt-24 lp-desk:scroll-mt-32">
+      {/* 1. Hero: foto gedung jadi latar. Laptop: foto memenuhi sisi kanan dan melebur
+          ke biru di belakang teks. HP: teks dulu, lalu foto utuh 4:3 selebar layar.
+          Selalu gelap (keep-dark) di kedua tema supaya teks di atas foto terbaca. */}
+      <section
+        id="beranda"
+        className="keep-dark relative isolate scroll-mt-24 overflow-hidden bg-[#00336a] lp-desk:scroll-mt-32"
+      >
         <div
-          className={`${wrap} grid grid-cols-[minmax(0,1fr)] gap-10 pt-10 pb-16 lp-sm:pt-14 lp-desk:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lp-desk:gap-x-14 lp-desk:gap-y-12 lp-desk:pt-16 lp-desk:pb-24`}
+          className={`${wrap} relative z-10 flex flex-col gap-10 pt-10 pb-10 lp-sm:pt-14 lp-desk:min-h-[min(44rem,calc(100svh-7rem))] lp-desk:justify-center lp-desk:gap-12 lp-desk:py-20`}
         >
-          <div className="flex flex-col gap-6 lp-desk:self-end">
+          <div className="flex max-w-xl flex-col gap-6 lp-desk:max-w-[30rem] lp-xl:max-w-[35rem]">
             <div className="flex flex-col gap-5">
               <p className="font-mono text-xs font-medium tracking-[0.14em] text-orange-300 uppercase">
                 {LANDING.eyebrow}
@@ -107,7 +118,7 @@ export default function Home() {
               <EnterCampus />
               <a
                 href="#cara"
-                className="inline-flex items-center gap-2 rounded-full px-5 py-3.5 text-base font-semibold text-white ring-1 ring-white/30 transition hover:bg-white/10"
+                className="inline-flex items-center gap-2 rounded-full bg-white/5 px-5 py-3.5 text-base font-semibold text-white ring-1 ring-white/30 transition hover:bg-white/12 hover:ring-white/50"
               >
                 {LANDING.ctaSecondary}
               </a>
@@ -118,41 +129,44 @@ export default function Home() {
             </p>
           </div>
 
-          {/* Foto gedung kampus (sementara, sampai visual kampus 3D selesai): kanan di laptop (4:5), utuh 4:3 di HP */}
-          <figure className="flex flex-col gap-3 lp-desk:col-start-2 lp-desk:row-span-2 lp-desk:row-start-1 lp-desk:self-center">
-            <div className="keep-dark relative aspect-[4/3] overflow-hidden rounded-xl bg-[#00203f] shadow-[0_40px_80px_-32px_rgba(0,8,24,0.75)] ring-1 ring-white/15 lp-desk:aspect-[4/5]">
-              <Image
-                src={heroPhoto.src}
-                alt={heroPhoto.alt}
-                fill
-                priority
-                sizes="(min-width: 960px) 28rem, 100vw"
-                className="object-cover object-center lp-desk:object-[52%_50%]"
-              />
-            </div>
-            <figcaption className="font-mono text-xs leading-5 text-slate-300">
-              {heroPhoto.caption}
-            </figcaption>
-          </figure>
-
-          <dl className="grid grid-cols-3 lp-desk:col-start-1 lp-desk:row-start-2 lp-desk:flex lp-desk:self-start">
+          <dl className="grid max-w-xl grid-cols-3 lp-desk:flex">
             {HERO_STATS.map((stat, i) => (
               <div
                 key={stat.label}
                 className={`flex flex-col gap-1 ${i > 0 ? "border-l border-white/15 pl-4 lp-desk:pl-6" : "pr-4 lp-desk:pr-6"} ${i === 1 ? "lp-desk:pr-6" : ""}`}
               >
                 <dt className="order-2 text-xs leading-5 text-slate-300">{stat.label}</dt>
-                <dd className="order-1 font-mono text-2xl font-semibold tracking-tight text-white">
+                <dd className="order-1 text-[1.75rem] leading-none font-extrabold tracking-[-0.02em] text-white tabular-nums">
                   {stat.value}
                 </dd>
               </div>
             ))}
           </dl>
         </div>
+
+        {/* Foto gedung kampus (sementara, sampai visual kampus 3D selesai). */}
+        <figure className="relative lp-desk:absolute lp-desk:inset-y-0 lp-desk:right-0 lp-desk:w-[52%] lp-xl:w-[56%]">
+          <div className="relative aspect-[4/3] bg-[#00203f] lp-desk:aspect-auto lp-desk:h-full">
+            <Image
+              src={heroPhoto.src}
+              alt={heroPhoto.alt}
+              fill
+              priority
+              sizes="(min-width: 960px) 56vw, 100vw"
+              className="object-cover object-center lp-desk:object-[60%_45%]"
+            />
+            <span aria-hidden className="hero-photo-scrim absolute inset-0" />
+          </div>
+          <figcaption className="absolute right-6 bottom-4 z-10 font-mono text-[0.6875rem] leading-5 text-slate-200 lp-sm:right-16 lp-desk:right-8 lp-desk:bottom-6 lp-xl:right-10">
+            {heroPhoto.caption}
+          </figcaption>
+        </figure>
+        <span aria-hidden className="hero-fade pointer-events-none absolute inset-0 z-[1]" />
       </section>
 
-      {/* 2. Virtual Campus Tour: 5 zona dengan foto kampus asli */}
-      <section id="tur" className={`${section} border-t border-white/10`}>
+      {/* 2. Virtual Campus Tour: 5 zona dengan foto kampus asli. Biru malam dengan aksen
+          biru-ungu tipis (lp-campus), selalu gelap di kedua tema. */}
+      <section id="tur" className={`${section} lp-campus keep-dark`}>
         <div className={`${wrap} flex flex-col gap-10`}>
           <Reveal className="flex flex-col gap-6 lp-desk:flex-row lp-desk:items-end lp-desk:justify-between">
             <SectionHeading
@@ -161,8 +175,8 @@ export default function Home() {
               title={tour.title}
               body={tour.body}
             />
-            <span className="inline-flex w-fit shrink-0 items-center gap-2 font-mono text-sm text-slate-200">
-              <Icon name="clock" className="h-4 w-4 text-orange-300" />
+            <span className="inline-flex w-fit shrink-0 items-center gap-2 rounded-full bg-white/5 px-3.5 py-1.5 font-mono text-sm text-slate-200 ring-1 ring-white/10">
+              <Icon name="clock" className="h-4 w-4 text-[var(--lp-electric)]" />
               {tour.totalLabel}
             </span>
           </Reveal>
@@ -182,8 +196,8 @@ export default function Home() {
                   } ${last ? "lp-sm:col-span-2" : ""} lp-xl:col-span-1`}
                 >
                   <Reveal delay={index * 70} className="h-full">
-                    <article className={`${card} flex h-full flex-col overflow-hidden`}>
-                      <div className="keep-dark relative aspect-[4/3] bg-[#00203f]">
+                    <article className="flex h-full flex-col overflow-hidden rounded-xl bg-[linear-gradient(180deg,rgba(255,255,255,0.07),rgba(255,255,255,0.025))] ring-1 ring-white/10">
+                      <div className="relative aspect-[4/3] bg-[#00203f]">
                         <Image
                           src={stop.photo}
                           alt={stop.photoAlt}
@@ -191,7 +205,7 @@ export default function Home() {
                           sizes="(min-width: 1280px) 14rem, (min-width: 640px) 50vw, 78vw"
                           className="object-cover"
                         />
-                        <span className="absolute top-3 left-3 rounded-md bg-[#00203f]/85 px-2 py-1 font-mono text-xs font-semibold text-white">
+                        <span className="absolute top-3 left-3 rounded-md bg-[var(--lp-night)]/85 px-2 py-1 font-mono text-xs font-semibold text-[var(--lp-electric)] ring-1 ring-[#3d8bfd]/40">
                           {String(index + 1).padStart(2, "0")}
                         </span>
                       </div>
@@ -203,8 +217,8 @@ export default function Home() {
                           {zone.name}
                         </h3>
                         <p className="text-sm leading-6 text-slate-300">{stop.body}</p>
-                        <p className="mt-auto flex items-center gap-1.5 pt-2 font-mono text-xs text-slate-300">
-                          <Icon name="clock" className="h-3.5 w-3.5 text-orange-300" />±
+                        <p className="mt-auto flex items-center gap-1.5 border-t border-white/10 pt-3 font-mono text-xs text-slate-300">
+                          <Icon name="clock" className="h-3.5 w-3.5 text-[var(--lp-electric)]" />±
                           {stop.minutes} menit
                         </p>
                       </div>
@@ -478,16 +492,16 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 7. Ajakan terakhir: foto gedung dengan lapisan gelap rata, tanpa efek cahaya */}
+      {/* 7. Ajakan terakhir: foto gedung melebur ke biru gelap (cta-scrim), searah dengan hero */}
       <section className="keep-dark relative overflow-hidden bg-[#00203f]">
         <Image
           src={LANDING.ctaPhoto}
           alt=""
           fill
           sizes="100vw"
-          className="object-cover object-[50%_35%] opacity-35"
+          className="object-cover object-[70%_30%]"
         />
-        <div className="absolute inset-0 bg-[#00203f]/70" />
+        <div className="cta-scrim absolute inset-0" />
         <div
           className={`${wrap} relative flex flex-col items-start gap-8 py-16 lp-desk:flex-row lp-desk:items-end lp-desk:justify-between lp-desk:py-24`}
         >
