@@ -33,6 +33,17 @@ export function showCampusNotice() {
 }
 
 /**
+ * Hitung mundur berhenti selama notif disorot mouse atau difokus keyboard
+ * (WCAG 2.2.1), lalu mulai lagi dari awal setelah ditinggalkan. Tanpa ini
+ * notif bisa hilang saat sedang dibaca, dan fokus di tombol Tutup ikut hilang.
+ */
+function holdNotice(el: HTMLElement, next: EventTarget | null) {
+  clearTimeout(timer);
+  const stillHere = el.matches(":hover") || (next instanceof Node && el.contains(next));
+  if (!stillHere) timer = setTimeout(hideCampusNotice, SHOW_MS);
+}
+
+/**
  * Notif kecil di bawah tengah layar, di atas menu HP dan tombol lain.
  * Wadah role="status" selalu ada supaya isinya dibacakan saat muncul;
  * warnanya tetap biru gelap di tema terang (keep-dark).
@@ -49,6 +60,10 @@ export function CampusNotice() {
       {open && (
         <div
           key={count}
+          onMouseEnter={() => clearTimeout(timer)}
+          onFocus={() => clearTimeout(timer)}
+          onMouseLeave={(e) => holdNotice(e.currentTarget, document.activeElement)}
+          onBlur={(e) => holdNotice(e.currentTarget, e.relatedTarget)}
           className="pointer-events-auto flex w-full max-w-lg items-start lp-sm:w-auto gap-3 rounded-xl bg-[#00203f] py-3.5 pr-2.5 pl-4 text-slate-100 shadow-[0_16px_40px_-12px_rgba(0,8,24,0.7)] ring-1 ring-amber-300/40 transition duration-300 ease-out motion-reduce:transition-none starting:translate-y-3 starting:opacity-0"
         >
           <Icon name="info" className="mt-0.5 h-5 w-5 shrink-0 text-amber-300" />

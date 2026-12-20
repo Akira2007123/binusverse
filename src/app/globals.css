@@ -185,6 +185,13 @@ html.light .landing {
     animation: none;
   }
 }
+/* Tanpa animasi pun label aktif harus hilang setelah 2 detik di bawah 1440px,
+   kalau tidak label menutupi isi halaman terus. Cukup langsung hilang, tanpa geser. */
+@media (prefers-reduced-motion: reduce) and (max-width: 1439px) {
+  .label-in {
+    animation: label-out 0s linear 2s forwards;
+  }
+}
 
 /* ===== Mode terang (landing) =====
  * Kelas .light di <html> dipasang ThemeToggle / skrip di layout. Warna gelap

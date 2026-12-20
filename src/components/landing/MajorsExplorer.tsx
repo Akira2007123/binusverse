@@ -43,6 +43,7 @@ export function MajorsExplorer({ intro, aside }: { intro: ReactNode; aside?: Rea
     [m.schools, filter, q],
   );
   const total = results.reduce((n, s) => n + s.hits.length, 0);
+  const filterShort = m.schools.find((s) => s.name === filter)?.short;
   // Bawaan: semua tertutup; saat mencari atau memfilter, fakultas yang tampil terbuka.
   const openByDefault = q !== "" || filter !== "";
   const isOpen = (name: string) => toggled[name] ?? openByDefault;
@@ -143,7 +144,9 @@ export function MajorsExplorer({ intro, aside }: { intro: ReactNode; aside?: Rea
       {results.length === 0 ? (
         <div className="flex flex-col items-start gap-4 self-start rounded-xl bg-white/5 p-6 text-sm text-slate-200 ring-1 ring-white/10 lp-sm:p-8">
           <p className="text-base font-semibold text-white">
-            {m.empty} &ldquo;{query.trim()}&rdquo;.
+            {m.empty} &ldquo;{query.trim()}&rdquo;
+            {/* Filter ikut disebut: tanpa ini "computer" + filter Design terbaca seperti prodinya tidak ada sama sekali. */}
+            {filterShort && ` ${m.emptyInFilter} ${filterShort}`}.
           </p>
           <p className="flex flex-wrap items-center gap-2">
             {m.emptyHint}

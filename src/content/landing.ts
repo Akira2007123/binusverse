@@ -357,6 +357,8 @@ export const LANDING = {
     searchPlaceholder: "Cari jurusan atau fakultas, misalnya Design",
     all: "Semua",
     empty: "Tidak ada program studi yang ditemukan untuk",
+    /** Disambung ke `empty` saat filter fakultas aktif: "... untuk "x" di fakultas Design." */
+    emptyInFilter: "di fakultas",
     emptyHint: "Coba kata kunci lainnya, misalnya:",
     emptySuggestions: ["Computer Science", "Business", "Design"],
     reset: "Tampilkan semua jurusan",

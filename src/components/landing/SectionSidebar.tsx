@@ -29,7 +29,7 @@ export function SectionSidebar() {
             : "pointer-events-none translate-x-[160%] opacity-0 has-[:focus-visible]:pointer-events-auto has-[:focus-visible]:translate-x-0 has-[:focus-visible]:opacity-100"
         }`}
       >
-        <div className="sidebar-in relative flex flex-col items-end gap-3.5 rounded-full bg-[#00264d]/60 px-1.5 py-3.5 lp-sm:gap-5 lp-sm:px-3 lp-sm:py-5 ring-1 ring-white/10 backdrop-blur-md">
+        <div className="sidebar-in relative flex flex-col items-end gap-4 rounded-full bg-[#00264d]/60 px-1.5 py-3.5 lp-sm:gap-5 lp-sm:px-3 lp-sm:py-5 ring-1 ring-white/10 backdrop-blur-md">
           <span
             aria-hidden
             className="absolute top-7 right-[0.68rem] bottom-7 lp-sm:right-[1.05rem] w-px bg-white/15"
@@ -46,10 +46,16 @@ export function SectionSidebar() {
                 key={item.href}
                 href={item.href}
                 aria-current={on ? "location" : undefined}
-                className="group relative flex items-center gap-3"
+                // Nama tautan untuk pembaca layar: di HP label teks disembunyikan (hanya titik).
+                aria-label={item.label}
+                // HP: titik 8px terlalu kecil untuk disentuh. Area sentuh dibuat 24px (WCAG 2.5.8)
+                // dengan padding + margin negatif, jadi titik tidak bergeser. Melebar ke kiri saja
+                // supaya tidak keluar tepi layar. Mulai lp-sm titik lebih besar dan jaraknya cukup.
+                className="group relative -my-2 -ml-4 flex items-center gap-3 py-2 pl-4 lp-sm:my-0 lp-sm:ml-0 lp-sm:py-0 lp-sm:pl-0"
               >
                 <span
                   key={on ? "on" : "off"}
+                  aria-hidden
                   className={`pointer-events-none absolute right-7 hidden rounded-full lp-sm:block px-3 py-1 text-xs font-semibold whitespace-nowrap transition ${
                     on
                       ? "label-in bg-orange-500 text-[#00203f] opacity-100"
