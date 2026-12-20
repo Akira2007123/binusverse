@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type MouseEvent } from "react";
 import { Icon } from "@/components/landing/Icon";
 import { LANDING } from "@/content/landing";
 
@@ -31,9 +31,15 @@ export function BackToTop() {
     };
   }, []);
 
-  const toTop = () => {
+  const toTop = (e: MouseEvent<HTMLButtonElement>) => {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     window.scrollTo({ top: 0, behavior: reduce ? "instant" : "smooth" });
+    // Tombol ini langsung tersembunyi di atas halaman. Kalau fokus tertinggal di
+    // sini, Tab berikutnya melompat lagi ke bawah (footer). Pindahkan fokus ke
+    // tautan pertama di header (logo), seperti saat halaman baru dibuka.
+    if (document.activeElement === e.currentTarget) {
+      document.querySelector<HTMLElement>("header a[href]")?.focus({ preventScroll: true });
+    }
   };
 
   return (

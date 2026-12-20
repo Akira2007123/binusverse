@@ -33,11 +33,10 @@ export function EnterCampus({ size = "large" }: EnterCampusProps) {
 
   if (env && !env.webgl2) {
     if (size === "small") return null;
+    // Teks biasa, bukan role="alert": pesan ini sudah ada sejak halaman dibuka dan
+    // tampil di dua tempat, jadi alert membuat pembaca layar menyelanya dua kali.
     return (
-      <p
-        role="alert"
-        className="max-w-xl rounded-xl bg-amber-400/10 p-4 text-sm leading-6 text-amber-200 ring-1 ring-amber-300/30"
-      >
+      <p className="max-w-xl rounded-xl bg-amber-400/10 p-4 text-sm leading-6 text-amber-200 ring-1 ring-amber-300/30">
         {LANDING.unsupported}
       </p>
     );

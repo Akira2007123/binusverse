@@ -188,7 +188,7 @@ export default function Home() {
                           src={stop.photo}
                           alt={stop.photoAlt}
                           fill
-                          sizes="(min-width: 1280px) 14rem, (min-width: 768px) 33vw, 78vw"
+                          sizes="(min-width: 1280px) 14rem, (min-width: 640px) 50vw, 78vw"
                           className="object-cover"
                         />
                         <span className="absolute top-3 left-3 rounded-md bg-[#00203f]/85 px-2 py-1 font-mono text-xs font-semibold text-white">
