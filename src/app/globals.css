@@ -89,8 +89,9 @@ body {
   --lp-night: #00142e;
   /* Aksen digital: biru elektrik (garis, nomor zona) dan ungu lembut (hanya latar). */
   --lp-electric: #7cb4ff;
-  /* Bayangan kartu: tidak ada di tema gelap (cukup garis tipis), lembut di tema terang. */
-  --lp-shadow: none;
+  /* Bayangan kartu: tidak ada di tema gelap (cukup garis tipis), lembut di tema terang.
+     Nilai kosong ditulis 0 0 #0000 (bukan none) supaya bisa digabung dengan cincin. */
+  --lp-shadow: 0 0 #0000;
 }
 html.light .landing {
   --lp-bg: #f4f7fb;
@@ -99,9 +100,14 @@ html.light .landing {
   --lp-deep: #e8f0f9;
   --lp-shadow: 0 1px 2px rgba(0, 32, 63, 0.05), 0 14px 32px -18px rgba(0, 32, 63, 0.2);
 }
-/* Permukaan kartu/panel: satu bayangan untuk semua, mengikuti tema. */
+/* Permukaan kartu/panel: satu bayangan untuk semua, mengikuti tema. Cincin
+   ring-1 Tailwind juga memakai box-shadow, jadi ikut digabung di sini; kalau
+   tidak, aturan ini menimpanya dan garis tipis kartu (serta hover tab) hilang. */
 .lp-surface {
-  box-shadow: var(--lp-shadow);
+  box-shadow:
+    var(--tw-ring-offset-shadow, 0 0 #0000),
+    var(--tw-ring-shadow, 0 0 #0000),
+    var(--lp-shadow);
 }
 
 /* ===== Hero: foto gedung sebagai latar =====
@@ -317,6 +323,9 @@ html.light .landing .bg-white\/10:not(.keep-dark, .keep-dark *) {
 }
 html.light .landing .bg-white\/15:not(.keep-dark, .keep-dark *) {
   background-color: rgba(0, 58, 107, 0.1);
+}
+html.light .landing .bg-white\/20:not(.keep-dark, .keep-dark *) {
+  background-color: rgba(0, 58, 107, 0.16);
 }
 html.light .landing .bg-white\/50:not(.keep-dark, .keep-dark *) {
   background-color: rgba(0, 58, 107, 0.35);
