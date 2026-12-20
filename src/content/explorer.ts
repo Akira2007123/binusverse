@@ -4,7 +4,8 @@ export const EXPLORER = {
   metaDescription: "Jelajahi kampus BINUS Alam Sutera versi 3D langsung dari browser.",
   title: "Campus Explorer",
   back: "Keluar",
-  backLabel: "Kembali ke halaman utama",
+  /** Disambung ke "Keluar" untuk pembaca layar. */
+  backHint: "ke halaman utama",
   loading: {
     label: "Memuat kampus",
     engine: "Menyiapkan mesin 3D…",
@@ -33,6 +34,28 @@ export const EXPLORER = {
     },
     failed: "Kampus gagal dimuat. Periksa koneksi internet, lalu coba lagi.",
     retry: "Coba lagi",
+    /** Jalan keluar selama loading (layar loading menutupi tombol Keluar di HUD). */
+    exit: "Kembali ke halaman utama",
+  },
+  /**
+   * Versi 2D saat kampus 3D tidak bisa atau tidak layak dijalankan: tanpa
+   * WebGL2, renderer tanpa kartu grafis, atau gagal dimuat. Isinya hanya
+   * tautan ke bagian landing yang sudah ada dan panduan Ariya.
+   */
+  fallback: {
+    twoDTitle: "Lihat kampus tanpa 3D",
+    photos: "Foto fasilitas kampus",
+    photosHref: "/#student-life",
+    majors: "Daftar jurusan",
+    majorsHref: "/#jurusan",
+    guide: "Tanya panduan Ariya",
+    softwareTitle: "Kampus 3D akan sangat lambat di perangkat ini",
+    softwareBody:
+      "Browser ini menggambar 3D tanpa kartu grafis, biasanya karena akselerasi grafis dimatikan. Kampus tetap bisa dibuka, tetapi gerakannya akan patah-patah.",
+    softwareTip:
+      "Di Chrome atau Edge, nyalakan akselerasi grafis di pengaturan Sistem, lalu buka ulang browser.",
+    force: "Tetap buka kampus 3D",
+    unsupportedTitle: "Kampus 3D tidak bisa dibuka di browser ini",
   },
   zoneLabel: "Zona",
   quality: {
@@ -61,7 +84,6 @@ export const EXPLORER = {
       { keys: ["P"], action: "Buka/tutup HP" },
       { keys: ["T"], action: "Teleport ke ruangan" },
       { keys: ["Mouse"], action: "Lihat sekeliling (klik layar dulu)" },
-      { keys: ["Klik"], action: "Jalan ke titik di lantai" },
       { keys: ["Esc"], action: "Lepas mouse" },
     ],
     joystickLabel: "Joystick untuk berjalan",
@@ -72,7 +94,6 @@ export const EXPLORER = {
     runOn: "Mode lari aktif, ketuk untuk berjalan biasa",
     runOff: "Ketuk untuk lari",
     lookHint: "Geser di sini untuk melihat sekeliling",
-    tapHint: "Ketuk lantai untuk berjalan ke sana",
   },
   rotate: {
     title: "Putar HP ke posisi landscape",

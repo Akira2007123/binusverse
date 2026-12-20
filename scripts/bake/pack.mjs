@@ -95,9 +95,12 @@ for (const f of readdirSync(join(src, "lm"))) {
   if (f.endsWith(".webp")) copyFileSync(join(src, "lm", f), join(out, "lm", f));
 }
 const version = Date.now().toString(36);
+// Ukuran asli campus.glb: layar loading menghitung progres unduhannya per byte
+// (server mengirimnya terkompresi, jadi Content-Length tidak bisa dipakai).
+const glbBytes = statSync(join(out, "campus.glb")).size;
 writeFileSync(
   join(out, "manifest.json"),
-  JSON.stringify({ version, range: bake.range, zones }, null, 2) + "\n",
+  JSON.stringify({ version, range: bake.range, glbBytes, zones }, null, 2) + "\n",
 );
 const kb = (p) => (statSync(p).size / 1024).toFixed(0);
 console.log(`campus.glb ${kb(join(out, "campus.glb"))} KB, zona: ${Object.keys(zones).join(", ")}`);

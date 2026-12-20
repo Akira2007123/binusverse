@@ -1,5 +1,5 @@
 import type { QualityLevel } from "@/config/experience";
-import { desktopQualityFor, gpuRenderer } from "@/lib/gpu";
+import { desktopQualityFor, gpuRenderer, isSoftwareRenderer } from "@/lib/gpu";
 
 export type DeviceKind = "desktop" | "tablet" | "mobile";
 
@@ -11,6 +11,8 @@ export type ClientEnvironment = {
   webgl2: boolean;
   /** Kualitas Otomatis untuk laptop/PC menurut GPU (lihat lib/gpu.ts). */
   desktopQuality: QualityLevel;
+  /** WebGL berjalan tanpa kartu grafis (SwiftShader, llvmpipe, dll.). */
+  software: boolean;
 };
 
 function matches(query: string): boolean {
@@ -51,15 +53,20 @@ export function isTouchDevice(kind: DeviceKind): boolean {
  * Three.js versi terbaru hanya mendukung WebGL2 (N-10). Sekalian membaca nama
  * GPU untuk kualitas Otomatis di laptop/PC.
  */
-export function probeWebGL(): { webgl2: boolean; desktopQuality: QualityLevel } {
+export function probeWebGL(): { webgl2: boolean; desktopQuality: QualityLevel; software: boolean } {
   const memory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory;
+  const none = { webgl2: false, desktopQuality: "low", software: false } as const;
   try {
     const gl = document.createElement("canvas").getContext("webgl2");
-    if (!gl) return { webgl2: false, desktopQuality: "low" };
+    if (!gl) return none;
     const renderer = gpuRenderer(gl);
     gl.getExtension("WEBGL_lose_context")?.loseContext();
-    return { webgl2: true, desktopQuality: desktopQualityFor(renderer, memory) };
+    return {
+      webgl2: true,
+      desktopQuality: desktopQualityFor(renderer, memory),
+      software: isSoftwareRenderer(renderer),
+    };
   } catch {
-    return { webgl2: false, desktopQuality: "low" };
+    return none;
   }
 }

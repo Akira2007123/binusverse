@@ -1,11 +1,16 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { LOADING } from "@/config/experience";
 import { EXPLORER } from "@/content/explorer";
 import { useExplorerStore } from "@/stores/explorerStore";
+import { TwoDOptions } from "./ExplorerFallback";
 
 type Phase = "engine" | "assets" | "finishing" | "done";
+
+/** Persen bar saat semua unduhan selesai (sisanya menyiapkan scene). */
+const ASSETS_END = (LOADING.engineShare + LOADING.assetShare) * 100;
 
 /** Target progress (0-100) dari status loading di store. */
 function targetFor(elapsedMs: number): { value: number; phase: Phase } {
@@ -53,8 +58,13 @@ export function LoadingScreen({ touch }: LoadingScreenProps) {
       const next = Math.max(shown.current, shown.current + (target.value - shown.current) * 0.12);
       shown.current = target.phase === "done" && next > 99.5 ? 100 : next;
       setProgress(shown.current);
-      // "Selamat datang" baru muncul saat bar benar-benar penuh.
-      setPhase(target.phase === "done" && shown.current < 100 ? "finishing" : target.phase);
+      // "Selamat datang" baru muncul saat bar benar-benar penuh, dan "Hampir siap"
+      // baru saat bar sudah melewati tahap unduhan (bar bergerak halus, jadi bisa
+      // tertinggal dari status sebenarnya bila layar sedang sibuk).
+      let label: Phase =
+        target.phase === "done" && shown.current < 100 ? "finishing" : target.phase;
+      if (label === "finishing" && shown.current < ASSETS_END - 5) label = "assets";
+      setPhase(label);
       setSlow(elapsed > LOADING.slowAfterMs && target.phase !== "done");
       setTip(Math.floor(elapsed / LOADING.tipEveryMs));
       if (shown.current >= 100 && elapsed >= LOADING.minVisibleMs) {
@@ -124,6 +134,18 @@ export function LoadingScreen({ touch }: LoadingScreenProps) {
             {tips[tip % tips.length]}
           </p>
         )}
+      </div>
+      {/* Layar ini menutupi tombol Keluar di HUD: beri jalan keluar selama memuat,
+          dan versi 2D bila koneksi lambat. */}
+      <div className="absolute inset-x-0 bottom-6 flex flex-col items-center gap-4 px-6 short:bottom-3 short:gap-2">
+        {slow && <TwoDOptions />}
+        <Link
+          href="/"
+          className="rounded-full px-4 py-2 text-sm font-semibold text-slate-200 ring-1 ring-white/25 transition hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-300"
+        >
+          <span aria-hidden>← </span>
+          {EXPLORER.loading.exit}
+        </Link>
       </div>
     </div>
   );

@@ -115,8 +115,9 @@ export const LANDING = {
 
   simulation: {
     eyebrow: SECTION.simulation,
-    title: "Yuk, coba sendiri absen kuliah lewat WiFi kampus!",
-    body: "Di kelas BINUS, kehadiran dicatat lewat aplikasi saat kamu tersambung ke WiFi kampus. Di BINUSVERSE kamu bisa mencobanya dengan HP di dalam game.",
+    /** Kalimat dari brief ari (20 Des 2026): "Experience a demonstration of a student attendance flow." UI MVP berbahasa Indonesia. */
+    title: "Coba demonstrasi alur absensi mahasiswa",
+    body: "Di kelas BINUS, kehadiran dicatat lewat aplikasi saat kamu tersambung ke WiFi kampus. Di BINUSVERSE kamu bisa mencoba alurnya dengan HP di dalam game.",
     stepLabel: "Langkah",
     /** Urutan sesuai alur asli di /explore (HP di HUD, aplikasi BinusMaya tiruan). */
     steps: [
@@ -154,7 +155,16 @@ export const LANDING = {
     /** Keterangan di bawah mockup: gambar ini hanya pratinjau, bukan aplikasi yang bisa dipakai di landing. */
     mockCaption:
       "Gambar ini hanya contoh tampilan aplikasi BinusMaya tiruan di dalam game. Untuk mencoba absennya, masuk ke ruang kelas di kampus 3D.",
-    note: "Simulasi, bukan sistem absensi resmi BINUS. Tidak terhubung ke BinusMaya asli dan tidak meminta login atau data akun.",
+    /** Batasan simulasi, ditampilkan sebagai daftar supaya tiap poin jelas (brief ari 20 Des 2026). */
+    limits: {
+      title: "Penting: ini hanya demonstrasi",
+      items: [
+        "Bukan absensi resmi BINUS. Tidak ada kehadiran yang benar-benar tercatat.",
+        "Tidak terhubung ke BinusMaya. Aplikasi di dalam game adalah tiruan dengan data contoh.",
+        "Tidak memeriksa WiFi kampus sungguhan. Di simulasi, kamu dianggap tersambung saat berdiri di dalam ruang kelas 3D.",
+        "Tidak meminta login, nama, atau data akun apa pun.",
+      ],
+    },
   },
 
   studentLife: {
@@ -530,6 +540,9 @@ export const LANDING = {
     /** Nama daftar tautan di dalam panel menu. */
     menuNav: "Bagian halaman",
     year: "2026",
+    /** Versi dari package.json, ditambah status pengembangan. */
+    status: "tahap pengembangan, kampus 3D versi awal",
+    versionLabel: "Versi",
   },
 
   unsupported:

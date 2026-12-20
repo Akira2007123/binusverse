@@ -3,6 +3,7 @@ import { AutoHideHeader } from "@/components/landing/AutoHideHeader";
 import { BackToTop } from "@/components/landing/BackToTop";
 import { CampusNotice } from "@/components/landing/CampusNotice";
 import { EnterCampus } from "@/components/landing/EnterCampus";
+import { GuideButton, GuidePanel } from "@/components/guide/GuidePanel";
 import { Icon } from "@/components/landing/Icon";
 import { MajorsExplorer } from "@/components/landing/MajorsExplorer";
 import { ThemeToggle } from "@/components/landing/ThemeToggle";
@@ -15,6 +16,7 @@ import { SectionHeading } from "@/components/landing/SectionHeading";
 import { HERO_STATS, LANDING } from "@/content/landing";
 import { MAYA } from "@/content/phone";
 import { ZONES } from "@/content/zones";
+import { version } from "../../package.json";
 
 /** Lebar isi halaman: sama di semua bagian supaya tepi kiri-kanan segaris. */
 const wrap = "mx-auto w-full max-w-6xl px-6 lp-sm:px-16 lp-xl:px-10";
@@ -54,7 +56,7 @@ export default function Home() {
         <div className="relative mx-auto flex max-w-6xl items-center justify-between gap-3 px-6 py-3 lp-sm:gap-6 lp-sm:px-16 lp-xl:px-10">
           <a
             href="#"
-            className="flex min-w-0 items-center gap-3 lp-sm:gap-4"
+            className="flex min-w-0 items-center gap-3 max-[389px]:gap-2 lp-sm:gap-4"
             aria-label="BINUSVERSE, ke atas halaman"
           >
             <span className="flex h-11 shrink-0 items-center">
@@ -64,7 +66,7 @@ export default function Home() {
                 alt={LANDING.logoAlt}
                 width={80}
                 height={45}
-                className="h-auto w-[4.25rem] lp-sm:w-[5rem] [html.light_&]:hidden"
+                className="h-auto w-[4.25rem] max-[389px]:w-[3.5rem] lp-sm:w-[5rem] [html.light_&]:hidden"
                 priority
               />
               <Image
@@ -72,11 +74,13 @@ export default function Home() {
                 alt={LANDING.logoAlt}
                 width={80}
                 height={45}
-                className="hidden h-auto w-[4.25rem] lp-sm:w-[5rem] [html.light_&]:block"
+                className="hidden h-auto w-[4.25rem] max-[389px]:w-[3.5rem] lp-sm:w-[5rem] [html.light_&]:block"
                 priority
               />
             </span>
-            <span className="font-brand text-sm font-semibold tracking-[0.18em] lp-sm:text-base lp-sm:tracking-[0.25em]">
+            {/* HP sempit (< 390 px): logo dan jarak huruf sedikit dirapatkan supaya
+                tombol Ariya, tema, dan menu muat tanpa menimpa nama. */}
+            <span className="font-brand text-sm font-semibold tracking-[0.18em] max-[389px]:tracking-[0.1em] lp-sm:text-base lp-sm:tracking-[0.25em]">
               BINUSVERSE
             </span>
           </a>
@@ -84,6 +88,7 @@ export default function Home() {
             <div className="hidden lp-sm:block">
               <EnterCampus size="small" />
             </div>
+            <GuideButton variant="header" />
             <ThemeToggle />
             <MobileMenu />
           </div>
@@ -181,9 +186,11 @@ export default function Home() {
             </span>
           </Reveal>
           {/* HP: geser ke samping. Tablet: grid 6 kolom (3 + 2 kartu). Laptop lebar: 5 kolom. */}
+          {/* HP: daftar ini bisa digeser, jadi bisa difokus dan digulir dengan tombol panah. */}
           <ol
             aria-label={LANDING.zonesLabel}
-            className="-mx-6 flex snap-x snap-mandatory scroll-px-6 gap-4 overflow-x-auto px-6 pb-2 [scrollbar-width:none] lp-sm:mx-0 lp-sm:grid lp-sm:grid-cols-2 lp-sm:overflow-visible lp-sm:px-0 lp-sm:pb-0 lp-md:grid-cols-6 lp-xl:grid-cols-5 [&::-webkit-scrollbar]:hidden"
+            tabIndex={0}
+            className="-mx-6 flex rounded-xl focus-visible:outline-offset-4 lp-sm:rounded-none snap-x snap-mandatory scroll-px-6 gap-4 overflow-x-auto px-6 pb-2 [scrollbar-width:none] lp-sm:mx-0 lp-sm:grid lp-sm:grid-cols-2 lp-sm:overflow-visible lp-sm:px-0 lp-sm:pb-0 lp-md:grid-cols-6 lp-xl:grid-cols-5 [&::-webkit-scrollbar]:hidden"
           >
             {ZONES.map((zone, index) => {
               const stop = tour.stops[zone.id];
@@ -266,9 +273,24 @@ export default function Home() {
                 </li>
               ))}
             </ol>
-            <p className="flex gap-3 border-l-2 border-amber-300/70 pl-4 text-sm leading-6 text-amber-200">
-              {simulation.note}
-            </p>
+            {/* Batasan simulasi: teks lengkap per poin, bukan hanya warna. */}
+            <div className="flex flex-col gap-3 border-l-2 border-amber-300/70 pl-4">
+              <p className="flex items-center gap-2 text-sm font-bold text-amber-200">
+                <Icon name="info" className="h-4 w-4 shrink-0" />
+                {simulation.limits.title}
+              </p>
+              <ul className="flex flex-col gap-2 text-sm leading-6 text-slate-200">
+                {simulation.limits.items.map((item) => (
+                  <li key={item} className="flex gap-2.5">
+                    <span
+                      aria-hidden
+                      className="mt-2.5 h-1 w-1 shrink-0 rounded-full bg-amber-300"
+                    />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </div>
           </Reveal>
 
           {/* Mockup layar kelas di HP: semua data contoh, tanpa foto atau logo asli.
@@ -529,6 +551,7 @@ export default function Home() {
       <SectionSidebar />
       <BackToTop />
       <CampusNotice />
+      <GuidePanel />
 
       {/* Footer: identitas proyek */}
       <footer className="relative border-t border-white/10 bg-[var(--lp-deep)]">
@@ -575,6 +598,9 @@ export default function Home() {
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-6 py-5 text-xs text-slate-300 lp-sm:px-16 lp-xl:px-10">
             <p>
               © {footer.year} BINUSVERSE · {footer.madeBy}
+            </p>
+            <p>
+              {footer.versionLabel} {version}, {footer.status}
             </p>
             <a href="#beranda" className="font-semibold hover:text-white">
               ↑ {footer.backToTop}

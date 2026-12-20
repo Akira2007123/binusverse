@@ -27,6 +27,11 @@ const INTEGRATED =
  */
 const STRONG = /geforce (gtx|rtx)|\brtx\b|quadro|radeon (rx|pro)|\barc(\(tm\))? a\d|apple m\d/i;
 
+/** Browser menggambar 3D dengan CPU (tanpa kartu grafis): kampus 3D sangat lambat. */
+export function isSoftwareRenderer(renderer: string): boolean {
+  return SOFTWARE.test(renderer);
+}
+
 /** Nama GPU dari WebGL (string kosong bila diblokir browser). */
 export function gpuRenderer(gl: WebGL2RenderingContext): string {
   try {

@@ -54,6 +54,9 @@ type ExplorerState = {
   engineLoaded: boolean;
   /** Progres unduhan aset 3D (model, tekstur), 0 sampai 1. */
   assetProgress: number;
+  /** Bagian campus.glb yang sudah terunduh (per byte), 0 sampai 1. */
+  glbProgress: number;
+  setGlbProgress: (progress: number) => void;
   /** Semua aset termuat dan frame pertama sudah tergambar. */
   sceneReady: boolean;
   setEngineLoaded: () => void;
@@ -80,14 +83,23 @@ export const useExplorerStore = create<ExplorerState>()((set) => ({
       // Penyimpanan diblokir: pilihan tetap berlaku untuk sesi ini.
     }
     // Scene dibuat ulang dengan kualitas baru, jadi loading screen tampil lagi.
-    set({ qualityChoice: choice, engineLoaded: false, assetProgress: 0, sceneReady: false });
+    set({
+      qualityChoice: choice,
+      engineLoaded: false,
+      assetProgress: 0,
+      glbProgress: 0,
+      sceneReady: false,
+    });
   },
 
   engineLoaded: false,
   assetProgress: 0,
+  glbProgress: 0,
+  setGlbProgress: (progress) => set({ glbProgress: progress }),
   sceneReady: false,
   setEngineLoaded: () => set({ engineLoaded: true }),
   setAssetProgress: (progress) => set({ assetProgress: progress }),
   setSceneReady: () => set({ sceneReady: true }),
-  resetLoading: () => set({ engineLoaded: false, assetProgress: 0, sceneReady: false }),
+  resetLoading: () =>
+    set({ engineLoaded: false, assetProgress: 0, glbProgress: 0, sceneReady: false }),
 }));

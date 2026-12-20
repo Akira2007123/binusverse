@@ -21,6 +21,21 @@ import { PhoneIcon } from "@/components/phone/icons";
 import { PHONE } from "@/content/phone";
 import { usePhoneStore } from "@/stores/phoneStore";
 import { TeleportButton, TeleportMenu } from "./TeleportMenu";
+import { ExplorerFallback } from "./ExplorerFallback";
+import { GuideButton, GuidePanel } from "@/components/guide/GuidePanel";
+
+/** Pilihan "Tetap buka kampus 3D" di perangkat tanpa kartu grafis, berlaku selama tab terbuka. */
+const FORCE_KEY = "bv-paksa-3d";
+/** Dibaca hanya di browser, setelah deteksi perangkat (bukan saat hydration). */
+function softwareAllowed(): boolean {
+  try {
+    // ?paksa3d=1 untuk skrip tangkapan layar yang memakai SwiftShader.
+    if (new URLSearchParams(window.location.search).get("paksa3d") === "1") return true;
+    return sessionStorage.getItem(FORCE_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
 
 // Three.js membaca window saat diimpor, jadi kanvas dimuat hanya di browser.
 const CampusScene = dynamic(() => import("@/scene/CampusScene"), {
@@ -54,6 +69,11 @@ export function CampusExplorer() {
   };
   // Hanya HP yang wajib landscape; tablet boleh portrait.
   const mustRotate = env?.device === "mobile" && portrait;
+  // WebGL tanpa kartu grafis: tanya dulu sebelum memuat ~25 MB kampus yang
+  // akan sangat patah-patah. Pengguna boleh tetap membukanya.
+  const [forced, setForced] = useState(false);
+  const blockedSoftware = Boolean(env?.webgl2 && env.software && !forced && !softwareAllowed());
+  const run3d = Boolean(env?.webgl2) && !blockedSoftware;
 
   // Mulai dari 0 lagi setiap kali halaman ini dibuka.
   useEffect(() => resetLoading, [resetLoading]);
@@ -65,7 +85,7 @@ export function CampusExplorer() {
   return (
     <main className="fixed inset-0 touch-none overflow-hidden overscroll-none bg-[#003a6b] text-white select-none">
       <div className="absolute inset-0">
-        {!env ? null : env.webgl2 ? (
+        {!env ? null : run3d ? (
           <SceneErrorBoundary onRetry={reloadScene}>
             <CampusScene
               key={`${attempt}-${qualityChoice}-${quality}`}
@@ -75,20 +95,27 @@ export function CampusExplorer() {
               onContextLost={reloadScene}
             />
           </SceneErrorBoundary>
+        ) : blockedSoftware ? (
+          <ExplorerFallback
+            title={EXPLORER.fallback.softwareTitle}
+            body={EXPLORER.fallback.softwareBody}
+            tip={EXPLORER.fallback.softwareTip}
+            onForce={() => {
+              try {
+                sessionStorage.setItem(FORCE_KEY, "1");
+              } catch {
+                // Penyimpanan diblokir: pilihan berlaku sampai halaman ditutup.
+              }
+              setForced(true);
+            }}
+          />
         ) : (
-          <div className="flex h-full items-center justify-center p-6">
-            <p
-              role="alert"
-              className="max-w-md rounded-xl bg-amber-400/10 p-4 text-sm leading-6 text-amber-200 ring-1 ring-amber-300/30"
-            >
-              {LANDING.unsupported}
-            </p>
-          </div>
+          <ExplorerFallback title={EXPLORER.fallback.unsupportedTitle} body={LANDING.unsupported} />
         )}
       </div>
 
-      {/* UI kontrol (gerak sungguhan menyusul di Week 3) */}
-      {env?.webgl2 && (
+      {/* UI kontrol */}
+      {run3d && env && (
         <div className="pointer-events-none absolute inset-0">
           {env.touch ? <TouchControls /> : <DesktopControlsHint />}
           {!env.touch && (
@@ -100,7 +127,7 @@ export function CampusExplorer() {
         </div>
       )}
 
-      {(!env || env.webgl2) && (
+      {(!env || run3d) && (
         <LoadingScreen key={`${attempt}-${qualityChoice}-${quality}`} touch={env?.touch ?? false} />
       )}
 
@@ -111,16 +138,16 @@ export function CampusExplorer() {
         <div className="flex items-center gap-2">
           <Link
             href="/"
-            aria-label={EXPLORER.backLabel}
             className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full bg-[#003a6b]/85 px-4 py-2 text-sm font-semibold shadow-lg ring-1 ring-white/15 backdrop-blur transition hover:bg-[#004a87] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-300"
           >
             <span aria-hidden>←</span>
             {EXPLORER.back}
+            {/* Nama akses diawali teks yang terlihat (WCAG 2.5.3). */}
+            <span className="sr-only"> {EXPLORER.backHint}</span>
           </Link>
-          {env?.webgl2 && sceneReady && (
+          {run3d && sceneReady && (
             <button
               type="button"
-              aria-label={PHONE.open}
               aria-expanded={phoneOpen}
               onClick={(e) => {
                 setPhoneOpen(true);
@@ -130,14 +157,19 @@ export function CampusExplorer() {
             >
               <PhoneIcon className="h-4 w-4 text-orange-300" />
               {PHONE.button}
-              {!env.touch && (
-                <kbd className="ml-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded border border-white/25 border-b-2 bg-white/10 px-1 font-sans text-[10px] font-semibold">
+              <span className="sr-only">, {PHONE.open}</span>
+              {!env?.touch && (
+                <kbd
+                  aria-hidden
+                  className="ml-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded border border-white/25 border-b-2 bg-white/10 px-1 font-sans text-[10px] font-semibold"
+                >
                   {PHONE.shortcut}
                 </kbd>
               )}
             </button>
           )}
-          {env?.webgl2 && sceneReady && <TeleportButton touch={env.touch} />}
+          {run3d && sceneReady && env && <TeleportButton touch={env.touch} />}
+          {env && <GuideButton variant="hud" />}
         </div>
 
         <div className="rounded-2xl bg-[#003a6b]/85 px-4 py-2 text-right shadow-lg ring-1 ring-white/15 backdrop-blur">
@@ -152,12 +184,17 @@ export function CampusExplorer() {
         </div>
       </div>
 
-      <p className="pointer-events-none absolute inset-x-0 top-24 text-center text-xs text-slate-700 lg:top-6 short:hidden">
-        {EXPLORER.placeholderNote}
-      </p>
+      {run3d && sceneReady && (
+        <p className="pointer-events-none absolute inset-x-0 top-20 flex justify-center px-4 xl:top-5 short:hidden">
+          <span className="rounded-full bg-[#003a6b]/80 px-3 py-1 text-center text-xs leading-5 text-slate-100 ring-1 ring-white/15">
+            {EXPLORER.placeholderNote}
+          </span>
+        </p>
+      )}
 
-      {env?.webgl2 && <TeleportMenu touch={env.touch} />}
-      {env?.webgl2 && <InGamePhone touch={env.touch} />}
+      {run3d && env && <TeleportMenu touch={env.touch} />}
+      {run3d && env && <InGamePhone touch={env.touch} />}
+      <GuidePanel inGame />
     </main>
   );
 }

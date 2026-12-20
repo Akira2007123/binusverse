@@ -7,6 +7,7 @@ import { CAMERA, MOVEMENT } from "@/config/experience";
 import { useInputStore } from "@/stores/inputStore";
 import { areaAt, TELEPORT_SPOTS, zoneAt } from "@/scene/campus/layout";
 import { useExplorerStore } from "@/stores/explorerStore";
+import { useGuideStore } from "@/stores/guideStore";
 import { usePhoneStore } from "@/stores/phoneStore";
 import { useTeleportStore } from "@/stores/teleportStore";
 import { resolveCollision } from "./collision";
@@ -22,8 +23,11 @@ const KEYS: Record<string, "forward" | "back" | "left" | "right"> = {
   ArrowRight: "right",
 };
 
-/** HP atau menu Teleport terbuka: pemain diam dan tombol dipakai UI itu. */
-const uiOpen = () => usePhoneStore.getState().open || useTeleportStore.getState().menuOpen;
+/** HP, menu Teleport, atau panduan Ariya terbuka: pemain diam dan tombol dipakai UI itu. */
+const uiOpen = () =>
+  usePhoneStore.getState().open ||
+  useTeleportStore.getState().menuOpen ||
+  useGuideStore.getState().open;
 
 /** Taruh pemain di lantai pada (x, z), keluar dari dinding/perabot, dan perbarui HUD. */
 function placePlayer(camera: Camera, x: number, z: number) {
@@ -172,12 +176,16 @@ export function PlayerController() {
     const unsubMenu = useTeleportStore.subscribe((s, prev) => {
       if (s.menuOpen && !prev.menuOpen) clear();
     });
+    const unsubGuide = useGuideStore.subscribe((s, prev) => {
+      if (s.open && !prev.open) clear();
+    });
     return () => {
       window.removeEventListener("keydown", onDown);
       window.removeEventListener("keyup", onUp);
       window.removeEventListener("blur", clear);
       unsubPhone();
       unsubMenu();
+      unsubGuide();
     };
   }, []);
 
