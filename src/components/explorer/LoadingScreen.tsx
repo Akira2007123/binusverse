@@ -13,6 +13,8 @@ type Phase = "engine" | "assets" | "finishing" | "done";
 /** Persen lingkaran saat semua unduhan selesai (sisanya menyiapkan scene). */
 const ASSETS_END = (LOADING.engineShare + LOADING.assetShare) * 100;
 
+const BRAND = "BINUSVERSE";
+
 /** Target progress (0-100) dari status loading di store. */
 function targetFor(elapsedMs: number): { value: number; phase: Phase } {
   const { engineLoaded, assetProgress, sceneReady } = useExplorerStore.getState();
@@ -28,7 +30,8 @@ function targetFor(elapsedMs: number): { value: number; phase: Phase } {
 
 /**
  * Layar loading penuh setelah tombol Masuk Kampus (F-01): lingkaran progres,
- * keterangan tahap, tips, lalu memudar saat kampus siap.
+ * keterangan tahap, nama yang diketik lalu deskripsi bergilir, dan memudar saat
+ * kampus siap.
  */
 type LoadingScreenProps = {
   /** HP/tablet memakai tips kontrol sentuh. */
@@ -42,18 +45,26 @@ export function LoadingScreen({ touch }: LoadingScreenProps) {
   ];
   const [progress, setProgress] = useState(0);
   const [phase, setPhase] = useState<Phase>("engine");
-  const [slow, setSlow] = useState(false);
+  /** Giliran deskripsi saat koneksi mulai dianggap lambat; null = belum lambat. */
+  const [slowFrom, setSlowFrom] = useState<number | null>(null);
+  const [typed, setTyped] = useState(0);
   const [fading, setFading] = useState(false);
   const [hidden, setHidden] = useState(false);
-  const [tip, setTip] = useState(0);
+  /** Giliran deskripsi yang tampil; -1 = nama masih diketik. */
+  const [turn, setTurn] = useState(-1);
   const shown = useRef(0);
 
   useEffect(() => {
     const start = performance.now();
     let frame = 0;
+    let letters = 0;
+    let current = -1;
+    let since = start;
+    let markedSlow = false;
     let fadeTimer: ReturnType<typeof setTimeout> | undefined;
     const tick = () => {
-      const elapsed = performance.now() - start;
+      const now = performance.now();
+      const elapsed = now - start;
       const target = targetFor(elapsed);
       // Lingkaran tidak pernah mundur dan bergerak halus menuju target.
       const next = Math.max(shown.current, shown.current + (target.value - shown.current) * 0.12);
@@ -66,8 +77,23 @@ export function LoadingScreen({ touch }: LoadingScreenProps) {
         target.phase === "done" && shown.current < 100 ? "finishing" : target.phase;
       if (label === "finishing" && shown.current < ASSETS_END - 5) label = "assets";
       setPhase(label);
-      setSlow(elapsed > LOADING.slowAfterMs && target.phase !== "done");
-      setTip(Math.floor(elapsed / LOADING.tipEveryMs));
+      // Nama diketik dulu, baru deskripsi bergilir. Waktunya dihitung dari langkah
+      // sebelumnya, jadi saat browser tersendat tidak ada huruf yang terlewat dan
+      // tiap deskripsi tetap tampil penuh.
+      const waited = now - since;
+      if (letters < BRAND.length) {
+        if (waited >= LOADING.typeEveryMs) {
+          since = now;
+          setTyped(++letters);
+        }
+      } else if (waited >= (current < 0 ? LOADING.tipDelayMs : LOADING.tipEveryMs)) {
+        since = now;
+        setTurn(++current);
+        if (!markedSlow && elapsed > LOADING.slowAfterMs) {
+          markedSlow = true;
+          setSlowFrom(current);
+        }
+      }
       if (shown.current >= 100 && elapsed >= LOADING.minVisibleMs) {
         setFading(true);
         fadeTimer = setTimeout(() => setHidden(true), LOADING.fadeMs);
@@ -84,8 +110,9 @@ export function LoadingScreen({ touch }: LoadingScreenProps) {
       shown.current = 0;
       setProgress(0);
       setPhase("engine");
-      setSlow(false);
-      setTip(0);
+      setSlowFrom(null);
+      setTyped(0);
+      setTurn(-1);
       setFading(false);
       setHidden(false);
     };
@@ -94,6 +121,9 @@ export function LoadingScreen({ touch }: LoadingScreenProps) {
   if (hidden) return null;
 
   const status = EXPLORER.loading[phase];
+  // Saat lambat, pesan lambat mendapat giliran pertama lalu ikut bergilir dengan tips.
+  const slow = slowFrom !== null && phase !== "done";
+  const slowTurn = slow && (turn - slowFrom) % (tips.length + 1) === 0;
 
   return (
     <div
@@ -103,7 +133,17 @@ export function LoadingScreen({ touch }: LoadingScreenProps) {
       {/* HP miring (layar pendek): lingkaran di kiri, teks di kanan. */}
       <div className="flex w-full max-w-sm flex-col items-center gap-6 text-center short:grid short:max-w-lg short:grid-cols-[auto_1fr] short:gap-x-6 short:gap-y-1.5 short:text-left">
         <p className="font-brand text-lg font-semibold tracking-[0.3em] short:col-start-2 short:text-sm">
-          BINUSVERSE
+          <span className="sr-only">{BRAND}</span>
+          {/* Huruf yang belum diketik tetap memakan tempat, jadi tulisan tidak bergeser. */}
+          <span aria-hidden>
+            {BRAND.slice(0, typed)}
+            {turn < 0 && (
+              <span className="relative motion-reduce:hidden">
+                <span className="absolute inset-y-0 -left-[0.15em] w-0.5 bg-orange-400" />
+              </span>
+            )}
+            <span className="invisible motion-reduce:visible">{BRAND.slice(typed)}</span>
+          </span>
         </p>
         <CircularProgress
           value={progress}
@@ -115,16 +155,20 @@ export function LoadingScreen({ touch }: LoadingScreenProps) {
         <p className="font-semibold short:col-start-2" aria-live="polite">
           {status}
         </p>
-        {slow ? (
-          <p className="min-h-12 text-sm leading-6 text-balance text-amber-200 short:col-start-2">
-            {EXPLORER.loading.slow}
-          </p>
-        ) : (
-          <p className="min-h-12 text-sm leading-6 text-balance text-slate-300 short:col-start-2">
-            <span className="font-semibold text-white">Tips: </span>
-            {tips[tip % tips.length]}
-          </p>
-        )}
+        {/* key: tiap deskripsi baru memudar masuk. */}
+        <p
+          key={turn}
+          className={`min-h-12 text-sm leading-6 text-balance transition-opacity duration-500 short:col-start-2 starting:opacity-0 motion-reduce:transition-none ${turn < 0 ? "opacity-0 motion-reduce:opacity-100" : ""} ${slowTurn ? "text-amber-200" : "text-slate-300"}`}
+        >
+          {slowTurn ? (
+            EXPLORER.loading.slow
+          ) : (
+            <>
+              <span className="font-semibold text-white">Tips: </span>
+              {tips[Math.max(turn, 0) % tips.length]}
+            </>
+          )}
+        </p>
       </div>
       {/* Layar ini menutupi tombol Keluar di HUD: beri jalan keluar selama memuat,
           dan versi 2D bila koneksi lambat. */}

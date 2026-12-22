@@ -4,12 +4,13 @@ Layar loading di `/explore` menampilkan progres muat kampus sebagai lingkaran de
 
 ## Yang dilihat pengguna
 
-1. Lingkaran oranye terisi searah jarum jam, mulai dari atas. Angka persen ada di tengahnya.
-2. Di bawahnya ada tahap yang sedang berjalan, lalu tips kontrol yang berganti tiap 4 detik.
-3. Cahaya putih tipis berputar sepanjang lingkaran, sebagai tanda kampus masih dimuat.
-4. Setelah 100%, layar memudar selama 0,45 detik dan kampus tampil.
+1. Nama BINUSVERSE diketik huruf demi huruf dengan kursor oranye.
+2. Setelah nama selesai diketik, kursor hilang dan deskripsi (tips) memudar masuk. Deskripsi berganti tiap 7 detik.
+3. Lingkaran oranye terisi searah jarum jam sejak awal, mulai dari atas. Angka persen ada di tengahnya dan tahap yang sedang berjalan ada di bawahnya.
+4. Cahaya putih tipis berputar sepanjang lingkaran, sebagai tanda kampus masih dimuat.
+5. Setelah 100%, layar memudar selama 0,45 detik dan kampus tampil. Efek ketik dan deskripsi tidak menahan kampus: kalau muatnya cepat, layar langsung memudar.
 
-Kalau memuat lebih dari 15 detik, tips diganti pesan "Koneksi agak lambat" dan muncul pilihan melihat kampus tanpa 3D. Tautan "Kembali ke halaman utama" selalu ada.
+Kalau memuat lebih dari 15 detik, pada pergantian berikutnya muncul pesan "Koneksi agak lambat" dan pilihan melihat kampus tanpa 3D. Setelah 7 detik pesannya bergantian lagi dengan tips. Tautan "Kembali ke halaman utama" selalu ada.
 
 Di HP yang dimiringkan (tinggi layar paling banyak 520 px), lingkaran pindah ke kiri dan teks ke kanan supaya semuanya muat.
 
@@ -29,10 +30,10 @@ Lingkaran bergerak halus menuju angka itu dan tidak pernah mundur. Karena geraka
 | File | Isi |
 | --- | --- |
 | `src/components/explorer/CircularProgress.tsx` | Lingkarannya. Hanya menggambar dari angka yang diberikan dan tidak tahu soal loading, jadi bisa dipakai di tempat lain. |
-| `src/components/explorer/LoadingScreen.tsx` | Layar loading: menghitung persen dan tahap, tips, pesan lambat, efek memudar. |
+| `src/components/explorer/LoadingScreen.tsx` | Layar loading: menghitung persen dan tahap, efek ketik, deskripsi bergilir, pesan lambat, efek memudar. |
 | `src/scene/LoadingTracker.tsx` | Melaporkan progres unduhan dan tanda kampus siap ke store. |
 | `src/stores/explorerStore.ts` | Menyimpan `engineLoaded`, `assetProgress`, `glbProgress`, `sceneReady`. |
-| `src/config/experience.ts` (`LOADING`) | Angka pengaturan: bagian tiap tahap, lama memudar, batas lambat, selang tips. |
+| `src/config/experience.ts` (`LOADING`) | Angka pengaturan: bagian tiap tahap, kecepatan ketik, lama tiap deskripsi, lama memudar, batas lambat. |
 | `src/content/explorer.ts` (`loading`) | Semua teks layar loading. |
 
 ## Memakai komponennya
@@ -58,21 +59,29 @@ Ukuran diatur lewat `className`. Tebal garis ikut membesar atau mengecil karena 
 | Warna jalur | `stroke-white/15` |
 | Kecepatan cahaya | `[animation-duration:1.8s]` |
 | Ukuran lingkaran | `className` pada `<CircularProgress>` di `LoadingScreen.tsx` |
-| Teks | `src/content/explorer.ts` |
+| Kecepatan ketik | `LOADING.typeEveryMs` (120 ms per huruf) |
+| Jeda sebelum deskripsi pertama | `LOADING.tipDelayMs` (300 ms) |
+| Lama tiap deskripsi | `LOADING.tipEveryMs` (7000 ms) |
+| Isi deskripsi dan teks lain | `src/content/explorer.ts`, bagian `loading` |
 
 ## Keputusan teknis
 
 - **SVG, tanpa library baru.** Lingkaran memakai `pathLength={100}`, jadi panjang garis sama dengan nilai persen dan keliling lingkaran tidak perlu dihitung.
 - **Cahaya berputar ada di SVG terpisah.** Browser sibuk saat menyiapkan kampus, sehingga angka bisa berhenti sebentar. Animasi putar pada elemen sendiri bisa dijalankan GPU, jadi lebih tahan terhadap jeda itu.
+- **Waktu ketik dihitung dari huruf sebelumnya.** Kalau browser tersendat, ketikan melambat dan tidak ada huruf yang terlewat. Deskripsi memakai cara yang sama, jadi tiap deskripsi tampil penuh 7 detik.
+- **Huruf yang belum diketik tetap memakan tempat.** Tulisan muncul di posisi akhirnya dan tidak bergeser saat diketik.
 - **Tanpa efek menyala (glow).** Bar lama memakai bayangan oranye. Bayangan pada garis yang berubah tiap frame harus digambar ulang terus.
 
 ## Aksesibilitas
 
 - `role="progressbar"` dengan `aria-valuenow` dan `aria-valuetext`, misalnya "43% · Memuat gedung dan ruangan…".
 - Perubahan tahap dibacakan pembaca layar lewat `aria-live="polite"`.
+- Pembaca layar membaca BINUSVERSE sekali secara utuh, bukan per huruf.
+- Dengan pengurangan gerak, nama dan deskripsi langsung tampil tanpa efek ketik.
 - Cahaya berputar disembunyikan bila pengguna mengaktifkan pengurangan gerak (`prefers-reduced-motion`). Lingkaran dan angkanya tetap berjalan.
 
 ## Batasan
 
 - Tahap 0 sampai 30% adalah perkiraan, bukan ukuran unduhan.
 - Di antara unduhan selesai dan kampus tampil, angka bisa diam beberapa saat, terutama di perangkat tanpa kartu grafis.
+- Pada saat yang sama, pergantian deskripsi juga bisa terlambat dari 7 detik.

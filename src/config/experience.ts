@@ -138,8 +138,12 @@ export const LOADING = {
   minVisibleMs: 700,
   /** Lama animasi memudar sebelum loading screen hilang, dalam milidetik. */
   fadeMs: 450,
-  /** Setelah selama ini tampilkan pesan koneksi lambat, dalam milidetik. */
+  /** Jeda antar huruf saat nama BINUSVERSE diketik, dalam milidetik. */
+  typeEveryMs: 120,
+  /** Jeda dari huruf terakhir sampai deskripsi pertama muncul, dalam milidetik. */
+  tipDelayMs: 300,
+  /** Lama tiap deskripsi tampil sebelum berganti, dalam milidetik. */
+  tipEveryMs: 7000,
+  /** Setelah selama ini koneksi dianggap lambat (berlaku di pergantian deskripsi berikutnya). */
   slowAfterMs: 15000,
-  /** Ganti tips setiap selang ini, dalam milidetik. */
-  tipEveryMs: 4000,
 } as const;
