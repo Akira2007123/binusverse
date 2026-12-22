@@ -10,6 +10,7 @@ import { CampusModel } from "@/scene/campus/CampusModel";
 import { SPAWN } from "@/scene/campus/layout";
 import { Effects } from "@/scene/Effects";
 import { AriyaCharacter } from "@/scene/guide/AriyaCharacter";
+import { TourTracker } from "@/scene/guide/TourTracker";
 import { HORIZON, SkyDome } from "@/scene/SkyDome";
 import { AssetProgressReporter, SceneReadySignal } from "@/scene/LoadingTracker";
 import { storedPerfStep, storePerfStep, useExplorerStore } from "@/stores/explorerStore";
@@ -197,7 +198,8 @@ export default function CampusScene({ quality, adaptive, touch, onContextLost }:
         <CampusModel />
         <SceneReadySignal />
       </Suspense>
-      <AriyaCharacter shadows={false} />
+      <AriyaCharacter />
+      <TourTracker />
       {q.post && <Effects level={q.post} ao={perf.ao} bloom={perf.bloom} smaa={perf.smaa} />}
     </Canvas>
   );

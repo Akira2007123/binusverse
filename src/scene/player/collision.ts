@@ -57,6 +57,15 @@ function insideBox(x: number, z: number, r: number) {
   return BOXES.some((b) => Math.abs(x - b.x) < b.w / 2 + m && Math.abs(z - b.z) < b.d / 2 + m);
 }
 
+/** Lantai kosong: badan berjari-jari r muat berdiri di sini. Dipakai penunjuk arah tur. */
+export function isFree(x: number, z: number, r: number) {
+  return (
+    walkable(x, z, r) &&
+    !insideBox(x, z, r) &&
+    CIRCLES.every((c) => Math.hypot(x - c.x, z - c.z) >= c.r + r)
+  );
+}
+
 /**
  * Tabrakan sederhana: pemain hanya bisa berdiri di area denah dan didorong
  * keluar dari dinding, kolom, dan benda. Bila langkah tetap menabrak, coba geser

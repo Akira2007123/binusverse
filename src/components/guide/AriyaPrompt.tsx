@@ -1,60 +1,120 @@
 "use client";
 
-import { useEffect } from "react";
-import { GUIDE_UI as ui } from "@/content/guideUi";
+import { GUIDE_UI } from "@/content/guideUi";
+import { TOUR_STOPS, TOUR_UI as ui } from "@/content/tour";
 import { useAriyaStore } from "@/stores/ariyaStore";
 import { useGuideStore } from "@/stores/guideStore";
 import { usePhoneStore } from "@/stores/phoneStore";
-import { useTeleportStore } from "@/stores/teleportStore";
+import { useTourStore } from "@/stores/tourStore";
+import { HudAction, useHudFree, useHudKeys } from "./tourHud";
+
+type Action = { label: string; run: () => void };
+type Card = {
+  title?: string;
+  tag?: string;
+  text: string;
+  main: Action & { short?: string };
+  second: Action;
+};
+
+/** Label tombol untuk memulai tur: baru, dilanjutkan, atau diulang setelah selesai. */
+export function startLabel(started: boolean, index: number) {
+  if (started) return ui.resume;
+  return index > 0 ? ui.restart : ui.start;
+}
 
 /**
- * Ajakan di tengah bawah layar saat pengunjung berdiri di dekat karakter 3D
- * Ariya: sapaan singkat dan tombol untuk membuka panduannya (E di laptop).
+ * Kartu ucapan Ariya, di sebelah kanannya supaya Ariya tetap terlihat (ia
+ * berdiri sedikit di kiri tengah layar, lihat tourSpots): sapaan saat didekati,
+ * narasi tiap titik tur, dan ringkasan setelah titik terakhir. Tombolnya bisa ditekan lewat
+ * keyboard (E dan Q) karena mouse terkunci selama berjalan di laptop.
  */
 export function AriyaPrompt({ touch }: { touch: boolean }) {
+  const free = useHudFree();
   const near = useAriyaStore((s) => s.near);
-  const guideOpen = useGuideStore((s) => s.open);
-  const phoneOpen = usePhoneStore((s) => s.open);
-  const teleportOpen = useTeleportStore((s) => s.menuOpen);
-  const show = near && !guideOpen && !phoneOpen && !teleportOpen;
+  const quiet = useAriyaStore((s) => s.quiet);
+  const { phase, index, started, start, next, exit } = useTourStore();
+  const stop = TOUR_STOPS[index]!;
+  const following = TOUR_STOPS[index + 1];
+  const ask = { label: GUIDE_UI.ask, run: () => useGuideStore.getState().setOpen(true) };
 
-  useEffect(() => {
-    if (!show) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.code !== "KeyE" || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
-      e.preventDefault();
-      useGuideStore.getState().setOpen(true);
+  let card: Card | null = null;
+  if (phase === "done") {
+    card = {
+      title: ui.doneTitle,
+      text: ui.doneBody,
+      main: {
+        label: ui.tryPhone,
+        run: () => {
+          exit();
+          usePhoneStore.getState().setOpen(true);
+        },
+      },
+      second: { label: ui.close, run: exit },
     };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [show]);
+  } else if (phase === "stop" && near) {
+    card = {
+      tag: ui.progress(index + 1),
+      title: stop.name,
+      text: stop.text,
+      main: {
+        label: following ? ui.next(following.name) : ui.finish,
+        // HP miring: tujuan berikutnya langsung tampil di bar tur, jadi cukup "Lanjut".
+        short: following ? ui.nextShort : undefined,
+        run: next,
+      },
+      second: ask,
+    };
+  } else if (phase === "idle" && near && !quiet) {
+    card = {
+      text: GUIDE_UI.greeting,
+      main: { label: `${startLabel(started, index)} (${ui.total})`, run: start },
+      second: ask,
+    };
+  }
+  if (!free) card = null;
+  useHudKeys({ [ui.keyMain]: card?.main.run, [ui.keySecond]: card?.second.run });
 
   return (
     <div
       aria-live="polite"
-      className="pointer-events-none absolute inset-x-0 bottom-28 flex justify-center px-4 short:bottom-5"
+      className={`pointer-events-none absolute right-3 left-1/2 flex sm:right-4 short:left-[46%] ${
+        touch ? "bottom-32 short:bottom-[6.25rem]" : "bottom-10 pl-4"
+      }`}
     >
-      {show && (
-        <div className="flex max-w-sm flex-col items-center gap-2 rounded-2xl bg-[#003a6b]/90 px-4 py-3 text-center shadow-lg ring-1 ring-white/15 backdrop-blur short:max-w-[17rem] short:py-2">
-          <p className="text-sm leading-5 text-slate-100">{ui.greeting}</p>
-          <button
-            type="button"
-            onClick={(e) => {
-              e.currentTarget.blur();
-              useGuideStore.getState().setOpen(true);
-            }}
-            className="pointer-events-auto inline-flex min-h-10 items-center gap-2 rounded-full bg-orange-500 px-4 text-sm font-bold text-[#00203f] transition hover:bg-orange-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-300"
-          >
-            {ui.ask}
-            {!touch && (
-              <kbd
-                aria-hidden
-                className="inline-flex h-5 min-w-5 items-center justify-center rounded border border-[#00203f]/40 border-b-2 px-1 font-sans text-[10px] font-bold"
-              >
-                {ui.shortcut}
-              </kbd>
+      {card && (
+        <div className="flex max-w-md flex-col gap-3 rounded-2xl rounded-bl-sm bg-[#003a6b]/90 px-5 py-4 shadow-lg ring-1 ring-white/15 backdrop-blur short:gap-1.5 short:px-3.5 short:py-2">
+          <div>
+            {card.title && (
+              // HP miring: titik dan namanya sudah ada di bar tur di kiri atas.
+              <p className={`mb-1 ${card.tag ? "short:sr-only" : ""}`}>
+                {card.tag && (
+                  <span className="block text-xs font-semibold text-orange-300">{card.tag}</span>
+                )}
+                <span className="text-base font-bold short:text-sm">{card.title}</span>
+              </p>
             )}
-          </button>
+            <p className="text-sm leading-6 text-slate-100 short:text-[13px] short:leading-[1.15rem]">
+              {card.text}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <HudAction primary onPress={card.main.run} hotkey={touch ? undefined : ui.keyMain}>
+              {card.main.short ? (
+                <>
+                  <span className="short:sr-only">{card.main.label}</span>
+                  <span aria-hidden className="hidden short:inline">
+                    {card.main.short}
+                  </span>
+                </>
+              ) : (
+                card.main.label
+              )}
+            </HudAction>
+            <HudAction onPress={card.second.run} hotkey={touch ? undefined : ui.keySecond}>
+              {card.second.label}
+            </HudAction>
+          </div>
         </div>
       )}
     </div>

@@ -23,6 +23,7 @@ import { usePhoneStore } from "@/stores/phoneStore";
 import { TeleportButton, TeleportMenu } from "./TeleportMenu";
 import { ExplorerFallback } from "./ExplorerFallback";
 import { AriyaPrompt } from "@/components/guide/AriyaPrompt";
+import { TourBar } from "@/components/guide/TourBar";
 import { GuideButton, GuidePanel } from "@/components/guide/GuidePanel";
 
 /** Pilihan "Tetap buka kampus 3D" di perangkat tanpa kartu grafis, berlaku selama tab terbuka. */
@@ -186,13 +187,14 @@ export function CampusExplorer() {
       </div>
 
       {run3d && sceneReady && (
-        <p className="pointer-events-none absolute inset-x-0 top-20 flex justify-center px-4 xl:top-5 short:hidden">
-          <span className="rounded-full bg-[#003a6b]/80 px-3 py-1 text-center text-xs leading-5 text-slate-100 ring-1 ring-white/15">
+        <p className="pointer-events-none absolute top-28 right-4 left-80 flex justify-end xl:inset-x-0 xl:top-5 xl:justify-center short:hidden">
+          <span className="rounded-2xl bg-[#003a6b]/80 px-3 py-1 text-center text-xs leading-5 text-slate-100 ring-1 ring-white/15">
             {EXPLORER.placeholderNote}
           </span>
         </p>
       )}
 
+      {run3d && env && <TourBar touch={env.touch} />}
       {run3d && env && <AriyaPrompt touch={env.touch} />}
       {run3d && env && <TeleportMenu touch={env.touch} />}
       {run3d && env && <InGamePhone touch={env.touch} />}

@@ -44,6 +44,10 @@ export const MOVEMENT = {
 export const TOUR = {
   /** Jarak dalam meter untuk menganggap checkpoint tercapai (asumsi A-14). */
   checkpointRadius: 2,
+  /** Narasi baru hilang setelah pengunjung sejauh ini di luar radius, supaya tidak berkedip. */
+  leaveMargin: 1,
+  /** Panah dan jarak ke titik berikutnya dihitung ulang tiap sekian detik. */
+  compassEvery: 0.2,
 } as const;
 
 /** Karakter 3D Ariya, pemandu di /explore. Jarak dalam meter dari pengunjung. */
@@ -58,8 +62,15 @@ export const ARIYA = {
   greetDelay: 1.4,
   /** Setelah pergi sejauh ini, Ariya menyapa lagi saat didekati. */
   forgetDistance: 14,
-  /** Ajakan "Tanya Ariya" muncul di HUD. */
+  /** Cukup dekat untuk mengobrol: ajakan atau narasi muncul di HUD. */
   talkDistance: 2.6,
+  /** Tempat Ariya berdiri dilihat dari titik tur: ke depan dan ke kiri pengunjung. */
+  standAhead: 3.2,
+  standLeft: 0.95,
+  /** Ariya baru pindah ke titik berikutnya bila tidak terlihat, atau sudah sejauh ini. */
+  moveDistance: 14,
+  /** Lama gerakan menjelaskan di tiap titik, dalam detik. */
+  talkSeconds: 14,
   /** Peralihan antar gerakan, dalam detik. */
   fadeSeconds: 0.35,
 } as const;

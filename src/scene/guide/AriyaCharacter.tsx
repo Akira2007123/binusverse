@@ -1,17 +1,22 @@
 "use client";
 
 import { useFrame, useLoader } from "@react-three/fiber";
-import { Component, type ReactNode, Suspense, useEffect, useMemo, useRef } from "react";
+import { Component, type ReactNode, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import {
   type AnimationAction,
   AnimationMixer,
+  type Camera,
   CanvasTexture,
+  Frustum,
   type Group,
   LoadingManager,
   LoopOnce,
   LoopRepeat,
+  Matrix4,
   type Mesh,
   type MeshStandardMaterial,
+  Sphere,
+  Vector3,
 } from "three";
 import { type GLTF, GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
@@ -21,8 +26,9 @@ import { setMovingObstacle } from "@/scene/player/collision";
 import { useAriyaStore } from "@/stores/ariyaStore";
 import { useExplorerStore } from "@/stores/explorerStore";
 import { useGuideStore } from "@/stores/guideStore";
+import { useTourStore } from "@/stores/tourStore";
 import manifest from "../../../public/models/ariya/manifest.json";
-import { ARIYA_BODY, ARIYA_SPOT } from "./ariyaSpot";
+import { ariyaBody, TOUR_SPOTS } from "./tourSpots";
 
 const URL = `/models/ariya/ariya.glb?v=${manifest.version}`;
 /** Terpisah dari manajer bawaan, supaya unduhan Ariya tidak dihitung di layar loading kampus. */
@@ -53,28 +59,52 @@ function softShadowTexture() {
 /** Selisih sudut terpendek a -> b, dalam radian. */
 const turn = (a: number, b: number) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
 
+const frustum = new Frustum();
+const viewMatrix = new Matrix4();
+const bodySphere = new Sphere(new Vector3(), 1.2);
+/** Badan Ariya di (x, z) masuk bidang pandang kamera (tanpa menghitung dinding di antaranya). */
+function inView(camera: Camera, x: number, z: number) {
+  bodySphere.center.set(x, 0.9, z);
+  viewMatrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+  return frustum.setFromProjectionMatrix(viewMatrix).intersectsSphere(bodySphere);
+}
+
+/** Sedang menjelaskan: panduannya terbuka, atau narasi titik tur sedang tampil. */
+const explaining = () =>
+  useAriyaStore.getState().near &&
+  (useGuideStore.getState().open || useTourStore.getState().phase === "stop");
+
 /**
- * Ariya sebagai karakter 3D (scripts/avatar): berdiri menunggu, menoleh ke
- * pengunjung, melambai saat didekati, dan memberi gerakan menjelaskan selama
- * panduannya terbuka. Pengunjung yang meminta gerak dikurangi hanya melihat
- * Ariya berdiri tanpa lambaian.
+ * Ariya sebagai karakter 3D (scripts/avatar): berdiri di titik tur yang sedang
+ * dituju, menoleh ke pengunjung, melambai saat didekati, dan memberi gerakan
+ * menjelaskan selama narasi titik itu atau panduannya terbuka. Pengunjung yang
+ * meminta gerak dikurangi hanya melihat Ariya berdiri.
  */
-function Ariya({ shadows }: { shadows: boolean }) {
+function Ariya() {
   const gltf = useLoader(GLTFLoader, URL, setup) as GLTF;
   const group = useRef<Group>(null);
+  /** Titik tur tempat Ariya berdiri; menyusul tourStore.index saat tidak terlihat. */
+  const [first] = useState(() => useTourStore.getState().index);
+  const at = useRef(first);
+  /** Posisi kamera di frame sebelumnya. */
+  const lastSeen = useRef(new Vector3());
   const greeted = useRef(false);
   const shownFor = useRef(0);
   const current = useRef<ClipName>("Idle");
-  /** Diisi saat gerakan siap; dipanggil dari useFrame ketika pengunjung mendekat. */
-  const wave = useRef<(() => void) | null>(null);
+  /** Sisa waktu gerakan menjelaskan, dalam detik. */
+  const talkLeft = useRef(0);
+  /** Diisi saat gerakan siap, dipanggil dari useFrame. */
+  const moves = useRef<{ wave: () => void; settle: (moved?: boolean) => void } | null>(null);
 
   const { model, mixer, actions } = useMemo(() => {
     const model = cloneSkinned(gltf.scene);
     model.traverse((o) => {
       const mesh = o as Mesh;
       if (!mesh.isMesh) return;
-      mesh.castShadow = shadows;
-      mesh.receiveShadow = shadows;
+      // Peta bayangan kampus hanya digambar sekali (CampusModel), jadi Ariya
+      // menerima bayangan gedung tetapi bayangannya sendiri berupa bulatan lembut.
+      mesh.castShadow = false;
+      mesh.receiveShadow = true;
       // Kotak batas dihitung dari pose awal; saat melambai tangan keluar dari
       // situ. Jarak tampil diatur sendiri di useFrame.
       mesh.frustumCulled = false;
@@ -88,88 +118,127 @@ function Ariya({ shadows }: { shadows: boolean }) {
     actions.Wave.clampWhenFinished = true;
     actions.Talk.setLoop(LoopRepeat, Infinity);
     return { model, mixer, actions };
-  }, [gltf, shadows]);
+  }, [gltf]);
 
   useEffect(() => {
     actions.Idle.play();
     current.current = "Idle";
-    setMovingObstacle(ARIYA_BODY);
+    setMovingObstacle(ariyaBody(at.current));
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
     const play = (name: ClipName) => {
-      if (current.current === name) return;
+      if (current.current === name || (calm.matches && name !== "Idle")) return;
       const from = actions[current.current];
       actions[name].reset().play();
       from.crossFadeTo(actions[name], ARIYA.fadeSeconds, false);
       current.current = name;
     };
-    const onFinished = () => play(useGuideStore.getState().open ? "Talk" : "Idle");
-    mixer.addEventListener("finished", onFinished);
-    // Panduan dibuka saat berdiri di dekat Ariya: Ariya ikut menjelaskan.
-    const unsubGuide = useGuideStore.subscribe((s, prev) => {
-      if (s.open === prev.open) return;
-      play(s.open && useAriyaStore.getState().near ? "Talk" : "Idle");
-    });
-    const unsubNear = useAriyaStore.subscribe((s, prev) => {
-      if (!s.near && prev.near && current.current === "Talk") play("Idle");
-    });
-    const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
-    wave.current = () => {
-      if (!calm.matches && current.current === "Idle") play("Wave");
+    // Setelah melambai, atau saat narasi dan panduan dibuka atau ditutup. Lambaian
+    // yang belum selesai dibiarkan, kecuali Ariya sudah pindah tempat.
+    const settle = (moved = false) => {
+      const talk = explaining() && talkLeft.current > 0;
+      if (moved || current.current !== "Wave" || actions.Wave.paused) play(talk ? "Talk" : "Idle");
     };
+    const onFinished = () => settle();
+    mixer.addEventListener("finished", onFinished);
+    let wasExplaining = false;
+    const onChange = () => {
+      const now = explaining();
+      if (now === wasExplaining) return;
+      wasExplaining = now;
+      if (now) talkLeft.current = ARIYA.talkSeconds;
+      settle();
+    };
+    const unsubs = [
+      useGuideStore.subscribe(onChange),
+      useAriyaStore.subscribe(onChange),
+      useTourStore.subscribe((s, prev) => {
+        // Berpisah dulu sebelum menunggu di titik berikutnya.
+        if (s.index !== prev.index && useAriyaStore.getState().near) play("Wave");
+        onChange();
+      }),
+    ];
+    onChange();
+    moves.current = { wave: () => current.current === "Idle" && play("Wave"), settle };
     return () => {
-      wave.current = null;
-      unsubGuide();
-      unsubNear();
+      moves.current = null;
+      for (const unsub of unsubs) unsub();
       mixer.removeEventListener("finished", onFinished);
       mixer.stopAllAction();
       setMovingObstacle(null);
-      useAriyaStore.getState().setNear(false);
     };
   }, [actions, mixer]);
+
   useFrame(({ camera }, delta) => {
     const g = group.current;
     if (!g) return;
-    const dx = camera.position.x - ARIYA_SPOT.x;
-    const dz = camera.position.z - ARIYA_SPOT.z;
-    const dist = Math.hypot(dx, dz);
+    const { index, phase } = useTourStore.getState();
+    // Lompatan sejauh ini dalam satu frame hanya mungkin karena teleport.
+    const teleported = lastSeen.current.distanceTo(camera.position) > 3;
+    lastSeen.current.copy(camera.position);
+    let spot = TOUR_SPOTS[at.current]!.ariya;
+    let dist = Math.hypot(camera.position.x - spot.x, camera.position.z - spot.z);
+    // Pindah ke titik berikutnya tanpa terlihat menghilang di depan pengunjung:
+    // setelah teleport, saat sudah jauh, atau saat tidak terlihat (lambaiannya
+    // ditunggu selesai). Bila pengunjung sudah sampai, Ariya harus ada di sana.
+    if (
+      index !== at.current &&
+      (teleported ||
+        phase === "stop" ||
+        dist > ARIYA.moveDistance ||
+        (current.current !== "Wave" && !inView(camera, spot.x, spot.z)))
+    ) {
+      at.current = index;
+      const { ariya, spot: visitor } = TOUR_SPOTS[index]!;
+      spot = ariya;
+      dist = Math.hypot(camera.position.x - spot.x, camera.position.z - spot.z);
+      g.position.set(spot.x, 0, spot.z);
+      g.rotation.y = Math.atan2(visitor.x - spot.x, visitor.z - spot.z);
+      setMovingObstacle(ariyaBody(index));
+      greeted.current = false;
+      moves.current?.settle(true);
+    }
     g.visible = dist < ARIYA.drawDistance;
     if (!g.visible) return;
-    mixer.update(Math.min(delta, 0.1));
+    const step = Math.min(delta, 0.1);
+    mixer.update(step);
 
     // Model menghadap +Z. Badan berputar pelan ke arah pengunjung.
-    if (dist < ARIYA.lookDistance)
-      g.rotation.y += turn(g.rotation.y, Math.atan2(dx, dz)) * (1 - Math.exp(-delta * 3));
+    if (dist < ARIYA.lookDistance) {
+      const facing = Math.atan2(camera.position.x - spot.x, camera.position.z - spot.z);
+      g.rotation.y += turn(g.rotation.y, facing) * (1 - Math.exp(-delta * 3));
+    }
 
-    shownFor.current += Math.min(delta, 0.1);
+    if (talkLeft.current > 0) {
+      talkLeft.current -= step;
+      if (talkLeft.current <= 0) moves.current?.settle();
+    }
+
+    shownFor.current += step;
     if (shownFor.current < ARIYA.greetDelay) {
       // Layar loading masih memudar.
-    } else if (dist < ARIYA.greetDistance && !greeted.current) {
+    } else if (dist < ARIYA.greetDistance && !greeted.current && at.current === index) {
       greeted.current = true;
-      wave.current?.();
+      moves.current?.wave();
     } else if (dist > ARIYA.forgetDistance) {
       greeted.current = false;
     }
-    // Batas keluar sedikit lebih jauh supaya ajakan di HUD tidak berkedip.
-    const store = useAriyaStore.getState();
-    const near = dist < (store.near ? ARIYA.talkDistance + 0.4 : ARIYA.talkDistance);
-    if (near !== store.near) store.setNear(near);
   });
 
+  const start = TOUR_SPOTS[first]!.ariya;
   return (
-    <group ref={group} position={[ARIYA_SPOT.x, 0, ARIYA_SPOT.z]}>
+    <group ref={group} position={[start.x, 0, start.z]}>
       <primitive object={model} />
-      {/* Tanpa bayangan matahari (kualitas Low) kaki terlihat melayang. */}
-      {!shadows && (
-        <mesh rotation-x={-Math.PI / 2} position-y={0.012} renderOrder={1}>
-          <circleGeometry args={[0.42, 24]} />
-          <meshBasicMaterial
-            map={softShadowTexture()}
-            color="#000000"
-            transparent
-            opacity={0.5}
-            depthWrite={false}
-          />
-        </mesh>
-      )}
+      {/* Bulatan lembut di kaki, tanpa ini Ariya terlihat melayang. */}
+      <mesh rotation-x={-Math.PI / 2} position-y={0.012} renderOrder={1}>
+        <circleGeometry args={[0.42, 24]} />
+        <meshBasicMaterial
+          map={softShadowTexture()}
+          color="#000000"
+          transparent
+          opacity={0.5}
+          depthWrite={false}
+        />
+      </mesh>
     </group>
   );
 }
@@ -186,13 +255,13 @@ class Silent extends Component<{ children: ReactNode }, { failed: boolean }> {
 }
 
 /** Dimuat setelah kampus tampil, jadi tidak memperlama layar loading. */
-export function AriyaCharacter({ shadows }: { shadows: boolean }) {
+export function AriyaCharacter() {
   const sceneReady = useExplorerStore((s) => s.sceneReady);
   if (!sceneReady) return null;
   return (
     <Silent>
       <Suspense fallback={null}>
-        <Ariya shadows={shadows} />
+        <Ariya />
       </Suspense>
     </Silent>
   );
