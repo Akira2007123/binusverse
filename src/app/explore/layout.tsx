@@ -5,7 +5,6 @@ const geistSans = Geist({
   subsets: ["latin"],
 });
 
-// Dipakai juga oleh papan nama di kampus 3D (scene/campus/textures.ts).
 const jakarta = Plus_Jakarta_Sans({
   variable: "--font-jakarta",
   subsets: ["latin"],

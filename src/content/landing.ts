@@ -14,7 +14,7 @@ const SECTION = {
 } as const;
 
 /** Jumlah tempat di menu Teleport /explore, supaya angka di landing selalu sesuai isi kampus 3D. */
-const ROOM_COUNT = TELEPORT.groups.reduce((n, g) => n + g.spots.length, 0);
+const SPOT_COUNT = TELEPORT.groups.reduce((n, g) => n + g.spots.length, 0);
 
 /** Teks landing page (F-01). Semua teks UI dikumpulkan di src/content/. */
 export const LANDING = {
@@ -68,18 +68,18 @@ export const LANDING = {
   tour: {
     eyebrow: SECTION.tour,
     title: "Lima zona kampus yang sedang dibangun dalam 3D",
-    body: `Kenali dulu lima zona ini lewat foto kampus asli. Versi awal kampus 3D-nya sudah bisa dicoba: jalan bebas, atau buka menu Teleport untuk pindah ke ${ROOM_COUNT} ruangan dan area.`,
+    body: `Kenali dulu lima zona ini lewat foto kampus asli. Versi awal kampus 3D-nya baru gedung dari luar: jalan bebas, atau buka menu Teleport untuk pindah ke ${SPOT_COUNT} tempat.`,
     /** Zona n (bukan "checkpoint": tur berpemandu belum ada di /explore). */
     stopLabel: "Zona",
     totalLabel: "Total sekitar 10 menit",
     /** Status pengembangan: kampus 3D masih dikerjakan (ari, 14-15 Des 2026), jadi landing tidak boleh terkesan sudah selesai. */
     devNote:
-      "Status: kampus 3D masih dalam pengembangan. Foto di atas adalah kampus asli; bentuk ruangan dan detail di versi 3D belum sama persis dan masih bisa berubah.",
+      "Status: kampus 3D masih dalam pengembangan. Foto di atas adalah kampus asli; bentuk gedung di versi 3D belum sama persis, dan ruangan di dalamnya belum dipasang.",
     /** Ringkasan tiap zona, urut sesuai ZONES. Menit = perkiraan waktu melihat-lihat. */
     stops: {
       lobby: {
         minutes: 2,
-        body: "Titik mulai: pintu masuk, lobi berpilar, dan atrium.",
+        body: "Pintu masuk, lobi berpilar, dan atrium.",
         photo: "/images/landing/zona-lobi-pintu-kaca.jpg",
         photoAlt:
           "Pintu masuk gedung BINUS @Alam Sutera berdinding kaca dengan tanaman pot di kiri kanan pintu",
@@ -106,7 +106,7 @@ export const LANDING = {
       },
       kelas: {
         minutes: 3,
-        body: "Ruang kuliah tempat kamu bisa mencoba simulasi absen WiFi.",
+        body: "Ruang kuliah dengan papan tulis dan kursi kuliah.",
         photo: "/images/landing/zona-kelas.jpg",
         photoAlt: "Ruang kelas dengan kursi kuliah warna-warni dan papan tulis",
       },
@@ -123,8 +123,8 @@ export const LANDING = {
     steps: [
       {
         icon: "door",
-        title: "Masuk ke ruang kelas",
-        body: "Jalan atau teleport ke Ruang Kelas di kampus 3D.",
+        title: "Masuk ke kampus 3D",
+        body: "Ruang kelasnya belum dipasang di kampus 3D, jadi absen bisa dicoba dari mana saja di area kampus.",
       },
       {
         icon: "phone",
@@ -134,7 +134,7 @@ export const LANDING = {
       {
         icon: "check",
         title: "Ambil absen",
-        body: "Ketuk Take Attendance. Absen hanya tercatat kalau kamu ada di dalam kelas; di luar kelas kamu diajak teleport ke sana.",
+        body: "Ketuk Take Attendance, lalu kehadiran contohmu langsung tercatat di aplikasi tiruan itu.",
       },
     ],
     /** Label badge di mockup, sama dengan badge aplikasi di dalam game. */
@@ -154,14 +154,14 @@ export const LANDING = {
     },
     /** Keterangan di bawah mockup: gambar ini hanya pratinjau, bukan aplikasi yang bisa dipakai di landing. */
     mockCaption:
-      "Gambar ini hanya contoh tampilan aplikasi BinusMaya tiruan di dalam game. Untuk mencoba absennya, masuk ke ruang kelas di kampus 3D.",
+      "Gambar ini hanya contoh tampilan aplikasi BinusMaya tiruan di dalam game. Untuk mencoba absennya, buka HP di kampus 3D.",
     /** Batasan simulasi, ditampilkan sebagai daftar supaya tiap poin jelas (brief ari 20 Des 2026). */
     limits: {
       title: "Penting: ini hanya demonstrasi",
       items: [
         "Bukan absensi resmi BINUS. Tidak ada kehadiran yang benar-benar tercatat.",
         "Tidak terhubung ke BinusMaya. Aplikasi di dalam game adalah tiruan dengan data contoh.",
-        "Tidak memeriksa WiFi kampus sungguhan. Di simulasi, kamu dianggap tersambung saat berdiri di dalam ruang kelas 3D.",
+        "Tidak memeriksa WiFi kampus sungguhan. Di simulasi, kamu dianggap tersambung selama berada di kampus 3D.",
         "Tidak meminta login, nama, atau data akun apa pun.",
       ],
     },
@@ -492,7 +492,7 @@ export const LANDING = {
       {
         icon: "walk",
         title: "Jelajahi kampus",
-        body: `Jalan bebas ke mana saja, atau buka menu Teleport untuk langsung pindah ke ${ROOM_COUNT} ruangan dan area.`,
+        body: `Jalan bebas ke mana saja, atau buka menu Teleport untuk langsung pindah ke ${SPOT_COUNT} tempat.`,
         hint: "Kampus 3D masih versi awal",
         /** Tombol di laptop (sama dengan panel Kontrol di /explore); HP memakai teks `touch`. */
         keys: [
@@ -504,7 +504,7 @@ export const LANDING = {
       {
         icon: "phone",
         title: "Coba simulasi absen",
-        body: "Di ruang kelas, buka HP di dalam game dan ambil absen lewat aplikasi BinusMaya tiruan.",
+        body: "Buka HP di dalam game dan ambil absen lewat aplikasi BinusMaya tiruan.",
         keys: [{ keys: ["P"], label: "buka HP" }],
         touch: "HP: ketuk tombol HP di atas layar",
         hint: "Simulasi, bukan absensi resmi",
@@ -515,12 +515,12 @@ export const LANDING = {
   /** Penutup: ajakan + hal praktis sebelum masuk (bukan mengulang isi hero). */
   finalCta: {
     eyebrow: "Siap?",
-    title: "Masuk sekarang, mulai dari lobi.",
-    body: "Coba kampus 3D versi awal: setelah dimuat, kamu langsung berdiri di lobi. Pakai menu Teleport kalau ingin langsung ke ruangan tertentu.",
+    title: "Masuk sekarang, mulai dari plaza depan.",
+    body: "Coba kampus 3D versi awal: setelah dimuat, kamu langsung berdiri di plaza depan menara. Pakai menu Teleport kalau ingin langsung ke tempat tertentu.",
     perks: [
       "Laptop: WASD + mouse",
       "HP: joystick, layar miring",
-      `Teleport ke ${ROOM_COUNT} ruangan`,
+      `Teleport ke ${SPOT_COUNT} tempat`,
     ],
   },
 

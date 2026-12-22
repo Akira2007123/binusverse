@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import type { QualityLevel } from "@/config/experience";
-import { ZONES, type ZoneId } from "@/content/zones";
+import type { ZoneId } from "@/content/zones";
 
 export type QualityChoice = "auto" | QualityLevel;
 const QUALITY_KEY = "bv-quality";
@@ -43,7 +43,7 @@ type ExplorerState = {
   /** Zona tempat pemain berada sekarang (untuk HUD dan minimap). */
   currentZone: ZoneId;
   setCurrentZone: (zone: ZoneId) => void;
-  /** Nama area di dalam zona (misalnya Atrium atau Taman), null bila tidak ada. */
+  /** Nama area di dalam zona (misalnya Taman BINUS), null bila tidak ada. */
   currentArea: string | null;
   setCurrentArea: (area: string | null) => void;
   /** Pilihan kualitas grafis; null = belum dipilih di sesi ini (pakai yang tersimpan). */
@@ -67,7 +67,7 @@ type ExplorerState = {
 };
 
 export const useExplorerStore = create<ExplorerState>()((set) => ({
-  currentZone: ZONES[0].id,
+  currentZone: "outdoor",
   setCurrentZone: (zone) => set({ currentZone: zone }),
   currentArea: null,
   setCurrentArea: (area) => set({ currentArea: area }),

@@ -311,11 +311,13 @@ export function Sheets({ now }: { now: Date }) {
       return (
         <Sheet title="Library">
           <p className="text-[12px] leading-snug text-slate-600">{MAYA.libraryBody}</p>
-          <div className="mt-3">
-            <PrimaryButton onClick={() => teleportTo("library")}>
-              {MAYA.attendanceSheet.teleport("Library")}
-            </PrimaryButton>
-          </div>
+          {PLACES.library.spot && (
+            <div className="mt-3">
+              <PrimaryButton onClick={() => teleportTo("library")}>
+                {MAYA.attendanceSheet.teleport("Library")}
+              </PrimaryButton>
+            </div>
+          )}
         </Sheet>
       );
     case "lms":

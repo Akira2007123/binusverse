@@ -17,9 +17,9 @@ const nextConfig: NextConfig = {
     return [
       { source: "/:path*", headers: SECURITY_HEADERS },
       {
-        // Model dan lightmap kampus selalu diminta dengan ?v=<versi bake>
-        // (src/scene/baked/manifest.ts), jadi aman disimpan lama di browser:
-        // kunjungan berikutnya tidak mengunduh ulang ~20 MB atau bertanya ke server.
+        // Model kampus selalu diminta dengan ?v=<sidik isi file>
+        // (src/scene/campus/model.ts), jadi aman disimpan lama di browser:
+        // kunjungan berikutnya tidak mengunduh ulang atau bertanya ke server.
         source: "/models/campus/:path*",
         headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
       },

@@ -21,7 +21,7 @@ export function setMovingObstacle(circle: Circle | null) {
   moving = circle ? [circle] : [];
 }
 
-/** Dorong keluar dari furnitur (kotak dan lingkaran). */
+/** Dorong keluar dari penghalang (kotak dan lingkaran). */
 function pushOut(x: number, z: number, r: number) {
   for (const b of BOXES) {
     const hx = b.w / 2 + r;
@@ -48,9 +48,19 @@ function pushOut(x: number, z: number, r: number) {
 }
 
 /**
- * Tabrakan sederhana: pemain hanya bisa berdiri di area denah (ruangan, koridor,
- * pintu) dan didorong keluar dari furnitur. Bila langkah menabrak dinding,
- * coba geser sepanjang dinding (sumbu X saja atau Z saja).
+ * Badan masih di dalam salah satu kotak. Gedung tersusun dari banyak kotak yang
+ * bersentuhan, jadi dorongan keluar dari satu kotak bisa masuk ke kotak lain;
+ * tanpa cek ini pemain bisa merembes ke dalam gedung lewat sambungannya.
+ */
+function insideBox(x: number, z: number, r: number) {
+  const m = r - 1e-6;
+  return BOXES.some((b) => Math.abs(x - b.x) < b.w / 2 + m && Math.abs(z - b.z) < b.d / 2 + m);
+}
+
+/**
+ * Tabrakan sederhana: pemain hanya bisa berdiri di area denah dan didorong
+ * keluar dari dinding, kolom, dan benda. Bila langkah tetap menabrak, coba geser
+ * sepanjang dinding (sumbu X saja atau Z saja).
  */
 export function resolveCollision(
   fromX: number,
@@ -66,7 +76,7 @@ export function resolveCollision(
   ];
   for (const c of candidates) {
     const p = pushOut(c.x, c.z, r);
-    if (walkable(p.x, p.z, r)) return p;
+    if (walkable(p.x, p.z, r) && !insideBox(p.x, p.z, r)) return p;
   }
   return { x: fromX, z: fromZ };
 }

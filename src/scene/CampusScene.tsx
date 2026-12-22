@@ -1,17 +1,16 @@
 "use client";
 
-import { Environment, Lightformer, PerformanceMonitor, Sky } from "@react-three/drei";
+import { Environment, Lightformer, PerformanceMonitor } from "@react-three/drei";
 import { Canvas } from "@react-three/fiber";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { Object3D } from "three";
 import { CAMERA, PERFORMANCE, QUALITY, type QualityLevel } from "@/config/experience";
 import { EXPLORER } from "@/content/explorer";
 import { CampusModel } from "@/scene/campus/CampusModel";
 import { SPAWN } from "@/scene/campus/layout";
-import { setTextureQuality } from "@/scene/campus/textures";
 import { Effects } from "@/scene/Effects";
 import { AriyaCharacter } from "@/scene/guide/AriyaCharacter";
-import { BakeExportHook } from "@/scene/bake/BakeExportHook";
-import { BakedCampus } from "@/scene/baked/BakedCampus";
+import { HORIZON, SkyDome } from "@/scene/SkyDome";
 import { AssetProgressReporter, SceneReadySignal } from "@/scene/LoadingTracker";
 import { storedPerfStep, storePerfStep, useExplorerStore } from "@/stores/explorerStore";
 import { PlayerController } from "@/scene/player/PlayerController";
@@ -60,13 +59,24 @@ function perfLevels(quality: QualityLevel, adaptive: boolean, touch: boolean): P
   return levels;
 }
 
+/** Arah matahari dari tengah kampus: tenggara, jadi muka gedung ke plaza terang. */
+const SUN = [60, 95, 70] as const;
+/** Tengah plaza. Matahari diarahkan ke sini supaya bayangan mencakup seluruh kampus. */
+const CENTER = [34, 0, 10] as const;
+/** Setengah lebar daerah berbayangan (meter): plaza 96 x 100 m dan menara 78 m. */
+const SHADOW_HALF = 85;
+
 /** Kanvas 3D Campus Explorer. Hanya dirender di browser. */
 export default function CampusScene({ quality, adaptive, touch, onContextLost }: CampusSceneProps) {
   const q = QUALITY[quality];
-  // Scene dibuat ulang setiap kualitas berganti (key di CampusExplorer),
-  // jadi tekstur prosedural ikut dibuat ulang dengan resolusi yang sesuai.
-  setTextureQuality(q.textureScale, q.anisotropy);
   const sceneBuilt = useRef(false);
+  // Sasaran matahari tidak dipasang di scene, jadi matriksnya dihitung di sini.
+  const sunTarget = useMemo(() => {
+    const target = new Object3D();
+    target.position.set(...CENTER);
+    target.updateMatrixWorld();
+    return target;
+  }, []);
 
   // Pengatur FPS: bila FPS rendah terus-menerus, turun satu tingkat (resolusi,
   // lalu efek). Di mode Otomatis tingkat terakhir diingat untuk kunjungan
@@ -87,12 +97,6 @@ export default function CampusScene({ quality, adaptive, touch, onContextLost }:
     const t = setTimeout(() => setMeasuring(true), PERFORMANCE.startAfterMs);
     return () => clearTimeout(t);
   }, [sceneReady]);
-  const params = typeof window !== "undefined" ? new URLSearchParams(window.location.search) : null;
-  const bakeExport = params?.get("bake") === "export";
-  // Kampus hasil bake (cahaya nyata dari Blender) kecuali ?live=1: versi dari kode
-  // dengan cahaya real-time, dipakai untuk ekspor bake dan perbandingan.
-  const baked = !bakeExport && params?.get("live") !== "1";
-
   // Next.js menyimpan halaman yang ditinggalkan (scene tidak dibuat ulang) saat
   // pengguna keluar lalu masuk lagi. Kanvas punya renderer React sendiri, jadi
   // penanda di dalamnya tidak jalan ulang: laporkan siap dari sini.
@@ -116,14 +120,14 @@ export default function CampusScene({ quality, adaptive, touch, onContextLost }:
       aria-label={EXPLORER.canvasLabel}
       role="img"
       dpr={[Math.min(q.dpr[0], perf.dpr), perf.dpr]}
-      shadows={q.shadows ? "percentage" : false}
+      shadows="percentage"
       // Dengan efek pasca-proses, tone mapping dikerjakan oleh EffectComposer.
       flat={Boolean(q.post)}
       gl={{ antialias: q.antialias, powerPreference: "high-performance" }}
       camera={{
         fov: CAMERA.fov,
-        near: 0.05,
-        far: 420,
+        near: 0.1,
+        far: 600,
         position: [SPAWN.x, CAMERA.eyeHeight, SPAWN.z],
       }}
       onCreated={({ gl }) => {
@@ -138,69 +142,44 @@ export default function CampusScene({ quality, adaptive, touch, onContextLost }:
         sceneBuilt.current = true;
       }}
     >
-      <color attach="background" args={["#bcd7ee"]} />
-      {/* Langit prosedural dan kabut tipis untuk kesan jarak */}
-      <Sky
-        distance={350}
-        sunPosition={[14, 30, 10]}
-        turbidity={5}
-        rayleigh={0.8}
-        mieCoefficient={0.004}
-      />
-      <fog attach="fog" args={["#d6e2ec", 70, 320]} />
-      {!baked && <hemisphereLight args={["#ffffff", "#8f897e", 0.45]} />}
-      {/* Cahaya lingkungan buatan (tanpa unduhan HDR): panel lampu plafon dan
-          jendela, memberi pantulan lembut pada lantai granit dan logam. */}
-      <Environment frames={1} resolution={q.envResolution} environmentIntensity={0.45}>
-        <color attach="background" args={["#d9dde2"]} />
-        <Lightformer
-          form="rect"
-          intensity={2.4}
-          position={[0, 6, 0]}
-          rotation-x={Math.PI / 2}
-          scale={[14, 14, 1]}
-          color="#fff7e8"
-        />
-        <Lightformer
-          form="rect"
-          intensity={1.4}
-          position={[10, 3, 0]}
-          rotation-y={-Math.PI / 2}
-          scale={[20, 4, 1]}
-          color="#dff1ff"
-        />
-        <Lightformer
-          form="rect"
-          intensity={0.8}
-          position={[-10, 3, 0]}
-          rotation-y={Math.PI / 2}
-          scale={[20, 4, 1]}
-          color="#ffffff"
-        />
+      <color attach="background" args={[HORIZON]} />
+      {/* Langit siang dan kabut tipis untuk kesan jarak */}
+      <SkyDome position={CENTER} />
+      <fog attach="fog" args={[HORIZON, 90, 380]} />
+      {/* Pantulan langit dan tanah di kaca gedung (tanpa unduhan HDR) */}
+      <Environment frames={1} resolution={q.envResolution} environmentIntensity={0.5}>
+        <color attach="background" args={["#b9d3ea"]} />
         <Lightformer
           form="rect"
           intensity={0.6}
-          position={[0, 3, 10]}
-          rotation-y={Math.PI}
-          scale={[20, 4, 1]}
-          color="#ffffff"
+          position={[0, -4, 0]}
+          rotation-x={-Math.PI / 2}
+          scale={[60, 60, 1]}
+          color="#a8a294"
         />
       </Environment>
-      {!baked && (
-        <directionalLight
-          position={[14, 30, 10]}
-          intensity={1.2}
-          castShadow={q.shadows}
-          shadow-mapSize={[q.shadowMap, q.shadowMap]}
-          shadow-bias={-0.0004}
-          shadow-normalBias={0.03}
-          shadow-camera-left={-45}
-          shadow-camera-right={45}
-          shadow-camera-top={45}
-          shadow-camera-bottom={-45}
-          shadow-camera-far={100}
-        />
-      )}
+      <hemisphereLight args={["#e4efff", "#a39c8e", 0.75]} />
+      <directionalLight
+        position={[CENTER[0] + SUN[0], CENTER[1] + SUN[1], CENTER[2] + SUN[2]]}
+        target={sunTarget}
+        intensity={2.3}
+        color="#fff1dc"
+        castShadow
+        shadow-mapSize={[q.shadowMap, q.shadowMap]}
+        shadow-bias={-0.0004}
+        shadow-normalBias={0.06}
+        shadow-camera-left={-SHADOW_HALF}
+        shadow-camera-right={SHADOW_HALF}
+        shadow-camera-top={SHADOW_HALF}
+        shadow-camera-bottom={-SHADOW_HALF}
+        shadow-camera-near={1}
+        shadow-camera-far={280}
+      />
+      {/* Tanah di luar plaza, sampai hilang di kabut */}
+      <mesh rotation-x={-Math.PI / 2} position={[CENTER[0], -0.12, CENTER[2]]} receiveShadow>
+        <planeGeometry args={[800, 800]} />
+        <meshStandardMaterial color="#8c9a72" roughness={1} />
+      </mesh>
       <AssetProgressReporter />
       <PlayerController />
       {measuring && level < levels.length - 1 && (
@@ -215,20 +194,11 @@ export default function CampusScene({ quality, adaptive, touch, onContextLost }:
         />
       )}
       <Suspense fallback={null}>
-        {baked ? (
-          <BakedCampus quality={quality} anisotropy={q.anisotropy} />
-        ) : (
-          <CampusModel shadows={q.shadows} />
-        )}
-        {/* Kampus hasil bake menandai siap sendiri setelah pemanasan shader. */}
-        {!baked && <SceneReadySignal />}
-        {bakeExport && <BakeExportHook />}
+        <CampusModel />
+        <SceneReadySignal />
       </Suspense>
-      {/* Ekspor bake membaca seluruh scene, jadi Ariya tidak ikut di sana. */}
-      {!bakeExport && <AriyaCharacter shadows={q.shadows} />}
-      {q.post && (
-        <Effects level={q.post} baked={baked} ao={perf.ao} bloom={perf.bloom} smaa={perf.smaa} />
-      )}
+      <AriyaCharacter shadows={false} />
+      {q.post && <Effects level={q.post} ao={perf.ao} bloom={perf.bloom} smaa={perf.smaa} />}
     </Canvas>
   );
 }

@@ -81,42 +81,27 @@ export const QUALITY = {
     // Maksimum 1,5x: di layar 2x (Retina, 4K) bedanya hampir tak terlihat,
     // tetapi jumlah piksel yang digambar turun hampir setengah.
     dpr: [1, 1.5] as [number, number],
-    shadows: true,
+    /** Ukuran peta bayangan. Digambar sekali saja (CampusModel), jadi aman untuk HP. */
     shadowMap: 4096,
     antialias: true,
     envResolution: 256,
-    /** Kelipatan resolusi tekstur prosedural (512 px x kelipatan). */
-    textureScale: 2,
-    anisotropy: 16,
-    /** Lightmap hasil bake: "high" = ukuran penuh (4096 di ruangan utama), "low" = setengah. */
-    lightmaps: "high" as "high" | "low",
     /** Efek pasca-proses: ambient occlusion, bloom, SMAA. */
     post: "high" as "high" | "medium" | false,
   },
   medium: {
     dpr: [1, 1.5] as [number, number],
-    shadows: true,
     shadowMap: 2048,
     antialias: true,
     envResolution: 128,
-    textureScale: 1,
-    anisotropy: 8,
-    // Setengah ukuran: memori GPU ~4x lebih kecil, penting untuk grafis bawaan
-    // laptop yang meminjam RAM.
-    lightmaps: "low" as "high" | "low",
     post: "medium" as "high" | "medium" | false,
   },
   low: {
     // Sedikit lebih tajam di layar HP; turun ke 1 bila FPS tidak kuat
     // (pengatur FPS di CampusScene).
     dpr: [1, 1.5] as [number, number],
-    shadows: false,
-    shadowMap: 512,
+    shadowMap: 2048,
     antialias: false,
     envResolution: 64,
-    textureScale: 1,
-    anisotropy: 2,
-    lightmaps: "low" as "high" | "low",
     post: false as "high" | "medium" | false,
   },
 } as const;
