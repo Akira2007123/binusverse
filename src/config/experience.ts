@@ -131,7 +131,7 @@ export const QUALITY_LEVELS: QualityLevel[] = ["high", "medium", "low"];
 
 /** Loading screen Campus Explorer (F-01). */
 export const LOADING = {
-  /** Bagian progress bar untuk unduhan mesin 3D; sisanya untuk aset dan frame pertama. */
+  /** Bagian lingkaran progres untuk unduhan mesin 3D; sisanya untuk aset dan frame pertama. */
   engineShare: 0.3,
   assetShare: 0.6,
   /** Waktu minimal loading screen tampil, supaya tidak berkedip, dalam milidetik. */

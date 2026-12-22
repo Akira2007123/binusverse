@@ -5,11 +5,12 @@ import { useEffect, useRef, useState } from "react";
 import { LOADING } from "@/config/experience";
 import { EXPLORER } from "@/content/explorer";
 import { useExplorerStore } from "@/stores/explorerStore";
+import { CircularProgress } from "./CircularProgress";
 import { TwoDOptions } from "./ExplorerFallback";
 
 type Phase = "engine" | "assets" | "finishing" | "done";
 
-/** Persen bar saat semua unduhan selesai (sisanya menyiapkan scene). */
+/** Persen lingkaran saat semua unduhan selesai (sisanya menyiapkan scene). */
 const ASSETS_END = (LOADING.engineShare + LOADING.assetShare) * 100;
 
 /** Target progress (0-100) dari status loading di store. */
@@ -26,7 +27,7 @@ function targetFor(elapsedMs: number): { value: number; phase: Phase } {
 }
 
 /**
- * Layar loading penuh setelah tombol Masuk Kampus (F-01): progress bar,
+ * Layar loading penuh setelah tombol Masuk Kampus (F-01): lingkaran progres,
  * keterangan tahap, tips, lalu memudar saat kampus siap.
  */
 type LoadingScreenProps = {
@@ -54,12 +55,12 @@ export function LoadingScreen({ touch }: LoadingScreenProps) {
     const tick = () => {
       const elapsed = performance.now() - start;
       const target = targetFor(elapsed);
-      // Bar tidak pernah mundur dan bergerak halus menuju target.
+      // Lingkaran tidak pernah mundur dan bergerak halus menuju target.
       const next = Math.max(shown.current, shown.current + (target.value - shown.current) * 0.12);
       shown.current = target.phase === "done" && next > 99.5 ? 100 : next;
       setProgress(shown.current);
-      // "Selamat datang" baru muncul saat bar benar-benar penuh, dan "Hampir siap"
-      // baru saat bar sudah melewati tahap unduhan (bar bergerak halus, jadi bisa
+      // "Selamat datang" baru muncul saat lingkaran benar-benar penuh, dan "Hampir
+      // siap" baru saat tahap unduhan sudah lewat (lingkaran bergerak halus, jadi bisa
       // tertinggal dari status sebenarnya bila layar sedang sibuk).
       let label: Phase =
         target.phase === "done" && shown.current < 100 ? "finishing" : target.phase;
@@ -92,44 +93,34 @@ export function LoadingScreen({ touch }: LoadingScreenProps) {
 
   if (hidden) return null;
 
-  const percent = Math.round(progress);
   const status = EXPLORER.loading[phase];
 
   return (
     <div
-      className={`landing-bg absolute inset-0 z-20 flex flex-col items-center justify-center px-6 text-white transition-opacity motion-reduce:transition-none ${fading ? "pointer-events-none opacity-0" : "opacity-100"}`}
+      className={`landing-bg absolute inset-0 z-20 flex flex-col items-center justify-center px-6 text-white transition-opacity short:pb-16 motion-reduce:transition-none ${fading ? "pointer-events-none opacity-0" : "opacity-100"}`}
       style={{ transitionDuration: `${LOADING.fadeMs}ms` }}
     >
-      <div className="flex w-full max-w-sm flex-col items-center gap-6 text-center">
-        <p className="font-brand text-lg font-semibold tracking-[0.3em]">BINUSVERSE</p>
-
-        <div className="w-full">
-          <div
-            role="progressbar"
-            aria-label={EXPLORER.loading.label}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={percent}
-            aria-valuetext={`${percent}% · ${status}`}
-            className="h-2.5 w-full overflow-hidden rounded-full bg-white/15 ring-1 ring-white/10"
-          >
-            <div
-              className="h-full rounded-full bg-orange-500 shadow-[0_0_16px_rgba(247,148,29,0.6)]"
-              style={{ width: `${progress}%` }}
-            />
-          </div>
-          <div className="mt-3 flex items-center justify-between text-sm">
-            <span className="text-slate-200" aria-live="polite">
-              {status}
-            </span>
-            <span className="font-semibold tabular-nums text-orange-400">{percent}%</span>
-          </div>
-        </div>
-
+      {/* HP miring (layar pendek): lingkaran di kiri, teks di kanan. */}
+      <div className="flex w-full max-w-sm flex-col items-center gap-6 text-center short:grid short:max-w-lg short:grid-cols-[auto_1fr] short:gap-x-6 short:gap-y-1.5 short:text-left">
+        <p className="font-brand text-lg font-semibold tracking-[0.3em] short:col-start-2 short:text-sm">
+          BINUSVERSE
+        </p>
+        <CircularProgress
+          value={progress}
+          label={EXPLORER.loading.label}
+          status={status}
+          busy={phase !== "done"}
+          className="h-44 w-44 short:col-start-1 short:row-span-3 short:row-start-1 short:h-28 short:w-28"
+        />
+        <p className="font-semibold short:col-start-2" aria-live="polite">
+          {status}
+        </p>
         {slow ? (
-          <p className="text-sm leading-6 text-amber-200">{EXPLORER.loading.slow}</p>
+          <p className="min-h-12 text-sm leading-6 text-balance text-amber-200 short:col-start-2">
+            {EXPLORER.loading.slow}
+          </p>
         ) : (
-          <p className="min-h-12 text-sm leading-6 text-slate-300">
+          <p className="min-h-12 text-sm leading-6 text-balance text-slate-300 short:col-start-2">
             <span className="font-semibold text-white">Tips: </span>
             {tips[tip % tips.length]}
           </p>
