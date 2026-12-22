@@ -69,8 +69,8 @@ export function CampusExplorer() {
   };
   // Hanya HP yang wajib landscape; tablet boleh portrait.
   const mustRotate = env?.device === "mobile" && portrait;
-  // WebGL tanpa kartu grafis: tanya dulu sebelum memuat ~25 MB kampus yang
-  // akan sangat patah-patah. Pengguna boleh tetap membukanya.
+  // WebGL tanpa kartu grafis: tanya dulu sebelum memuat kampus yang akan
+  // sangat patah-patah. Pengguna boleh tetap membukanya.
   const [forced, setForced] = useState(false);
   const blockedSoftware = Boolean(env?.webgl2 && env.software && !forced && !softwareAllowed());
   const run3d = Boolean(env?.webgl2) && !blockedSoftware;

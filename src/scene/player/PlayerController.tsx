@@ -5,7 +5,7 @@ import { useEffect, useRef } from "react";
 import { type Camera, PerspectiveCamera, Plane, Vector3 } from "three";
 import { CAMERA, MOVEMENT } from "@/config/experience";
 import { useInputStore } from "@/stores/inputStore";
-import { areaAt, TELEPORT_SPOTS, zoneAt } from "@/scene/campus/layout";
+import { areaAt, SPAWN, TELEPORT_SPOTS, zoneAt } from "@/scene/campus/layout";
 import { useExplorerStore } from "@/stores/explorerStore";
 import { useGuideStore } from "@/stores/guideStore";
 import { usePhoneStore } from "@/stores/phoneStore";
@@ -49,7 +49,7 @@ function placePlayer(camera: Camera, x: number, z: number) {
 export function PlayerController() {
   const canvas = useThree((s) => s.gl.domElement);
   const yaw = useRef(0);
-  const pitch = useRef(0);
+  const pitch = useRef((SPAWN.tilt * Math.PI) / 180);
   const pressed = useRef({ forward: false, back: false, left: false, right: false });
   /** Shift ditahan = lari. */
   const running = useRef(false);
@@ -81,8 +81,13 @@ export function PlayerController() {
     }
     const raw = new URLSearchParams(window.location.search).get("pos");
     const [x, z, deg] = (raw ?? "").split(",").map(Number);
-    if (x === undefined || z === undefined || Number.isNaN(x) || Number.isNaN(z)) return;
+    if (x === undefined || z === undefined || Number.isNaN(x) || Number.isNaN(z)) {
+      // Tetap di titik mulai; hanya nama area di HUD yang diisi sejak awal.
+      queueMicrotask(() => placePlayer(camera, camera.position.x, camera.position.z));
+      return;
+    }
     yaw.current = ((deg ?? 0) * Math.PI) / 180;
+    pitch.current = 0;
     queueMicrotask(() => placePlayer(camera, x, z));
   }, [camera]);
 
@@ -130,7 +135,7 @@ export function PlayerController() {
         const spot = TELEPORT_SPOTS[s.request.id];
         free.current = false;
         yaw.current = (spot.deg * Math.PI) / 180;
-        pitch.current = 0;
+        pitch.current = (spot.tilt * Math.PI) / 180;
         jumpY.current = 0;
         velY.current = 0;
         jumpBuffer.current = 0;
