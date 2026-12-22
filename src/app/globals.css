@@ -36,10 +36,33 @@
   }
 }
 
-@theme inline {
-  --font-sans: var(--font-jakarta);
+/* Font menurut peran. Nilainya dipasang per halaman (.landing dan .explore di
+   bawah), jadi komponen yang dipakai di keduanya (panduan Ariya) ikut font
+   halamannya. font-sans = teks, font-heading = judul dan tombol utama,
+   font-brand = nama BINUSVERSE, font-label = label kecil dan angka data. */
+@theme {
+  --font-sans: system-ui, sans-serif;
+  --font-heading: system-ui, sans-serif;
+  --font-brand: system-ui, sans-serif;
+  --font-label: system-ui, sans-serif;
+}
+/* Landing: Poppins + Open Sans + Fira Sans (components/landing/fonts.ts). */
+.landing {
+  --font-sans: var(--font-open-sans), system-ui, sans-serif;
+  --font-heading: var(--font-poppins), system-ui, sans-serif;
+  --font-brand: var(--font-poppins), system-ui, sans-serif;
+  --font-label: var(--font-fira-sans), system-ui, sans-serif;
+  font-family: var(--font-sans);
+}
+/* Kampus 3D: Plus Jakarta Sans + Geist (app/explore/layout.tsx). */
+.explore {
+  --font-sans: var(--font-jakarta), system-ui, sans-serif;
+  --font-heading: var(--font-jakarta), system-ui, sans-serif;
   --font-brand: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-label: var(--font-jakarta), system-ui, sans-serif;
+  font-family: var(--font-sans);
+  /* Plus Jakarta Sans terasa rapat; beri sedikit jarak antar kata. */
+  word-spacing: 0.08em;
 }
 
 html {
@@ -68,12 +91,6 @@ html,
 body {
   background: #003a6b;
   color: #f1f5f9;
-}
-
-body {
-  font-family: var(--font-jakarta), system-ui, sans-serif;
-  /* Plus Jakarta Sans terasa rapat; beri sedikit jarak antar kata. */
-  word-spacing: 0.08em;
 }
 
 /* Token warna landing. Satu tempat untuk warna permukaan, supaya tiap bagian

@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useMemo, useState, type ReactNode } from "react";
+import { Icon } from "@/components/landing/Icon";
 import { LANDING } from "@/content/landing";
 
 /**
@@ -95,7 +96,7 @@ export function MajorsExplorer({ intro, aside }: { intro: ReactNode; aside?: Rea
             value={query}
             onChange={(e) => search(e.target.value)}
             placeholder={m.searchPlaceholder}
-            className="w-full rounded-xl bg-white/10 py-3 pr-4 pl-12 text-sm text-white ring-1 ring-white/20 placeholder:text-slate-300 focus:bg-white/15 focus:ring-2 focus:ring-orange-300 focus:outline-none"
+            className="w-full rounded-xl bg-white/10 py-3 pr-4 pl-12 text-sm text-ellipsis text-white ring-1 ring-white/20 placeholder:text-slate-300 focus:bg-white/15 focus:ring-2 focus:ring-orange-300 focus:outline-none"
           />
         </div>
         <div
@@ -125,7 +126,7 @@ export function MajorsExplorer({ intro, aside }: { intro: ReactNode; aside?: Rea
           ))}
         </div>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-          <p aria-live="polite" className="font-mono text-xs text-slate-300">
+          <p aria-live="polite" className="font-label text-[0.8125rem] font-medium text-slate-300">
             {total} {m.count}
           </p>
           {(q !== "" || filter !== "") && results.length > 0 && (
@@ -167,7 +168,7 @@ export function MajorsExplorer({ intro, aside }: { intro: ReactNode; aside?: Rea
           <button
             type="button"
             onClick={reset}
-            className="rounded-full bg-orange-500 px-4 py-2 text-sm font-bold text-[#00203f] transition hover:bg-orange-400 active:scale-95"
+            className="rounded-full bg-orange-500 px-4 py-2 font-heading text-sm font-semibold text-[#00203f] transition hover:bg-orange-400 active:scale-95"
           >
             {m.reset}
           </button>
@@ -204,7 +205,7 @@ export function MajorsExplorer({ intro, aside }: { intro: ReactNode; aside?: Rea
                       )}
                     </span>
                     <span className="flex shrink-0 items-center gap-3">
-                      <span className="font-mono text-xs whitespace-nowrap text-slate-300">
+                      <span className="font-label text-[0.8125rem] font-medium whitespace-nowrap text-slate-300">
                         {s.hits.length} {m.perSchool}
                       </span>
                       <svg
@@ -242,16 +243,14 @@ export function MajorsExplorer({ intro, aside }: { intro: ReactNode; aside?: Rea
                             <span className="text-[0.9375rem] leading-snug font-semibold text-white">
                               {major}
                             </span>
-                            <span className="font-mono text-[0.6875rem] text-slate-300">
+                            <span className="font-label text-xs font-medium text-slate-300">
                               {m.degree} · {new URL(href).hostname.replace(/^www\./, "")}
                             </span>
                           </span>
-                          <span
-                            aria-hidden
-                            className="text-orange-300 transition group-hover:translate-x-0.5"
-                          >
-                            ↗
-                          </span>
+                          <Icon
+                            name="external"
+                            className="h-4 w-4 shrink-0 text-orange-300 transition group-hover:translate-x-0.5"
+                          />
                           <span className="sr-only">{m.newTab}</span>
                         </a>
                       </li>

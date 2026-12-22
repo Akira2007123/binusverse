@@ -1,6 +1,7 @@
 "use client";
 
 import { showCampusNotice } from "@/components/landing/CampusNotice";
+import { Icon } from "@/components/landing/Icon";
 import { LANDING } from "@/content/landing";
 import { useClientEnvironment } from "@/hooks/useClientEnvironment";
 
@@ -11,7 +12,7 @@ import { useClientEnvironment } from "@/hooks/useClientEnvironment";
  * Tanpa cahaya/bayangan berpendar: warna tombol sudah cukup menonjol.
  */
 export const PRIMARY_BUTTON =
-  "inline-flex items-center justify-center gap-2 rounded-full bg-orange-500 font-bold text-[#00203f] transition hover:bg-orange-400 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-300 active:scale-[0.98]";
+  "inline-flex items-center justify-center gap-2 rounded-full bg-orange-500 font-heading font-semibold text-[#00203f] transition hover:bg-orange-400 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-300 active:scale-[0.98]";
 
 const SIZES = {
   small: "px-4 py-2 text-sm",
@@ -45,7 +46,7 @@ export function EnterCampus({ size = "large" }: EnterCampusProps) {
   return (
     <button type="button" onClick={showCampusNotice} className={`${PRIMARY_BUTTON} ${SIZES[size]}`}>
       {LANDING.cta}
-      <span aria-hidden>→</span>
+      <Icon name="right" className="h-[1.1em] w-[1.1em] shrink-0" />
     </button>
   );
 }

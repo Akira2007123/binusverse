@@ -86,7 +86,7 @@ export function PlaceGallery({ places, labels }: { places: readonly Place[]; lab
               <Icon name={p.icon} className="h-5 w-5 shrink-0" />
               <span className="flex flex-col">
                 <span className="text-sm leading-5 font-semibold whitespace-nowrap">{p.title}</span>
-                <span className="font-mono text-[0.6875rem] leading-4 opacity-75">
+                <span className="font-label text-xs leading-4 font-medium opacity-75">
                   {p.photos.length} {labels.photos}
                 </span>
               </span>
@@ -104,13 +104,15 @@ export function PlaceGallery({ places, labels }: { places: readonly Place[]; lab
         {/* key: ganti tempat = galeri mulai lagi dari foto pertama */}
         <Stage key={place.title} place={place} unavailable={labels.unavailable} />
         <div className="flex flex-col gap-3 lp-desk:pt-1">
-          <h3 className="text-2xl leading-tight font-bold">{place.title}</h3>
+          <h3 className="font-heading text-[1.375rem] leading-tight font-semibold">
+            {place.title}
+          </h3>
           <p className="text-base leading-7 text-slate-300">{place.body}</p>
           <ul className="mt-1 flex flex-wrap gap-2">
             {place.tags.map((tag) => (
               <li
                 key={tag}
-                className="rounded-md px-2.5 py-1 font-mono text-[0.6875rem] text-slate-200 ring-1 ring-white/20"
+                className="rounded-md px-2.5 py-1 font-label text-xs font-medium text-slate-200 ring-1 ring-white/20"
               >
                 {tag}
               </li>
@@ -213,7 +215,7 @@ function Stage({ place, unavailable }: { place: Place; unavailable: string }) {
           <div className="absolute right-3 bottom-3 flex items-center gap-2">
             <span
               aria-hidden
-              className="rounded-full bg-[#00203f]/80 px-3 py-1.5 font-mono text-xs text-white tabular-nums ring-1 ring-white/20"
+              className="rounded-full bg-[#00203f]/80 px-3 py-1.5 font-label text-[0.8125rem] leading-4 font-medium text-white tabular-nums ring-1 ring-white/20"
             >
               {String(index + 1).padStart(2, "0")} / {String(count).padStart(2, "0")}
             </span>
