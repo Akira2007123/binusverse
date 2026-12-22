@@ -39,30 +39,29 @@ export const STUDENT = {
   semester: "2026, Odd Semester",
 } as const;
 
-/** Tempat kuliah. Yang punya `spot` ada di kampus 3D (bisa diteleport). */
+/**
+ * Tempat kuliah. Kalau ruangannya ada di kampus 3D, isi `area` (nama di AREAS,
+ * absen hanya bisa di sana), `spot` (tujuan tombol teleport), dan `where`. Tanpa
+ * `area`, absen bisa dicoba dari mana saja di kampus 3D: model kampus yang
+ * sekarang baru bagian luar gedung, jadi belum ada ruang kelas untuk didatangi.
+ */
 export type Place = "r0512" | "r0510" | "library" | "online";
 
 export const PLACES: Record<
   Place,
-  { room: string; location: string; spot?: TeleportSpotId; where?: string }
+  { room: string; location: string; area?: string; spot?: TeleportSpotId; where?: string }
 > = {
   r0512: {
     room: "R. 0512",
     location: "Alam Sutera Main Campus - R. 0512",
-    spot: "kelas",
-    where: "ruang kelas R. 0512",
   },
   r0510: {
     room: "R. 0510",
     location: "Alam Sutera Main Campus - R. 0510",
-    spot: "ir",
-    where: "ruang International Relations (R. 0510)",
   },
   library: {
     room: "Library",
     location: "Alam Sutera Main Campus - Library",
-    spot: "perpus",
-    where: "perpustakaan",
   },
   online: { room: "Zoom", location: "Online - Zoom Meeting" },
 };
@@ -311,7 +310,7 @@ export const MAYA = {
   attendanceSheet: {
     successTitle: "Kehadiran tercatat",
     successBody: (room: string, time: string) =>
-      `Kamu absen di ${room} pukul ${time}. Ini simulasi, bukan absensi resmi: WiFi tidak benar-benar diperiksa, kamu dianggap tersambung karena berada di dalam ruangan.`,
+      `Kamu absen di ${room} pukul ${time}. Ini simulasi, bukan absensi resmi. Ruang kelasnya belum ada di kampus 3D, jadi kamu dianggap tersambung ke WiFi di mana saja di area kampus.`,
     failTitle: "Kamu belum di ruang kelas",
     failBody: (where: string) =>
       `Di simulasi ini, "tersambung ke WiFi kampus" berarti berdiri di dalam ruangannya. Pergi ke ${where} di kampus 3D, lalu buka HP dan coba lagi.`,
@@ -326,6 +325,7 @@ export const MAYA = {
   examPassBody: "Kartu ujian contoh. Di aplikasi aslinya, kartu ini ditunjukkan ke pengawas ujian.",
   examPassNote: "SIMULASI · bukan kartu ujian resmi",
   supportBody: "Di aplikasi aslinya, menu ini menghubungkan kamu ke layanan bantuan mahasiswa.",
-  libraryBody: "Perpustakaan ada di kampus 3D ini. Mau ke sana sekarang?",
+  libraryBody:
+    "Perpustakaan belum ada di kampus 3D ini. Fotonya bisa dilihat di halaman utama, bagian Student Life.",
   lmsTitle: "Pilih kelas",
 } as const;

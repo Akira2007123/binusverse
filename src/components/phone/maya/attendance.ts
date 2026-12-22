@@ -5,15 +5,13 @@ import { useTeleportStore } from "@/stores/teleportStore";
 import type { ClassMeeting } from "./data";
 
 /**
- * Pemain berada di tempat kuliah itu di kampus 3D? Inilah "WiFi kampus" di
- * simulasi absen: hanya tersambung bila berdiri di dalam ruangannya.
+ * Pemain tersambung ke "WiFi kampus" untuk kelas itu? Kalau ruangannya ada di
+ * kampus 3D, hanya bila berdiri di dalamnya. Ruangan yang belum ada di model
+ * (lihat PLACES) dianggap tersambung di mana saja.
  */
 export function isAt(place: Place): boolean {
-  if (place === "online") return true;
-  const { currentZone, currentArea } = useExplorerStore.getState();
-  if (place === "r0512") return currentZone === "kelas" && currentArea === null;
-  if (place === "r0510") return currentArea === "Ruang International Relations";
-  return currentZone === "perpustakaan";
+  const { area } = PLACES[place];
+  return !area || useExplorerStore.getState().currentArea === area;
 }
 
 /**

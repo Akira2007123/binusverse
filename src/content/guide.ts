@@ -83,7 +83,7 @@ export const GUIDE: readonly GuideCategory[] = [
   {
     id: "kampus-3d",
     title: "Kampus 3D",
-    description: "Status pengembangan, zona, ruangan, dan cara bergerak",
+    description: "Status pengembangan, zona, tempat, dan cara bergerak",
     options: [
       {
         id: "status",
@@ -105,7 +105,7 @@ export const GUIDE: readonly GuideCategory[] = [
       },
       {
         id: "ruangan",
-        title: "Ruangan apa saja yang bisa dikunjungi?",
+        title: "Tempat apa saja yang bisa dikunjungi?",
         answer: {
           paragraphs: [TELEPORT.subtitle],
           list: TELEPORT.groups.flatMap((g) => g.spots.map((s) => `${s.name}: ${s.desc}`)),

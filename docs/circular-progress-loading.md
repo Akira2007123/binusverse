@@ -19,7 +19,7 @@ Di HP yang dimiringkan (tinggi layar paling banyak 520 px), lingkaran pindah ke 
 | Rentang | Tahap | Teks di layar | Sumber angka |
 | --- | --- | --- | --- |
 | 0 sampai 30% | `engine` | Menyiapkan mesin 3D… | Perkiraan waktu, karena ukuran unduhan kode tidak diketahui. Angka mendekati 28,5% dan tidak melewatinya sebelum kode selesai. |
-| 30 sampai 90% | `assets` | Memuat gedung dan ruangan… | Unduhan sebenarnya. `campus.glb` (sekitar 17 MB) dihitung per byte dengan bobot 75%, lightmap dan tekstur dihitung per file dengan bobot 25%. |
+| 30 sampai 90% | `assets` | Memuat gedung kampus… | Unduhan sebenarnya. `campus.glb` (sekitar 0,8 MB) dihitung per byte dengan bobot 95%, file kecil lain dihitung per file dengan bobot 5%. |
 | 90 sampai 100% | `finishing` | Hampir siap… | Menunggu kampus benar-benar tergambar (frame kedua). |
 | 100% | `done` | Selamat datang di kampus! | Kampus sudah tampil. |
 
@@ -75,7 +75,7 @@ Ukuran diatur lewat `className`. Tebal garis ikut membesar atau mengecil karena 
 
 ## Aksesibilitas
 
-- `role="progressbar"` dengan `aria-valuenow` dan `aria-valuetext`, misalnya "43% · Memuat gedung dan ruangan…".
+- `role="progressbar"` dengan `aria-valuenow` dan `aria-valuetext`, misalnya "43% · Memuat gedung kampus…".
 - Perubahan tahap dibacakan pembaca layar lewat `aria-live="polite"`.
 - Pembaca layar membaca BINUSVERSE sekali secara utuh, bukan per huruf.
 - Dengan pengurangan gerak, nama dan deskripsi langsung tampil tanpa efek ketik.

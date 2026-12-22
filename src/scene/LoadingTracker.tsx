@@ -3,11 +3,10 @@
 import { useProgress } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useRef } from "react";
-import { BAKED } from "@/scene/baked/manifest";
 import { useExplorerStore } from "@/stores/explorerStore";
 
-/** Bobot campus.glb dalam progres unduhan (sisanya lightmap dan tekstur). */
-const GLB_SHARE = 0.75;
+/** Bobot campus.glb dalam progres unduhan (sisanya file lain, dihitung per file). */
+const GLB_SHARE = 0.95;
 
 /** Melaporkan progres unduhan aset Three.js ke store. Taruh di luar Suspense. */
 export function AssetProgressReporter() {
@@ -21,19 +20,16 @@ export function AssetProgressReporter() {
     // Sebelum unduhan pertama dimulai total masih 0 dan active false. Dulu itu
     // dianggap "semua aset termuat", jadi layar loading langsung menulis
     // "Hampir siap" di 30-an persen. Sekarang progres baru penuh setelah semua
-    // file yang terdaftar benar-benar selesai. Kampus tanpa unduhan (?live=1)
-    // ditandai siap oleh SceneReadySignal, jadi tidak tertahan di sini.
+    // file yang terdaftar benar-benar selesai.
     if (total === 0 && glb === 0) return;
     if (total > 0 && !active && loaded >= total) {
       setAssetProgress(1);
       return;
     }
-    // Hitungan file saja menyesatkan: campus.glb (~17 MB, sekitar tiga perempat
-    // total unduhan) dihitung sama dengan satu tekstur kecil. Jadi GLB dihitung
-    // per byte (BakedCampus) dan diberi bobot sesuai ukurannya.
+    // campus.glb hampir seluruh unduhan, jadi dihitung per byte (CampusModel)
+    // supaya lingkaran bergerak selama mengunduh, bukan melompat dari 0 ke penuh.
     const files = total > 0 ? loaded / total : 0;
-    const share = BAKED.glbBytes > 0 ? GLB_SHARE : 0;
-    setAssetProgress(Math.min(share * glb + (1 - share) * files, 0.99));
+    setAssetProgress(Math.min(GLB_SHARE * glb + (1 - GLB_SHARE) * files, 0.99));
   }, [loaded, total, active, glb, setAssetProgress]);
 
   return null;
