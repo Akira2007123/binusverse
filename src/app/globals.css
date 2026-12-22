@@ -122,7 +122,9 @@ html.light .landing {
    tidak, aturan ini menimpanya dan garis tipis kartu (serta hover tab) hilang. */
 .lp-surface {
   box-shadow:
-    var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--lp-shadow);
+    var(--tw-ring-offset-shadow, 0 0 #0000),
+    var(--tw-ring-shadow, 0 0 #0000),
+    var(--lp-shadow);
 }
 
 /* ===== Hero: foto gedung sebagai latar =====
