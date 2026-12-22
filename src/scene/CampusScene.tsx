@@ -9,6 +9,7 @@ import { CampusModel } from "@/scene/campus/CampusModel";
 import { SPAWN } from "@/scene/campus/layout";
 import { setTextureQuality } from "@/scene/campus/textures";
 import { Effects } from "@/scene/Effects";
+import { AriyaCharacter } from "@/scene/guide/AriyaCharacter";
 import { BakeExportHook } from "@/scene/bake/BakeExportHook";
 import { BakedCampus } from "@/scene/baked/BakedCampus";
 import { AssetProgressReporter, SceneReadySignal } from "@/scene/LoadingTracker";
@@ -223,6 +224,8 @@ export default function CampusScene({ quality, adaptive, touch, onContextLost }:
         {!baked && <SceneReadySignal />}
         {bakeExport && <BakeExportHook />}
       </Suspense>
+      {/* Ekspor bake membaca seluruh scene, jadi Ariya tidak ikut di sana. */}
+      {!bakeExport && <AriyaCharacter shadows={q.shadows} />}
       {q.post && (
         <Effects level={q.post} baked={baked} ao={perf.ao} bloom={perf.bloom} smaa={perf.smaa} />
       )}

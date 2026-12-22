@@ -1,4 +1,4 @@
-import { BOXES, CIRCLES, WALKABLE } from "@/scene/campus/layout";
+import { BOXES, CIRCLES, WALKABLE, type Circle } from "@/scene/campus/layout";
 
 /**
  * Jarak aman tambahan dari tepi area jalan. Tepi area berimpit dengan sumbu
@@ -15,6 +15,12 @@ function walkable(x: number, z: number, r: number) {
   );
 }
 
+/** Rintangan yang datang dan pergi (karakter Ariya), di luar denah tetap. */
+let moving: readonly Circle[] = [];
+export function setMovingObstacle(circle: Circle | null) {
+  moving = circle ? [circle] : [];
+}
+
 /** Dorong keluar dari furnitur (kotak dan lingkaran). */
 function pushOut(x: number, z: number, r: number) {
   for (const b of BOXES) {
@@ -27,7 +33,7 @@ function pushOut(x: number, z: number, r: number) {
       else z = b.z + Math.sign(dz || 1) * hz;
     }
   }
-  for (const c of CIRCLES) {
+  for (const c of moving.length ? [...CIRCLES, ...moving] : CIRCLES) {
     const px = x - c.x;
     const pz = z - c.z;
     const min = c.r + r;

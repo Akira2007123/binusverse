@@ -22,6 +22,7 @@ import { PHONE } from "@/content/phone";
 import { usePhoneStore } from "@/stores/phoneStore";
 import { TeleportButton, TeleportMenu } from "./TeleportMenu";
 import { ExplorerFallback } from "./ExplorerFallback";
+import { AriyaPrompt } from "@/components/guide/AriyaPrompt";
 import { GuideButton, GuidePanel } from "@/components/guide/GuidePanel";
 
 /** Pilihan "Tetap buka kampus 3D" di perangkat tanpa kartu grafis, berlaku selama tab terbuka. */
@@ -192,6 +193,7 @@ export function CampusExplorer() {
         </p>
       )}
 
+      {run3d && env && <AriyaPrompt touch={env.touch} />}
       {run3d && env && <TeleportMenu touch={env.touch} />}
       {run3d && env && <InGamePhone touch={env.touch} />}
       <GuidePanel inGame />

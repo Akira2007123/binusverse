@@ -1,0 +1,15 @@
+{
+  "keterangan": "Bentuk karakter Ariya. Semua angka target 0..1 (lihat README). Wajah dibuat setelah foto ari datang; sampai itu kepala = manekin polos.",
+  "tinggi_m": 1.7,
+  "kepala": "manekin",
+  "makro": { "gender": 0.5, "asian": 0.34, "caucasian": 0.33, "african": 0.33 },
+  "target": {},
+  "warna": {
+    "kulit": "#c9d0d8",
+    "kaus": "#1f5f9e",
+    "kerah": "#174a7d",
+    "celana": "#2b3240",
+    "sepatu": "#eef0f2",
+    "sol": "#c3c8cf"
+  }
+}

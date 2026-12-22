@@ -23,6 +23,11 @@ const nextConfig: NextConfig = {
         source: "/models/campus/:path*",
         headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
       },
+      {
+        // Karakter Ariya, versinya dari isi file (scripts/avatar/pack.mjs).
+        source: "/models/ariya/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
     ];
   },
   partialPrefetching: true,

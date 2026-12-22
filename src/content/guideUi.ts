@@ -10,6 +10,10 @@ export const GUIDE_UI = {
   role: "Panduan BINUSVERSE",
   intro:
     "Pilih topik, lalu pilih pertanyaan. Ariya menampilkan jawaban yang sudah disiapkan dari isi BINUSVERSE, jadi tidak ada kolom ketik.",
+  /** Ajakan di HUD saat pengunjung berdiri di dekat karakter 3D Ariya. */
+  greeting: "Halo, aku Ariya, pemandumu di kampus ini.",
+  ask: "Tanya Ariya",
+  shortcut: "E",
   home: "Menu utama",
   back: "Kembali",
   close: "Tutup",

@@ -46,6 +46,24 @@ export const TOUR = {
   checkpointRadius: 2,
 } as const;
 
+/** Karakter 3D Ariya, pemandu di /explore. Jarak dalam meter dari pengunjung. */
+export const ARIYA = {
+  /** Lebih jauh dari ini Ariya tidak digambar dan tidak dianimasikan. */
+  drawDistance: 45,
+  /** Badan menghadap pengunjung. */
+  lookDistance: 9,
+  /** Melambai sekali saat pengunjung sampai di sini. */
+  greetDistance: 6,
+  /** Tunggu sebentar setelah kampus tampil, supaya lambaian tidak tertutup layar loading (detik). */
+  greetDelay: 1.4,
+  /** Setelah pergi sejauh ini, Ariya menyapa lagi saat didekati. */
+  forgetDistance: 14,
+  /** Ajakan "Tanya Ariya" muncul di HUD. */
+  talkDistance: 2.6,
+  /** Peralihan antar gerakan, dalam detik. */
+  fadeSeconds: 0.35,
+} as const;
+
 /** Input sentuh (F-04). */
 export const INPUT = {
   /** Sentuhan lebih singkat dari ini tanpa geser dianggap tap, dalam milidetik. */
