@@ -10,7 +10,9 @@ Kode dikelompokkan menurut bagian pengalaman di dokumen requirement MVP. Kode ID
 | `src/components/controls/` | UI kontrol: joystick mobile, area geser kamera, tips kontrol | F-02, F-03 |
 | `src/scene/campus/` | Isi kampus 3D: model gedung dari file Blender, denah area jalan, kotak tabrakan, titik Teleport | Week 2 |
 | `src/scene/player/` | Kamera first-person, gerak WASD/joystick, point-to-move, collision | F-03 sampai F-05 |
-| `src/scene/interactions/` | Hotspot info, checkpoint tur, trigger zona WiFi | F-06 sampai F-08 |
+| `src/scene/guide/` | Karakter 3D Ariya, titik tur, panah penunjuk jalan ke titik berikutnya | F-06 |
+| `src/components/guide/` | Panduan Ariya (menu), kartu ucapan Ariya, bar tur | F-06, F-11, F-18 |
+| `src/scene/interactions/` | Hotspot info, trigger zona WiFi | F-07, F-08 |
 | `src/stores/` | State Zustand: posisi dan zona pemain, progres tur, status absen, pengaturan | F-06, F-08, F-10 |
 | `src/content/` | Semua teks yang tampil ke pengguna (nama zona, narasi tur, info fasilitas), dalam satu tempat supaya mudah diubah atau diterjemahkan | F-06, F-07, F-14 |
 | `src/config/` | Angka pengalaman: tinggi mata, FOV, kecepatan jalan, radius checkpoint | F-03, F-04, F-06 |
@@ -19,6 +21,8 @@ Kode dikelompokkan menurut bagian pengalaman di dokumen requirement MVP. Kode ID
 | `src/types/` | Tipe TypeScript bersama | |
 | `public/models/campus/` | Model gedung kampus (`campus.glb`) dan manifest-nya, dibuat oleh `scripts/blend/` | N-03, F-15 |
 | `scripts/blend/` | Skrip dari file Blender ke model website | Week 2 |
+| `public/models/ariya/` | Karakter Ariya (`ariya.glb`) dan manifest-nya, dibuat oleh `scripts/avatar/` | F-06 |
+| `scripts/avatar/` | Skrip pembuat karakter Ariya di Blender | F-06 |
 | `public/images/facilities/` | Foto fasilitas milik tim | F-07 |
 | `public/audio/` | Suara ambient dan efek UI | A-05 |
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { type MouseEvent, type ReactNode, useEffect, useRef } from "react";
+import { type MouseEvent, type ReactNode, type TouchEvent, useEffect, useRef } from "react";
 import { useExplorerStore } from "@/stores/explorerStore";
 import { useGuideStore } from "@/stores/guideStore";
 import { usePhoneStore } from "@/stores/phoneStore";
@@ -35,6 +35,30 @@ export function useHudKeys(actions: Record<string, (() => void) | undefined>) {
   }, []);
 }
 
+/**
+ * Aksi tombol HUD untuk klik dan sentuhan. Browser HP tidak mengirim klik bila
+ * jari lain masih memegang joystick, jadi di layar sentuh aksinya dijalankan
+ * saat jari diangkat di atas tombol.
+ */
+export function pressProps(action: () => void) {
+  return {
+    onClick: (e: MouseEvent<HTMLButtonElement>) => {
+      // Fokus dilepas supaya Spasi tetap untuk melompat.
+      e.currentTarget.blur();
+      action();
+    },
+    onTouchEnd: (e: TouchEvent<HTMLButtonElement>) => {
+      // Tidak bisa dibatalkan = browser sedang menggeser halaman, bukan menekan.
+      if (!e.cancelable) return;
+      // Klik susulannya dibatalkan, supaya aksinya tidak jalan dua kali.
+      e.preventDefault();
+      const finger = e.changedTouches[0];
+      const under = finger && document.elementFromPoint(finger.clientX, finger.clientY);
+      if (under && e.currentTarget.contains(under)) action();
+    },
+  };
+}
+
 /** Tombol pil di HUD tur. `hotkey` hanya ditampilkan bila diisi (laptop). */
 export function HudAction({
   onPress,
@@ -50,11 +74,7 @@ export function HudAction({
   return (
     <button
       type="button"
-      onClick={(e: MouseEvent<HTMLButtonElement>) => {
-        // Fokus dilepas supaya Spasi tetap untuk melompat.
-        e.currentTarget.blur();
-        onPress();
-      }}
+      {...pressProps(onPress)}
       className={`pointer-events-auto inline-flex min-h-10 items-center gap-2 rounded-full px-4 text-sm font-bold transition short:px-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-300 ${
         primary
           ? "bg-orange-500 text-[#00203f] hover:bg-orange-400"

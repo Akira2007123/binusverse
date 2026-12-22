@@ -46,9 +46,10 @@ export function TouchControls() {
         onPointerCancel={onUp}
         className="pointer-events-auto absolute right-0 bottom-0 top-24 w-1/2 touch-none"
       >
+        {/* Di atas kartu ucapan Ariya (AriyaPrompt), yang juga di kanan bawah. */}
         {!touched && (
-          <div className="absolute inset-x-4 bottom-32 flex flex-col items-center gap-2 text-center">
-            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#003a6b]/60 text-xl text-white ring-1 ring-white/25">
+          <div className="absolute inset-x-4 bottom-80 flex flex-col items-center gap-2 text-center short:bottom-[11.75rem]">
+            <span className="flex short:hidden h-12 w-12 items-center justify-center rounded-full bg-[#003a6b]/60 text-xl text-white ring-1 ring-white/25">
               ⇆
             </span>
             <span className="rounded-xl bg-[#003a6b]/70 px-3 py-1.5 text-xs leading-5 text-slate-100">

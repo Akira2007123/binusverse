@@ -7,7 +7,7 @@ import { useAriyaStore } from "@/stores/ariyaStore";
 import { useTeleportStore } from "@/stores/teleportStore";
 import { useTourStore } from "@/stores/tourStore";
 import { startLabel } from "./AriyaPrompt";
-import { HudAction, useHudFree, useHudKeys } from "./tourHud";
+import { HudAction, pressProps, useHudFree, useHudKeys } from "./tourHud";
 
 /** Panah ke titik berikutnya dan sisa jaraknya, dibaca langsung dari scene tiap frame. */
 function Compass() {
@@ -59,56 +59,59 @@ export function TourBar({ touch }: { touch: boolean }) {
   const jump = () => useTeleportStore.getState().teleport(stop.id);
   const main = offer ? start : phase === "walk" ? jump : away ? next : undefined;
   useHudKeys({ [ui.keyMain]: free ? main : undefined });
-  if (!free || phase === "done" || (phase === "idle" && !offer)) return null;
   const hotkey = touch ? undefined : ui.keyMain;
+  const hidden = !free || phase === "done" || (phase === "idle" && !offer);
 
   return (
-    <section
-      aria-label={ui.label}
-      className="pointer-events-none absolute top-16 left-3 flex max-w-[min(26rem,calc(100vw-15rem))] sm:left-4 sm:top-[4.5rem] short:top-[3.75rem]"
-    >
-      {phase === "idle" ? (
-        <HudAction primary onPress={start} hotkey={hotkey}>
-          {startLabel(started, index)}
-          <span className="font-semibold">
-            ({started ? ui.progress(index + 1).toLowerCase() : ui.total})
-          </span>
-        </HudAction>
-      ) : (
-        <div className="flex items-center gap-3 rounded-2xl bg-[#003a6b]/90 py-2 pr-2 pl-3 shadow-lg ring-1 ring-white/15 backdrop-blur">
-          {phase === "walk" && <Compass />}
-          <div className="min-w-0">
-            <p className="text-xs font-semibold text-orange-300">{ui.progress(index + 1)}</p>
-            <p aria-live="polite" className="text-sm leading-5 font-semibold">
-              {stop.name}
-            </p>
-            {(phase === "walk" || away) && (
-              <div className="mt-1.5">
-                {phase === "walk" ? (
-                  <HudAction onPress={jump} hotkey={hotkey}>
-                    {ui.jump}
-                  </HudAction>
-                ) : (
-                  <HudAction primary onPress={next} hotkey={hotkey}>
-                    {following ? ui.next(following.name) : ui.finish}
-                  </HudAction>
+    <>
+      {/* Selalu terpasang: pembaca layar hanya membacakan perubahan isi. */}
+      <p aria-live="polite" className="sr-only">
+        {phase === "walk" && `${ui.progress(index + 1)}: ${stop.name}`}
+      </p>
+      {!hidden && (
+        <section
+          aria-label={ui.label}
+          className="pointer-events-none absolute top-16 left-3 flex max-w-[min(26rem,calc(100vw-15rem))] sm:left-4 sm:top-[4.5rem] short:top-[3.75rem]"
+        >
+          {phase === "idle" ? (
+            <HudAction primary onPress={start} hotkey={hotkey}>
+              {startLabel(started, index)}
+              <span className="font-semibold">
+                ({started ? ui.progress(index + 1).toLowerCase() : ui.total})
+              </span>
+            </HudAction>
+          ) : (
+            <div className="flex items-center gap-3 rounded-2xl bg-[#003a6b]/90 py-2 pr-2 pl-3 shadow-lg ring-1 ring-white/15 backdrop-blur">
+              {phase === "walk" && <Compass />}
+              <div className="min-w-0">
+                <p className="text-xs font-semibold text-orange-300">{ui.progress(index + 1)}</p>
+                <p className="text-sm leading-5 font-semibold">{stop.name}</p>
+                {(phase === "walk" || away) && (
+                  <div className="mt-1.5">
+                    {phase === "walk" ? (
+                      <HudAction onPress={jump} hotkey={hotkey}>
+                        {ui.jump}
+                      </HudAction>
+                    ) : (
+                      <HudAction primary onPress={next} hotkey={hotkey}>
+                        {following ? ui.next(following.name) : ui.finish}
+                      </HudAction>
+                    )}
+                  </div>
                 )}
               </div>
-            )}
-          </div>
-          <button
-            type="button"
-            aria-label={ui.exit}
-            onClick={(e) => {
-              e.currentTarget.blur();
-              exit();
-            }}
-            className="pointer-events-auto flex h-10 w-10 shrink-0 items-center justify-center self-start rounded-full text-slate-200 transition hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-orange-300"
-          >
-            <span aria-hidden>✕</span>
-          </button>
-        </div>
+              <button
+                type="button"
+                aria-label={ui.exit}
+                {...pressProps(exit)}
+                className="pointer-events-auto flex h-10 w-10 shrink-0 items-center justify-center self-start rounded-full text-slate-200 transition hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-orange-300"
+              >
+                <span aria-hidden>✕</span>
+              </button>
+            </div>
+          )}
+        </section>
       )}
-    </section>
+    </>
   );
 }

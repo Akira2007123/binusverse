@@ -29,7 +29,7 @@ function beamTexture() {
 }
 
 /** Lingkaran di lantai (seluas radius titik tur) dan tiang cahaya di titik tujuan. */
-function Marker({ x, z }: { x: number; z: number }) {
+function Marker({ x, y, z }: { x: number; y: number; z: number }) {
   const ring = useRef<Group>(null);
   const beam = useMemo(() => beamTexture(), []);
   useEffect(() => () => beam.dispose(), [beam]);
@@ -39,7 +39,7 @@ function Marker({ x, z }: { x: number; z: number }) {
   });
   const r = TOUR.checkpointRadius;
   return (
-    <group position={[x, 0, z]}>
+    <group position={[x, y, z]}>
       <group ref={ring}>
         <mesh rotation-x={-Math.PI / 2} position-y={0.03}>
           <ringGeometry args={[r - 0.16, r, 48]} />
@@ -74,7 +74,7 @@ export function TourTracker() {
   const sceneReady = useExplorerStore((s) => s.sceneReady);
   const index = useTourStore((s) => s.index);
   const walking = useTourStore((s) => s.phase === "walk");
-  const { spot, ariya } = TOUR_SPOTS[index]!;
+  const { spot, ariya, y } = TOUR_SPOTS[index]!;
   const heading = useRef<Heading | null>(null);
   const sinceHeading = useRef(0);
   const route = useMemo(() => (walking ? routeTo(spot) : null), [walking, spot]);
@@ -89,12 +89,13 @@ export function TourTracker() {
     const store = useAriyaStore.getState();
     // Batas keluar sedikit lebih jauh supaya kartu di HUD tidak berkedip.
     const slack = store.near ? TOUR.leaveMargin : 0;
-    const near =
-      Math.hypot(from.x - spot.x, from.z - spot.z) < TOUR.checkpointRadius + slack ||
-      Math.hypot(from.x - ariya.x, from.z - ariya.z) < ARIYA.talkDistance + slack;
+    const toSpot = Math.hypot(from.x - spot.x, from.z - spot.z);
+    const toAriya = Math.hypot(from.x - ariya.x, from.z - ariya.z);
+    const near = toSpot < TOUR.checkpointRadius + slack || toAriya < ARIYA.talkDistance + slack;
     if (near !== store.near) store.setNear(near);
     if (!route) return;
-    if (near) {
+    // Sampai = di dalam lingkarannya, atau sama dekatnya dengan Ariya sendiri.
+    if (Math.min(toSpot, toAriya) < TOUR.checkpointRadius) {
       useTourStore.getState().arrive();
       return;
     }
@@ -109,5 +110,5 @@ export function TourTracker() {
     compass.meters = meters;
   });
 
-  return sceneReady && walking ? <Marker x={spot.x} z={spot.z} /> : null;
+  return sceneReady && walking ? <Marker x={spot.x} y={y} z={spot.z} /> : null;
 }

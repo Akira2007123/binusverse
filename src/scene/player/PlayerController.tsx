@@ -3,13 +3,16 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useRef } from "react";
 import { type Camera, PerspectiveCamera, Plane, Vector3 } from "three";
-import { CAMERA, MOVEMENT } from "@/config/experience";
+import { CAMERA, MOVEMENT, TOUR } from "@/config/experience";
 import { useInputStore } from "@/stores/inputStore";
 import { areaAt, SPAWN, TELEPORT_SPOTS, zoneAt } from "@/scene/campus/layout";
 import { useExplorerStore } from "@/stores/explorerStore";
 import { useGuideStore } from "@/stores/guideStore";
 import { usePhoneStore } from "@/stores/phoneStore";
+import { useAriyaStore } from "@/stores/ariyaStore";
 import { useTeleportStore } from "@/stores/teleportStore";
+import { useTourStore } from "@/stores/tourStore";
+import { tourView } from "@/scene/guide/tourSpots";
 import { resolveCollision } from "./collision";
 
 const KEYS: Record<string, "forward" | "back" | "left" | "right"> = {
@@ -45,6 +48,7 @@ function placePlayer(camera: Camera, x: number, z: number) {
  * di HP dan tablet. Spasi atau tombol Lompat untuk melompat. Kamera dibuat
  * menghadap -Z saat mulai. Selama HP di dalam game atau menu Teleport
  * terbuka, pemain diam. Memilih ruangan di menu Teleport memindahkan pemain.
+ * Berhenti di titik tur memutar pandangan sekali ke Ariya dan gedungnya.
  */
 export function PlayerController() {
   const canvas = useThree((s) => s.gl.domElement);
@@ -64,6 +68,8 @@ export function PlayerController() {
   const jumpBuffer = useRef(0);
   /** Kamera turun sesaat setelah mendarat (m), meluruh ke 0. */
   const dip = useRef(0);
+  /** Baru sampai di titik tur dengan berjalan: pandangan akan diputar ke Ariya. */
+  const turnToAriya = useRef(false);
 
   // Posisi awal opsional lewat URL (?pos=x,z,arahDerajat), untuk uji dan screenshot.
   const camera = useThree((s) => s.camera);
@@ -140,9 +146,21 @@ export function PlayerController() {
         velY.current = 0;
         jumpBuffer.current = 0;
         dip.current = 0;
+        turnToAriya.current = false;
         placePlayer(camera, spot.x, spot.z);
       }),
     [camera],
+  );
+
+  // Sampai di titik tur lewat arah mana pun, Ariya dan gedungnya harus terlihat.
+  useEffect(
+    () =>
+      useTourStore.subscribe((s, prev) => {
+        if (s.phase !== prev.phase) {
+          turnToAriya.current = prev.phase === "walk" && s.phase === "stop";
+        }
+      }),
+    [],
   );
 
   // Keyboard
@@ -231,6 +249,7 @@ export function PlayerController() {
     );
     camera.rotation.set(pitch.current, yaw.current, 0, "YXZ");
     if (free.current) return;
+    const looked = look.x !== 0 || look.y !== 0;
 
     // Lompat: hanya dari lantai. Tekan sedikit sebelum mendarat tetap dihitung.
     const wantsJump = input.takeJump();
@@ -287,6 +306,23 @@ export function PlayerController() {
       if (area !== store.currentArea) store.setCurrentArea(area);
     } else if (camera.position.y !== eyeY) {
       camera.position.y = eyeY;
+    }
+
+    if (turnToAriya.current && len <= 0.001 && !paused) {
+      const view = tourView(useTourStore.getState().index, camera.position);
+      const dy = view.yaw - yaw.current;
+      const left = Math.atan2(Math.sin(dy), Math.cos(dy));
+      const up = view.pitch - pitch.current;
+      // Pengunjung menggeser pandangan sendiri atau sudah pergi: jangan dilawan.
+      if (looked || !useAriyaStore.getState().near || Math.hypot(left, up) < 0.01) {
+        turnToAriya.current = false;
+      } else {
+        const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const part = calm ? 1 : 1 - Math.exp(-delta * TOUR.turnRate);
+        yaw.current += left * part;
+        pitch.current += up * part;
+        camera.rotation.set(pitch.current, yaw.current, 0, "YXZ");
+      }
     }
   });
 

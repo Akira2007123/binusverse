@@ -69,7 +69,7 @@ export const LANDING = {
     eyebrow: SECTION.tour,
     title: "Lima zona kampus yang sedang dibangun dalam 3D",
     body: `Kenali dulu lima zona ini lewat foto kampus asli. Versi awal kampus 3D-nya baru gedung dari luar: jalan bebas, atau buka menu Teleport untuk pindah ke ${SPOT_COUNT} tempat.`,
-    /** Zona n (bukan "checkpoint": tur berpemandu belum ada di /explore). */
+    /** Zona n: beda dari titik tur berpemandu di /explore (TOUR_STOPS di tour.ts). */
     stopLabel: "Zona",
     totalLabel: "Total sekitar 10 menit",
     /** Status pengembangan: kampus 3D masih dikerjakan (ari, 14-15 Des 2026), jadi landing tidak boleh terkesan sudah selesai. */

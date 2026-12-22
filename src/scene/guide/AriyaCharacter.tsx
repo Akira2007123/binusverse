@@ -89,6 +89,8 @@ function Ariya() {
   /** Posisi kamera di frame sebelumnya. */
   const lastSeen = useRef(new Vector3());
   const greeted = useRef(false);
+  /** 0 = baru pindah ke tempat yang terlihat, lalu membesar sampai 1. */
+  const grown = useRef(1);
   const shownFor = useRef(0);
   const current = useRef<ClipName>("Idle");
   /** Sisa waktu gerakan menjelaskan, dalam detik. */
@@ -188,19 +190,24 @@ function Ariya() {
         (current.current !== "Wave" && !inView(camera, spot.x, spot.z)))
     ) {
       at.current = index;
-      const { ariya, spot: visitor } = TOUR_SPOTS[index]!;
+      const { ariya, spot: visitor, y } = TOUR_SPOTS[index]!;
       spot = ariya;
       dist = Math.hypot(camera.position.x - spot.x, camera.position.z - spot.z);
-      g.position.set(spot.x, 0, spot.z);
+      g.position.set(spot.x, y, spot.z);
       g.rotation.y = Math.atan2(visitor.x - spot.x, visitor.z - spot.z);
       setMovingObstacle(ariyaBody(index));
       greeted.current = false;
+      // Tempat barunya sedang terlihat: muncul halus, tidak tiba-tiba ada.
+      grown.current = teleported || !inView(camera, spot.x, spot.z) ? 1 : 0;
       moves.current?.settle(true);
     }
+    if (dist > ARIYA.forgetDistance) greeted.current = false;
     g.visible = dist < ARIYA.drawDistance;
     if (!g.visible) return;
     const step = Math.min(delta, 0.1);
     mixer.update(step);
+    grown.current = Math.min(1, grown.current + step / ARIYA.appearSeconds);
+    g.scale.setScalar(Math.max(0.01, 1 - (1 - grown.current) ** 3));
 
     // Model menghadap +Z. Badan berputar pelan ke arah pengunjung.
     if (dist < ARIYA.lookDistance) {
@@ -219,14 +226,12 @@ function Ariya() {
     } else if (dist < ARIYA.greetDistance && !greeted.current && at.current === index) {
       greeted.current = true;
       moves.current?.wave();
-    } else if (dist > ARIYA.forgetDistance) {
-      greeted.current = false;
     }
   });
 
-  const start = TOUR_SPOTS[first]!.ariya;
+  const { ariya: start, y: startY } = TOUR_SPOTS[first]!;
   return (
-    <group ref={group} position={[start.x, 0, start.z]}>
+    <group ref={group} position={[start.x, startY, start.z]}>
       <primitive object={model} />
       {/* Bulatan lembut di kaki, tanpa ini Ariya terlihat melayang. */}
       <mesh rotation-x={-Math.PI / 2} position-y={0.012} renderOrder={1}>

@@ -135,8 +135,9 @@ export function CampusExplorer() {
 
       {mustRotate && <RotateDeviceNotice />}
 
-      {/* HUD atas: tombol keluar, HP, Teleport, judul, zona aktif */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-3 p-3 sm:p-4">
+      {/* HUD atas: tombol keluar, HP, Teleport, judul, zona aktif. Di atas bar tur
+          dan kartu Ariya, supaya menu kualitas yang terbuka tidak tertutup. */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-[5] flex items-start justify-between gap-3 p-3 sm:p-4">
         <div className="flex items-center gap-2">
           <Link
             href="/"

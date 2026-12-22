@@ -24,7 +24,7 @@ execFileSync(
     "webp",
     "--simplify-error",
     "0.0004",
-    // Nama tulang dan mesh dipakai kode (mencari tulang kepala).
+    // Nama tulang harus tetap: gerakannya terikat ke tulang lewat nama.
     "--flatten",
     "false",
     "--join",

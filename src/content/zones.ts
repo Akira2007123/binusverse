@@ -1,5 +1,6 @@
 /**
- * Lima zona MVP, diurutkan sesuai urutan guided tour (asumsi A-03).
+ * Lima zona MVP. Urutan tur berpemandu ada di TOUR_STOPS (tour.ts), karena
+ * ruangan di dalam gedung belum dipasang.
  * `id` sama dengan nama file model di public/models/ (lihat panduan Blender).
  */
 export const ZONES = [
