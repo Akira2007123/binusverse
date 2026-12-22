@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { showCampusNotice } from "@/components/landing/CampusNotice";
+import { Icon } from "@/components/landing/Icon";
+import { LANDING_FONTS } from "@/components/landing/fonts";
 import { LANDING } from "@/content/landing";
 
 const noop = () => () => {};
@@ -70,7 +72,7 @@ export function MobileMenu() {
   }, [open]);
 
   const drawer = (
-    <div className="landing" aria-hidden={!open}>
+    <div className={`landing ${LANDING_FONTS}`} aria-hidden={!open}>
       <div
         onClick={() => setOpen(false)}
         className={`fixed inset-0 z-40 bg-[#001a33]/70 transition-opacity duration-300 ${
@@ -138,9 +140,10 @@ export function MobileMenu() {
             setOpen(false);
             showCampusNotice();
           }}
-          className="mt-auto flex items-center justify-center gap-2 rounded-full bg-orange-500 py-3.5 font-bold text-[#00203f] transition hover:bg-orange-400 active:scale-95"
+          className="mt-auto flex items-center justify-center gap-2 rounded-full bg-orange-500 py-3.5 font-heading font-semibold text-[#00203f] transition hover:bg-orange-400 active:scale-95"
         >
-          {LANDING.cta} <span aria-hidden>→</span>
+          {LANDING.cta}
+          <Icon name="right" className="h-[1.1em] w-[1.1em] shrink-0" />
         </button>
       </div>
     </div>

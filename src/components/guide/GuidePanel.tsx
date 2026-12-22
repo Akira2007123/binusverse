@@ -200,7 +200,7 @@ export function GuidePanel({ inGame = false }: { inGame?: boolean }) {
             A
           </span>
           <div className="min-w-0 flex-1">
-            <h2 id="ariya-judul" className="text-base leading-6 font-bold">
+            <h2 id="ariya-judul" className="font-heading text-base leading-6 font-bold">
               {ui.name}
             </h2>
             <p className="text-xs leading-5 text-slate-300">{ui.role}</p>
@@ -320,7 +320,7 @@ function HomeView({
   const openCategory = useGuideStore((s) => s.openCategory);
   return (
     <div className="flex flex-col gap-4">
-      <h3 ref={headingRef} tabIndex={-1} className="text-xl font-bold outline-none">
+      <h3 ref={headingRef} tabIndex={-1} className="font-heading text-xl font-bold outline-none">
         {ui.home}
       </h3>
       <p className="text-sm leading-6 text-slate-200">{ui.intro}</p>
@@ -374,7 +374,7 @@ function CategoryView({
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <h3 ref={headingRef} tabIndex={-1} className="text-xl font-bold outline-none">
+        <h3 ref={headingRef} tabIndex={-1} className="font-heading text-xl font-bold outline-none">
           {category.title}
         </h3>
         <p className="text-sm leading-6 text-slate-300">{category.description}</p>
@@ -400,7 +400,11 @@ function AnswerView({
   return (
     <div className="flex flex-col gap-6">
       <article className="flex flex-col gap-4">
-        <h3 ref={headingRef} tabIndex={-1} className="text-xl leading-7 font-bold outline-none">
+        <h3
+          ref={headingRef}
+          tabIndex={-1}
+          className="font-heading text-xl leading-7 font-bold outline-none"
+        >
           {option.title}
         </h3>
         {a.draft && (

@@ -3,6 +3,7 @@ import { AutoHideHeader } from "@/components/landing/AutoHideHeader";
 import { BackToTop } from "@/components/landing/BackToTop";
 import { CampusNotice } from "@/components/landing/CampusNotice";
 import { EnterCampus } from "@/components/landing/EnterCampus";
+import { LANDING_FONTS } from "@/components/landing/fonts";
 import { GuideButton, GuidePanel } from "@/components/guide/GuidePanel";
 import { Icon } from "@/components/landing/Icon";
 import { MajorsExplorer } from "@/components/landing/MajorsExplorer";
@@ -32,7 +33,7 @@ const numberOf = (href: string) =>
 /** Tombol keyboard kecil, sama seperti panel Kontrol di /explore. */
 function Keycap({ children }: { children: string }) {
   return (
-    <kbd className="inline-flex h-7 min-w-7 items-center justify-center rounded-md bg-white/10 px-1.5 font-mono text-xs font-semibold text-white shadow-[inset_0_-2px_0_rgba(0,0,0,0.25)] ring-1 ring-white/20">
+    <kbd className="inline-flex h-7 min-w-7 items-center justify-center rounded-md bg-white/10 px-1.5 font-label text-[0.8125rem] font-medium text-white shadow-[inset_0_-2px_0_rgba(0,0,0,0.25)] ring-1 ring-white/20">
       {children}
     </kbd>
   );
@@ -44,7 +45,9 @@ export default function Home() {
   const m = simulation.mock;
 
   return (
-    <main className="landing relative flex min-h-full flex-1 flex-col overflow-x-clip bg-[var(--lp-bg)] text-slate-100">
+    <main
+      className={`landing ${LANDING_FONTS} relative flex min-h-full flex-1 flex-col overflow-x-clip bg-[var(--lp-bg)] text-slate-100`}
+    >
       <a
         href="#beranda"
         className="sr-only rounded-full bg-orange-500 px-4 py-2 text-sm font-bold text-[#00203f] focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50"
@@ -109,10 +112,10 @@ export default function Home() {
         >
           <div className="flex max-w-xl flex-col gap-6 lp-desk:max-w-[30rem] lp-xl:max-w-[35rem]">
             <div className="flex flex-col gap-5">
-              <p className="font-mono text-xs font-medium tracking-[0.14em] text-orange-300 uppercase">
+              <p className="font-label text-[0.8125rem] font-medium tracking-[0.12em] text-orange-300 uppercase">
                 {LANDING.eyebrow}
               </p>
-              <h1 className="text-[2.5rem] leading-[1.04] font-extrabold tracking-[-0.025em] text-balance lp-sm:text-[3.5rem] lp-desk:text-[3.25rem] lp-xl:text-[4rem]">
+              <h1 className="font-heading text-[clamp(1.875rem,9.2vw,2.25rem)] leading-[1.12] font-bold tracking-[-0.025em] text-balance lp-sm:text-[3.25rem] lp-desk:text-[2.875rem] lp-xl:text-[3.5rem]">
                 {LANDING.title} <span className="text-orange-400">{LANDING.titleAccent}</span>
               </h1>
             </div>
@@ -123,7 +126,7 @@ export default function Home() {
               <EnterCampus />
               <a
                 href="#cara"
-                className="inline-flex items-center gap-2 rounded-full bg-white/5 px-5 py-3.5 text-base font-semibold text-white ring-1 ring-white/30 transition hover:bg-white/12 hover:ring-white/50"
+                className="inline-flex items-center gap-2 rounded-full bg-white/5 px-5 py-3.5 font-heading text-base font-semibold text-white ring-1 ring-white/30 transition hover:bg-white/12 hover:ring-white/50"
               >
                 {LANDING.ctaSecondary}
               </a>
@@ -141,7 +144,7 @@ export default function Home() {
                 className={`flex flex-col gap-1 ${i > 0 ? "border-l border-white/15 pl-4 lp-desk:pl-6" : "pr-4 lp-desk:pr-6"} ${i === 1 ? "lp-desk:pr-6" : ""}`}
               >
                 <dt className="order-2 text-xs leading-5 text-slate-300">{stat.label}</dt>
-                <dd className="order-1 text-[1.75rem] leading-none font-extrabold tracking-[-0.02em] text-white tabular-nums">
+                <dd className="order-1 font-heading text-[1.625rem] leading-none font-bold tracking-[-0.02em] text-white tabular-nums">
                   {stat.value}
                 </dd>
               </div>
@@ -162,7 +165,7 @@ export default function Home() {
             />
             <span aria-hidden className="hero-photo-scrim absolute inset-0" />
           </div>
-          <figcaption className="absolute right-6 bottom-4 z-10 font-mono text-[0.6875rem] leading-5 text-slate-200 lp-sm:right-16 lp-desk:right-8 lp-desk:bottom-6 lp-xl:right-10">
+          <figcaption className="absolute right-6 bottom-4 z-10 font-label text-xs leading-5 font-medium text-slate-200 lp-sm:right-16 lp-desk:right-8 lp-desk:bottom-6 lp-xl:right-10">
             {heroPhoto.caption}
           </figcaption>
         </figure>
@@ -180,7 +183,7 @@ export default function Home() {
               title={tour.title}
               body={tour.body}
             />
-            <span className="inline-flex w-fit shrink-0 items-center gap-2 rounded-full bg-white/5 px-3.5 py-1.5 font-mono text-sm text-slate-200 ring-1 ring-white/10">
+            <span className="inline-flex w-fit shrink-0 items-center gap-2 rounded-full bg-white/5 px-3.5 py-1.5 font-label text-sm font-medium text-slate-200 ring-1 ring-white/10">
               <Icon name="clock" className="h-4 w-4 text-[var(--lp-electric)]" />
               {tour.totalLabel}
             </span>
@@ -212,19 +215,19 @@ export default function Home() {
                           sizes="(min-width: 1280px) 14rem, (min-width: 640px) 50vw, 78vw"
                           className="object-cover"
                         />
-                        <span className="absolute top-3 left-3 rounded-md bg-[var(--lp-night)]/85 px-2 py-1 font-mono text-xs font-semibold text-[var(--lp-electric)] ring-1 ring-[#3d8bfd]/40">
+                        <span className="absolute top-3 left-3 rounded-md bg-[var(--lp-night)]/85 px-2 py-1 font-label text-[0.8125rem] leading-4 font-medium text-[var(--lp-electric)] ring-1 ring-[#3d8bfd]/40">
                           {String(index + 1).padStart(2, "0")}
                         </span>
                       </div>
                       <div className="flex flex-1 flex-col gap-2 p-5">
-                        <h3 className="leading-6 font-bold">
+                        <h3 className="font-heading leading-6 font-semibold">
                           <span className="sr-only">
                             {tour.stopLabel} {index + 1}:{" "}
                           </span>
                           {zone.name}
                         </h3>
                         <p className="text-sm leading-6 text-slate-300">{stop.body}</p>
-                        <p className="mt-auto flex items-center gap-1.5 border-t border-white/10 pt-3 font-mono text-xs text-slate-300">
+                        <p className="mt-auto flex items-center gap-1.5 border-t border-white/10 pt-3 font-label text-[0.8125rem] font-medium text-slate-300">
                           <Icon name="clock" className="h-3.5 w-3.5 text-[var(--lp-electric)]" />±
                           {stop.minutes} menit
                         </p>
@@ -262,12 +265,12 @@ export default function Home() {
                       className="absolute top-8 bottom-0 left-[0.9375rem] w-px bg-white/20"
                     />
                   )}
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-orange-500 font-mono text-sm font-bold text-[#00203f]">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-orange-500 font-heading text-sm font-semibold text-[#00203f]">
                     <span className="sr-only">{simulation.stepLabel} </span>
                     {index + 1}
                   </span>
                   <span className="flex flex-col gap-1 pt-1">
-                    <span className="font-bold">{step.title}</span>
+                    <span className="font-heading font-semibold">{step.title}</span>
                     <span className="text-sm leading-6 text-slate-300">{step.body}</span>
                   </span>
                 </li>
@@ -302,7 +305,7 @@ export default function Home() {
               className="keep-dark relative rounded-[2.75rem] bg-slate-950 p-3 shadow-[0_24px_48px_-16px_rgba(0,10,30,0.55)] ring-1 ring-white/20"
             >
               <span className="absolute top-5 left-1/2 z-10 h-5 w-24 -translate-x-1/2 rounded-full bg-black" />
-              <span className="absolute -top-3 -right-3 z-20 rounded-md bg-orange-500 px-2.5 py-1 font-mono text-[0.6875rem] font-bold tracking-[0.12em] text-[#00203f]">
+              <span className="absolute -top-3 -right-3 z-20 rounded-md bg-orange-500 px-2.5 py-1 font-label text-xs font-medium tracking-[0.1em] text-[#00203f]">
                 {simulation.mockBadge}
               </span>
               <div className="flex flex-col overflow-hidden rounded-[2.2rem] bg-white">
@@ -453,9 +456,10 @@ export default function Home() {
                 href={majors.sourceHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-block w-fit py-1 text-sm font-semibold text-orange-300 hover:text-orange-200"
+                className="inline-flex w-fit items-center gap-1.5 py-1 text-sm font-semibold text-orange-300 hover:text-orange-200"
               >
-                {majors.sourceLabel} ↗
+                {majors.sourceLabel}
+                <Icon name="external" className="h-4 w-4 shrink-0" />
               </a>
             }
           />
@@ -478,12 +482,14 @@ export default function Home() {
             >
               {howItWorks.steps.map((step, index) => (
                 <li key={step.title} className="flex flex-col gap-3 p-6 lp-desk:p-8">
-                  <span className="flex items-center gap-3 font-mono text-sm text-orange-300">
+                  <span className="flex items-center gap-3 font-label text-sm font-medium text-orange-300">
                     <span className="sr-only">{howItWorks.stepLabel} </span>
                     {String(index + 1).padStart(2, "0")}
                     <Icon name={step.icon} className="h-5 w-5" />
                   </span>
-                  <h3 className="text-xl font-bold">{step.title}</h3>
+                  <h3 className="font-heading text-[1.1875rem] leading-7 font-semibold">
+                    {step.title}
+                  </h3>
                   <p className="text-sm leading-6 text-slate-300">{step.body}</p>
                   <div className="mt-auto flex flex-col gap-2 pt-3">
                     {"keys" in step && (
@@ -504,7 +510,9 @@ export default function Home() {
                       </>
                     )}
                     {"hint" in step && (
-                      <p className="font-mono text-xs text-slate-300">{step.hint}</p>
+                      <p className="font-label text-[0.8125rem] font-medium text-slate-300">
+                        {step.hint}
+                      </p>
                     )}
                   </div>
                 </li>
@@ -528,10 +536,10 @@ export default function Home() {
           className={`${wrap} relative flex flex-col items-start gap-8 py-16 lp-desk:flex-row lp-desk:items-end lp-desk:justify-between lp-desk:py-24`}
         >
           <div className="flex max-w-xl flex-col gap-4">
-            <p className="font-mono text-xs font-medium tracking-[0.14em] text-orange-300 uppercase">
+            <p className="font-label text-[0.8125rem] font-medium tracking-[0.12em] text-orange-300 uppercase">
               {finalCta.eyebrow}
             </p>
-            <h2 className="text-[1.875rem] leading-[1.15] font-extrabold tracking-[-0.015em] text-balance lp-sm:text-[2.5rem]">
+            <h2 className="font-heading text-[1.75rem] leading-[1.2] font-bold tracking-[-0.02em] text-balance lp-sm:text-[2.375rem]">
               {finalCta.title}
             </h2>
             <p className="text-base leading-7 text-slate-200">{finalCta.body}</p>
@@ -580,7 +588,7 @@ export default function Home() {
             <p className="max-w-md text-xs leading-6 text-slate-300">{LANDING.disclaimer}</p>
           </div>
           <nav aria-label={footer.linksTitle} className="flex flex-col gap-3 text-sm">
-            <span className="font-mono text-xs font-medium tracking-[0.14em] text-orange-300 uppercase">
+            <span className="font-label text-[0.8125rem] font-medium tracking-[0.12em] text-orange-300 uppercase">
               {footer.linksTitle}
             </span>
             {LANDING.nav.map((item) => (
@@ -602,8 +610,12 @@ export default function Home() {
             <p>
               {footer.versionLabel} {version}, {footer.status}
             </p>
-            <a href="#beranda" className="font-semibold hover:text-white">
-              ↑ {footer.backToTop}
+            <a
+              href="#beranda"
+              className="inline-flex items-center gap-1.5 font-semibold hover:text-white"
+            >
+              <Icon name="up" className="h-3.5 w-3.5" />
+              {footer.backToTop}
             </a>
           </div>
         </div>

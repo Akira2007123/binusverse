@@ -23,6 +23,7 @@ const PATHS = {
   back: "M15 6l-6 6 6 6",
   home: "M3 11l9-8 9 8M5 9.5V21h14V9.5M10 21v-6h4v6",
   close: "M6 6l12 12M18 6 6 18",
+  external: "M7 17 17 7M8.5 7H17v8.5",
   guide:
     "M4 5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-6l-4 4v-4H6a2 2 0 0 1-2-2V5ZM8 8h8M8 12h5",
 } as const;
