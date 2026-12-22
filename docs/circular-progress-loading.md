@@ -4,7 +4,7 @@ Layar loading di `/explore` menampilkan progres muat kampus sebagai lingkaran de
 
 ## Yang dilihat pengguna
 
-1. Nama BINUSVERSE diketik huruf demi huruf dengan kursor oranye.
+1. Nama BINUSVERSE diketik huruf demi huruf dengan kursor oranye. BINUS berwarna putih, VERSE oranye.
 2. Setelah nama selesai diketik, kursor hilang dan deskripsi (tips) memudar masuk. Deskripsi berganti tiap 7 detik.
 3. Lingkaran oranye terisi searah jarum jam sejak awal, mulai dari atas. Angka persen ada di tengahnya dan tahap yang sedang berjalan ada di bawahnya.
 4. Cahaya putih tipis berputar sepanjang lingkaran, sebagai tanda kampus masih dimuat.
@@ -59,6 +59,7 @@ Ukuran diatur lewat `className`. Tebal garis ikut membesar atau mengecil karena 
 | Warna jalur | `stroke-white/15` |
 | Kecepatan cahaya | `[animation-duration:1.8s]` |
 | Ukuran lingkaran | `className` pada `<CircularProgress>` di `LoadingScreen.tsx` |
+| Warna VERSE | `text-orange-400` di `brandPart`, `LoadingScreen.tsx` |
 | Kecepatan ketik | `LOADING.typeEveryMs` (120 ms per huruf) |
 | Jeda sebelum deskripsi pertama | `LOADING.tipDelayMs` (300 ms) |
 | Lama tiap deskripsi | `LOADING.tipEveryMs` (7000 ms) |
