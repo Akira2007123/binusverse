@@ -148,13 +148,15 @@ if CFG["kepala"] == "manekin":
     # Leher: tabung halus dari dalam telur sampai pangkal leher asli.
     n0 = V[rig["joints"]["neck01____head"]].mean(0)
     n1 = np.array([0.0, c[1] - ry * 0.35, c[2] - 0.12])
-    base_ = np.array([0.0, n0[1] - 0.1, n0[2] + 0.08])
+    # Pangkalnya masuk ke dalam kerah, jadi tidak melebar di atas kaus.
+    potong = n0[1] + 0.18
+    base_ = np.array([0.0, n0[1] - 0.45, n0[2] + 0.2])
     npts, nfaces, nweights = [], [], []
     ringN, lev = 28, 9
     for i in range(lev):
         t = i / (lev - 1)
         q = base_ * (1 - t) + n1 * t
-        flare = 1 + 0.75 * (1 - t) ** 3
+        flare = 1 + 0.1 * (1 - t) ** 2
         for j in range(ringN):
             b = 2 * math.pi * j / ringN
             npts.append(q + np.array([0.56 * flare * math.sin(b), 0, 0.6 * flare * math.cos(b)]))
@@ -165,7 +167,7 @@ if CFG["kepala"] == "manekin":
             k = (j + 1) % ringN
             nfaces.append(([i * ringN + j, i * ringN + k, (i + 1) * ringN + k, (i + 1) * ringN + j], 0, None))
     NECK = (np.array(npts), nfaces, nweights)
-    bodyFaces = [f for f in bodyFaces if max(V[v, 1] for v in f[0]) < base_[1] + 0.28]
+    bodyFaces = [f for f in bodyFaces if max(V[v, 1] for v in f[0]) < potong]
     bodyVerts = sorted({v for f in bodyFaces for v in f[0]})
 
 # --------------------------------------------------------------- skala & sumbu
