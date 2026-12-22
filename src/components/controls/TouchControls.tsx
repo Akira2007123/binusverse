@@ -2,6 +2,7 @@
 
 import { useRef, useState, type PointerEvent } from "react";
 import { useInputStore } from "@/stores/inputStore";
+import { useTourStore } from "@/stores/tourStore";
 import { EXPLORER } from "@/content/explorer";
 import { JumpIcon } from "@/components/phone/icons";
 import { VirtualJoystick } from "./VirtualJoystick";
@@ -14,6 +15,8 @@ import { VirtualJoystick } from "./VirtualJoystick";
  */
 export function TouchControls() {
   const [touched, setTouched] = useState(false);
+  /** Kartu narasi tur lebih tinggi dan akan menimpa petunjuk geser. */
+  const narrating = useTourStore((s) => s.phase === "stop" || s.phase === "done");
   const addLook = useInputStore((s) => s.addLook);
   const run = useInputStore((s) => s.run);
   const toggleRun = useInputStore((s) => s.toggleRun);
@@ -47,7 +50,7 @@ export function TouchControls() {
         className="pointer-events-auto absolute right-0 bottom-0 top-24 w-1/2 touch-none"
       >
         {/* Di atas kartu ucapan Ariya (AriyaPrompt), yang juga di kanan bawah. */}
-        {!touched && (
+        {!touched && !narrating && (
           <div className="absolute inset-x-4 bottom-80 flex flex-col items-center gap-2 text-center short:bottom-[11.75rem]">
             <span className="flex short:hidden h-12 w-12 items-center justify-center rounded-full bg-[#003a6b]/60 text-xl text-white ring-1 ring-white/25">
               ⇆
