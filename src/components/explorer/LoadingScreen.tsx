@@ -14,6 +14,18 @@ type Phase = "engine" | "assets" | "finishing" | "done";
 const ASSETS_END = (LOADING.engineShare + LOADING.assetShare) * 100;
 
 const BRAND = "BINUSVERSE";
+/** Mulai huruf ini (VERSE) nama berwarna oranye. */
+const ORANGE_FROM = "BINUS".length;
+
+/** Potongan BRAND dari huruf `from` sampai sebelum `to`, dengan warnanya. */
+function brandPart(from: number, to: number) {
+  return (
+    <>
+      {BRAND.slice(from, Math.min(to, ORANGE_FROM))}
+      <span className="text-orange-400">{BRAND.slice(Math.max(from, ORANGE_FROM), to)}</span>
+    </>
+  );
+}
 
 /** Target progress (0-100) dari status loading di store. */
 function targetFor(elapsedMs: number): { value: number; phase: Phase } {
@@ -136,13 +148,15 @@ export function LoadingScreen({ touch }: LoadingScreenProps) {
           <span className="sr-only">{BRAND}</span>
           {/* Huruf yang belum diketik tetap memakan tempat, jadi tulisan tidak bergeser. */}
           <span aria-hidden>
-            {BRAND.slice(0, typed)}
+            {brandPart(0, typed)}
             {turn < 0 && (
               <span className="relative motion-reduce:hidden">
                 <span className="absolute inset-y-0 -left-[0.15em] w-0.5 bg-orange-400" />
               </span>
             )}
-            <span className="invisible motion-reduce:visible">{BRAND.slice(typed)}</span>
+            <span className="invisible motion-reduce:visible">
+              {brandPart(typed, BRAND.length)}
+            </span>
           </span>
         </p>
         <CircularProgress
