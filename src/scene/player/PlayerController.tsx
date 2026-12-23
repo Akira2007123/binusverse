@@ -5,6 +5,7 @@ import { useEffect, useRef } from "react";
 import { type Camera, PerspectiveCamera, Plane, Vector3 } from "three";
 import { CAMERA, MOVEMENT } from "@/config/experience";
 import { useInputStore } from "@/stores/inputStore";
+import { parseNumbers, type Range } from "@/lib/validate";
 import { areaAt, SPAWN, TELEPORT_SPOTS, zoneAt } from "@/scene/campus/layout";
 import { useExplorerStore } from "@/stores/explorerStore";
 import { useGuideStore } from "@/stores/guideStore";
@@ -22,6 +23,21 @@ const KEYS: Record<string, "forward" | "back" | "left" | "right"> = {
   KeyD: "right",
   ArrowRight: "right",
 };
+
+/**
+ * Batas parameter URL untuk uji dan screenshot. Di luar ini tidak ada yang bisa
+ * dilihat, dan angka seperti Infinity membuat layar kosong.
+ */
+const DEGREES: Range = [-360, 360];
+const FAR: Range = [-1000, 1000];
+const URL_PARAMS = {
+  /** ?pos=x,z atau ?pos=x,z,arahDerajat */
+  pos: [FAR, FAR, DEGREES],
+  /** ?cam=x,y,z,arahDerajat,dongakDerajat */
+  cam: [FAR, FAR, FAR, DEGREES, DEGREES],
+  /** ?denah=x0,z0,x1,z1,potong */
+  denah: [FAR, FAR, FAR, FAR, [0, 1000]],
+} satisfies Record<string, Range[]>;
 
 /** HP, menu Teleport, atau panduan Ariya terbuka: pemain diam dan tombol dipakai UI itu. */
 const uiOpen = () =>
@@ -69,26 +85,31 @@ export function PlayerController() {
   const camera = useThree((s) => s.camera);
   useEffect(() => {
     // ?cam=x,y,z,arahDerajat,dongakDerajat: kamera melayang untuk screenshot gedung.
-    const cam = new URLSearchParams(window.location.search).get("cam");
-    const c = (cam ?? "").split(",").map(Number);
-    if (c.length === 5 && c.every((n) => !Number.isNaN(n))) {
-      const [cx = 0, cy = 0, cz = 0, cyaw = 0, cpitch = 0] = c;
+    const query = new URLSearchParams(window.location.search);
+    const cam = parseNumbers(query.get("cam"), URL_PARAMS.cam);
+    if (cam) {
+      const [cx = 0, cy = 0, cz = 0, cyaw = 0, cpitch = 0] = cam;
       free.current = true;
       yaw.current = (cyaw * Math.PI) / 180;
       pitch.current = (cpitch * Math.PI) / 180;
       queueMicrotask(() => camera.position.set(cx, cy, cz));
       return;
     }
-    const raw = new URLSearchParams(window.location.search).get("pos");
-    const [x, z, deg] = (raw ?? "").split(",").map(Number);
-    if (x === undefined || z === undefined || Number.isNaN(x) || Number.isNaN(z)) {
+    const raw = query.get("pos");
+    const pos = parseNumbers(raw, URL_PARAMS.pos) ?? parseNumbers(raw, URL_PARAMS.pos.slice(0, 2));
+    // Di luar area yang boleh diinjak: mulai dari titik biasa.
+    if (!pos || !zoneAt(pos[0]!, pos[1]!)) {
       // Tetap di titik mulai; hanya nama area di HUD yang diisi sejak awal.
       queueMicrotask(() => placePlayer(camera, camera.position.x, camera.position.z));
       return;
     }
-    yaw.current = ((deg ?? 0) * Math.PI) / 180;
+    const [x = SPAWN.x, z = SPAWN.z, deg = 0] = pos;
+    yaw.current = (deg * Math.PI) / 180;
     pitch.current = 0;
-    queueMicrotask(() => placePlayer(camera, x, z));
+    // Dihitung sebagai langkah dari titik mulai: titik di dalam gedung digeser ke
+    // tempat yang bisa diinjak, jadi pemain tidak pernah terjebak.
+    const start = resolveCollision(SPAWN.x, SPAWN.z, x, z, MOVEMENT.bodyRadius);
+    queueMicrotask(() => placePlayer(camera, start.x, start.z));
   }, [camera]);
 
   const getThree = useThree((s) => s.get);
@@ -96,11 +117,11 @@ export function PlayerController() {
     // ?denah=x0,z0,x1,z1,potong: tampak atas lurus (utara di atas) yang membingkai
     // persegi itu, dengan semua yang lebih tinggi dari `potong` meter dibuang
     // supaya isi ruangan terlihat. Hanya untuk membuat gambar denah.
-    const plan = (new URLSearchParams(window.location.search).get("denah") ?? "")
-      .split(",")
-      .map(Number);
-    if (plan.length !== 5 || plan.some((n) => Number.isNaN(n))) return;
+    const raw = new URLSearchParams(window.location.search).get("denah");
+    const plan = parseNumbers(raw, URL_PARAMS.denah);
+    if (!plan) return;
     const [x0 = 0, z0 = 0, x1 = 0, z1 = 0, cut = 2.4] = plan;
+    if (x1 <= x0 || z1 <= z0) return;
     const { camera: cam, gl: renderer, scene } = getThree();
     if (!(cam instanceof PerspectiveCamera)) return;
     free.current = true;

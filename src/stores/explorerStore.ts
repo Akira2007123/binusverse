@@ -1,6 +1,7 @@
 import { create } from "zustand";
-import type { QualityLevel } from "@/config/experience";
+import { PERFORMANCE, type QualityLevel } from "@/config/experience";
 import type { ZoneId } from "@/content/zones";
+import { parseRecord } from "@/lib/validate";
 
 export type QualityChoice = "auto" | QualityLevel;
 const QUALITY_KEY = "bv-quality";
@@ -23,8 +24,8 @@ export function storedQualityChoice(): QualityChoice {
  */
 export function storedPerfStep(quality: QualityLevel): number {
   try {
-    const v = JSON.parse(localStorage.getItem(PERF_KEY) ?? "{}")[quality];
-    return typeof v === "number" && v > 0 ? Math.floor(v) : 0;
+    const v = parseRecord(localStorage.getItem(PERF_KEY))[quality];
+    return Number.isInteger(v) ? Math.min(Math.max(v as number, 0), PERFORMANCE.steps.length) : 0;
   } catch {
     return 0;
   }
@@ -32,7 +33,7 @@ export function storedPerfStep(quality: QualityLevel): number {
 
 export function storePerfStep(quality: QualityLevel, step: number) {
   try {
-    const all = JSON.parse(localStorage.getItem(PERF_KEY) ?? "{}");
+    const all = parseRecord(localStorage.getItem(PERF_KEY));
     localStorage.setItem(PERF_KEY, JSON.stringify({ ...all, [quality]: step }));
   } catch {
     // Penyimpanan diblokir: diukur ulang di kunjungan berikutnya.

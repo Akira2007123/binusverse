@@ -23,10 +23,11 @@ Buka http://localhost:3000.
 | `npm run start` | Menjalankan hasil build |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | Cek tipe TypeScript (strict) |
+| `npm run security` | Cek rahasia yang ikut di-commit; tambah alamat situs untuk mengecek header keamanannya |
 
 ## Struktur folder
 
-Lihat [docs/struktur-folder.md](docs/struktur-folder.md).
+Lihat [docs/struktur-folder.md](docs/struktur-folder.md). Pengamanan situs: [docs/keamanan.md](docs/keamanan.md).
 
 ## Stack
 

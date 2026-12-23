@@ -7,17 +7,31 @@ on:
     branches: ["**"]
   pull_request:
 
+# Repo ini publik: token CI hanya boleh membaca kode.
+permissions:
+  contents: read
+
 jobs:
   check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
+      # Paling awal, supaya rahasia yang ikut di-commit ketahuan walau cek lain gagal.
+      - run: npm run security
       - run: npm ci
       - run: npm run lint
       - run: npm run format:check
       - run: npm run typecheck
       - run: npm run build
+      # Header keamanan dicek pada hasil build yang dijalankan sungguhan.
+      - run: |
+          npm run start -- --port 3100 &
+          npm run security -- http://localhost:3100
+      # Paket yang ikut ke situs tidak boleh punya celah tingkat high ke atas.
+      - run: npm audit --omit=dev --audit-level=high
