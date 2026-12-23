@@ -87,7 +87,7 @@ Jawaban berhasil: `{ "data": ... }`. Galat: `{ "error": { "code", "message", "re
 | Endpoint | Fungsi |
 | --- | --- |
 | `GET /api/v1/campus/zones` | Zona kampus |
-| `GET /api/v1/campus/hotspots?zoneId=` | Hotspot, semua atau per zona |
+| `GET /api/v1/campus/hotspots?zone=` | Hotspot, semua atau per zona |
 | `GET /api/v1/tour/checkpoints` | Titik tur berurutan |
 | `GET /api/v1/ai-guide/options` | Menu Ariya: kategori dan pertanyaan |
 | `POST /api/v1/ai-guide/selections` `{ optionId }` | Mencatat pilihan, mengembalikan jawabannya |
