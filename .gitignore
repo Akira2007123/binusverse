@@ -32,6 +32,10 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
+
+# salinan database (mysqldump)
+/*.sql
 
 # vercel
 .vercel
@@ -45,3 +49,6 @@ next-env.d.ts
 
 # cache Python
 __pycache__/
+
+# Prisma Client, dibuat oleh `prisma generate`
+/src/generated/
