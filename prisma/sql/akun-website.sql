@@ -1,7 +1,8 @@
 -- Akun database untuk website (DATABASE_URL), dengan hak minimum.
--- Jalankan sekali setelah migrasi, memakai akun admin:
---   mysql ... < prisma/sql/akun-website.sql
--- Ganti nama database dan kata sandinya dulu. Jangan commit kata sandi aslinya.
+-- Jalankan sekali setelah migrasi, memakai akun admin. JANGAN mengisi kata sandi
+-- asli di file ini, karena file ini ikut ke GitHub yang publik. Salin dulu ke
+-- akun-website.sql di folder utama repo (diabaikan Git), ganti nama database dan
+-- kata sandinya di sana, jalankan, lalu hapus. Langkahnya di docs/database.md.
 -- TiDB Cloud: nama akun harus diawali kode instance, misalnya 'abc123.bv_web'.
 --
 -- Isi kampus hanya bisa dibaca. Sesi dan kejadian bisa ditambah; hanya sesi yang

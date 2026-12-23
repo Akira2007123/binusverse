@@ -5,7 +5,7 @@ A 3D virtual tour of BINUS Alam Sutera campus for prospective students. Explore 
 
 ## Menjalankan
 
-Butuh Node.js 20.19, 22.12, atau 24 ke atas.
+Butuh Node.js 22.12, atau 24 ke atas.
 
 ```bash
 npm install

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { afterEach, beforeEach, mock, test } from "node:test";
+import { createVisitorApi } from "@/lib/visitorApi";
 
 type Call = { path: string; body: unknown };
 let calls: Call[] = [];
@@ -15,17 +16,11 @@ beforeEach(() => {
 });
 afterEach(() => mock.restoreAll());
 
-/** Modul baru tiap kali: sesi dan tanda berhentinya disimpan di modul. */
-let version = 0;
-async function load(backend: string): Promise<typeof import("@/lib/visitorApi")> {
-  process.env.NEXT_PUBLIC_BACKEND = backend;
-  version += 1;
-  return import(`../../src/lib/visitorApi.ts?v=${version}`);
-}
 const settle = () => new Promise((done) => setTimeout(done, 20));
+const isSession = (path: string) => path.endsWith("sessions");
 
 test("tanpa NEXT_PUBLIC_BACKEND tidak ada permintaan sama sekali", async () => {
-  const api = await load("");
+  const api = createVisitorApi(false);
   api.recordGuideSelection("tentang", "apa");
   api.recordCheckIn("present");
   await settle();
@@ -33,7 +28,7 @@ test("tanpa NEXT_PUBLIC_BACKEND tidak ada permintaan sama sekali", async () => {
 });
 
 test("satu sesi dipakai untuk semua kejadian", async () => {
-  const api = await load("1");
+  const api = createVisitorApi(true);
   api.recordGuideSelection("tentang", "apa");
   api.recordCheckIn("early");
   await settle();
@@ -45,8 +40,8 @@ test("satu sesi dipakai untuk semua kejadian", async () => {
 });
 
 test("sesi yang berakhir dibuat ulang sekali saja", async () => {
-  const api = await load("1");
-  answer = (path) => (path.endsWith("sessions") ? 201 : 401);
+  const api = createVisitorApi(true);
+  answer = (path) => (isSession(path) ? 201 : 401);
   api.recordCheckIn("present");
   await settle();
   assert.equal(calls.length, 4);
@@ -56,11 +51,32 @@ test("sesi yang berakhir dibuat ulang sekali saja", async () => {
 });
 
 test("database mati: berhenti mencoba, tanpa galat yang lolos", async () => {
-  const api = await load("1");
-  answer = () => 503;
-  api.recordCheckIn("present");
-  await settle();
-  api.recordGuideSelection("tentang", "apa");
-  await settle();
-  assert.equal(calls.length, 1);
+  for (const down of [() => 503, (path: string) => (isSession(path) ? 201 : 503)]) {
+    calls = [];
+    answer = down;
+    const api = createVisitorApi(true);
+    api.recordCheckIn("present");
+    await settle();
+    const before = calls.length;
+    api.recordGuideSelection("tentang", "apa");
+    await settle();
+    assert.equal(calls.length, before);
+  }
+});
+
+test("terlalu ramai (429): kejadian itu dilewati, berikutnya dicoba lagi", async () => {
+  for (const busy of [isSession, (path: string) => !isSession(path)]) {
+    calls = [];
+    const api = createVisitorApi(true);
+    answer = (path) => (busy(path) ? 429 : 201);
+    api.recordCheckIn("present");
+    await settle();
+    answer = () => 201;
+    api.recordCheckIn("early");
+    await settle();
+    assert.deepEqual(calls.at(-1), {
+      path: "/api/v1/attendance-demo/check-in",
+      body: { status: "early" },
+    });
+  }
 });

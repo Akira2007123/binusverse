@@ -160,4 +160,7 @@ test("isi kampus boleh disimpan CDN sebentar, health dan galat tidak", async () 
     data: { status: "ok", database: "ok" },
     error: undefined,
   });
+  // Next.js melayani HEAD dengan fungsi GET; pemantau situs sering memakainya.
+  const head = new Request(get("health"), { method: "HEAD" });
+  assert.equal((await health(head)).status, 200);
 });

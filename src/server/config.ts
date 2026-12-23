@@ -17,14 +17,15 @@ export const SESSION = {
  *
  * `perIp` dihitung di memori server: menahan banjir dari satu alamat, tetapi tiap
  * server Vercel punya hitungannya sendiri. Alamat IP tidak pernah disimpan atau
- * ditulis di log. `newSessions` dan `perSession` dihitung dari isi database, jadi
- * berlaku di semua server dan membatasi seberapa cepat database bisa terisi.
+ * ditulis di log. Angkanya cukup untuk satu kelas di WiFi yang sama, yang terlihat
+ * sebagai satu alamat. `newSessions` dan `perSession` dihitung dari isi database, jadi
+ * berlaku di semua server; permintaan yang datang serentak bisa sedikit melewatinya.
  */
 export const LIMITS = {
   windowMs: 60_000,
-  perIp: { read: 120, write: 60, session: 10 },
+  perIp: { read: 120, write: 300, session: 60 },
   /** Sesi baru dari semua pengunjung digabung. */
-  newSessions: 120,
+  newSessions: 300,
   /** Kejadian per sesi, untuk tiap jenis (tur, absen, Ariya). */
   perSession: 30,
   /** Kejadian per sesi selama umurnya, untuk tiap jenis. */
