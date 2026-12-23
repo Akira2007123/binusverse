@@ -1,4 +1,5 @@
 import { PLACES, type Place } from "@/content/phone";
+import { recordCheckIn } from "@/lib/visitorApi";
 import { useExplorerStore } from "@/stores/explorerStore";
 import { usePhoneStore } from "@/stores/phoneStore";
 import { useTeleportStore } from "@/stores/teleportStore";
@@ -24,8 +25,11 @@ export function tryAttendance(m: ClassMeeting) {
   const store = usePhoneStore.getState();
   const already = store.attended[m.key];
   const ok = Boolean(already) || isAt(m.item.place);
-  if (ok && !already) store.markAttended(m.key);
   const start = m.start.getTime();
+  if (ok && !already) {
+    store.markAttended(m.key);
+    recordCheckIn(start > Date.now() ? "early" : "present");
+  }
   store.openSheet({
     kind: "attendance",
     ok,

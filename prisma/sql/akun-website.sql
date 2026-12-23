@@ -1,0 +1,23 @@
+-- Akun database untuk website (DATABASE_URL), dengan hak minimum.
+-- Jalankan sekali setelah migrasi, memakai akun admin:
+--   mysql ... < prisma/sql/akun-website.sql
+-- Ganti nama database dan kata sandinya dulu. Jangan commit kata sandi aslinya.
+-- TiDB Cloud: nama akun harus diawali kode instance, misalnya 'abc123.bv_web'.
+--
+-- Isi kampus hanya bisa dibaca. Sesi dan kejadian bisa ditambah; hanya sesi yang
+-- bisa dihapus (untuk membuang sesi lama, kejadiannya ikut lewat foreign key).
+-- Akun ini tidak bisa mengubah tabel atau mengubah baris yang sudah ada.
+
+CREATE USER IF NOT EXISTS 'bv_web'@'%' IDENTIFIED BY 'GANTI-KATA-SANDI-INI';
+
+GRANT SELECT ON binusverse.CampusZone TO 'bv_web'@'%';
+GRANT SELECT ON binusverse.Hotspot TO 'bv_web'@'%';
+GRANT SELECT ON binusverse.TourCheckpoint TO 'bv_web'@'%';
+GRANT SELECT ON binusverse.Asset TO 'bv_web'@'%';
+GRANT SELECT ON binusverse.GuideCategory TO 'bv_web'@'%';
+GRANT SELECT ON binusverse.GuideOption TO 'bv_web'@'%';
+
+GRANT SELECT, INSERT, DELETE ON binusverse.AnonymousSession TO 'bv_web'@'%';
+GRANT SELECT, INSERT ON binusverse.TourEvent TO 'bv_web'@'%';
+GRANT SELECT, INSERT ON binusverse.AttendanceDemo TO 'bv_web'@'%';
+GRANT SELECT, INSERT ON binusverse.GuideSelection TO 'bv_web'@'%';

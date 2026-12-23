@@ -5,6 +5,8 @@ Kode dikelompokkan menurut bagian pengalaman di dokumen requirement MVP. Kode ID
 | Folder | Isi | Requirement |
 | --- | --- | --- |
 | `src/app/` | Route Next.js: landing page (`/`) dan halaman Campus Explorer | F-01, F-02 |
+| `src/app/api/v1/` | Endpoint API, lihat [database.md](database.md) | F-17 |
+| `src/server/` | Kode yang hanya jalan di server: koneksi database, validasi, batas permintaan, sesi anonim | F-17 |
 | `src/components/landing/` | Bagian-bagian landing page | F-01 |
 | `src/components/ui/` | UI 2D di atas scene: HUD nama zona, minimap, panel info, layar absen, menu pengaturan, ringkasan tur | F-07 sampai F-11 |
 | `src/components/controls/` | UI kontrol: joystick mobile, area geser kamera, tips kontrol | F-02, F-03 |
@@ -17,6 +19,8 @@ Kode dikelompokkan menurut bagian pengalaman di dokumen requirement MVP. Kode ID
 | `src/hooks/` | React hooks bersama, misalnya deteksi perangkat | F-01, F-15 |
 | `src/lib/` | Utilitas tanpa React, misalnya cek WebGL2 | F-01, N-10 |
 | `src/types/` | Tipe TypeScript bersama | |
+| `prisma/` | Skema tabel (ERD v1.0), migrasi, data awal, dan hak akun database | F-17 |
+| `tests/` | Tes otomatis: `unit/` tanpa database, `api/` dengan MySQL | N-09 |
 | `public/models/campus/` | Model gedung kampus (`campus.glb`) dan manifest-nya, dibuat oleh `scripts/blend/` | N-03, F-15 |
 | `scripts/blend/` | Skrip dari file Blender ke model website | Week 2 |
 | `public/images/facilities/` | Foto fasilitas milik tim | F-07 |
