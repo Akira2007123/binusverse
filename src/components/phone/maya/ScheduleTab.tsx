@@ -194,6 +194,9 @@ function CalendarView({ now, month }: { now: Date; month: Date }) {
   );
 }
 
+/** Bulan yang bisa dipilih, dihitung dari bulan ini. */
+const MONTH_OFFSETS = [-1, 0, 1, 2];
+
 /** Tab Schedule: daftar per tanggal atau kalender bulan, dengan filter jenis kelas. */
 export function ScheduleTab({ now }: { now: Date }) {
   const openSheet = usePhoneStore((s) => s.openSheet);
@@ -212,10 +215,13 @@ export function ScheduleTab({ now }: { now: Date }) {
           <span className="sr-only">Bulan</span>
           <select
             value={offset}
-            onChange={(e) => setOffset(Number(e.target.value))}
+            onChange={(e) => {
+              const o = Number(e.target.value);
+              if (MONTH_OFFSETS.includes(o)) setOffset(o);
+            }}
             className="w-full appearance-none bg-transparent outline-none"
           >
-            {[-1, 0, 1, 2].map((o) => (
+            {MONTH_OFFSETS.map((o) => (
               <option key={o} value={o}>
                 {monthYear(new Date(now.getFullYear(), now.getMonth() + o, 1))}
               </option>

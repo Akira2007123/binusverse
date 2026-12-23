@@ -4,6 +4,9 @@ import { useId, useMemo, useState, type ReactNode } from "react";
 import { Icon } from "@/components/landing/Icon";
 import { LANDING } from "@/content/landing";
 
+/** Panjang kata kunci terbanyak; nama jurusan terpanjang jauh di bawah ini. */
+const MAX_QUERY = 80;
+
 /**
  * Jurusan: pencarian, filter fakultas, dan accordion per fakultas.
  *
@@ -51,7 +54,7 @@ export function MajorsExplorer({ intro, aside }: { intro: ReactNode; aside?: Rea
   const toggle = (name: string) =>
     setToggled((t) => ({ ...t, [name]: !(t[name] ?? openByDefault) }));
   const search = (value: string) => {
-    setQuery(value);
+    setQuery(value.slice(0, MAX_QUERY));
     setToggled({});
   };
   const pickFilter = (name: string) => {
@@ -94,6 +97,7 @@ export function MajorsExplorer({ intro, aside }: { intro: ReactNode; aside?: Rea
             id={searchId}
             type="search"
             value={query}
+            maxLength={MAX_QUERY}
             onChange={(e) => search(e.target.value)}
             placeholder={m.searchPlaceholder}
             className="w-full rounded-xl bg-white/10 py-3 pr-4 pl-12 text-sm text-ellipsis text-white ring-1 ring-white/20 placeholder:text-slate-300 focus:bg-white/15 focus:ring-2 focus:ring-orange-300 focus:outline-none"
