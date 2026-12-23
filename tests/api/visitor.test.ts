@@ -205,6 +205,43 @@ test("sesi lama dihapus bersama kejadiannya, yang belum lewat masa simpan tetap 
   }
 });
 
+test("pengunjung yang datang bersamaan tetap mendapat sesi saat sesi lama dihapus", async () => {
+  const row = (id: string, days: number) => ({
+    id,
+    createdAt: new Date(Date.now() - 40 * 24 * HOUR),
+    expiresAt: new Date(Date.now() + days * 24 * HOUR),
+  });
+  const rows = (name: string, count: number, days: number) =>
+    admin.anonymousSession.createMany({
+      data: Array.from({ length: count }, (_, i) => row(`${name}-${i}`, days)),
+    });
+  // Cukup banyak baris supaya MySQL memakai indeks, seperti di database sungguhan.
+  await rows("aktif", 2000, 1);
+  for (let round = 0; round < 8; round += 1) {
+    await rows(`lama-${round}`, 40, -(SESSION.retentionDays + 1));
+    const started = await Promise.all([1, 2, 3].map(() => startSession(post("sessions", {}))));
+    assert.deepEqual(
+      started.map((res) => res.status),
+      [201, 201, 201],
+    );
+  }
+});
+
+test("gagal menghapus sesi lama tidak menggagalkan sesi baru", async () => {
+  const lines: string[] = [];
+  mock.method(console, "error", (line: string) => lines.push(line));
+  const expiresAt = new Date(Date.now() - (SESSION.retentionDays + 1) * 24 * HOUR);
+  await admin.anonymousSession.create({ data: { id: "lama", expiresAt } });
+  await admin.$executeRawUnsafe("REVOKE DELETE ON AnonymousSession FROM 'bv_web_tes'@'%'");
+  try {
+    assert.equal((await startSession(post("sessions", {}))).status, 201);
+    assert.equal(JSON.parse(lines[0]!).route, "hapus sesi lama");
+  } finally {
+    await admin.$executeRawUnsafe("GRANT DELETE ON AnonymousSession TO 'bv_web_tes'@'%'");
+    mock.restoreAll();
+  }
+});
+
 test("database mati atau belum dipasang: 503 yang sama, tanpa alamat atau nama akun", async () => {
   const store = globalThis as { bvPrisma?: PrismaClient };
   const working = store.bvPrisma;

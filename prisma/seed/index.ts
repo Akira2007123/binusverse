@@ -14,6 +14,8 @@ async function main() {
     throw new Error("DATABASE_ADMIN_URL atau DATABASE_URL belum diisi. Lihat docs/database.md.");
   }
   const overwrite = process.argv.includes("--perbarui");
+  const { host, pathname } = new URL(adminDatabaseUrl);
+  console.log(`Database: ${host}${pathname}\n`);
   const prisma = createPrisma(adminDatabaseUrl);
   try {
     const reports = await syncContent(prisma, SEED, { overwrite });

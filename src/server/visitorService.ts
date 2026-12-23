@@ -5,6 +5,7 @@ import { LIMITS, SESSION } from "./config";
 import { openGuideOption } from "./contentService";
 import { db } from "./db";
 import { ApiError } from "./errors";
+import { logError } from "./log";
 import type { checkInBody, guideSelectionBody, tourEventBody } from "./schemas";
 
 /**
@@ -48,10 +49,10 @@ export async function startSession(headers: Headers) {
   });
   if (recent >= LIMITS.newSessions) throw new ApiError("RATE_LIMITED");
 
-  await purgeOldSessions(now);
   const token = randomBytes(32).toString("base64url");
   const expiresAt = new Date(now + SESSION.hours * HOUR);
   await db().anonymousSession.create({ data: { id: sessionId(token), expiresAt } });
+  await purgeOldSessions(now);
   const cookie = [
     `${SESSION_COOKIE}=${token}`,
     "Path=/",
@@ -63,12 +64,25 @@ export async function startSession(headers: Headers) {
   return { expiresAt, cookie };
 }
 
-/** Kejadian di sesi itu ikut terhapus (ON DELETE CASCADE). */
+/**
+ * Kejadian di sesi itu ikut terhapus (ON DELETE CASCADE). Dicari dulu lalu
+ * dihapus menurut ID: DELETE langsung menurut expires_at saling mengunci di
+ * MySQL bila dua pengunjung datang bersamaan. Kalau gagal, sesi baru tetap jadi
+ * dan sesi berikutnya mencoba lagi.
+ */
 async function purgeOldSessions(now: number) {
-  await db().anonymousSession.deleteMany({
-    where: { expiresAt: { lt: new Date(now - SESSION.retentionDays * 24 * HOUR) } },
-    limit: SESSION.purgeBatch,
-  });
+  try {
+    const old = await db().anonymousSession.findMany({
+      where: { expiresAt: { lt: new Date(now - SESSION.retentionDays * 24 * HOUR) } },
+      orderBy: { expiresAt: "asc" },
+      take: SESSION.purgeBatch,
+      select: { id: true },
+    });
+    if (old.length === 0) return;
+    await db().anonymousSession.deleteMany({ where: { id: { in: old.map(({ id }) => id) } } });
+  } catch (error) {
+    logError("hapus sesi lama", error);
+  }
 }
 
 /** `count` menghitung kejadian sesi ini di satu tabel, sejak waktu tertentu atau semuanya. */

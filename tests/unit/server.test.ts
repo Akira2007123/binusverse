@@ -10,14 +10,10 @@ const LOCAL = "mysql://web:password@localhost:3306/binusverse";
 const REMOTE = `mysql://a.web:${encodeURIComponent("p@ss")}@db.example.com:4000/binusverse`;
 
 test("koneksi ke luar selalu TLS dengan sertifikat diperiksa", () => {
-  assert.deepEqual(connectionConfig(REMOTE).ssl, { rejectUnauthorized: true });
-  assert.deepEqual(connectionConfig(`${REMOTE}?sslaccept=accept_invalid_certs`).ssl, {
-    rejectUnauthorized: true,
-  });
-  assert.deepEqual(connectionConfig(REMOTE, "-----A\\nB").ssl, {
-    rejectUnauthorized: true,
-    ca: "-----A\nB",
-  });
+  const strict = { rejectUnauthorized: true, servername: "db.example.com" };
+  assert.deepEqual(connectionConfig(REMOTE).ssl, strict);
+  assert.deepEqual(connectionConfig(`${REMOTE}?sslaccept=accept_invalid_certs`).ssl, strict);
+  assert.deepEqual(connectionConfig(REMOTE, "-----A\\nB").ssl, { ...strict, ca: "-----A\nB" });
   assert.equal(connectionConfig(REMOTE).allowPublicKeyRetrieval, false);
   assert.equal(connectionConfig(LOCAL).ssl, false);
 });

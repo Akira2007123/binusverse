@@ -1,6 +1,7 @@
 import "server-only";
 import { LIMITS } from "./config";
-import { errorCodes, toApiError } from "./errors";
+import { toApiError } from "./errors";
+import { logError } from "./log";
 import { limitByIp } from "./rateLimit";
 import { assertSameOrigin } from "./request";
 
@@ -30,7 +31,8 @@ export function apiRoute(
     const base = { "X-Request-Id": requestId };
     try {
       limitByIp(headers, kind);
-      if (request.method !== "GET") assertSameOrigin(headers);
+      // Next.js melayani HEAD dengan fungsi GET, jadi keduanya hanya membaca.
+      if (!["GET", "HEAD"].includes(request.method)) assertSameOrigin(headers);
       const { data, status = 200, cache = false, headers: extra } = await run(request);
       return Response.json(
         { data },
@@ -38,7 +40,7 @@ export function apiRoute(
       );
     } catch (caught) {
       const error = toApiError(caught);
-      if (error.status >= 500) logError(name, requestId, error.code, caught);
+      if (error.status >= 500) logError(name, caught, requestId);
       return Response.json(
         {
           error: {
@@ -61,23 +63,4 @@ export function apiRoute(
       );
     }
   };
-}
-
-/**
- * Satu baris JSON per galat server. Pesan galat asli sengaja tidak ditulis,
- * sebab bisa memuat nama host, nama akun, atau isi query; kodenya cukup untuk
- * mencari sebabnya. Galat lengkap hanya tampil di `npm run dev`.
- */
-function logError(route: string, requestId: string, code: string, caught: unknown) {
-  console.error(
-    JSON.stringify({
-      level: "error",
-      route,
-      requestId,
-      code,
-      type: caught instanceof Error ? caught.name : typeof caught,
-      causes: errorCodes(caught),
-    }),
-  );
-  if (process.env.NODE_ENV === "development") console.error(caught);
 }

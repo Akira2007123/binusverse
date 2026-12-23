@@ -1,7 +1,7 @@
+import { isIP } from "node:net";
 import { PrismaMariaDb } from "@prisma/adapter-mariadb";
 import { PrismaClient } from "@/generated/prisma/client";
-
-const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
+import { isLocalHost } from "@/lib/localHost";
 
 /**
  * Pengaturan koneksi dari alamat `mysql://pengguna:kata-sandi@host:port/database`.
@@ -15,14 +15,23 @@ export function connectionConfig(databaseUrl: string, ca = process.env.DATABASE_
   if (url.protocol !== "mysql:" && url.protocol !== "mariadb:") {
     throw new Error("Alamat database harus diawali mysql://");
   }
-  const local = LOCAL_HOSTS.has(url.hostname);
+  const local = isLocalHost(url.hostname);
+  const host = url.hostname.replace(/^\[|\]$/g, "");
   return {
-    host: url.hostname.replace(/^\[|\]$/g, ""),
+    host,
     port: Number(url.port || 3306),
     user: decodeURIComponent(url.username),
     password: decodeURIComponent(url.password),
     database: decodeURIComponent(url.pathname.slice(1)),
-    ssl: local ? false : { rejectUnauthorized: true, ...(ca && { ca: ca.replace(/\\n/g, "\n") }) },
+    ssl: local
+      ? false
+      : {
+          rejectUnauthorized: true,
+          // Driver tidak mengirim nama ini sendiri. Penyedia yang memakai satu alamat
+          // untuk banyak pelanggan bisa memilih sertifikat dari nama ini.
+          ...(!isIP(host) && { servername: host }),
+          ...(ca && { ca: ca.replace(/\\n/g, "\n") }),
+        },
     // Akun MySQL 8 tanpa TLS meminta kunci publik server; hanya boleh di komputer sendiri.
     allowPublicKeyRetrieval: local,
     // Kecil, karena tiap server Vercel punya kumpulan koneksinya sendiri.

@@ -51,5 +51,9 @@ test("jawaban Ariya: draf tidak terbit, yang terbit punya sumber dan status (F-1
     assert.equal(option.isPublished, option.reviewStatus !== "draft", option.id);
     assert.notEqual(option.responseText, "", option.id);
   }
-  assert.ok(SEED.guideOptions.some((option) => option.reviewStatus === "draft"));
+});
+
+test("jawaban soal data di database selalu versi pencatatan aktif, apa pun lingkungan seed-nya", () => {
+  const answer = SEED.guideOptions.find((option) => option.id === "tentang.data");
+  assert.match(answer?.responseText ?? "", /server mencatat pilihan dan waktunya/);
 });

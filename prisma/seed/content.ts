@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { GUIDE, type GuideAnswer } from "@/content/guide";
+import { GUIDE, STORED_DATA, type GuideAnswer } from "@/content/guide";
 import { LANDING } from "@/content/landing";
 import { TELEPORT } from "@/content/teleport";
 import { ZONES, type ZoneId } from "@/content/zones";
@@ -126,7 +126,10 @@ function plainText({ paragraphs, list, link }: GuideAnswer): string {
 }
 
 const guideOptions: SeedContent["guideOptions"] = GUIDE.flatMap((category) =>
-  category.options.map(({ id, title, answer }, i) => {
+  category.options.map(({ id, title, answer: shown }, i) => {
+    // Teks soal data bergantung pada NEXT_PUBLIC_BACKEND. Database hanya ada bila
+    // pencatatan aktif, jadi isinya selalu versi itu, di komputer mana pun seed jalan.
+    const answer = shown === STORED_DATA.off ? STORED_DATA.on : shown;
     const responseText = plainText(answer);
     const reviewStatus: ReviewStatus = answer.draft ? "draft" : "site_text";
     return {
