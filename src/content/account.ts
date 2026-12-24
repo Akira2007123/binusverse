@@ -99,11 +99,5 @@ export const ACCOUNT = {
     logout: "Logout",
     loggingOut: "Mengeluarkan…",
     retry: "Coba lagi",
-    remove: "Hapus akun",
-    removeNote:
-      "Akun dan semua datanya langsung dihapus dari database dan tidak bisa dikembalikan. Tulis kata sandimu untuk melanjutkan.",
-    removeConfirm: "Hapus akun dan semua datanya",
-    removing: "Menghapus…",
-    cancel: "Batal",
   },
 } as const;

@@ -351,7 +351,7 @@ test("email gagal dikirim: data pendaftar tidak disimpan dan jatahnya kembali", 
   assert.equal(await admin.authAttempt.count(), 0);
 });
 
-test("pendaftaran ditutup: tidak ada akun baru, yang lama tetap bisa masuk dan menghapus", async () => {
+test("pendaftaran ditutup: tidak ada akun baru, yang lama tetap bisa masuk", async () => {
   await createAccount();
   const port = PORT + 2;
   await startService(port, [], { NEXT_PUBLIC_ACCOUNTS: "tutup" });
@@ -361,7 +361,6 @@ test("pendaftaran ditutup: tidak ada akun baru, yang lama tetap bisa masuk dan m
   const { token } = await send("account/session", "POST", { email, password }, { port });
   const mine = { ...cookie("bv_account", token), port };
   assert.equal((await send("account", "GET", undefined, mine)).status, 200);
-  assert.equal((await send("account", "DELETE", { password }, mine)).status, 200);
 });
 
 test("pembersihan harian membuang semua yang kedaluwarsa, dan hanya itu", async () => {
@@ -438,31 +437,21 @@ test("lupa kata sandi: kode email, semua sesi lama keluar, kuncian terbuka", asy
   assert.match((await lastMail()).subject!, /belum punya akun/);
 });
 
-test("hapus akun sendiri butuh kata sandi dan menghapus semua datanya", async () => {
+test("akun tidak bisa dihapus oleh pemiliknya dari situs, hanya oleh admin", async () => {
   const token = await createAccount();
-  await send("account/password", "POST", { email: FORM.email });
-  const remove = (password: string) =>
-    send("account", "DELETE", { password }, cookie("bv_account", token));
-  // Orang lain yang mengunci login akun ini tidak ikut menahan penghapusannya.
-  for (let i = 0; i < 11; i += 1) await signIn(FORM.email, `tebakan ${i}`);
-  assert.equal((await signIn(FORM.email, PASSWORD)).code, "ACCOUNT_LOCKED");
-  assert.equal((await remove("salah")).code, "INVALID_CREDENTIALS");
-  assert.equal(await admin.visitor.count(), 1);
-  assert.equal((await remove(PASSWORD)).status, 200);
-  const left = await Promise.all([
-    admin.visitor.count(),
-    admin.visitorCredential.count(),
-    admin.visitorConsent.count(),
-    admin.visitorSession.count(),
-    admin.visitorCode.count(),
-  ]);
-  assert.deepEqual(left, [0, 0, 0, 0, 0]);
-  assert.equal((await profile(token)).code, "SIGNED_OUT");
+  const mine = cookie("bv_account", token);
+  const tried = await send("account", "DELETE", { password: PASSWORD }, mine);
+  assert.deepEqual([tried.status, tried.code], [405, "METHOD_NOT_ALLOWED"]);
+  const { id } = await admin.visitor.findFirstOrThrow();
+  assert.equal((await send("admin/visitors", "DELETE", { id }, mine)).code, "SIGNED_OUT");
+  assert.equal((await profile(token)).status, 200);
 });
 
 test("hanya admin yang sudah masuk bisa melihat dan menghapus pengunjung", async () => {
   const visitorToken = await createAccount();
-  await createAccount({ name: "Siti Aminah", email: "sitiaminah@gmail.com", age: "adult" });
+  const siti = { name: "Siti Aminah", email: "sitiaminah@gmail.com", age: "adult" };
+  const removedToken = await createAccount(siti);
+  await send("account/password", "POST", { email: siti.email });
   const list = (options?: Options, page = "") =>
     send(`admin/visitors${page}`, "GET", undefined, options);
   for (const options of [
@@ -501,7 +490,17 @@ test("hanya admin yang sudah masuk bisa melihat dan menghapus pengunjung", async
   assert.deepEqual((await remove("' OR '1'='1", asAdmin)).data, { deleted: false });
   assert.deepEqual((await remove(id!, asAdmin)).data, { deleted: true });
   assert.deepEqual((await remove(id!, asAdmin)).data, { deleted: false });
-  assert.equal(await admin.visitor.count(), 1);
+  // Semua datanya ikut hilang, dan hanya datanya: yang tersisa milik pengunjung satunya.
+  const left = await Promise.all([
+    admin.visitor.count(),
+    admin.visitorCredential.count(),
+    admin.visitorConsent.count(),
+    admin.visitorSession.count(),
+    admin.visitorCode.count(),
+  ]);
+  assert.deepEqual(left, [1, 1, 1, 1, 0]);
+  assert.equal((await profile(removedToken)).code, "SIGNED_OUT");
+  assert.equal((await profile(visitorToken)).status, 200);
 });
 
 test("/explore: hanya cookie dari login yang masih berlaku yang diterima", async () => {

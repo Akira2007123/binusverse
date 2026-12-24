@@ -5,12 +5,12 @@
  * di sini dan POLICY_VERSION di auth_service/settings.py. Versinya dicatat bersama
  * tiap persetujuan. DRAF: belum ditinjau ari.
  */
-export const PRIVACY_VERSION = "2026-12-24";
+export const PRIVACY_VERSION = "2026-12-25";
 
 export const PRIVACY = {
   metaTitle: "Pemberitahuan privasi · BINUSVERSE",
   title: "Pemberitahuan privasi",
-  versionLabel: "Berlaku sejak 24 Desember 2026",
+  versionLabel: "Berlaku sejak 25 Desember 2026",
   sections: [
     {
       title: "Siapa yang mengelola",
@@ -38,7 +38,7 @@ export const PRIVACY = {
     },
     {
       title: "Hakmu",
-      body: "Lihat datamu di Akun saya, dan hapus kapan saja dari sana. Ada data yang salah atau pertanyaan? Balas email kode dari BINUSVERSE.",
+      body: "Lihat datamu di Akun saya. Kamu boleh meminta datamu diperbaiki atau akunmu dihapus, atau bertanya, kapan saja: balas email kode dari BINUSVERSE.",
     },
     {
       title: "Cookie",

@@ -57,7 +57,7 @@ const accountStorage = ACCOUNTS_ENABLED
   ? " Setelah kamu login, browser juga menyimpan tanda login paling lama 7 hari."
   : "";
 const accountData = ACCOUNTS_ENABLED
-  ? "Halaman utama bisa dibuka tanpa akun; kampus 3D perlu akun. Saat kamu mendaftar, BINUSVERSE menyimpan nama, alamat Gmail, nomor telepon, dan asal sekolahmu. Kamu bisa menghapusnya kapan saja di Akun saya, dan rinciannya ada di pemberitahuan privasi saat mendaftar."
+  ? "Halaman utama bisa dibuka tanpa akun; kampus 3D perlu akun. Saat kamu mendaftar, BINUSVERSE menyimpan nama, alamat Gmail, nomor telepon, dan asal sekolahmu. Kamu bisa melihatnya di Akun saya. Rinciannya, termasuk cara meminta akunmu dihapus, ada di pemberitahuan privasi saat mendaftar."
   : "BINUSVERSE tidak meminta nama, email, nomor HP, atau login.";
 
 export const STORED_DATA: Record<"on" | "off", GuideAnswer> = {

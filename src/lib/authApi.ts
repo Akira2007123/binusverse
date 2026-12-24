@@ -7,7 +7,7 @@ import { AUTH_UI } from "@/content/account";
 
 /**
  * NEXT_PUBLIC_ACCOUNTS. "1": pendaftaran dibuka. "tutup": tidak ada akun baru, tapi yang sudah
- * mendaftar tetap bisa masuk, melihat, dan menghapus datanya. Kosong: halaman akun tidak ada.
+ * mendaftar tetap bisa masuk dan melihat datanya. Kosong: halaman akun tidak ada.
  */
 const accounts = process.env.NEXT_PUBLIC_ACCOUNTS;
 export const REGISTRATION_OPEN = accounts === "1";

@@ -17,7 +17,7 @@ from . import attempts, mailer
 from .errors import ApiError
 from .passwords import hash_password
 from .registration import Registration, parse_password
-from .sessions import TOKEN, Accounts, check_password, open_session
+from .sessions import TOKEN, Accounts, open_session
 from .settings import (
     CODE_DIGITS,
     CODE_MINUTES,
@@ -261,16 +261,6 @@ def profile(cursor: Cursor, visitor_id: str) -> dict:
     )
     names = ("name", "email", "phone", "school", "age", "agreedAt", "createdAt")
     return _as_json(cursor.fetchone(), names)
-
-
-def delete_own(cursor: Cursor, visitor_id: str, password: str) -> None:
-    """Kata sandinya diminta lagi, supaya HP yang tertinggal terbuka tidak cukup."""
-    cursor.execute('SELECT email_key FROM binusverse."Visitor" WHERE id = %s', (visitor_id,))
-    (email_key,) = cursor.fetchone()
-    # Jatah tebakannya sendiri: orang yang sengaja mengunci login tidak ikut menahan penghapusan.
-    check_password(cursor, VISITORS, email_key, password, scope="hapus-akun")
-    delete(cursor, visitor_id)
-    attempts.clear(cursor, VISITORS.scope, email_key)
 
 
 def delete(cursor: Cursor, visitor_id: str) -> bool:

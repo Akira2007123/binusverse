@@ -2,7 +2,7 @@
 
 Dua macam akun, satu layanan Python (`auth_service/`) dengan kata sandi yang di-hash Argon2id:
 
-- **Pengunjung** mendaftar sendiri di `/daftar` dengan nama, Gmail, nomor telepon, asal sekolah, dan kata sandi. Akunnya baru jadi setelah kode dari email dimasukkan. Mereka bisa melihat dan menghapus datanya di `/akun`. Selama akun aktif, kampus 3D (`/explore`) hanya bisa dibuka setelah login.
+- **Pengunjung** mendaftar sendiri di `/daftar` dengan nama, Gmail, nomor telepon, asal sekolah, dan kata sandi. Akunnya baru jadi setelah kode dari email dimasukkan. Mereka bisa melihat datanya di `/akun`; yang bisa menghapus akun hanya admin. Selama akun aktif, kampus 3D (`/explore`) hanya bisa dibuka setelah login.
 - **Admin** dibuat lewat perintah di komputer sendiri, masuk di `/admin/login`, dan melihat daftar pengunjung. Kata sandi pengunjung tidak bisa dilihat siapa pun, termasuk admin.
 
 Status 24 Desember 2026: kodenya lengkap dan sudah dites di komputer, tetapi belum hidup di website. Yang kurang adalah menyambungkan Supabase ([database.md](database.md)), akun Gmail pengirim, dan tinjauan isi `/privasi`. Selama variabelnya kosong, semua halaman akun menjawab 404, `/explore` terbuka untuk siapa saja, dan situs berjalan seperti biasa.
@@ -11,7 +11,7 @@ Status 24 Desember 2026: kodenya lengkap dan sudah dites di komputer, tetapi bel
 
 | Bagian | Tugas | Tempat |
 | --- | --- | --- |
-| Layanan Python | Daftar, masuk, keluar, ganti sandi, hapus akun, daftar pengunjung | `auth_service/`, dijalankan Vercel dari `api/admin/` dan `api/account/` |
+| Layanan Python | Daftar, masuk, keluar, ganti sandi, daftar pengunjung dan menghapusnya | `auth_service/`, dijalankan Vercel dari `api/admin/` dan `api/account/` |
 | Next.js | Halaman dan formulirnya; memeriksa sesi admin sebelum menampilkan `/admin` dan sesi pengunjung sebelum menampilkan `/explore` | `src/app/(akun)/`, `src/app/admin/`, `src/server/requireAdmin.ts`, `src/server/requireVisitor.ts` |
 | PostgreSQL | `Visitor`, `VisitorCredential`, `VisitorConsent`, `VisitorSession`, `VisitorCode`, `AdminUser`, `AdminCredential`, `AdminSession`, `AuthAttempt` | `prisma/schema.prisma` |
 
@@ -20,7 +20,7 @@ Status 24 Desember 2026: kodenya lengkap dan sudah dites di komputer, tetapi bel
 | `POST /api/account/register` | Memeriksa formulir dan mengirim kode ke Gmail |
 | `PUT /api/account/register` `{ code }` | Kode benar: akun dibuat dan langsung masuk |
 | `POST`, `DELETE /api/account/session` | Masuk dan keluar |
-| `GET`, `DELETE /api/account` | Data sendiri; menghapus akun dengan kata sandi |
+| `GET /api/account` | Data sendiri |
 | `POST`, `PUT /api/account/password` | Lupa kata sandi: kirim kode, lalu sandi baru |
 | `GET /api/account/cleanup` | Membuang data kedaluwarsa. Dipanggil Vercel sekali sehari (`crons` di `vercel.json`) |
 | `POST`, `DELETE /api/admin/session` | Admin masuk dan keluar |
@@ -106,7 +106,7 @@ Setelah deploy, **Settings > Cron Jobs** harus menampilkan `/api/account/cleanup
 
 Vercel mengenali file di `api/` sendiri dan memasang paket dari `uv.lock`. Diuji 24 Desember 2026 dengan `vercel build` dan runtime Python Vercel di komputer sendiri, tersambung ke PostgreSQL lewat tiruan pooler Supabase; belum pernah dijalankan di Vercel sungguhan, dan email belum pernah dikirim lewat Gmail sungguhan.
 
-Untuk menutup pendaftaran, ganti isi `NEXT_PUBLIC_ACCOUNTS` menjadi `tutup`, lalu deploy ulang. Tidak ada akun baru yang bisa dibuat, tetapi yang sudah mendaftar tetap bisa masuk, membaca `/privasi`, dan menghapus akunnya. Mengosongkan variabelnya menghilangkan semua halaman itu, jadi lakukan hanya kalau data pengunjungnya juga sudah dihapus (lihat [database.md](database.md)).
+Untuk menutup pendaftaran, ganti isi `NEXT_PUBLIC_ACCOUNTS` menjadi `tutup`, lalu deploy ulang. Tidak ada akun baru yang bisa dibuat, tetapi yang sudah mendaftar tetap bisa masuk dan membaca `/privasi`. Mengosongkan variabelnya menghilangkan semua halaman itu, jadi lakukan hanya kalau data pengunjungnya juga sudah dihapus (lihat [database.md](database.md)).
 
 ## Pengamanan
 
@@ -133,13 +133,14 @@ Angka-angkanya ada di `auth_service/settings.py`, pengaturan Argon2 di `auth_ser
 - Di tab yang sedang menunggu kode, browser mengingat alamat emailnya selama 15 menit (`sessionStorage`), supaya kodenya tetap bisa dimasukkan kalau tab dimuat ulang. Kata sandi tidak ikut diingat.
 - Kode yang terkirim tersimpan di folder Terkirim Gmail pengirim, beserta alamat penerimanya. Kosongkan sesekali.
 - `/privasi` adalah draf dan **harus ditinjau sebelum pendaftaran dibuka**. Kalau artinya berubah, ganti `PRIVACY_VERSION` di `src/content/privacy.ts` dan `POLICY_VERSION` di `auth_service/settings.py`; kalau keduanya berbeda, pendaftaran ditolak dan tesnya gagal. Yang dicatat adalah versi yang tampil saat formulirnya dikirim.
+- Pengunjung tidak bisa menghapus akunnya sendiri. `/privasi` menjanjikan mereka boleh memintanya dengan membalas email kode, jadi baca balasan di Gmail pengirim (`MAIL_USER`), pastikan alamat pengirimnya sama dengan akunnya, lalu hapus di `/admin`.
 - Salinan database (`pg_dump`) berisi data ini juga. Simpan di tempat pribadi dan hapus kalau sudah tidak perlu.
 
 ## Batas yang perlu diketahui
 
 - Login menjaga halaman `/explore`, bukan filenya. Orang yang tahu alamatnya tetap bisa mengunduh model 3D di `public/` dan kode JavaScript kampus tanpa akun; isinya hanya gedung, tidak ada data pribadi. Kampus yang sudah terbuka juga tidak langsung tertutup saat sesinya berakhir.
 - Admin belum punya faktor kedua (kode dari aplikasi). Pakai kata sandi yang tidak dipakai di tempat lain dan simpan di pengelola kata sandi.
-- Orang yang tahu nama akun atau email bisa sengaja menebak terus supaya akun itu terkunci 15 menit. Sesi yang sudah terbuka tidak terganggu, termasuk untuk menghapus akun. Ganti kata sandi lewat email membuka kuncian dan langsung memasukkan pemiliknya, tetapi penebaknya bisa mengunci lagi.
+- Orang yang tahu nama akun atau email bisa sengaja menebak terus supaya akun itu terkunci 15 menit. Sesi yang sudah terbuka tidak terganggu. Ganti kata sandi lewat email membuka kuncian dan langsung memasukkan pemiliknya, tetapi penebaknya bisa mengunci lagi.
 - Orang dengan banyak alamat IP tetap bisa menghabiskan jatah 300 email pendaftaran, sehingga pendaftaran tertutup sampai 24 jam. Kalau itu terjadi, nyalakan **Attack Mode** di Vercel Firewall. Selama jatah itu habis, lamanya jawaban "lupa kata sandi" bisa menunjukkan apakah sebuah email punya akun.
 - Batas per jaringan dihitung di memori tiap server Vercel, jadi bisa lebih longgar kalau server-nya bertambah. Batas per alamat email dan per hari dihitung di database.
 - Lupa kata sandi admin hanya bisa diatasi dengan `npm run admin -- sandi <nama>` oleh orang yang memegang `DATABASE_ADMIN_URL`.

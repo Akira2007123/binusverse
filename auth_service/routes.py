@@ -4,7 +4,7 @@ sendiri semuanya dari `npm run admin -- server`.
 
     /api/admin/session     POST masuk, DELETE keluar
     /api/admin/visitors    GET daftar pengunjung (?page=2), DELETE hapus satu
-    /api/account           GET data sendiri, DELETE hapus akun sendiri
+    /api/account           GET data sendiri
     /api/account/session   POST masuk, DELETE keluar
     /api/account/register  POST isi formulir (kode dikirim), PUT masukkan kode (akun jadi)
     /api/account/password  POST minta kode, PUT kode dan kata sandi baru
@@ -100,14 +100,6 @@ def _profile(request: Request) -> Reply:
         return Reply(200, visitors.profile(cursor, visitor_id))
 
 
-def _delete_account(request: Request) -> Reply:
-    form = request.fields("password")
-    with database() as cursor:
-        visitor_id = sessions.require(cursor, VISITORS, request.cookie(VISITOR_COOKIE))
-        visitors.delete_own(cursor, visitor_id, form["password"])
-    return Reply(200, {"deleted": True}).drop_cookie(VISITOR_COOKIE)
-
-
 def _send_code(pending: visitors.Pending) -> Reply:
     """Dikirim setelah koneksi database ditutup, karena server email bisa lambat."""
     try:
@@ -179,7 +171,7 @@ admin_visitors = make_app(
     per_minute=60,
     handlers={"GET": _admin_list_visitors, "DELETE": _admin_delete_visitor},
 )
-account = make_app("account", per_minute=60, handlers={"GET": _profile, "DELETE": _delete_account})
+account = make_app("account", per_minute=60, handlers={"GET": _profile})
 account_session = make_app(
     "account/session", per_minute=60, handlers={"POST": _log_in, "DELETE": _log_out}
 )

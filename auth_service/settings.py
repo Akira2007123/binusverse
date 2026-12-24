@@ -33,7 +33,7 @@ VISITOR_PASSWORD_MIN = 12
 PASSWORD_MAX = 128
 
 # Dicatat di VisitorConsent. Ganti setiap kali isi src/content/privacy.ts berubah artinya.
-POLICY_VERSION = "2026-12-24"
+POLICY_VERSION = "2026-12-25"
 
 MAIL_PORT = 465
 

@@ -97,7 +97,7 @@ DELETE FROM binusverse."AnonymousSession";
 DELETE FROM binusverse."VisitorCode";
 ```
 
-Akun yang sudah terdaftar ada di tabel `Visitor`. Tanpa layanan akun, pemiliknya tidak bisa lagi melihat atau menghapus datanya sendiri. Kalau layanannya dimatikan untuk seterusnya, hapus juga dengan `DELETE FROM binusverse."Visitor";`. Ini tidak bisa dibatalkan. Kalau hanya ingin menutup pendaftaran, isi `NEXT_PUBLIC_ACCOUNTS` dengan `tutup`.
+Akun yang sudah terdaftar ada di tabel `Visitor`. Tanpa layanan akun, pemiliknya tidak bisa lagi melihat datanya, dan admin tidak bisa menghapusnya di `/admin`. Kalau layanannya dimatikan untuk seterusnya, hapus juga dengan `DELETE FROM binusverse."Visitor";`. Ini tidak bisa dibatalkan. Kalau hanya ingin menutup pendaftaran, isi `NEXT_PUBLIC_ACCOUNTS` dengan `tutup`.
 
 ## Mengubah tabel atau isi
 
