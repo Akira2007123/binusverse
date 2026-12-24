@@ -27,14 +27,21 @@ Kolom di luar ERD ada di migrasi kedua (`tambah_sumber_foto_posisi`): sumber dan
 | `DATABASE_CA_CERT` | Sertifikat CA, hanya bila penyedia memakai sertifikat buatan sendiri (misalnya Aiven) | Vercel dan `.env.local`, opsional |
 | `NEXT_PUBLIC_BACKEND` | `1` = browser mengirim pilihan Ariya dan hasil simulasi absen | Vercel, setelah database siap |
 
-Repo ini publik. Alamat database asli tidak boleh ada di file mana pun yang ikut Git, juga tidak di chat atau tangkapan layar. Karakter khusus di kata sandi ditulis dengan kode URL, misalnya `@` menjadi `%40`.
+File env (`.env.local` dan sejenisnya) tidak pernah ikut ke GitHub, termasuk contohnya; semuanya diabaikan lewat `.gitignore`. Repo ini publik, jadi alamat database asli juga tidak boleh ada di file lain yang ikut Git, di chat, atau tangkapan layar. Karakter khusus di kata sandi ditulis dengan kode URL, misalnya `@` menjadi `%40`.
 
 ## Di komputer sendiri
 
 Butuh MySQL 8.0 atau 8.4 dan Node.js 22.12, atau 24 ke atas.
 
 1. Buat database kosong bernama `binusverse`.
-2. Salin `.env.example` menjadi `.env.local`, lalu isi alamatnya. Untuk mencoba, `DATABASE_URL` boleh memakai akun yang sama dengan `DATABASE_ADMIN_URL`.
+2. Buat file `.env.local` di folder utama repo, isinya:
+
+   ```bash
+   DATABASE_URL="mysql://root:<kata-sandi>@localhost:3306/binusverse"
+   ```
+
+   Untuk mencoba, satu akun ini cukup: migrasi dan seed memakainya bila `DATABASE_ADMIN_URL` tidak diisi.
+
 3. Jalankan:
 
 ```bash
