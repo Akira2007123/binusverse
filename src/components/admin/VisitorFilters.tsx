@@ -5,7 +5,7 @@ import { inputBox, textLink } from "@/components/account/styles";
 import { ADMIN } from "@/content/admin";
 
 /** Nama isiannya sama dengan FIELDS di auth_service/visitor_list.py. Kosong berarti semua. */
-export const NO_FILTERS = { search: "", school: "", age: "", since: "", until: "" };
+export const NO_FILTERS = { search: "", school: "", since: "", until: "" };
 export type Filters = typeof NO_FILTERS;
 export const isFiltered = (filters: Filters) => Object.values(filters).some(Boolean);
 
@@ -41,8 +41,8 @@ export function VisitorFilters({ filters, schools, onChange }: Props) {
       onSubmit={(event) => event.preventDefault()}
       className="lp-surface mt-6 rounded-xl bg-[var(--lp-card)] p-4 ring-1 ring-white/10"
     >
-      <div className="grid gap-4 lp-sm:grid-cols-2 lp-desk:grid-cols-[minmax(0,2fr)_minmax(0,1.6fr)_minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)]">
-        <Labeled label={t.search} className="lp-sm:col-span-2 lp-desk:col-span-1">
+      <div className="grid gap-4 lp-sm:grid-cols-2 lp-desk:grid-cols-[minmax(0,2fr)_minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1fr)]">
+        <Labeled label={t.search}>
           {(id) => (
             <input
               {...bind("search")}
@@ -61,18 +61,6 @@ export function VisitorFilters({ filters, schools, onChange }: Props) {
               <option value="">{t.anySchool}</option>
               {(listed ? schools : [filters.school, ...schools]).map((school) => (
                 <option key={school}>{school}</option>
-              ))}
-            </select>
-          )}
-        </Labeled>
-        <Labeled label={t.age}>
-          {(id) => (
-            <select {...bind("age")} id={id} className={selectBox}>
-              <option value="">{t.anyAge}</option>
-              {Object.entries(ADMIN.visitors.ages).map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
               ))}
             </select>
           )}
@@ -96,14 +84,10 @@ export function VisitorFilters({ filters, schools, onChange }: Props) {
   );
 }
 
-function Labeled(props: {
-  label: string;
-  className?: string;
-  children: (id: string) => ReactNode;
-}) {
+function Labeled(props: { label: string; children: (id: string) => ReactNode }) {
   const id = useId();
   return (
-    <div className={props.className}>
+    <div>
       <label htmlFor={id} className="text-sm font-semibold">
         {props.label}
       </label>

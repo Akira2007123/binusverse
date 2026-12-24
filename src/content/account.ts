@@ -34,11 +34,6 @@ export const ACCOUNT = {
     school: "Asal sekolah",
     passwordHint:
       "Minimal 8 karakter, dengan huruf besar, huruf kecil, angka, dan karakter spesial seperti ! atau @.",
-    age: "Umurmu",
-    ages: {
-      adult: "18 tahun ke atas",
-      guardian: "Di bawah 18 tahun, dan orang tua atau waliku mengizinkan aku mendaftar",
-    },
     consent: "Aku setuju data ini disimpan sesuai",
     privacy: "pemberitahuan privasi",
     newTab: "(buka di tab baru)",
@@ -92,8 +87,6 @@ export const ACCOUNT = {
     email: "Email",
     phone: "Nomor telepon",
     school: "Asal sekolah",
-    age: "Umur",
-    ages: { adult: "18 tahun ke atas", guardian: "Di bawah 18 tahun, dengan izin wali" },
     since: "Terdaftar",
     agreed: "Setuju privasi",
     enterCampus: "Masuk Kampus",

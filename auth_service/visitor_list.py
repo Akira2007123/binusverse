@@ -8,10 +8,10 @@ from psycopg import Cursor
 
 from .database import as_json
 from .errors import ApiError
-from .registration import AGES, without_separators
+from .registration import without_separators
 
 # Semua isian selalu dikirim; yang kosong berarti tanpa filter itu.
-FIELDS = ("page", "search", "school", "age", "since", "until")
+FIELDS = ("page", "search", "school", "since", "until")
 
 _PAGE_SIZE = 50
 _PAGE = re.compile(r"[1-9][0-9]{0,4}")
@@ -22,7 +22,6 @@ _LONGEST = 150  # sama dengan nama sekolah terpanjang
 # strpos(), bukan LIKE, supaya % dan _ dicari apa adanya. Tanggalnya menurut WIB.
 _MATCHING = """
     FROM binusverse."Visitor" AS visitor
-    JOIN binusverse."VisitorConsent" ON visitor_id = visitor.id
     WHERE (
         %(search)s = ''
         OR strpos(lower(concat_ws(E'\\n', name, email, school)), lower(%(search)s)) > 0
@@ -31,15 +30,14 @@ _MATCHING = """
         OR visitor.id::text = %(search)s
     )
     AND (%(school)s = '' OR lower(school) = lower(%(school)s))
-    AND (%(age)s = '' OR age_basis = %(age)s)
     AND timezone('Asia/Jakarta', timezone('UTC', visitor.created_at))::date
         BETWEEN coalesce(%(since)s::date, '-infinity') AND coalesce(%(until)s::date, 'infinity')
 """
 
 
 def parse(fields: dict[str, str]) -> dict:
-    page, age = fields["page"], fields["age"]
-    if not _PAGE.fullmatch(page) or age not in ("", *AGES):
+    page = fields["page"]
+    if not _PAGE.fullmatch(page):
         raise ApiError("INVALID_INPUT")
     search = _text(fields["search"])
     # Nomor tersimpan sebagai +628...; yang dicari boleh ditulis 0812-3456 atau 62 812 3456.
@@ -52,7 +50,6 @@ def parse(fields: dict[str, str]) -> dict:
         "phone": phone or search,
         "email_key": gmail[1].replace(".", "") if gmail else "",
         "school": _text(fields["school"]),
-        "age": age,
         "since": _date(fields["since"]),
         "until": _date(fields["until"]),
         "size": _PAGE_SIZE,
@@ -83,14 +80,14 @@ def find(cursor: Cursor, query: dict) -> dict:
     cursor.execute("SELECT count(*)" + _MATCHING, query)
     (total,) = cursor.fetchone()
     cursor.execute(
-        "SELECT visitor.id, name, email, phone, school, age_basis, visitor.created_at"
+        "SELECT visitor.id, name, email, phone, school, visitor.created_at"
         + _MATCHING
         # Angka juga cocok dengan nomor telepon dan sekolah; ID yang persis sama didahulukan.
         + " ORDER BY visitor.id::text = %(search)s DESC, visitor.id DESC"
         " LIMIT %(size)s OFFSET %(skip)s",
         query,
     )
-    names = ("id", "name", "email", "phone", "school", "age", "createdAt")
+    names = ("id", "name", "email", "phone", "school", "createdAt")
     visitors = [as_json(row, names) for row in cursor.fetchall()]
     # Pilihan filter sekolah. Diketik bebas saat mendaftar, jadi beda huruf besar disatukan.
     cursor.execute(

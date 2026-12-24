@@ -3,7 +3,7 @@
 from .settings import LOGIN_WINDOW_MINUTES
 
 ERRORS: dict[str, tuple[int, str]] = {
-    "INVALID_INPUT": (400, "Isi permintaan tidak sesuai."),
+    "INVALID_INPUT": (400, "Isi permintaan tidak sesuai. Muat ulang halaman ini, lalu coba lagi."),
     "INVALID_CODE": (400, "Kodenya salah. Periksa lagi email terbaru dari BINUSVERSE."),
     "CODE_EXPIRED": (400, "Kode ini sudah tidak berlaku. Minta kode baru."),
     "INVALID_CREDENTIALS": (401, "Akun atau kata sandi salah."),

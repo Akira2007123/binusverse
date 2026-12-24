@@ -288,8 +288,6 @@ model VisitorConsent {
   id            String   @id @db.VarChar(64)
   visitorId     Int      @map("visitor_id")
   policyVersion String   @map("policy_version") @db.VarChar(20)
-  /// adult: 18 tahun ke atas. guardian: di bawah 18, orang tua atau wali mengizinkan.
-  ageBasis      String   @map("age_basis") @db.VarChar(20)
   agreedAt      DateTime @map("agreed_at")
   createdAt     DateTime @default(now()) @map("created_at")
   updatedAt     DateTime @default(now()) @updatedAt @map("updated_at")

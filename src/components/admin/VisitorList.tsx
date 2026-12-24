@@ -13,7 +13,6 @@ type Visitor = {
   email: string;
   phone: string;
   school: string;
-  age: "adult" | "guardian";
   createdAt: string;
 };
 type Page = { total: number; pageSize: number; schools: string[]; visitors: Visitor[] };
@@ -96,7 +95,7 @@ export function VisitorList() {
           role="region"
           aria-label={t.title}
         >
-          <table className="w-full min-w-[60rem] text-left text-sm">
+          <table className="w-full min-w-[56rem] text-left text-sm">
             <thead>
               <tr className="border-b border-white/20">
                 {t.columns.map((column) => (
@@ -119,7 +118,6 @@ export function VisitorList() {
                   <td className="py-3 pr-4">{visitor.email}</td>
                   <td className="py-3 pr-4 whitespace-nowrap">{visitor.phone}</td>
                   <td className="max-w-56 py-3 pr-4 break-words">{visitor.school}</td>
-                  <td className="py-3 pr-4">{t.ages[visitor.age]}</td>
                   <td className="py-3 pr-4 whitespace-nowrap">{formatTime(visitor.createdAt)}</td>
                   <td className="py-2 text-right whitespace-nowrap">
                     {confirming === visitor.id ? (

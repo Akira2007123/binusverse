@@ -13,7 +13,7 @@ const register = (emailKey: string, school = "SMA Negeri 8 Jakarta") =>
       ...{ phone: "+6281234567890", school, createdAt: at(1), updatedAt: at(2) },
       credential: { create: { passwordHash: `$argon2id$${emailKey}` } },
       consents: {
-        create: { id: emailKey, policyVersion: "x", ageBasis: "adult", agreedAt: at(1) },
+        create: { id: emailKey, policyVersion: "x", agreedAt: at(1) },
       },
     },
   });
@@ -69,9 +69,16 @@ test("database kosong terisi lagi persis sama, dan nomor pendaftar berlanjut", a
   await empty();
   await admin.$executeRaw`ALTER SEQUENCE binusverse."Visitor_id_seq" RESTART`;
 
-  // Cadangan dari sebelum kode HP admin dihilangkan masih memuat kuncinya. Itu diabaikan.
+  // Cadangan lama masih memuat kunci kode HP admin dan umur pendaftar. Itu diabaikan.
   const twoFactor = { adminId: "a1", secret: "ABC", confirmedAt: at(3), lastStep: 59_000_000 };
-  const old = { ...backup, admins: backup.admins.map((row) => ({ ...row, twoFactor })) };
+  const old = {
+    ...backup,
+    admins: backup.admins.map((row) => ({ ...row, twoFactor })),
+    visitors: backup.visitors.map((row) => ({
+      ...row,
+      consents: row.consents.map((consent) => ({ ...consent, ageBasis: "adult" })),
+    })),
+  };
   await bringBack(parseBackup(JSON.stringify(old)));
   const now = await saved();
   assert.deepEqual(contents(now), contents(backup));

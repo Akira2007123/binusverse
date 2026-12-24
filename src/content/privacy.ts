@@ -5,7 +5,7 @@
  * di sini dan POLICY_VERSION di auth_service/settings.py. Versinya dicatat bersama
  * tiap persetujuan. DRAF: belum ditinjau ari.
  */
-export const PRIVACY_VERSION = "2026-12-25";
+export const PRIVACY_VERSION = "2026-12-25.2";
 
 export const PRIVACY = {
   metaTitle: "Pemberitahuan privasi · BINUSVERSE",
@@ -18,7 +18,7 @@ export const PRIVACY = {
     },
     {
       title: "Data yang disimpan",
-      body: "Saat mendaftar: nama, alamat Gmail, nomor telepon, asal sekolah, pilihan umur, dan waktu kamu menyetujui halaman ini. Kata sandimu tidak disimpan, hanya hasil acaknya (Argon2id) yang tidak bisa dibaca balik. Alamat IP tidak disimpan.",
+      body: "Saat mendaftar: nama, alamat Gmail, nomor telepon, asal sekolah, dan waktu kamu menyetujui halaman ini. Kata sandimu tidak disimpan, hanya hasil acaknya (Argon2id) yang tidak bisa dibaca balik. Alamat IP tidak disimpan.",
     },
     {
       title: "Untuk apa",

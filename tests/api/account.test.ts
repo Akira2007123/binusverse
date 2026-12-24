@@ -61,7 +61,6 @@ const FORM = {
   phone: "0812-3456-7890",
   school: "SMA Negeri 1 Tangerang",
   password: PASSWORD,
-  age: "guardian",
   consent: PRIVACY_VERSION as string,
   website: "",
 };
@@ -97,7 +96,7 @@ async function createAccount(changes: Partial<typeof FORM> = {}) {
 /** Nomor berikutnya kembali ke nilai awal dari migrasinya. */
 const restartIds = () =>
   admin.$executeRawUnsafe('ALTER TABLE binusverse."Visitor" ALTER COLUMN id RESTART');
-const NO_FILTER = { page: "1", search: "", school: "", age: "", since: "", until: "" };
+const NO_FILTER = { page: "1", search: "", school: "", since: "", until: "" };
 const listVisitors = (changes: Partial<typeof NO_FILTER>, options?: Options) =>
   send("admin/visitors", "POST", { ...NO_FILTER, ...changes }, options);
 const eventKinds = async () =>
@@ -129,13 +128,13 @@ test("mendaftar: akun baru ada setelah kode dari email dimasukkan, lalu langsung
   // Versi yang dicatat harus versi yang tampil di /privasi.
   const [consent] = visitor!.consents;
   assert.ok(consent!.agreedAt <= visitor!.createdAt, "waktu formulirnya dikirim, bukan kodenya");
-  assert.deepEqual([consent!.policyVersion, consent!.ageBasis], [PRIVACY_VERSION, "guardian"]);
+  assert.equal(consent!.policyVersion, PRIVACY_VERSION);
   assert.equal(await admin.visitorCode.count(), 0);
 
   const mine = (await profile(done.token)).data as Record<string, string>;
   assert.deepEqual(
-    [mine.name, mine.email, mine.phone, mine.school, mine.age],
-    [FORM.name, FORM.email, "+6281234567890", FORM.school, FORM.age],
+    [mine.name, mine.email, mine.phone, mine.school],
+    [FORM.name, FORM.email, "+6281234567890", FORM.school],
   );
   for (const time of [mine.createdAt!, mine.agreedAt!]) {
     assert.match(time, /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/);
@@ -178,7 +177,6 @@ test("isian yang tidak sah ditolak dengan nama isiannya", async () => {
         `Budi-2026${"a".repeat(120)}`,
       ],
     ],
-    ["age", ["", "17"]],
     ["consent", ["", "yes", "2025-01-01"]],
   ];
   for (const [field, values] of cases) {
@@ -215,6 +213,7 @@ test("bot yang mengisi kolom jebakan ditolak, juga isian tambahan dan situs lain
   assert.equal((await register({ website: "http://spam.example" })).code, "INVALID_INPUT");
   const extra = await send("account/register", "POST", { ...FORM, role: "admin" });
   assert.equal(extra.code, "INVALID_INPUT");
+  assert.match(extra.text, /Muat ulang/, "misalnya formulir yang dibuka sebelum isiannya berubah");
   for (const origin of [undefined, "https://jahat.example"]) {
     const result = await send("account/register", "POST", FORM, { headers: { origin } });
     assert.equal(result.code, "FORBIDDEN_ORIGIN");
@@ -524,7 +523,7 @@ test("akun tidak bisa dihapus oleh pemiliknya dari situs, hanya oleh admin", asy
 
 test("hanya admin yang sudah masuk bisa melihat dan menghapus pengunjung", async () => {
   const visitorToken = await createAccount();
-  const siti = { name: "Siti Aminah", email: "sitiaminah@gmail.com", age: "adult" };
+  const siti = { name: "Siti Aminah", email: "sitiaminah@gmail.com" };
   const removedToken = await createAccount(siti);
   await send("account/password", "POST", { email: siti.email });
   const list = (options?: Options, page = "1") => listVisitors({ page }, options);
@@ -542,10 +541,10 @@ test("hanya admin yang sudah masuk bisa melihat dan menghapus pengunjung", async
   const data = result.data as { total: number; visitors: Record<string, string | number>[] };
   assert.equal(data.total, 2);
   assert.deepEqual(
-    data.visitors.map((v) => [v.name, v.email, v.phone, v.school, v.age]),
+    data.visitors.map((v) => [v.name, v.email, v.phone, v.school]),
     [
-      ["Siti Aminah", "sitiaminah@gmail.com", "+6281234567890", FORM.school, "adult"],
-      [FORM.name, FORM.email, "+6281234567890", FORM.school, "guardian"],
+      ["Siti Aminah", "sitiaminah@gmail.com", "+6281234567890", FORM.school],
+      [FORM.name, FORM.email, "+6281234567890", FORM.school],
     ],
   );
   assert.doesNotMatch(result.text, /argon2|password|hash/i);
@@ -581,29 +580,21 @@ test("hanya admin yang sudah masuk bisa melihat dan menghapus pengunjung", async
   assert.equal((await profile(visitorToken)).status, 200);
 });
 
-test("admin bisa mencari dan menyaring pengunjung menurut sekolah, umur, dan tanggal daftar", async () => {
+test("admin bisa mencari dan menyaring pengunjung menurut sekolah dan tanggal daftar", async () => {
   const people = [
     // Jam di database UTC. 24 Desember 17.00 UTC sudah tanggal 25 di WIB.
-    ["Ade Lestari", "adelestari", "+6281234567890", "SMA Negeri 1 Tangerang", "adult", "24T16:59"],
-    [
-      "Budi 100%",
-      "budi.santoso",
-      "+6285711112222",
-      "sma negeri 1 tangerang",
-      "guardian",
-      "24T17:00",
-    ],
-    ["Citra_Ayu", "citra.ayu", "+6281399998888", "SMK Telkom", "guardian", "25T16:59"],
-    ["Dewi Ánh", "dewianh", "+6281255556666", "SMAN 1 Bandung", "adult", "25T17:00"],
+    ["Ade Lestari", "adelestari", "+6281234567890", "SMA Negeri 1 Tangerang", "24T16:59"],
+    ["Budi 100%", "budi.santoso", "+6285711112222", "sma negeri 1 tangerang", "24T17:00"],
+    ["Citra_Ayu", "citra.ayu", "+6281399998888", "SMK Telkom", "25T16:59"],
+    ["Dewi Ánh", "dewianh", "+6281255556666", "SMAN 1 Bandung", "25T17:00"],
   ] as const;
   await restartIds();
   const ids: number[] = [];
-  for (const [i, [name, key, phone, school, ageBasis, time]] of people.entries()) {
+  for (const [name, key, phone, school, time] of people) {
     const { id } = await admin.visitor.create({
       data: {
         ...{ name, email: `${key}@gmail.com`, emailKey: key.replace(".", "") },
         ...{ phone, school, createdAt: new Date(`2026-12-${time}:00Z`) },
-        consents: { create: { id: `c${i}`, policyVersion: "x", ageBasis, agreedAt: new Date() } },
       },
     });
     ids.push(id);
@@ -653,15 +644,13 @@ test("admin bisa mencari dan menyaring pengunjung menurut sekolah, umur, dan tan
     [{ search: "tidak ada" }, ""],
     [{ school: "SMA NEGERI 1 TANGERANG" }, "AB"],
     [{ school: "SMA Negeri 1" }, ""],
-    [{ age: "adult" }, "AD"],
-    [{ age: "guardian" }, "BC"],
     [{ since: "2026-12-25" }, "BCD"],
     [{ until: "2026-12-25" }, "ABC"],
     [{ since: "2026-12-25", until: "2026-12-25" }, "BC"],
     [{ since: "2026-12-26", until: "2026-12-25" }, ""],
     [{ since: "0001-01-01", until: "9999-12-31" }, "ABCD"],
-    [{ search: "a", school: "smk telkom", age: "guardian", since: "2026-12-25" }, "C"],
-    [{ school: "smk telkom", age: "adult" }, ""],
+    [{ search: "a", school: "smk telkom", since: "2026-12-25" }, "C"],
+    [{ school: "smk telkom", until: "2026-12-24" }, ""],
   ];
   for (const [changes, expected] of cases) {
     assert.equal(await find(changes), expected, JSON.stringify(changes));
@@ -683,7 +672,7 @@ test("admin bisa mencari dan menyaring pengunjung menurut sekolah, umur, dan tan
     ...["x", "' OR 1=1 --", "2026-2-1", "2026-02-30", "0000-01-01", "20261225", "2026-12-25 "].map(
       (since) => ({ since }),
     ),
-    ...[{ until: "x" }, { age: "semua" }, { search: "a\0" }, { school: "a\0" }],
+    ...[{ until: "x" }, { search: "a\0" }, { school: "a\0" }],
     ...[{ search: "a".repeat(151) }, { school: "a".repeat(151) }],
   ]) {
     assert.equal((await listVisitors(wrong, asAdmin)).code, "INVALID_INPUT", JSON.stringify(wrong));
@@ -804,7 +793,7 @@ test("XSS: isian berisi HTML ditolak, dan jawabannya tidak pernah dibaca browser
     "\uff1cscript\uff1ealert(1)\uff1c/script\uff1e",
     "Budi\u202e<b>",
   ];
-  const fields = ["name", "email", "phone", "school", "age", "consent", "website"] as const;
+  const fields = ["name", "email", "phone", "school", "consent", "website"] as const;
   for (const attack of attacks) {
     for (const field of fields) {
       const reply = await register({ [field]: attack });

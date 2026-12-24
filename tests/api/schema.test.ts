@@ -37,7 +37,7 @@ const ACCOUNT_TABLES: Record<string, string[]> = {
   AuthAttempt: ["id", "attempt_key"],
   Visitor: ["id", "name", "email", "email_key", "phone", "school"],
   VisitorCredential: ["visitor_id", "password_hash"],
-  VisitorConsent: ["id", "visitor_id", "policy_version", "age_basis", "agreed_at"],
+  VisitorConsent: ["id", "visitor_id", "policy_version", "agreed_at"],
   VisitorSession: ["id", "visitor_id", "expires_at"],
   VisitorCode: ["id", "purpose", "email_key", "code_hash", "payload", "tries", "expires_at"],
 };

@@ -186,7 +186,6 @@ def start_registration(cursor: Cursor, form: Registration) -> Pending:
         "email": form.email,
         "phone": form.phone,
         "school": form.school,
-        "age": form.age,
         "policy": POLICY_VERSION,
         "password_hash": password_hash,
     }
@@ -218,9 +217,9 @@ def finish_registration(cursor: Cursor, token: str | None, code: str) -> str:
         )
         cursor.execute(
             'INSERT INTO binusverse."VisitorConsent"'
-            " (id, visitor_id, policy_version, age_basis, agreed_at, created_at, updated_at)"
-            " VALUES (%s, %s, %s, %s, %s, timezone('UTC', now()), timezone('UTC', now()))",
-            (str(uuid.uuid4()), visitor_id, data["policy"], data["age"], agreed_at),
+            " (id, visitor_id, policy_version, agreed_at, created_at, updated_at)"
+            " VALUES (%s, %s, %s, %s, timezone('UTC', now()), timezone('UTC', now()))",
+            (str(uuid.uuid4()), visitor_id, data["policy"], agreed_at),
         )
         return open_session(cursor, VISITORS, visitor_id)
 
@@ -264,12 +263,12 @@ def finish_reset(cursor: Cursor, token: str | None, code: str, password: str) ->
 
 def profile(cursor: Cursor, visitor_id: int) -> dict:
     cursor.execute(
-        "SELECT name, email, phone, school, age_basis, agreed_at, visitor.created_at"
+        "SELECT name, email, phone, school, agreed_at, visitor.created_at"
         ' FROM binusverse."Visitor" AS visitor'
         ' JOIN binusverse."VisitorConsent" ON visitor_id = visitor.id WHERE visitor.id = %s',
         (visitor_id,),
     )
-    names = ("name", "email", "phone", "school", "age", "agreedAt", "createdAt")
+    names = ("name", "email", "phone", "school", "agreedAt", "createdAt")
     return as_json(cursor.fetchone(), names)
 
 

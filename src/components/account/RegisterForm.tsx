@@ -26,8 +26,6 @@ export function RegisterForm() {
   return <DetailsStep values={values} onSent={setValues} />;
 }
 
-const choice = "mt-0.5 h-5 w-5 shrink-0 accent-orange-500";
-
 function DetailsStep(props: { values: Values | null; onSent: (values: Values) => void }) {
   const t = ACCOUNT.register;
   const forCampus = useWantsCampus();
@@ -78,23 +76,6 @@ function DetailsStep(props: { values: Values | null; onSent: (values: Values) =>
           problem={problem}
         />
         <PasswordField isNew hint={t.passwordHint} problem={problem} />
-        <fieldset className="mt-5">
-          <legend className="text-sm font-semibold">{t.age}</legend>
-          {(["adult", "guardian"] as const).map((age) => (
-            <label key={age} className="mt-2 flex gap-3 text-sm leading-relaxed">
-              <input
-                type="radio"
-                name="age"
-                value={age}
-                required
-                defaultChecked={old?.age === age}
-                className={choice}
-              />
-              {t.ages[age]}
-            </label>
-          ))}
-          <FieldProblem name="age" problem={problem} />
-        </fieldset>
         <label className="mt-5 flex gap-3 text-sm leading-relaxed">
           <input
             type="checkbox"
@@ -102,7 +83,7 @@ function DetailsStep(props: { values: Values | null; onSent: (values: Values) =>
             value={PRIVACY_VERSION}
             required
             defaultChecked={Boolean(old)}
-            className={choice}
+            className="mt-0.5 h-5 w-5 shrink-0 accent-orange-500"
           />
           <span>
             {t.consent}{" "}

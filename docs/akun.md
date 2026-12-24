@@ -173,13 +173,13 @@ Angka-angkanya ada di `auth_service/settings.py`, pengaturan Argon2 di `auth_ser
 
 ## Data pribadi
 
-- Yang disimpan hanya yang diisi di formulir, pilihan umur, dan waktu persetujuan. NIM, alamat IP, dan jenis perangkat tidak disimpan.
+- Yang disimpan hanya yang diisi di formulir dan waktu persetujuan. Umur, NIM, alamat IP, dan jenis perangkat tidak disimpan.
 - Isi pendaftaran yang tidak diselesaikan dibuang saat ada pendaftaran berikutnya, dan paling lambat oleh pembersihan harian.
 - Di tab yang sedang menunggu kode, browser mengingat alamat emailnya selama 15 menit (`sessionStorage`), supaya kodenya tetap bisa dimasukkan kalau tab dimuat ulang. Kata sandi tidak ikut diingat.
 - Kode yang terkirim tersimpan di folder Terkirim Gmail pengirim, beserta alamat penerimanya. Kosongkan sesekali.
 - `/privasi` adalah draf dan **harus ditinjau sebelum pendaftaran dibuka**. Kalau artinya berubah, ganti `PRIVACY_VERSION` di `src/content/privacy.ts` dan `POLICY_VERSION` di `auth_service/settings.py`; kalau keduanya berbeda, pendaftaran ditolak dan tesnya gagal. Yang dicatat adalah versi yang tampil saat formulirnya dikirim.
 - Pengunjung tidak bisa menghapus akunnya sendiri. `/privasi` menjanjikan mereka boleh memintanya dengan membalas email kode, jadi baca balasan di Gmail pengirim (`MAIL_USER`), pastikan alamat pengirimnya sama dengan akunnya, lalu hapus di `/admin`.
-- File cadangan (`npm run db:backup`) berisi data ini juga, tetapi terkunci kata sandi. Hapus yang lebih lama dari 30 hari, karena isinya masih memuat akun yang sudah dihapus.
+- File cadangan (`npm run db:backup`) berisi data ini juga, tetapi terkunci kata sandi. Hapus yang lebih lama dari 30 hari, karena isinya masih memuat akun yang sudah dihapus. Yang dibuat sebelum umur dihilangkan (25 Desember 2026) masih memuat umur, jadi hapus juga setelah ada yang baru.
 
 ## Batas yang perlu diketahui
 

@@ -11,7 +11,6 @@ from .settings import POLICY_VERSION
 # Aturan nama Gmail: 6 sampai 30 huruf atau angka, titik hanya satu-satu di antaranya.
 _GMAIL = re.compile(r"([a-z0-9](?:\.?[a-z0-9]){5,29})@gmail\.com")
 _MOBILE = re.compile(r"(?:\+?62)?0?(8[0-9]{8,11})")
-AGES = ("adult", "guardian")
 
 
 @dataclass(frozen=True)
@@ -22,7 +21,6 @@ class Registration:
     phone: str
     school: str
     password: str
-    age: str
 
 
 def _invalid(field: str, message: str) -> ApiError:
@@ -97,10 +95,8 @@ def parse(form: dict[str, str]) -> Registration:
     phone = parse_phone(form["phone"])
     school = _clean("school", "Asal sekolah", form["school"], 150, " .,'\u2019-()&0123456789")
     password = parse_password(form["password"])
-    if form["age"] not in AGES:
-        raise _invalid("age", "Pilih salah satu.")
     if not form["consent"]:
         raise _invalid("consent", "Pendaftaran butuh persetujuanmu.")
     if form["consent"] != POLICY_VERSION:  # halamannya dibuka sebelum isinya diperbarui
         raise _invalid("consent", "Pemberitahuan privasinya baru berubah. Muat ulang halaman ini.")
-    return Registration(name, email, key, phone, school, password, form["age"])
+    return Registration(name, email, key, phone, school, password)

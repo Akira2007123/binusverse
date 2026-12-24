@@ -128,7 +128,7 @@ def _register(request: Request) -> Reply:
     if not registration_open():
         raise ApiError("REGISTRATION_CLOSED")
     form = parse(
-        request.fields("name", "email", "phone", "school", "password", "age", "consent", "website")
+        request.fields("name", "email", "phone", "school", "password", "consent", "website")
     )
     request.count_mail(form.email_key)
     mailer.account()

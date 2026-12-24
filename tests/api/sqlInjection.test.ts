@@ -161,7 +161,7 @@ with connect(os.environ["LOGIN_URL"]) as connection, connection.cursor(binary=Tr
             rejected(log_in, "INVALID_CREDENTIALS")
             rejected(lambda: sessions.require(cursor, accounts, attack), "SIGNED_OUT")
         # Pemeriksaan formulir sengaja dilewati: kalau suatu hari longgar, SQL-nya tetap aman.
-        form = Registration(attack[:100], attack[:100], f"kunci{number}", attack[:20], attack[:150], "x", "adult")
+        form = Registration(attack[:100], attack[:100], f"kunci{number}", attack[:20], attack[:150], "x")
         pending = visitors.start_registration(cursor, form)
         token, code = pending.token, re.search(r"[0-9]{8}", pending.mail.text)[0]
         rejected(lambda: visitors.finish_registration(cursor, token, attack), "INVALID_CODE")
@@ -176,11 +176,11 @@ with connect(os.environ["LOGIN_URL"]) as connection, connection.cursor(binary=Tr
             pass
         else:
             raise AssertionError("bukan nomor, tapi diterima")
-    everyone = visitor_list.parse({"page": "1", "search": "", "school": "", "age": "", "since": "", "until": ""})
+    everyone = visitor_list.parse({"page": "1", "search": "", "school": "", "since": "", "until": ""})
     assert visitor_list.find(cursor, everyone)["total"] == len(attacks)
     for attack in attacks:
         same = [text for text in attacks if attack.lower() in text.lower()]
-        for name, expected in {"search": len(same), "school": 1, "age": 0}.items():
+        for name, expected in {"search": len(same), "school": 1}.items():
             found = visitor_list.find(cursor, {**everyone, "phone": attack, name: attack})
             assert found["total"] == expected, (name, attack, found["total"])
     cursor.execute('DELETE FROM binusverse."Visitor"')

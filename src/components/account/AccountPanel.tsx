@@ -13,7 +13,6 @@ type Profile = {
   email: string;
   phone: string;
   school: string;
-  age: "adult" | "guardian";
   agreedAt: string;
   createdAt: string;
 };
@@ -73,7 +72,6 @@ export function AccountPanel() {
     [t.email, profile.email],
     [t.phone, profile.phone],
     [t.school, profile.school],
-    [t.age, t.ages[profile.age]],
     [t.since, formatTime(profile.createdAt)],
     [t.agreed, formatTime(profile.agreedAt)],
   ];

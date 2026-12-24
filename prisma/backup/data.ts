@@ -137,7 +137,14 @@ export async function restore(
     await tx.visitorCredential.createMany({
       data: visitors.map(({ credential }) => credential).filter(present),
     });
-    await tx.visitorConsent.createMany({ data: visitors.flatMap(({ consents }) => consents) });
+    // Kolomnya disebut satu per satu: cadangan lama masih memuat umur, yang tidak disimpan lagi.
+    await tx.visitorConsent.createMany({
+      data: visitors.flatMap(({ consents }) =>
+        consents.map(({ id, visitorId, policyVersion, agreedAt, createdAt, updatedAt }) => ({
+          ...{ id, visitorId, policyVersion, agreedAt, createdAt, updatedAt },
+        })),
+      ),
+    });
     await tx.securityEvent.createMany({ data: events });
     await tx.$queryRaw`
       SELECT setval('binusverse."Visitor_id_seq"', GREATEST(
