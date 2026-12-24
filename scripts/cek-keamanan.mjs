@@ -16,8 +16,9 @@ const SECRET_FILE =
   /(^|\/)(\.env(\.(?!example$)[^/]*)?|\.envrc|id_(rsa|dsa|ecdsa|ed25519)|[^/]+\.(pem|key|p12|pfx))$/i;
 const BINARY = /\.(jpe?g|png|webp|avif|gif|ico|glb|bin|woff2?|ttf|mp3|ogg|mp4|pdf|blend)$/i;
 
-/** Contoh di dokumentasi dan .env.example, bukan kata sandi sungguhan. */
-const PLACEHOLDER = /^(password|pass|secret|token|kata-?sandi|x{3,}|\*+|\.{3}|<.*>|\$\{?.*\}?)$/i;
+/** Contoh di dokumentasi dan jendela Connect Supabase, bukan kata sandi sungguhan. */
+const PLACEHOLDER =
+  /^(password|pass|secret|token|kata-?sandi|x{3,}|\*+|\.{3}|<.*>|\[your-password\]|\$\{?.*\}?)$/i;
 
 /** Pola dengan grup `value` dilewati bila isinya hanya contoh (PLACEHOLDER). */
 const SECRETS = [

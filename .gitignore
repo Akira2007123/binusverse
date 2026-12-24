@@ -34,8 +34,9 @@ yarn-error.log*
 .env*
 *.env
 
-# salinan database (mysqldump)
+# salinan database (pg_dump)
 /*.sql
+/*.dump
 
 # vercel
 .vercel

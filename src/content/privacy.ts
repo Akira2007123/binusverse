@@ -26,11 +26,11 @@ export const PRIVACY = {
     },
     {
       title: "Siapa yang bisa melihat",
-      body: "Kamu dan admin BINUSVERSE. Datanya berada di layanan hosting dan database yang dipakai situs ini, dan kode dikirim lewat Gmail milik pengelola.",
+      body: "Kamu dan admin BINUSVERSE. Datanya disimpan di database Supabase di Singapura, situsnya berjalan di Vercel, dan kode dikirim lewat Gmail milik pengelola.",
     },
     {
       title: "Berapa lama",
-      body: "Sampai akunnya dihapus. Pendaftaran yang tidak diselesaikan dengan kode tidak menjadi akun, dan datanya dibuang otomatis, biasanya dalam sehari. Email kode yang sudah terkirim tetap ada di Gmail pengelola; isinya hanya alamatmu dan kodenya.",
+      body: "Sampai akunnya dihapus. Pendaftaran yang tidak diselesaikan dengan kode tidak menjadi akun, dan datanya dibuang otomatis, biasanya dalam sehari. Email kode yang sudah terkirim tetap ada di Gmail pengelola; isinya hanya alamatmu dan kodenya. Salinan cadangan yang dibuat sebelum akunmu dihapus masih memuat datamu sampai salinannya diganti.",
     },
     {
       title: "Di bawah 18 tahun",

@@ -1,21 +1,25 @@
--- Akun database untuk layanan akun di auth_service/ (DATABASE_LOGIN_URL), dengan hak minimum.
--- Caranya sama dengan akun-website.sql: jalankan sekali setelah migrasi, dan JANGAN
--- mengisi kata sandi asli di file ini. Langkahnya di docs/akun.md.
+-- Hak akun database layanan akun, bv_login (DATABASE_LOGIN_URL): hanya yang dibutuhkan
+-- auth_service/. Dijalankan bersama akun-website.sql oleh `npm run db:setup`.
 --
 -- Akun ini tidak bisa membuat, mengganti nama, atau menghapus admin; itu memakai
 -- DATABASE_ADMIN_URL lewat `npm run admin`.
 
-CREATE USER IF NOT EXISTS 'bv_login'@'%' IDENTIFIED BY 'GANTI-KATA-SANDI-INI';
+REVOKE ALL ON ALL TABLES IN SCHEMA binusverse FROM bv_login;
+GRANT USAGE ON SCHEMA binusverse TO bv_login;
 
-GRANT SELECT ON binusverse.AdminUser TO 'bv_login'@'%';
-GRANT SELECT, UPDATE ON binusverse.AdminCredential TO 'bv_login'@'%';
-GRANT SELECT, INSERT, DELETE ON binusverse.AdminSession TO 'bv_login'@'%';
+GRANT SELECT ON binusverse."AdminUser" TO bv_login;
+GRANT SELECT, UPDATE ON binusverse."AdminCredential" TO bv_login;
+GRANT SELECT, INSERT, DELETE ON binusverse."AdminSession" TO bv_login;
 
 -- Data pengunjung bisa ditambah dan dihapus, tapi tidak diubah.
-GRANT SELECT, INSERT, DELETE ON binusverse.Visitor TO 'bv_login'@'%';
-GRANT SELECT, INSERT, UPDATE ON binusverse.VisitorCredential TO 'bv_login'@'%';
-GRANT SELECT, INSERT ON binusverse.VisitorConsent TO 'bv_login'@'%';
-GRANT SELECT, INSERT, DELETE ON binusverse.VisitorSession TO 'bv_login'@'%';
-GRANT SELECT, INSERT, UPDATE, DELETE ON binusverse.VisitorCode TO 'bv_login'@'%';
+GRANT SELECT, INSERT, DELETE ON binusverse."Visitor" TO bv_login;
+GRANT SELECT, INSERT, UPDATE ON binusverse."VisitorCredential" TO bv_login;
+GRANT SELECT, INSERT ON binusverse."VisitorConsent" TO bv_login;
+GRANT SELECT, INSERT, DELETE ON binusverse."VisitorSession" TO bv_login;
+GRANT SELECT, INSERT, UPDATE, DELETE ON binusverse."VisitorCode" TO bv_login;
 
-GRANT SELECT, INSERT, DELETE ON binusverse.AuthAttempt TO 'bv_login'@'%';
+GRANT SELECT, INSERT, DELETE ON binusverse."AuthAttempt" TO bv_login;
+
+-- Perintah yang macet tidak boleh menahan koneksi pengunjung lain.
+ALTER ROLE bv_login SET statement_timeout = '5s';
+ALTER ROLE bv_login SET idle_in_transaction_session_timeout = '10s';

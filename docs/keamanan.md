@@ -22,12 +22,12 @@ Cek sendiri: `npm run security -- https://binusverse-ariya.vercel.app`
 SQL injection terjadi bila isian pengunjung ikut dibaca database sebagai perintah. Penahannya berlapis, jadi satu lapis yang terlewat belum membuka celah:
 
 1. **Validasi.** ID hanya boleh huruf, angka, titik, dan tanda hubung, maksimal 64 karakter; pilihan lain harus persis salah satu yang terdaftar (`src/server/schemas.ts`). Nama akun admin dan setiap isian pendaftaran juga dibatasi (`auth_service/admins.py`, `auth_service/registration.py`).
-2. **Nilai terpisah dari perintah.** Website memakai Prisma, yang mengirim perintah dan nilainya sendiri-sendiri (prepared statement). Layanan Python memakai parameter `%s` milik PyMySQL, tidak pernah menyambung teks. Dua perintah dalam satu kiriman ditolak.
+2. **Nilai terpisah dari perintah.** Website memakai Prisma, yang mengirim perintah dan nilainya sendiri-sendiri (prepared statement). Layanan Python memakai parameter `%s` milik Psycopg, tidak pernah menyambung teks. Layanan Python menolak dua perintah dalam satu kiriman; di website, perintah kedua ditolak bila kirimannya membawa nilai.
 3. **Hak akun minimum.** Akun database website tidak bisa mengubah isi kampus, menghapus tabel, atau membaca hash kata sandi dan data pengunjung; dari sesi pengunjung hanya kunci dan masa berlakunya (`prisma/sql/`).
-4. **Galat umum.** Pesan dari MySQL tidak pernah sampai ke pengunjung.
+4. **Galat umum.** Pesan dari PostgreSQL tidak pernah sampai ke pengunjung.
 5. **Penjaga otomatis.** ESLint menolak `$queryRawUnsafe`, `$executeRawUnsafe`, dan `Prisma.raw`; Ruff menolak SQL yang disambung di Python (S608). `tests/api/sqlInjection.test.ts` menyerang semua masukan API setiap kali ada push, termasuk login dan pendaftaran.
 
-Diuji 24 Desember 2026 dengan sqlmap (level 3, risk 2) di komputer sendiri, tanpa pembatas jumlah tebakan: sekitar 3.000 permintaan ke `zone`, `optionId`, nama akun, dan kata sandi. Tidak ada yang bisa ditembus, dan di log MySQL tidak ada satu pun teks serangan.
+Diuji 24 Desember 2026 dengan sqlmap (level 3, risk 2) di komputer sendiri, tanpa pembatas jumlah tebakan: sekitar 1.600 permintaan ke `zone`, `optionId`, nama akun admin, dan kata sandi pengunjung. Tidak ada yang bisa ditembus, dan di log PostgreSQL tidak ada satu pun perintah yang memuat teks serangan.
 
 ## Pencegahan XSS
 
@@ -108,7 +108,7 @@ Pola di atas sudah dicocokkan dengan semua alamat situs ini dan tidak menahan sa
 1. Setiap Route Handler memvalidasi isi, parameter, dan ukuran permintaan dengan Zod sebelum menyentuh database.
 2. Rate limit untuk semua endpoint publik. Batas yang harus tegas, misalnya tebakan kata sandi, dihitung di database, sebab memori fungsi Vercel tidak dipakai bersama.
 3. `DATABASE_URL` dan rahasia lain hanya di Environment Variables Vercel, dibaca dari modul `server-only`, tidak pernah berawalan `NEXT_PUBLIC_`.
-4. Akun database memakai hak seperlunya, bukan root.
+4. Akun database memakai hak seperlunya, bukan akun pemilik database (`postgres`).
 5. Pesan galat ke pengunjung umum saja; rinciannya hanya di log server, tanpa data pribadi.
 6. Sesi pengunjung anonim (`/api/v1`) tidak berisi nama, NIM, email, atau alamat IP, dan tidak disambungkan ke akun.
 7. Isian tidak pernah disambung menjadi teks SQL. Masukan baru ditambahkan ke `tests/api/sqlInjection.test.ts`.

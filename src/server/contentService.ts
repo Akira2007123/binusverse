@@ -50,7 +50,7 @@ export async function listCheckpoints() {
     description: c.description,
     sequence: c.sequence,
     position: point(c.positionX, c.positionY, c.positionZ),
-    radius: c.radius === null ? null : round(c.radius),
+    radius: c.radius,
   }));
 }
 
@@ -107,9 +107,5 @@ export async function openGuideOption(optionId: string) {
   };
 }
 
-/** Kolom FLOAT membawa sisa pembulatan (-16.7 menjadi -16.700000762939453). */
-const round = (value: number) => Math.round(value * 1000) / 1000;
-
-function point(x: number | null, y: number | null, z: number | null) {
-  return x === null || y === null || z === null ? null : { x: round(x), y: round(y), z: round(z) };
-}
+const point = (x: number | null, y: number | null, z: number | null) =>
+  x === null || y === null || z === null ? null : { x, y, z };

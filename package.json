@@ -9,6 +9,7 @@
     "postinstall": "prisma generate",
     "test": "node --conditions=react-server --import tsx --test \"tests/unit/*.test.ts\"",
     "test:api": "node --conditions=react-server --import tsx --test --test-concurrency=1 \"tests/api/*.test.ts\"",
+    "db:setup": "tsx prisma/setup/index.ts",
     "db:migrate": "prisma migrate deploy",
     "db:seed": "tsx prisma/seed/index.ts",
     "admin": "uv run python -m auth_service",
@@ -19,7 +20,7 @@
     "security": "node scripts/cek-keamanan.mjs"
   },
   "dependencies": {
-    "@prisma/adapter-mariadb": "7.10.1",
+    "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",

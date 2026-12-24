@@ -13,7 +13,7 @@ generator client {
 }
 
 datasource db {
-  provider = "mysql"
+  provider = "postgresql"
 }
 
 // ---------------------------------------------------------------------------
@@ -42,9 +42,9 @@ model Hotspot {
   zoneId      String   @map("zone_id") @db.VarChar(64)
   title       String   @db.VarChar(150)
   description String   @db.Text
-  positionX   Float    @map("position_x") @db.Float
-  positionY   Float    @map("position_y") @db.Float
-  positionZ   Float    @map("position_z") @db.Float
+  positionX   Float    @map("position_x")
+  positionY   Float    @map("position_y")
+  positionZ   Float    @map("position_z")
   /// Tambahan di luar ERD v1.0 (K-12): satu foto berizin per hotspot (F-07).
   imageUrl    String?  @map("image_url") @db.Text
   isPublished Boolean  @default(false) @map("is_published")
@@ -65,10 +65,10 @@ model TourCheckpoint {
   sequence    Int      @unique
   /// Tambahan di luar ERD v1.0 (K-12): titik tujuan panah dan radius tiba (F-06).
   /// Kosong selama tempatnya belum ada di model 3D.
-  positionX   Float?   @map("position_x") @db.Float
-  positionY   Float?   @map("position_y") @db.Float
-  positionZ   Float?   @map("position_z") @db.Float
-  radius      Float?   @db.Float
+  positionX   Float?   @map("position_x")
+  positionY   Float?   @map("position_y")
+  positionZ   Float?   @map("position_z")
+  radius      Float?
   isPublished Boolean  @default(false) @map("is_published")
   createdAt   DateTime @default(now()) @map("created_at")
   updatedAt   DateTime @default(now()) @updatedAt @map("updated_at")

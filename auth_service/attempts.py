@@ -1,15 +1,17 @@
-"""Batas percobaan di MySQL: tebakan kata sandi dan jumlah email yang dikirim."""
+"""Batas percobaan di database: tebakan kata sandi dan jumlah email yang dikirim."""
 
 import contextlib
 import hashlib
 import uuid
 
-from pymysql.cursors import Cursor
-from pymysql.err import OperationalError
+from psycopg import Cursor, Error
 
 from .errors import ApiError
 
-PURGE = "DELETE FROM AuthAttempt WHERE created_at < UTC_TIMESTAMP(3) - INTERVAL 1 DAY LIMIT 200"
+PURGE = (
+    'DELETE FROM binusverse."AuthAttempt" WHERE id IN (SELECT id FROM binusverse."AuthAttempt"'
+    " WHERE created_at < timezone('UTC', now()) - interval '1 day' LIMIT 200)"
+)
 
 
 def sha256(text: str) -> str:
@@ -28,16 +30,16 @@ def reserve(cursor: Cursor, scope: str, subject: str, limit: int, minutes: int, 
     """
     attempt, key = str(uuid.uuid4()), _key(scope, subject)
     # Dua penghapusan serentak bisa saling mengunci; dicoba lagi di permintaan berikutnya.
-    with contextlib.suppress(OperationalError):
+    with contextlib.suppress(Error):
         cursor.execute(PURGE)
     cursor.execute(
-        "INSERT INTO AuthAttempt (id, attempt_key, created_at, updated_at)"
-        " VALUES (%s, %s, UTC_TIMESTAMP(3), UTC_TIMESTAMP(3))",
+        'INSERT INTO binusverse."AuthAttempt" (id, attempt_key, created_at, updated_at)'
+        " VALUES (%s, %s, timezone('UTC', now()), timezone('UTC', now()))",
         (attempt, key),
     )
     cursor.execute(
-        "SELECT COUNT(*) FROM AuthAttempt"
-        " WHERE attempt_key = %s AND created_at >= UTC_TIMESTAMP(3) - INTERVAL %s MINUTE",
+        'SELECT count(*) FROM binusverse."AuthAttempt" WHERE attempt_key = %s'
+        " AND created_at >= timezone('UTC', now()) - make_interval(mins => %s)",
         (key, minutes),
     )
     if cursor.fetchone()[0] > limit:
@@ -47,8 +49,10 @@ def reserve(cursor: Cursor, scope: str, subject: str, limit: int, minutes: int, 
 
 
 def forget(cursor: Cursor, attempt: str) -> None:
-    cursor.execute("DELETE FROM AuthAttempt WHERE id = %s", (attempt,))
+    cursor.execute('DELETE FROM binusverse."AuthAttempt" WHERE id = %s', (attempt,))
 
 
 def clear(cursor: Cursor, scope: str, subject: str) -> None:
-    cursor.execute("DELETE FROM AuthAttempt WHERE attempt_key = %s", (_key(scope, subject),))
+    cursor.execute(
+        'DELETE FROM binusverse."AuthAttempt" WHERE attempt_key = %s', (_key(scope, subject),)
+    )

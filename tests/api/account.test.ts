@@ -5,9 +5,16 @@ import { PRIVACY_VERSION } from "@/content/privacy";
 import { createPrisma } from "@/server/createPrisma";
 import { isSignedIn } from "@/server/visitorSession";
 import { admin, closeDatabase, loginUrl, prepareDatabase, webUrl } from "./database";
-import { command, request, startService, stopServices, type Options } from "./pythonService";
+import {
+  command,
+  python,
+  request,
+  startService,
+  stopServices,
+  type Options,
+} from "./pythonService";
 
-/** Akun pengunjung lewat HTTP sungguhan: layanan Python (auth_service/) dan MySQL. */
+/** Akun pengunjung lewat HTTP sungguhan: layanan Python (auth_service/) dan PostgreSQL. */
 
 const PORT = 8111;
 const PASSWORD = "awan jingga pagi sekali";
@@ -67,7 +74,10 @@ const profile = (token: string | undefined) =>
 /** Semua email di log layanan. Ditunggu sampai lengkap, karena log dibaca lewat pipa. */
 async function mails() {
   const read = () => readLog().split("\n--- ").slice(1);
-  while (read().length < mailsSent) await new Promise((resolve) => setTimeout(resolve, 10));
+  for (let wait = 0; read().length < mailsSent; wait += 1) {
+    assert.ok(wait < 1000, `${read().length} dari ${mailsSent} email muncul di log`);
+    await new Promise((resolve) => setTimeout(resolve, 10));
+  }
   return read();
 }
 async function lastMail() {
@@ -532,11 +542,56 @@ test("akun database website tidak bisa menyentuh data pengunjung, layanan akun t
     await assert.rejects(web.visitorSession.findMany());
     await assert.rejects(web.visitorSession.deleteMany());
     await assert.rejects(service.visitor.updateMany({ data: { name: "x" } }));
-    await assert.rejects(service.$executeRaw`DROP TABLE Visitor`);
+    await assert.rejects(service.$executeRaw`DROP TABLE binusverse."Visitor"`);
   } finally {
     await web.$disconnect();
     await service.$disconnect();
   }
+});
+
+test("hapus akun tetap berhasil kalau ada login yang serentak", async () => {
+  await createAccount();
+  const { id } = await admin.visitor.findFirstOrThrow();
+  const script = `
+import os, threading, time
+from auth_service import sessions, visitors
+from auth_service.database import connect
+
+url, visitor_id = os.environ["DATABASE_LOGIN_URL"], ${JSON.stringify(id)}
+deleted = []
+
+def delete():
+    with connect(url) as link, link.cursor() as cursor:
+        deleted.append(visitors.delete(cursor, visitor_id))
+
+thread = threading.Thread(target=delete)
+with connect(url) as link, link.cursor() as cursor, link.transaction():
+    cursor.execute(visitors.VISITORS.lock, (visitor_id,))
+    thread.start()
+    time.sleep(0.5)
+    sessions.open_session(cursor, visitors.VISITORS, visitor_id)
+thread.join()
+print(deleted)
+`;
+  assert.equal(python(script).trim(), "[True]");
+  assert.equal(await admin.visitor.count(), 0);
+});
+
+test("database yang menerima lalu diam tidak ditunggu selamanya", () => {
+  const script = `
+import os, time
+import psycopg
+from auth_service import database
+
+database._READ_TIMEOUT = 0.5
+start = time.monotonic()
+try:
+    with database.connect(os.environ["DATABASE_LOGIN_URL"]) as link, link.cursor() as cursor:
+        cursor.execute("SELECT pg_sleep(4)")
+except psycopg.OperationalError:
+    print("berhenti" if time.monotonic() - start < 3 else "terlalu lama")
+`;
+  assert.equal(python(script).trim(), "berhenti");
 });
 
 test("log tidak memuat data pengunjung", async () => {

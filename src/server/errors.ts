@@ -31,48 +31,49 @@ export class ApiError extends Error {
 
 /**
  * Kode yang berarti database tidak bisa dihubungi atau menolak koneksi:
- * P1xxx, P2024, P2037 dari Prisma; 45xxx dari driver mariadb (koneksi ditutup, habis
- * waktu, TLS); 10xx dan 12xx dari server MySQL (akun ditolak, koneksi penuh,
- * database tidak ada, jatah habis); E... dari jaringan; ERR_INVALID_URL bila
- * alamatnya salah tulis.
+ * P1xxx, P2024, P2037 dari Prisma; lima karakter dari PostgreSQL (koneksi putus,
+ * akun ditolak, database tidak ada, penuh, sedang dimatikan, hanya bisa dibaca karena
+ * jatahnya habis); XX000 dari pooler Supabase, misalnya proyek yang tidak dikenal atau
+ * sedang dijeda; E... dari jaringan, atau namanya di Prisma untuk $queryRaw; ERR_INVALID_URL
+ * bila alamatnya salah tulis.
  */
 const UNAVAILABLE = new RegExp(
   "^(" +
     [
       "P1\\d{3}|P2024|P2037",
-      "450(01|04|08|09|12|13|19|23|24|25|26|27|28|35|37|39|42|44|47|56|57|59|60|61|62|63|64)",
-      "1040|1044|1045|1049|1053|1129|1130|1142|1203|1226",
+      "(08|28|53|57|58)\\w{3}|25006|3D000|42501|XX000",
       "ECONN\\w+|ENOTFOUND|EAI_AGAIN|ETIMEDOUT|EPIPE|EHOSTUNREACH|ENETUNREACH",
-      "ERR_INVALID_URL",
+      "DatabaseNotReachable|ConnectionClosed|SocketTimeout|TlsConnectionError",
+      "ERR_INVALID_URL|CONNECTION_LOST",
     ].join("|") +
     ")$",
 );
 
+/** Driver pg tidak memberi kode untuk koneksi yang putus atau terlalu lama. */
+const LOST = /^(Connection terminated|timeout exceeded when trying to connect|Query read timeout)/;
+
 /**
  * Kode galat di seluruh rantai penyebab. Pesannya sendiri tidak dikembalikan
- * karena bisa memuat nama host dan akun; hanya nomornya yang diambil.
+ * karena bisa memuat nama host dan akun.
  */
 export function errorCodes(error: unknown): string[] {
   const codes = new Set<string>();
   let current: unknown = error;
-  for (let depth = 0; current && depth < 6; depth += 1) {
-    if (typeof current === "string") {
-      // Driver mariadb menyimpan sebab terakhir sebagai teks, misalnya
-      // "(conn:57, no: 1045, ...) Access denied ..." atau "connect ECONNREFUSED ...".
-      const code = /\bno: (\d{4,5})\b/.exec(current)?.[1] ?? /\bE[A-Z_]{4,}\b/.exec(current)?.[0];
-      if (code) codes.add(code);
-      break;
-    }
-    if (typeof current !== "object") break;
-    const { code, originalCode, cause, meta } = current as {
+  for (let depth = 0; current && typeof current === "object" && depth < 6; depth += 1) {
+    const { code, originalCode, kind, message, cause, meta } = current as {
       code?: unknown;
       originalCode?: unknown;
+      kind?: unknown;
+      message?: unknown;
       cause?: unknown;
       meta?: { driverAdapterError?: unknown };
     };
     for (const value of [code, originalCode]) {
-      if (typeof value === "string" || typeof value === "number") codes.add(String(value));
+      if (typeof value === "string") codes.add(value);
     }
+    // Jenis galat Prisma. Hanya yang tidak punya kode sendiri.
+    if (typeof kind === "string" && !originalCode) codes.add(kind);
+    if (typeof message === "string" && LOST.test(message)) codes.add("CONNECTION_LOST");
     current = cause ?? meta?.driverAdapterError;
   }
   return [...codes];

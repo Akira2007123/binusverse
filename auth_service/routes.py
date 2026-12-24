@@ -165,7 +165,7 @@ def _clean_up(_request: Request) -> Reply:
     """
     with database() as cursor:
         for purge in (visitors.PURGE_CODES, VISITORS.purge, ADMINS.purge, attempts.PURGE):
-            while cursor.execute(purge):
+            while cursor.execute(purge).rowcount:
                 pass
     return Reply(200, {"done": True})
 

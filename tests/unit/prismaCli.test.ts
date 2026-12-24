@@ -3,9 +3,9 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { assertSafeCommand, cliDatabaseUrl } from "../../prisma/env";
 
-const LOCAL = "mysql://root:password@localhost:3306/binusverse";
+const LOCAL = "postgresql://postgres:password@localhost:5432/binusverse";
 const REMOTE =
-  "mysql://root:password@db.example.com:4000/binusverse?sslaccept=accept_invalid_certs";
+  "postgresql://postgres:password@db.example.com:5432/postgres?sslmode=disable&schema=public";
 
 test("perintah yang bisa mengosongkan database hanya jalan di komputer sendiri", () => {
   for (const args of [
@@ -18,12 +18,16 @@ test("perintah yang bisa mengosongkan database hanya jalan di komputer sendiri",
   }
   assertSafeCommand(["migrate", "deploy"], REMOTE);
   assertSafeCommand(["generate"], REMOTE);
+
+  const pooled = REMOTE.replace("5432", "6543");
+  assert.throws(() => assertSafeCommand(["migrate", "deploy"], pooled), /5432/);
+  assertSafeCommand(["generate"], pooled);
 });
 
 test("migrasi ke luar komputer sendiri selalu lewat TLS yang diperiksa", () => {
-  const plain = new URL(cliDatabaseUrl(REMOTE, undefined));
-  assert.equal(plain.search, "?sslaccept=strict");
+  const plain = new URL(cliDatabaseUrl(REMOTE, ""));
+  assert.equal(plain.search, "?sslmode=require&schema=binusverse&sslaccept=strict");
   const custom = new URL(cliDatabaseUrl(REMOTE, "baris 1\\nbaris 2"));
   assert.equal(readFileSync(custom.searchParams.get("sslcert")!, "utf8"), "baris 1\nbaris 2");
-  assert.equal(cliDatabaseUrl(LOCAL, undefined), LOCAL);
+  assert.equal(cliDatabaseUrl(LOCAL, ""), `${LOCAL}?schema=binusverse`);
 });

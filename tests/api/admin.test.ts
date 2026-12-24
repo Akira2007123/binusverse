@@ -282,7 +282,7 @@ test("akun database website tidak bisa membaca hash atau membuat sesi admin", as
     await assert.rejects(service.anonymousSession.findMany());
     await assert.rejects(service.adminUser.create({ data: { id: "x", username: "penyusup" } }));
     await assert.rejects(service.adminUser.deleteMany());
-    await assert.rejects(service.$executeRaw`DROP TABLE AdminSession`);
+    await assert.rejects(service.$executeRaw`DROP TABLE binusverse."AdminSession"`);
   } finally {
     await web.$disconnect();
     await service.$disconnect();
@@ -291,7 +291,7 @@ test("akun database website tidak bisa membaca hash atau membuat sesi admin", as
 
 test("database mati: 503 tanpa membocorkan alamat, dan log tidak memuat isian", async () => {
   const port = PORT + 2;
-  const url = new URL("mysql://127.0.0.1:1/db_rahasia");
+  const url = new URL("postgresql://127.0.0.1:1/db_rahasia");
   url.username = "akun_rahasia";
   url.password = "rahasia";
   const log = await startService(port, ["--produksi"], { DATABASE_LOGIN_URL: url.href });

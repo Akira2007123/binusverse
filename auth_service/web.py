@@ -14,8 +14,7 @@ from contextlib import contextmanager
 from http import HTTPStatus
 from urllib.parse import parse_qs, urlsplit
 
-import pymysql
-from pymysql.cursors import Cursor
+import psycopg
 
 from . import settings
 from .database import connect
@@ -144,11 +143,15 @@ def cookie_name(name: str) -> str:
 
 
 @contextmanager
-def database() -> Iterator[Cursor]:
+def database() -> Iterator[psycopg.Cursor]:
     url = os.environ.get("DATABASE_LOGIN_URL")
     if not url:
         raise ApiError("DATABASE_UNAVAILABLE")
-    with connect(url, os.environ.get("DATABASE_CA_CERT")) as link, link.cursor() as cursor:
+    # Bentuk biner memaksa satu perintah per kiriman, juga untuk perintah tanpa parameter.
+    with (
+        connect(url, os.environ.get("DATABASE_CA_CERT")) as link,
+        link.cursor(binary=True) as cursor,
+    ):
         yield cursor
 
 
@@ -163,13 +166,34 @@ def _assert_same_origin(environ: Environ) -> None:
         raise ApiError("FORBIDDEN_ORIGIN")
 
 
+def _database_causes(cause: psycopg.Error) -> list[str]:
+    """
+    Kode galatnya, atau potongan pesan yang dikenal bila koneksinya gagal sebelum ada kode. Pesan
+    lengkapnya bisa memuat nama akun dan alamat server.
+    """
+    if cause.sqlstate:
+        return [cause.sqlstate]
+    known = (
+        *("password authentication failed", "tenant or user not found", "certificate"),
+        *(
+            "connection refused",
+            "resolve host",
+            "timeout",
+            "server closed the connection",
+            "connection is closed",
+        ),
+    )
+    message = str(cause).lower()
+    return [text for text in known if text in message]
+
+
 def _log(level: str, route: str, request_id: str, code: str, cause: Exception | None) -> None:
     """Satu baris JSON. Isian, IP, dan pesan galat asli sengaja tidak ditulis."""
     line = {"level": level, "route": route, "requestId": request_id, "code": code}
     if cause:
         line["type"] = type(cause).__name__
-        if isinstance(cause, pymysql.err.MySQLError) and cause.args:
-            line["causes"] = [str(cause.args[0])] if isinstance(cause.args[0], int) else []
+        if isinstance(cause, psycopg.Error):
+            line["causes"] = _database_causes(cause)
         if isinstance(cause, smtplib.SMTPResponseException):
             line["causes"] = [str(cause.smtp_code)]
     print(json.dumps(line), file=sys.stderr, flush=True)
@@ -196,7 +220,7 @@ def make_app(route: str, per_minute: int, handlers: dict[str, Handler]) -> App:
             return handlers[method](Request(environ))
         except ApiError:
             raise
-        except pymysql.err.MySQLError as cause:
+        except psycopg.Error as cause:
             code, error = "DATABASE_UNAVAILABLE", cause
         except (smtplib.SMTPException, OSError) as cause:
             code, error = "MAIL_UNAVAILABLE", cause

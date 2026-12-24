@@ -3,7 +3,7 @@ import { adminUrl, loginUrl } from "./database";
 
 /** Layanan Python (auth_service/) sungguhan, dengan akun database berhak minimum. */
 
-const python = ["run", "python", "-m", "auth_service"];
+const cli = ["run", "python", "-m", "auth_service"];
 const env = (extra: Record<string, string> = {}) => ({
   ...process.env,
   DATABASE_ADMIN_URL: adminUrl(),
@@ -17,7 +17,11 @@ const env = (extra: Record<string, string> = {}) => ({
 
 /** Perintah `npm run admin -- ...`, kata sandinya lewat stdin. */
 export const command = (args: string[], input = "") =>
-  execFileSync("uv", [...python, ...args], { env: env(), input, encoding: "utf8", stdio: "pipe" });
+  execFileSync("uv", [...cli, ...args], { env: env(), input, encoding: "utf8", stdio: "pipe" });
+
+/** Potongan kode Python. */
+export const python = (script: string) =>
+  execFileSync("uv", ["run", "python", "-c", script], { env: env(), encoding: "utf8" });
 
 const services: ChildProcess[] = [];
 
@@ -27,7 +31,7 @@ export async function startService(
   args: string[] = [],
   extra?: Record<string, string>,
 ) {
-  const child = spawn("uv", [...python, "server", "--port", String(port), ...args], {
+  const child = spawn("uv", [...cli, "server", "--port", String(port), ...args], {
     env: env(extra),
     stdio: ["ignore", "pipe", "pipe"],
     detached: true,

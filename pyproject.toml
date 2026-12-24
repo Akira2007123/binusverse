@@ -6,13 +6,12 @@ requires-python = "==3.13.*"
 dependencies = [
   "argon2-cffi==25.1.0",
   "certifi",
-  "pymysql==1.2.4",
+  "psycopg[binary]==3.3.11",
 ]
 
 [dependency-groups]
 # Hanya di komputer sendiri dan CI, tidak ikut ke Vercel.
 dev = [
-  "cryptography==51.0.1", # MySQL 8 tanpa TLS (komputer sendiri) membutuhkannya
   "python-dotenv",
   "ruff==0.17.8",
 ]

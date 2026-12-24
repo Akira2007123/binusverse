@@ -19,12 +19,8 @@ export type SyncReport = {
   same: number;
 };
 
-/** Kolom FLOAT membawa sisa pembulatan, jadi angka dibandingkan sampai milimeter. */
-const comparable = (value: unknown) =>
-  typeof value === "number" ? Math.round(value * 1000) / 1000 : value;
-
 const differs = (existing: Row, wanted: Row) =>
-  Object.keys(wanted).some((key) => comparable(existing[key]) !== comparable(wanted[key]));
+  Object.keys(wanted).some((key) => existing[key] !== wanted[key]);
 
 /**
  * Menyalin isi src/content/ ke database, semuanya atau tidak sama sekali.

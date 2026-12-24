@@ -66,9 +66,8 @@ export async function startSession(headers: Headers) {
 
 /**
  * Kejadian di sesi itu ikut terhapus (ON DELETE CASCADE). Dicari dulu lalu
- * dihapus menurut ID: DELETE langsung menurut expires_at saling mengunci di
- * MySQL bila dua pengunjung datang bersamaan. Kalau gagal, sesi baru tetap jadi
- * dan sesi berikutnya mencoba lagi.
+ * dihapus menurut ID, supaya sekali jalan paling banyak SESSION.purgeBatch. Kalau
+ * gagal, sesi baru tetap jadi dan sesi berikutnya mencoba lagi.
  */
 async function purgeOldSessions(now: number) {
   try {

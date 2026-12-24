@@ -95,7 +95,7 @@ def account() -> tuple[str, str] | None:
 def send(mail: Mail) -> None:
     sender = account()
     if not sender:
-        print(f"--- {mail.subject}\n{mail.text}---", file=sys.stderr, flush=True)
+        print(f"--- {mail.subject}\n{mail.text}---\n", end="", file=sys.stderr, flush=True)
         return
     user, password = sender
     message = EmailMessage()

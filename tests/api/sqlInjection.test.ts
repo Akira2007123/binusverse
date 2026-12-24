@@ -15,7 +15,7 @@ import { get, newSession, post, read } from "./client";
 import { admin, adminUrl, closeDatabase, loginUrl, prepareDatabase } from "./database";
 
 /**
- * SQL injection: isian pengunjung tidak boleh pernah dibaca MySQL sebagai
+ * SQL injection: isian pengunjung tidak boleh pernah dibaca database sebagai
  * perintah. Dites berlapis: ditolak validasi, tidak berbahaya kalau validasinya
  * terlewat, dan tidak bisa menumpuk perintah kedua. Login admin dites lewat HTTP
  * di admin.test.ts.
@@ -32,12 +32,14 @@ const ATTACKS = [
   "' OR '1'='1",
   "' OR 1=1 -- ",
   "lobby' OR 'a'='a",
-  "lobby'/**/OR/**/1=1#",
+  "lobby'/**/OR/**/1=1--",
   "lobby\0' OR 1=1 -- ",
-  "' UNION SELECT id, password_hash FROM AdminCredential -- ",
-  "'; DROP TABLE AnonymousSession; -- ",
-  "' AND SLEEP(3) -- ",
-  "' INTO OUTFILE '/tmp/bv' -- ",
+  '\' UNION SELECT admin_id, password_hash FROM binusverse."AdminCredential" -- ',
+  '\'; DROP TABLE binusverse."AnonymousSession"; -- ',
+  "'; SELECT pg_sleep(3); -- ",
+  "' || pg_sleep(3) || '",
+  "$$ OR 1=1 -- $$",
+  "'; COPY binusverse.\"Visitor\" TO '/tmp/bv'; -- ",
   "1 OR 1=1",
   "%",
   "\u00bf' OR 1=1 -- ",
@@ -47,12 +49,12 @@ const ATTACKS = [
 /** Jumlah baris semua tabel. Harus sama sebelum dan sesudah serangan. */
 async function snapshot() {
   const tables = await admin.$queryRaw<{ name: string }[]>`
-    SELECT TABLE_NAME AS name FROM information_schema.TABLES
-    WHERE TABLE_SCHEMA = DATABASE() ORDER BY TABLE_NAME`;
+    SELECT table_name AS name FROM information_schema.tables
+    WHERE table_schema = 'binusverse' ORDER BY table_name`;
   const counts: Record<string, number> = {};
   for (const { name } of tables) {
     const [row] = await admin.$queryRawUnsafe<{ n: bigint }[]>(
-      `SELECT COUNT(*) AS n FROM \`${name}\``,
+      `SELECT count(*) AS n FROM binusverse."${name}"`,
     );
     counts[name] = Number(row!.n);
   }
@@ -84,10 +86,10 @@ test("semua masukan API menolak isian SQL sebelum sampai ke database", async () 
     for (const [input, response] of Object.entries(responses)) {
       const { status, error } = await read(response);
       assert.deepEqual([status, error?.code], [400, "INVALID_INPUT"], `${input}: ${attack}`);
-      assert.doesNotMatch(JSON.stringify(error), /SQL|syntax|MySQL|Prisma/i);
+      assert.doesNotMatch(JSON.stringify(error), /SQL|syntax|Postgres|Prisma/i);
     }
   }
-  assert.ok(Date.now() - started < 3000, "SLEEP tidak boleh dijalankan");
+  assert.ok(Date.now() - started < 3000, "pg_sleep tidak boleh dijalankan");
   assert.deepEqual(await snapshot(), initial);
 });
 
@@ -105,7 +107,9 @@ test("tanpa validasi pun isian hanya dicari sebagai teks biasa", async () => {
   const initial = await snapshot();
   const everything = (await listHotspots()).length;
   assert.ok(everything > 0);
-  for (const attack of ATTACKS) {
+  // PostgreSQL menolak karakter NUL di teks sebelum mencari apa pun.
+  await assert.rejects(listHotspots("lobby\0"), /22021/);
+  for (const attack of ATTACKS.filter((text) => !text.includes("\0"))) {
     assert.deepEqual(await listHotspots(attack), [], attack);
     await assert.rejects(openGuideOption(attack), { code: "NOT_FOUND" });
     assert.equal(await db().tourCheckpoint.findFirst({ where: { id: attack } }), null);
@@ -121,7 +125,7 @@ test("tanpa validasi pun isian hanya dicari sebagai teks biasa", async () => {
 test("layanan Python: isian SQL juga hanya teks biasa, perintah kedua ditolak", () => {
   const script = `
 import json, os, re, sys
-import pymysql
+import psycopg
 from auth_service import admins, sessions, visitors
 from auth_service.database import connect
 from auth_service.errors import ApiError
@@ -139,18 +143,18 @@ def rejected(action, *codes):
 
 with connect(os.environ["ADMIN_URL"]) as connection, connection.cursor() as cursor:
     admins.create_admin(cursor, "korban", "isi bebas untuk tes")
-    cursor.execute("SELECT password_hash FROM AdminCredential")
+    cursor.execute('SELECT password_hash FROM binusverse."AdminCredential"')
     before = cursor.fetchall()
     for attack in attacks:
         admins.change_password(cursor, attack, "kata sandi milik penyerang")
         admins.delete_admin(cursor, attack)
         cursor.execute("SELECT %s", (attack,))
         assert cursor.fetchone() == (attack,), attack
-    cursor.execute("SELECT password_hash FROM AdminCredential")
+    cursor.execute('SELECT password_hash FROM binusverse."AdminCredential"')
     assert cursor.fetchall() == before and admins.list_admins(cursor) == ["korban"]
     admins.delete_admin(cursor, "korban")
 
-with connect(os.environ["LOGIN_URL"]) as connection, connection.cursor() as cursor:
+with connect(os.environ["LOGIN_URL"]) as connection, connection.cursor(binary=True) as cursor:
     for number, attack in enumerate(attacks):
         for accounts in (admins.ADMINS, visitors.VISITORS):
             log_in = lambda: sessions.log_in(cursor, accounts, attack, "x", attack)
@@ -168,20 +172,21 @@ with connect(os.environ["LOGIN_URL"]) as connection, connection.cursor() as curs
         assert (saved["name"], saved["school"]) == (form.name, form.school), saved
         assert visitors.delete(cursor, attack) is False
     assert visitors.list_page(cursor, 1, 50)["total"] == len(attacks)
-    cursor.execute("DELETE FROM Visitor")
+    cursor.execute('DELETE FROM binusverse."Visitor"')
     try:
         cursor.execute("SELECT 1; SELECT 2")
-    except pymysql.err.ProgrammingError:
+    except psycopg.errors.SyntaxError:
         print("aman")
 `;
   const output = execFileSync("uv", ["run", "python", "-c", script], {
     env: { ...process.env, ADMIN_URL: adminUrl(), LOGIN_URL: loginUrl() },
-    input: JSON.stringify(ATTACKS),
+    // Karakter NUL ditolak formulirnya, dan PostgreSQL tidak bisa menyimpannya.
+    input: JSON.stringify(ATTACKS.filter((text) => !text.includes("\0"))),
     encoding: "utf8",
   });
   assert.equal(output.trim(), "aman");
 });
 
-test("koneksi website menolak dua perintah sekaligus", async () => {
-  await assert.rejects(db().$queryRawUnsafe("SELECT 1; SELECT 2"));
+test("koneksi website menolak perintah kedua di kiriman yang membawa nilai", async () => {
+  await assert.rejects(db().$queryRawUnsafe("SELECT $1::text; SELECT 2", "x"), /42601/);
 });

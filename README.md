@@ -21,11 +21,12 @@ Buka http://localhost:3000. Database tidak wajib untuk menjalankan situs; cara m
 | `npm run dev` | Server development |
 | `npm run build` | Build produksi |
 | `npm run start` | Menjalankan hasil build |
+| `npm run db:setup` | Menyambungkan Supabase: tabel, isi, akun database, dan file env |
 | `npm run db:migrate` | Membuat atau memperbarui tabel database |
 | `npm run db:seed` | Mengisi database dari `src/content/` |
 | `npm run admin -- <perintah>` | Akun admin dan layanan akun, lihat [docs/akun.md](docs/akun.md) |
 | `npm test` | Tes tanpa database |
-| `npm run test:api` | Tes API dengan MySQL di komputer sendiri |
+| `npm run test:api` | Tes API dengan PostgreSQL di komputer sendiri |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | Cek tipe TypeScript (strict) |
 | `npm run security` | Cek rahasia yang ikut di-commit; tambah alamat situs untuk mengecek header keamanannya |
@@ -36,4 +37,4 @@ Lihat [docs/struktur-folder.md](docs/struktur-folder.md). Pengamanan situs: [doc
 
 ## Stack
 
-Next.js 16 (App Router), React 19, TypeScript strict, Tailwind CSS 4, MySQL dengan Prisma 7, Python 3.13 dengan Argon2id untuk login admin. Three.js, React Three Fiber, Drei, dan Zustand menyusul sesuai Development Checklist.
+Next.js 16 (App Router), React 19, TypeScript strict, Tailwind CSS 4, PostgreSQL (Supabase) dengan Prisma 7, Python 3.13 dengan Argon2id untuk login admin. Three.js, React Three Fiber, Drei, dan Zustand menyusul sesuai Development Checklist.

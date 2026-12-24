@@ -1,9 +1,9 @@
-"""Akun admin di MySQL. Waktunya UTC, sama seperti Prisma."""
+"""Akun admin di database. Waktunya UTC, sama seperti Prisma."""
 
 import re
 import uuid
 
-from pymysql.cursors import Cursor
+from psycopg import Cursor
 
 from . import attempts
 from .passwords import hash_password
@@ -15,17 +15,21 @@ USERNAME = re.compile(r"[a-z0-9][a-z0-9._-]{2,31}")
 ADMINS = Accounts(
     scope="masuk-admin",
     session_hours=ADMIN_SESSION_HOURS,
-    find="SELECT AdminUser.id, AdminCredential.password_hash FROM AdminUser"
-    " JOIN AdminCredential ON AdminCredential.admin_id = AdminUser.id"
-    " WHERE AdminUser.username = %s",
-    lock="SELECT password_hash FROM AdminCredential WHERE admin_id = %s FOR UPDATE",
-    rehash="UPDATE AdminCredential SET password_hash = %s, updated_at = UTC_TIMESTAMP(3)"
-    " WHERE admin_id = %s",
-    open="INSERT INTO AdminSession (id, admin_id, expires_at, created_at, updated_at)"
-    " VALUES (%s, %s, UTC_TIMESTAMP(3) + INTERVAL %s HOUR, UTC_TIMESTAMP(3), UTC_TIMESTAMP(3))",
-    current="SELECT admin_id FROM AdminSession WHERE id = %s AND expires_at > UTC_TIMESTAMP(3)",
-    close="DELETE FROM AdminSession WHERE id = %s",
-    purge="DELETE FROM AdminSession WHERE expires_at < UTC_TIMESTAMP(3) LIMIT 200",
+    find='SELECT id, password_hash FROM binusverse."AdminUser"'
+    ' JOIN binusverse."AdminCredential" ON admin_id = id WHERE username = %s',
+    lock='SELECT password_hash FROM binusverse."AdminCredential" WHERE admin_id = %s FOR UPDATE',
+    rehash='UPDATE binusverse."AdminCredential" SET password_hash = %s,'
+    " updated_at = timezone('UTC', now()) WHERE admin_id = %s",
+    open='INSERT INTO binusverse."AdminSession"'
+    " (id, admin_id, expires_at, created_at, updated_at)"
+    " VALUES (%s, %s, timezone('UTC', now()) + make_interval(hours => %s),"
+    " timezone('UTC', now()), timezone('UTC', now()))",
+    current='SELECT admin_id FROM binusverse."AdminSession"'
+    " WHERE id = %s AND expires_at > timezone('UTC', now())",
+    close='DELETE FROM binusverse."AdminSession" WHERE id = %s',
+    purge='DELETE FROM binusverse."AdminSession" WHERE id IN ('
+    'SELECT id FROM binusverse."AdminSession"'
+    " WHERE expires_at < timezone('UTC', now()) LIMIT 200)",
 )
 
 # --- Hanya untuk perintah `npm run admin`, memakai akun database admin. ---
@@ -34,13 +38,13 @@ ADMINS = Accounts(
 def create_admin(cursor: Cursor, username: str, password: str) -> None:
     admin_id = str(uuid.uuid4())
     cursor.execute(
-        "INSERT INTO AdminUser (id, username, created_at, updated_at)"
-        " VALUES (%s, %s, UTC_TIMESTAMP(3), UTC_TIMESTAMP(3))",
+        'INSERT INTO binusverse."AdminUser" (id, username, created_at, updated_at)'
+        " VALUES (%s, %s, timezone('UTC', now()), timezone('UTC', now()))",
         (admin_id, username),
     )
     cursor.execute(
-        "INSERT INTO AdminCredential (admin_id, password_hash, created_at, updated_at)"
-        " VALUES (%s, %s, UTC_TIMESTAMP(3), UTC_TIMESTAMP(3))",
+        'INSERT INTO binusverse."AdminCredential" (admin_id, password_hash, created_at, updated_at)'
+        " VALUES (%s, %s, timezone('UTC', now()), timezone('UTC', now()))",
         (admin_id, hash_password(password)),
     )
 
@@ -48,14 +52,14 @@ def create_admin(cursor: Cursor, username: str, password: str) -> None:
 def change_password(cursor: Cursor, username: str, password: str) -> None:
     """Semua sesi akun ini ikut dikeluarkan, dan kunciannya dibuka."""
     cursor.execute(
-        "UPDATE AdminCredential JOIN AdminUser ON AdminUser.id = AdminCredential.admin_id"
-        " SET AdminCredential.password_hash = %s, AdminCredential.updated_at = UTC_TIMESTAMP(3)"
-        " WHERE AdminUser.username = %s",
+        'UPDATE binusverse."AdminCredential" SET password_hash = %s,'
+        " updated_at = timezone('UTC', now())"
+        ' FROM binusverse."AdminUser" WHERE id = admin_id AND username = %s',
         (hash_password(password), username),
     )
     cursor.execute(
-        "DELETE AdminSession FROM AdminSession JOIN AdminUser"
-        " ON AdminUser.id = AdminSession.admin_id WHERE AdminUser.username = %s",
+        'DELETE FROM binusverse."AdminSession" AS session USING binusverse."AdminUser" AS admin'
+        " WHERE admin.id = session.admin_id AND admin.username = %s",
         (username,),
     )
     attempts.clear(cursor, ADMINS.scope, username)
@@ -63,9 +67,16 @@ def change_password(cursor: Cursor, username: str, password: str) -> None:
 
 def delete_admin(cursor: Cursor, username: str) -> None:
     """Kata sandi dan sesinya ikut terhapus lewat foreign key."""
-    cursor.execute("DELETE FROM AdminUser WHERE username = %s", (username,))
+    with cursor.connection.transaction():
+        # Kata sandinya dulu: urutan kuncinya sama dengan log_in().
+        cursor.execute(
+            'DELETE FROM binusverse."AdminCredential" USING binusverse."AdminUser" AS admin'
+            " WHERE admin.id = admin_id AND admin.username = %s",
+            (username,),
+        )
+        cursor.execute('DELETE FROM binusverse."AdminUser" WHERE username = %s', (username,))
 
 
 def list_admins(cursor: Cursor) -> list[str]:
-    cursor.execute("SELECT username FROM AdminUser ORDER BY username")
+    cursor.execute('SELECT username FROM binusverse."AdminUser" ORDER BY username')
     return [username for (username,) in cursor.fetchall()]

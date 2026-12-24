@@ -5,7 +5,7 @@ Dua macam akun, satu layanan Python (`auth_service/`) dengan kata sandi yang di-
 - **Pengunjung** mendaftar sendiri di `/daftar` dengan nama, Gmail, nomor telepon, asal sekolah, dan kata sandi. Akunnya baru jadi setelah kode dari email dimasukkan. Mereka bisa melihat dan menghapus datanya di `/akun`. Selama akun aktif, kampus 3D (`/explore`) hanya bisa dibuka setelah login.
 - **Admin** dibuat lewat perintah di komputer sendiri, masuk di `/admin/login`, dan melihat daftar pengunjung. Kata sandi pengunjung tidak bisa dilihat siapa pun, termasuk admin.
 
-Status 24 Desember 2026: kodenya lengkap dan sudah dites di komputer, tetapi belum hidup di website. Yang kurang adalah database (K-8), akun Gmail pengirim, dan tinjauan isi `/privasi`. Selama variabelnya kosong, semua halaman akun menjawab 404, `/explore` terbuka untuk siapa saja, dan situs berjalan seperti biasa.
+Status 24 Desember 2026: kodenya lengkap dan sudah dites di komputer, tetapi belum hidup di website. Yang kurang adalah menyambungkan Supabase ([database.md](database.md)), akun Gmail pengirim, dan tinjauan isi `/privasi`. Selama variabelnya kosong, semua halaman akun menjawab 404, `/explore` terbuka untuk siapa saja, dan situs berjalan seperti biasa.
 
 ## Cara kerjanya
 
@@ -13,7 +13,7 @@ Status 24 Desember 2026: kodenya lengkap dan sudah dites di komputer, tetapi bel
 | --- | --- | --- |
 | Layanan Python | Daftar, masuk, keluar, ganti sandi, hapus akun, daftar pengunjung | `auth_service/`, dijalankan Vercel dari `api/admin/` dan `api/account/` |
 | Next.js | Halaman dan formulirnya; memeriksa sesi admin sebelum menampilkan `/admin` dan sesi pengunjung sebelum menampilkan `/explore` | `src/app/(akun)/`, `src/app/admin/`, `src/server/requireAdmin.ts`, `src/server/requireVisitor.ts` |
-| MySQL | `Visitor`, `VisitorCredential`, `VisitorConsent`, `VisitorSession`, `VisitorCode`, `AdminUser`, `AdminCredential`, `AdminSession`, `AuthAttempt` | `prisma/schema.prisma` |
+| PostgreSQL | `Visitor`, `VisitorCredential`, `VisitorConsent`, `VisitorSession`, `VisitorCode`, `AdminUser`, `AdminCredential`, `AdminSession`, `AuthAttempt` | `prisma/schema.prisma` |
 
 | Endpoint | Fungsi |
 | --- | --- |
@@ -48,7 +48,7 @@ Landing halaman statis dan tidak bisa membaca cookie sesi, jadi tombol **Akun sa
 
 ## Di komputer sendiri
 
-Siapkan dulu database dan `.env.local` menurut [database.md](database.md), lalu pasang [uv](https://docs.astral.sh/uv/getting-started/installation/). uv mengunduh Python 3.13 dan paketnya sendiri. Di Windows pakai CMD atau PowerShell, karena Git Bash menampilkan kata sandi yang diketik. Mac dengan prosesor Intel tidak punya paket siap pakai dan harus memasang Rust, OpenSSL, dan compiler C dulu.
+Siapkan dulu database dan `.env.local` menurut [database.md](database.md), lalu pasang [uv](https://docs.astral.sh/uv/getting-started/installation/). uv mengunduh Python 3.13 dan paketnya sendiri. Di Windows pakai CMD atau PowerShell, karena Git Bash menampilkan kata sandi yang diketik. Di Mac dengan prosesor Intel, paket Argon2 harus disusun dulu dan butuh compiler C (`xcode-select --install`).
 
 Tambahkan satu baris di `.env.local` supaya pendaftarannya tampil:
 
@@ -56,10 +56,9 @@ Tambahkan satu baris di `.env.local` supaya pendaftarannya tampil:
 NEXT_PUBLIC_ACCOUNTS=1
 ```
 
-Buat tabel dan akun admin pertama:
+Buat akun admin pertama:
 
 ```bash
-npm run db:migrate
 npm run admin -- buat admin
 ```
 
@@ -82,34 +81,30 @@ Pendaftaran ada di http://localhost:3000/daftar dan admin di http://localhost:30
 | `npm run admin -- hapus <nama>` | Hapus akun admin beserta sesinya |
 | `npm run admin -- server` | Layanan akun untuk `npm run dev`. Untuk `npm start` tambahkan `--produksi` |
 
-Perintah akun memakai `DATABASE_ADMIN_URL`, atau `DATABASE_URL` bila itu kosong, dan menulis nama database tujuannya di baris pertama.
+Perintah akun memakai `DATABASE_ADMIN_URL`, atau `DATABASE_URL` bila itu kosong, dan menulis nama database tujuannya di baris pertama. Setelah `npm run db:setup`, tujuannya adalah database website: akun admin dan pendaftar yang dibuat dari komputer ini langsung ada di sana.
 
 ## Memasang di Vercel
 
 Setelah langkah di [database.md](database.md) selesai:
 
-1. Kalau database website sudah ada sebelum fitur akun dibuat, jalankan `npm run db:migrate` ke sana lebih dulu, lalu tiga `GRANT` terakhir di `prisma/sql/akun-website.sql`.
-2. Jalankan isi `prisma/sql/akun-login.sql` di database website dengan kata sandi baru, sama caranya dengan akun website.
-3. Siapkan Gmail pengirim. Buat akun Gmail khusus, bukan Gmail pribadi, karena alamatnya terlihat oleh setiap pendaftar. Nyalakan Verifikasi 2 Langkah, lalu buat sandi aplikasi di https://myaccount.google.com/apppasswords. Sandi 16 huruf itu hanya tampil sekali, dan mati setiap kali kata sandi Gmail-nya diganti.
-4. Di Vercel, **Settings > Environment Variables**, lingkungan Production:
+1. Pastikan `DATABASE_URL`, `DATABASE_LOGIN_URL`, dan `DATABASE_CA_CERT` dari `.env.vercel` sudah ada di Vercel. `/explore` memeriksa login lewat `DATABASE_URL`, layanan akun memakai dua lainnya.
+2. Siapkan Gmail pengirim. Buat akun Gmail khusus, bukan Gmail pribadi, karena alamatnya terlihat oleh setiap pendaftar. Nyalakan Verifikasi 2 Langkah, lalu buat sandi aplikasi di https://myaccount.google.com/apppasswords. Sandi 16 huruf itu hanya tampil sekali, dan mati setiap kali kata sandi Gmail-nya diganti.
+3. Di Vercel, **Settings > Environment Variables**, lingkungan Production:
 
    | Nama | Isi | Tipe |
    | --- | --- | --- |
-   | `DATABASE_LOGIN_URL` | `mysql://<awalan>.bv_login:<kata-sandi>@<host>:4000/binusverse` | Secret |
    | `MAIL_USER` | Alamat Gmail pengirim | Secret |
    | `MAIL_PASSWORD` | Sandi aplikasi, bukan kata sandi Gmail | Secret |
-   | `NEXT_PUBLIC_ACCOUNTS` | `1`, diisi paling akhir. `DATABASE_URL` harus sudah terisi, karena `/explore` memeriksa login lewat situ | Biasa |
+   | `NEXT_PUBLIC_ACCOUNTS` | `1`, diisi paling akhir | Biasa |
 
-   `DATABASE_CA_CERT`, bila ada, dipakai layanan ini juga.
-
-5. Dengan `DATABASE_ADMIN_URL` di `.env.local` mengarah ke database website, jalankan `npm run admin -- buat <nama>`, lalu kembalikan alamatnya ke database lokal.
-6. Pasang aturan Vercel Firewall di [keamanan.md](keamanan.md).
-7. Tinjau `/privasi` (teksnya di `src/content/privacy.ts`), deploy ulang, lalu daftar dengan Gmail sendiri. Pastikan kodenya sampai dan **Masuk Kampus** membuka kampus 3D; kalau yang tampil "Kampus 3D belum bisa dibuka", `GRANT` untuk `VisitorSession` belum dijalankan.
-8. Samakan teks Ariya di database website: dengan `NEXT_PUBLIC_ACCOUNTS` yang sama dan `DATABASE_ADMIN_URL` ke database itu di `.env.local`, jalankan `npm run db:seed -- --perbarui`. Ulangi setiap kali isinya diganti.
+4. Buat akun admin dari komputer yang menjalankan `npm run db:setup`: `npm run admin -- buat <nama>`.
+5. Pasang aturan Vercel Firewall di [keamanan.md](keamanan.md).
+6. Tinjau `/privasi` (teksnya di `src/content/privacy.ts`), deploy ulang, lalu daftar dengan Gmail sendiri. Pastikan kodenya sampai dan **Masuk Kampus** membuka kampus 3D; kalau yang tampil "Kampus 3D belum bisa dibuka", ulangi `npm run db:setup`.
+7. Samakan teks Ariya di database website: dengan `NEXT_PUBLIC_ACCOUNTS` yang sama di `.env.local`, jalankan `npm run db:seed -- --perbarui`. Ulangi setiap kali isinya diganti.
 
 Setelah deploy, **Settings > Cron Jobs** harus menampilkan `/api/account/cleanup`. Tekan **Run** sekali dan pastikan log-nya 200.
 
-Vercel mengenali file di `api/` sendiri dan memasang paket dari `uv.lock`. Diuji dengan `vercel build` dan runtime Python Vercel di komputer sendiri; belum pernah dijalankan di Vercel sungguhan, dan email belum pernah dikirim lewat Gmail sungguhan.
+Vercel mengenali file di `api/` sendiri dan memasang paket dari `uv.lock`. Diuji 24 Desember 2026 dengan `vercel build` dan runtime Python Vercel di komputer sendiri, tersambung ke PostgreSQL lewat tiruan pooler Supabase; belum pernah dijalankan di Vercel sungguhan, dan email belum pernah dikirim lewat Gmail sungguhan.
 
 Untuk menutup pendaftaran, ganti isi `NEXT_PUBLIC_ACCOUNTS` menjadi `tutup`, lalu deploy ulang. Tidak ada akun baru yang bisa dibuat, tetapi yang sudah mendaftar tetap bisa masuk, membaca `/privasi`, dan menghapus akunnya. Mengosongkan variabelnya menghilangkan semua halaman itu, jadi lakukan hanya kalau data pengunjungnya juga sudah dihapus (lihat [database.md](database.md)).
 
@@ -138,7 +133,7 @@ Angka-angkanya ada di `auth_service/settings.py`, pengaturan Argon2 di `auth_ser
 - Di tab yang sedang menunggu kode, browser mengingat alamat emailnya selama 15 menit (`sessionStorage`), supaya kodenya tetap bisa dimasukkan kalau tab dimuat ulang. Kata sandi tidak ikut diingat.
 - Kode yang terkirim tersimpan di folder Terkirim Gmail pengirim, beserta alamat penerimanya. Kosongkan sesekali.
 - `/privasi` adalah draf dan **harus ditinjau sebelum pendaftaran dibuka**. Kalau artinya berubah, ganti `PRIVACY_VERSION` di `src/content/privacy.ts` dan `POLICY_VERSION` di `auth_service/settings.py`; kalau keduanya berbeda, pendaftaran ditolak dan tesnya gagal. Yang dicatat adalah versi yang tampil saat formulirnya dikirim.
-- Salinan database (`mysqldump`) berisi data ini juga. Simpan di tempat pribadi dan hapus kalau sudah tidak perlu.
+- Salinan database (`pg_dump`) berisi data ini juga. Simpan di tempat pribadi dan hapus kalau sudah tidak perlu.
 
 ## Batas yang perlu diketahui
 

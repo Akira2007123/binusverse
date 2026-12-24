@@ -105,11 +105,12 @@ def _manage(command: str, username: str | None) -> None:
         change = admins.create_admin if command == "buat" else admins.change_password
         action = lambda cursor: change(cursor, username, password)  # noqa: E731
         done = "dibuat" if command == "buat" else "diganti kata sandinya, semua sesinya dikeluarkan"
-    with connect(url, os.environ.get("DATABASE_CA_CERT")) as connection:
-        connection.begin()
-        with connection.cursor() as cursor:
-            action(cursor)
-        connection.commit()
+    with (
+        connect(url, os.environ.get("DATABASE_CA_CERT")) as connection,
+        connection.transaction(),
+        connection.cursor() as cursor,
+    ):
+        action(cursor)
     print(f"Akun {username} {done}.")
 
 

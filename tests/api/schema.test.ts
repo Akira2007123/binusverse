@@ -2,8 +2,9 @@ import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import { createPrisma } from "@/server/createPrisma";
 import { SEED } from "../../prisma/seed/content";
+import { ACCOUNTS, setUpAccount } from "../../prisma/accounts";
 import { syncContent } from "../../prisma/seed/sync";
-import { admin, closeDatabase, prepareDatabase, webUrl } from "./database";
+import { admin, closeDatabase, prepareDatabase, WEB, webUrl } from "./database";
 
 before(prepareDatabase);
 after(closeDatabase);
@@ -48,8 +49,9 @@ const EXTRA: Record<string, string[]> = {
 
 test("migrasi di database kosong membuat tepat 10 tabel ERD dan 9 tabel akun (F-17)", async () => {
   const rows = await admin.$queryRaw<{ t: string; c: string }[]>`
-    SELECT TABLE_NAME AS t, COLUMN_NAME AS c FROM information_schema.COLUMNS
-    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME <> '_prisma_migrations'`;
+    SELECT table_name AS t, column_name AS c FROM information_schema.columns
+    WHERE table_schema NOT IN ('pg_catalog', 'information_schema')
+      AND table_name <> '_prisma_migrations'`;
   const actual: Record<string, string[]> = {};
   for (const { t, c } of rows) (actual[t] ??= []).push(c);
   const expected = Object.fromEntries(
@@ -64,9 +66,12 @@ test("migrasi di database kosong membuat tepat 10 tabel ERD dan 9 tabel akun (F-
 
 test("semua relasi punya foreign key", async () => {
   const rows = await admin.$queryRaw<{ link: string }[]>`
-    SELECT CONCAT(TABLE_NAME, '.', COLUMN_NAME, ' -> ', REFERENCED_TABLE_NAME) AS link
-    FROM information_schema.KEY_COLUMN_USAGE
-    WHERE TABLE_SCHEMA = DATABASE() AND REFERENCED_TABLE_NAME IS NOT NULL`;
+    SELECT format('%s.%s -> %s', source.relname, attname, target.relname) AS link
+    FROM pg_constraint
+    JOIN pg_class source ON source.oid = conrelid
+    JOIN pg_class target ON target.oid = confrelid
+    JOIN pg_attribute ON attrelid = conrelid AND attnum = ANY (conkey)
+    WHERE contype = 'f'`;
   assert.deepEqual(rows.map((row) => row.link).sort(), [
     "AdminCredential.admin_id -> AdminUser",
     "AdminSession.admin_id -> AdminUser",
@@ -164,9 +169,31 @@ test("akun website tidak bisa mengubah isi kampus, tabel, atau kejadian lama", a
     );
     await assert.rejects(web.guideOption.deleteMany());
     await assert.rejects(web.tourEvent.updateMany({ data: { eventType: "x" } }));
-    await assert.rejects(web.$executeRaw`DROP TABLE TourEvent`);
-    await assert.rejects(web.$queryRaw`SELECT * FROM _prisma_migrations`);
+    for (const statement of [
+      'DROP TABLE binusverse."TourEvent"',
+      'SELECT * FROM binusverse."_prisma_migrations"',
+      'SELECT * FROM binusverse."Visitor"',
+      "CREATE TABLE binusverse.baru (id int)",
+      "CREATE TABLE public.baru (id int)",
+    ]) {
+      await assert.rejects(web.$executeRawUnsafe(statement), /42501|denied|owner/, statement);
+    }
   } finally {
     await web.$disconnect();
   }
+});
+
+test("pengaturan yang dipasang akun untuk dirinya sendiri hilang saat haknya dipasang ulang", async () => {
+  const web = createPrisma(webUrl());
+  await web.$executeRawUnsafe(`ALTER ROLE ${WEB} SET default_transaction_read_only = on`);
+  await web.$executeRawUnsafe(`ALTER ROLE ${WEB} IN DATABASE binusverse_tes SET lock_timeout = 1`);
+  await web.$disconnect();
+  await setUpAccount(admin, ACCOUNTS.web, undefined, WEB);
+  const settings = await admin.$queryRaw<{ setting: string }[]>`
+    SELECT unnest(setconfig) AS setting FROM pg_db_role_setting
+    JOIN pg_roles ON pg_roles.oid = setrole WHERE rolname = ${WEB} ORDER BY 1`;
+  assert.deepEqual(
+    settings.map(({ setting }) => setting),
+    ["idle_in_transaction_session_timeout=10s", "statement_timeout=5s"],
+  );
 });

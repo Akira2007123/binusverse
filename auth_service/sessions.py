@@ -5,8 +5,7 @@ import re
 import secrets
 from dataclasses import dataclass
 
-from pymysql.cursors import Cursor
-from pymysql.err import OperationalError
+from psycopg import Cursor, Error
 
 from . import attempts
 from .errors import ApiError
@@ -66,22 +65,19 @@ def log_in(
 ) -> str:
     account_id, stored_hash = check_password(cursor, accounts, key, password)
     new_hash = hash_password(password) if needs_rehash(stored_hash) else stored_hash
-    with contextlib.suppress(OperationalError):
+    with contextlib.suppress(Error):
         cursor.execute(accounts.purge)
 
     # Kata sandinya bisa saja diganti selama hash tadi dihitung. Barisnya dikunci dan dicek lagi,
     # supaya kata sandi lama tidak menghasilkan sesi baru setelah semua sesi dikeluarkan.
-    connection = cursor.connection
-    connection.begin()
-    cursor.execute(accounts.lock, (account_id,))
-    if cursor.fetchone() != (stored_hash,):
-        connection.rollback()
-        raise ApiError("INVALID_CREDENTIALS")
-    if new_hash != stored_hash:
-        cursor.execute(accounts.rehash, (new_hash, account_id))
-    log_out(cursor, accounts, old_token)
-    token = open_session(cursor, accounts, account_id)
-    connection.commit()
+    with cursor.connection.transaction():
+        cursor.execute(accounts.lock, (account_id,))
+        if cursor.fetchone() != (stored_hash,):
+            raise ApiError("INVALID_CREDENTIALS")
+        if new_hash != stored_hash:
+            cursor.execute(accounts.rehash, (new_hash, account_id))
+        log_out(cursor, accounts, old_token)
+        token = open_session(cursor, accounts, account_id)
     attempts.clear(cursor, accounts.scope, key)
     return token
 

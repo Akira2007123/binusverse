@@ -1,8 +1,10 @@
 # Database dan API
 
-Backend BINUSVERSE (F-17): MySQL lewat Prisma 7, dengan API `/api/v1` di aplikasi Next.js yang sama. Tabelnya mengikuti ERD v1.0. API ini anonim. Akun admin dan pengunjung, beserta data pribadinya, dijelaskan di [akun.md](akun.md).
+Backend BINUSVERSE (F-17): PostgreSQL di Supabase lewat Prisma 7, dengan API `/api/v1` di aplikasi Next.js yang sama. Tabelnya mengikuti ERD v1.0. API ini anonim. Akun admin dan pengunjung, beserta data pribadinya, dijelaskan di [akun.md](akun.md).
 
-Status 23 Desember 2026: penyedia MySQL (K-8) belum dipilih, jadi database belum dipasang di website. Selama itu situs berjalan seperti biasa: API menjawab 503 dan browser pengunjung tidak mengirim apa pun.
+Status 24 Desember 2026: penyedianya Supabase paket gratis (K-8), dan variabelnya belum diisi di Vercel. Selama itu situs berjalan seperti biasa: API menjawab 503 dan browser pengunjung tidak mengirim apa pun.
+
+Supabase hanya dipakai sebagai database. Login tetap Argon2id di layanan Python, bukan Supabase Auth, dan browser tidak pernah berhubungan langsung dengan Supabase.
 
 ## Isi database
 
@@ -18,91 +20,94 @@ Status 23 Desember 2026: penyedia MySQL (K-8) belum dipilih, jadi database belum
 
 Kolom di luar ERD ada di migrasi kedua (`tambah_sumber_foto_posisi`): sumber dan status tinjauan jawaban Ariya, foto hotspot, serta posisi dan radius titik tur. Semuanya boleh kosong atau punya nilai bawaan.
 
+Semua tabel ada di schema `binusverse`, bukan `public`, supaya tidak ikut terbuka lewat Data API Supabase. Untuk melihatnya di dashboard, buka **Table Editor** dan ganti pilihan schema `public` menjadi `binusverse`. Waktu disimpan dalam UTC: tambahkan 7 jam untuk WIB.
+
 `src/content/` tetap sumber isi kampus dan teks Ariya. Database menyimpan salinannya, jadi ubah di sana lalu jalankan seed lagi.
 
 ## Variabel lingkungan
 
 | Nama | Isi | Di mana |
 | --- | --- | --- |
-| `DATABASE_URL` | Akun website, hak minimum | Vercel dan `.env.local` |
-| `DATABASE_ADMIN_URL` | Akun untuk migrasi, seed, dan `npm run admin` | `.env.local` saja |
-| `DATABASE_LOGIN_URL` | Akun database untuk layanan akun, hak minimum | Vercel; di komputer sendiri hanya bila `DATABASE_URL` bukan akun `root` |
+| `DATABASE_URL` | Akun website `bv_web`, hak minimum, port 6543 | Vercel dan `.env.local` |
+| `DATABASE_LOGIN_URL` | Akun layanan akun `bv_login`, hak minimum, port 6543 | Vercel dan `.env.local` |
+| `DATABASE_ADMIN_URL` | Pemilik database, untuk migrasi, seed, dan `npm run admin`, port 5432 | `.env.local` saja |
+| `DATABASE_CA_CERT` | Sertifikat CA Supabase (`prisma/supabase-ca.crt`, bukan rahasia) dalam satu baris | Vercel dan `.env.local` |
 | `DATABASE_SHADOW_URL` | Database bayangan untuk `prisma migrate dev`, bila akunnya tidak boleh membuat database | `.env.local`, opsional |
-| `DATABASE_CA_CERT` | Sertifikat CA, hanya bila penyedia memakai sertifikat buatan sendiri (misalnya Aiven) | Vercel dan `.env.local`, opsional |
 | `NEXT_PUBLIC_BACKEND` | `1` = browser mengirim pilihan Ariya dan hasil simulasi absen | Vercel, setelah database siap |
 | `NEXT_PUBLIC_ACCOUNTS` | `1` = pendaftaran dibuka; `tutup` = hanya akun yang sudah ada; kosong = tidak ada halaman akun | Vercel, paling akhir; `.env.local` |
 | `MAIL_USER`, `MAIL_PASSWORD` | Gmail pengirim kode dan sandi aplikasinya | Vercel saja |
 
-File env (`.env.local` dan sejenisnya) tidak pernah ikut ke GitHub, termasuk contohnya; semuanya diabaikan lewat `.gitignore`. Alamat database asli juga tidak boleh ada di file lain yang ikut Git, di chat, atau tangkapan layar, walaupun repo-nya private. Karakter khusus di kata sandi ditulis dengan kode URL, misalnya `@` menjadi `%40`.
+Empat yang pertama diisi oleh `npm run db:setup`. File env (`.env.local` dan sejenisnya) tidak pernah ikut ke GitHub, termasuk contohnya; semuanya diabaikan lewat `.gitignore`. Alamat database asli juga tidak boleh ada di file lain yang ikut Git, di chat, atau tangkapan layar, walaupun repo-nya private. Karakter khusus di kata sandi ditulis dengan kode URL, misalnya `@` menjadi `%40`.
 
-## Di komputer sendiri
+## Menyambungkan Supabase
 
-Butuh MySQL 8.0 atau 8.4 dan Node.js 22.12, atau 24 ke atas.
+Butuh Node.js 22.12, atau 24 ke atas. Di Windows pakai CMD atau PowerShell.
 
-1. Buat database kosong bernama `binusverse`.
-2. Buat file `.env.local` di folder utama repo, isinya:
+1. Di https://supabase.com buat organisasi **Free** dan satu proyek di wilayah **Singapore (ap-southeast-1)**. Fungsi Vercel juga berjalan di Singapura (`vercel.json`), supaya dekat. Simpan kata sandi databasenya di pengelola kata sandi, karena hanya tampil sekali. Matikan **Enable Data API**; situs ini tidak memakainya. Tabel tidak perlu dibuat sendiri.
+2. Di folder repo:
 
    ```bash
-   DATABASE_URL="mysql://root:<kata-sandi>@localhost:3306/binusverse"
+   npm install
+   npm run db:setup
    ```
 
-   Untuk mencoba, satu akun ini cukup: migrasi dan seed memakainya bila `DATABASE_ADMIN_URL` tidak diisi.
+   Perintah ini meminta alamat **Session pooler** (di dashboard: **Connect**) dan kata sandi database, lalu:
 
-3. Jalankan:
+   - membuat tabel dan mengisi data kampus;
+   - membuat akun `bv_web` dan `bv_login` dengan kata sandi acak, dan memasang haknya dari `prisma/sql/`;
+   - menulis `.env.local` untuk komputer ini dan `.env.vercel` untuk Vercel. Isi `.env.local` yang lama disalin ke `.env.local.lama`;
+   - memeriksa bahwa kedua akun bisa masuk dan `bv_web` tidak bisa membaca data pengunjung.
+
+3. Di Vercel, **Settings > Environment Variables**, lingkungan **Production** saja: impor file `.env.vercel`, atau tempel isinya. Biarkan tipenya Secret.
+4. Deploy ulang, lalu buka `/api/v1/campus/zones`. Kalau zona kampusnya tampil, tambahkan `NEXT_PUBLIC_BACKEND` berisi `1` dan deploy sekali lagi. Nilainya ditanam saat build, jadi mengubahnya selalu butuh deploy baru.
+
+`npm run db:setup` aman diulang, juga kalau sebelumnya terputus. Tabel baru dan perubahan hak ikut terpasang, sedangkan isi yang sudah ada dan kata sandi kedua akun tidak berubah.
+
+Kalau isi `.env.local` atau `.env.vercel` bocor:
+
+1. Ganti kata sandi database di dashboard (**Connect > Reset database password**).
+2. Jalankan `npm run db:setup -- --sandi-baru` dan masukkan kata sandi yang baru. Kata sandi kedua akun ikut diganti, dan semua admin serta pengunjung dikeluarkan.
+3. Ganti isi Vercel dari `.env.vercel` dan deploy ulang. Sampai itu selesai, situs tidak bisa membaca database.
+4. Ganti kata sandi setiap admin dengan `npm run admin -- sandi <nama>`, karena `bv_login` bisa membaca dan mengganti hash-nya. Anggap data pendaftar sudah dilihat orang lain.
+
+Koneksi ke luar komputer sendiri selalu memakai TLS dan sertifikatnya diperiksa, baik dari website, seed, maupun migrasi. Port 5432 memberi satu koneksi tetap dan dipakai untuk migrasi. Port 6543 membagi koneksi per transaksi, cocok untuk fungsi Vercel yang bisa banyak sekaligus.
+
+### Batas paket gratis
+
+Per Desember 2026: database 500 MB untuk semua proyek di organisasi (kalau lewat, Supabase bisa membatasi layanannya), 5 GB data keluar per bulan, dan **tidak ada backup otomatis** (lihat [Backup](#backup-dan-pemulihan)). Proyek yang hampir tidak dipakai selama 7 hari bisa dijeda, didahului email peringatan. Selama dijeda, API menjawab 503 dan `/explore` tertutup kalau akun aktif. Buka dashboard, tekan **Resume project**, lalu jalankan `npm run db:setup` sekali: proyek yang dijeda bisa kehilangan kata sandi `bv_web` dan `bv_login`, dan perintah itu memasangnya lagi. Proyek yang dijeda lebih dari satu tahun tidak bisa dilanjutkan.
+
+### PostgreSQL di komputer sendiri
+
+Tidak wajib, tetapi berguna untuk mengubah tabel tanpa menyentuh database website. Butuh PostgreSQL 17 dengan database kosong bernama `binusverse`. Kalau `.env.local` sudah dibuat oleh `npm run db:setup`, simpan dulu dengan nama lain (di CMD: `ren .env.local .env.supabase`). Kalau tidak, migrasi, seed, dan `npm run admin` tetap menuju Supabase. Satu akun cukup, jadi isi `.env.local` yang baru hanya:
 
 ```bash
-npm install
-npm run db:migrate
-npm run db:seed
-npm run dev
+DATABASE_URL="postgresql://postgres:<kata-sandi>@localhost:5432/binusverse"
 ```
 
-http://localhost:3000/api/v1/health harus menjawab `"database":"ok"`.
+Jalankan `npm run db:migrate`, `npm run db:seed`, lalu `npm run dev`. Baris `Database:` dari seed harus menyebut `localhost`, dan http://localhost:3000/api/v1/campus/zones harus menampilkan zona kampus.
 
-## Memasang di Vercel
-
-Dikerjakan setelah penyedia dipilih. Contohnya memakai TiDB Cloud Starter (kompatibel MySQL, gratis per Desember 2026). Penyedia lain urutannya sama, tanpa awalan nama akun.
-
-1. Buat instance di wilayah **Singapore (ap-southeast-1)** dan database `binusverse`. Fungsi Vercel juga berjalan di Singapura (`vercel.json`), supaya dekat.
-2. Ambil alamat dari tombol **Connect**. Isi `.env.local` di komputer sendiri:
-
-   ```bash
-   DATABASE_ADMIN_URL="mysql://<awalan>.root:<kata-sandi>@<host>:4000/binusverse"
-   ```
-
-   Koneksi ke luar komputer sendiri selalu memakai TLS dan sertifikatnya diperiksa, baik dari website, seed, maupun migrasi.
-
-3. Buat tabel dan isinya: `npm run db:migrate`, lalu `npm run db:seed`. Seed menulis nama database tujuannya di baris pertama.
-4. Buat akun website. Salin isi `prisma/sql/akun-website.sql` ke **SQL Editor** TiDB Cloud, lalu di sana ganti kata sandinya dan ganti setiap `bv_web` menjadi `<awalan>.bv_web`. Jangan mengisi kata sandi di file aslinya, karena file itu ikut ke GitHub.
-5. Di Vercel, **Settings > Environment Variables**, lingkungan Production, tipe Secret:
-
-   ```bash
-   DATABASE_URL="mysql://<awalan>.bv_web:<kata-sandi>@<host>:4000/binusverse"
-   ```
-
-6. Kembalikan `DATABASE_ADMIN_URL` di `.env.local` ke database lokal.
-7. Deploy ulang, lalu buka `/api/v1/health`. Kalau menjawab `"database":"ok"`, tambahkan `NEXT_PUBLIC_BACKEND` berisi `1` dan deploy sekali lagi. Nilainya ditanam saat build, jadi mengubahnya selalu butuh deploy baru.
+### Preview dan mematikan pencatatan
 
 Untuk Preview, biarkan `DATABASE_URL` kosong atau pakai database lain, supaya percobaan tidak tercampur dengan data asli.
 
-Untuk mematikan pencatatan, hapus `NEXT_PUBLIC_BACKEND` dan `DATABASE_URL` di Vercel (juga `DATABASE_LOGIN_URL`, `NEXT_PUBLIC_ACCOUNTS`, dan `MAIL_USER`, karena akun ikut mati), lalu deploy ulang. Setelah itu tidak ada lagi sesi baru yang memicu penghapusan otomatis, jadi hapus sendiri catatan pengunjung dengan akun admin. Kejadiannya ikut terhapus:
+Untuk mematikan pencatatan, hapus `NEXT_PUBLIC_BACKEND` dan `DATABASE_URL` di Vercel (juga `DATABASE_LOGIN_URL`, `NEXT_PUBLIC_ACCOUNTS`, dan `MAIL_USER`, karena akun ikut mati), lalu deploy ulang. Setelah itu tidak ada lagi sesi baru yang memicu penghapusan otomatis, jadi hapus sendiri catatan pengunjung di **SQL Editor** Supabase. Kejadiannya ikut terhapus:
 
 ```sql
-DELETE FROM AnonymousSession;
-DELETE FROM VisitorCode;
+DELETE FROM binusverse."AnonymousSession";
+DELETE FROM binusverse."VisitorCode";
 ```
 
-Akun yang sudah terdaftar ada di tabel `Visitor`. Tanpa layanan akun, pemiliknya tidak bisa lagi melihat atau menghapus datanya sendiri. Kalau layanannya dimatikan untuk seterusnya, hapus juga dengan `DELETE FROM Visitor;`. Ini tidak bisa dibatalkan. Kalau hanya ingin menutup pendaftaran, isi `NEXT_PUBLIC_ACCOUNTS` dengan `tutup`.
+Akun yang sudah terdaftar ada di tabel `Visitor`. Tanpa layanan akun, pemiliknya tidak bisa lagi melihat atau menghapus datanya sendiri. Kalau layanannya dimatikan untuk seterusnya, hapus juga dengan `DELETE FROM binusverse."Visitor";`. Ini tidak bisa dibatalkan. Kalau hanya ingin menutup pendaftaran, isi `NEXT_PUBLIC_ACCOUNTS` dengan `tutup`.
 
 ## Mengubah tabel atau isi
 
-- **Tabel:** ubah `prisma/schema.prisma`, jalankan `npx prisma migrate dev --name <nama>` lalu `npx prisma generate` dengan database di komputer sendiri, dan commit foldernya. Setelah itu arahkan `DATABASE_ADMIN_URL` ke database website dan jalankan `npm run db:migrate` **sebelum** kode barunya di-deploy. Migrasi yang sudah dijalankan tidak diubah lagi.
-- **Tabel baru:** tambahkan juga baris `GRANT`-nya di `prisma/sql/akun-website.sql` (atau `akun-login.sql` untuk tabel akun) dan jalankan baris itu di database website. Tanpa itu API menjawab 503.
+- **Tabel:** ubah `prisma/schema.prisma`, lalu dengan database di komputer sendiri jalankan `npx prisma migrate dev --create-only --name <nama>`. Bungkus isi `migration.sql` yang baru dengan `BEGIN;` di baris pertama dan `COMMIT;` di baris terakhir, supaya yang terputus di tengah tidak meninggalkan setengah tabel. Pasang dengan `npx prisma migrate dev`, jalankan `npx prisma generate`, dan commit foldernya. Setelah itu kembalikan `.env.local` milik Supabase dan jalankan `npm run db:setup`, **sebelum** kode barunya di-deploy. Migrasi yang sudah dijalankan tidak diubah lagi.
+- **Tabel baru:** tambahkan juga baris `GRANT`-nya di `prisma/sql/akun-website.sql` (atau `akun-login.sql` untuk tabel akun), lengkap dengan `binusverse.`. `npm run db:setup` memasangnya. Tanpa itu API menjawab 503.
 - **Isi kampus dan Ariya:** ubah `src/content/`, lalu `npm run db:seed`. Perintah ini hanya menambah yang belum ada dan melaporkan yang berbeda. `npm run db:seed -- --perbarui` menimpa yang berbeda dan menyembunyikan yang sudah tidak ada. Seed tidak pernah menghapus baris atau menyentuh data pengunjung.
 
 `migrate dev`, `migrate reset`, dan `db push` bisa mengosongkan database, jadi ketiganya ditolak bila alamatnya bukan komputer sendiri.
 
-Prisma sengaja dikunci di versi 7. Di Prisma 8 dukungan MySQL masih Early Access, sedangkan versi 7 mendapat perbaikan sampai 22 Juni 2028.
+Prisma dikunci di versi 7, yang mendapat perbaikan sampai 22 Juni 2028. Prisma 8 belum dicoba di proyek ini.
 
 ## API
 
@@ -125,10 +130,12 @@ Dari situs, yang sudah dipakai adalah sesi, pilihan Ariya, dan simulasi absen. T
 ## Privasi dan keamanan
 
 - Sesi berlaku 24 jam lewat satu cookie `HttpOnly`, `Secure`, `SameSite=Strict`, dan baru dibuat saat kejadian pertama. Nama, NIM, email, alamat IP, jenis perangkat, dan nama kelas tidak disimpan.
-- Sesi beserta kejadiannya dihapus mulai 30 hari setelah berakhir. Penghapusan berjalan saat ada sesi baru, paling banyak 50 sesi setiap kali. Kalau situs lama tidak dipakai, jalankan `DELETE FROM AnonymousSession WHERE expires_at < UTC_TIMESTAMP() - INTERVAL 30 DAY;`.
+- Sesi beserta kejadiannya dihapus mulai 30 hari setelah berakhir. Penghapusan berjalan saat ada sesi baru, paling banyak 50 sesi setiap kali. Kalau situs lama tidak dipakai, jalankan `DELETE FROM binusverse."AnonymousSession" WHERE expires_at < timezone('UTC', now()) - INTERVAL '30 days';`.
 - Setiap permintaan divalidasi dengan Zod dan dibatasi 2 KB. Permintaan tulis dari situs lain ditolak.
 - Batas per menit: 120 baca, 300 tulis, dan 60 sesi per alamat IP, cukup untuk satu kelas di WiFi yang sama. Hitungan ini ada di memori tiap server dan tidak disimpan. Batas yang berlaku di semua server dihitung dari database: 300 sesi baru per menit dari semua pengunjung, dan per sesi 30 kejadian per menit serta 300 seluruhnya untuk tiap jenis. Permintaan yang datang serentak bisa sedikit melewatinya.
 - Akun website hanya bisa membaca isi kampus, menambah sesi dan kejadian, menghapus sesi lama, dan memeriksa masa berlaku sesi admin dan pengunjung. Hash kata sandi dan data pengunjung tidak bisa dibacanya.
+- Data API Supabase dimatikan. Kalaupun menyala, tabelnya tidak ikut terbuka: akun `anon` dan `authenticated` tidak punya hak atas schema `binusverse`, dan `npm run db:setup` berhenti kalau ternyata punya.
+- Orang yang bisa masuk ke dashboard Supabase bisa membaca semua data pendaftar. Pakai verifikasi dua langkah di akun itu, dan jangan membagikannya.
 
 Angka-angka ini ada di `src/server/config.ts`. Kalau lama simpan diubah, ubah juga jawaban "Data apa yang disimpan?" di `src/content/guide.ts`.
 
@@ -136,35 +143,35 @@ Penahan sebelum permintaan sampai ke fungsi dan database dipasang di Vercel Fire
 
 ## Backup dan pemulihan
 
-TiDB Cloud Starter gratis hanya menyimpan backup otomatis 1 hari, jadi buat salinan sendiri sebelum migrasi. Perintah ini sama di Windows, macOS, dan Linux:
+Paket gratis Supabase tidak menyimpan backup, jadi buat salinan sendiri sebelum migrasi dan secara berkala selama ada pendaftar. Butuh `pg_dump` versi 17 atau lebih baru, sama dengan versi PostgreSQL di Supabase (`winget install PostgreSQL.PostgreSQL.17`). Pemasangnya tidak mendaftarkan programnya, jadi di CMD jalankan dulu `set "PATH=%PATH%;C:\Program Files\PostgreSQL\17\bin"`. Perintah berikut dijalankan di jendela yang sama, dari folder repo. `<host>` dan `<ref>` ada di alamat Session pooler. Kata sandi database ditanyakan saat dijalankan:
 
 ```bash
-mysqldump -h <host> -P 4000 -u "<awalan>.root" -p --ssl-mode=VERIFY_IDENTITY --ssl-ca=<file-ca> --no-tablespaces --set-gtid-purged=OFF --skip-lock-tables --result-file=binusverse.sql binusverse
+pg_dump --dbname="host=<host> port=5432 user=postgres.<ref> dbname=postgres sslmode=verify-full sslrootcert=prisma/supabase-ca.crt" --schema=binusverse --no-owner --no-privileges --format=custom --file=binusverse.dump
 ```
 
-Di MySQL biasa, ganti `--skip-lock-tables` dengan `--single-transaction`. Memulihkannya ke database baru yang kosong:
+Memulihkannya ke proyek Supabase baru yang masih kosong:
 
 ```bash
-mysql -h <host> -P 4000 -u "<awalan>.root" -p --ssl-mode=VERIFY_IDENTITY --ssl-ca=<file-ca> binusverse_pulih -e "source binusverse.sql"
+pg_restore --dbname="host=<host> port=5432 user=postgres.<ref> dbname=postgres sslmode=verify-full sslrootcert=prisma/supabase-ca.crt" --no-owner --no-privileges --single-transaction binusverse.dump
 ```
 
-Setelah isinya diperiksa, beri akun website hak atas `binusverse_pulih` (baris `GRANT` di `prisma/sql/akun-website.sql` dengan nama database itu), lalu arahkan `DATABASE_URL` ke sana. Kalau akun sudah dipasang, lakukan hal yang sama untuk `akun-login.sql` dan `DATABASE_LOGIN_URL`; keduanya harus menunjuk ke database yang sama. File `.sql` di folder utama repo diabaikan Git; jangan memindahkannya ke folder lain di repo, karena isinya data pribadi pengunjung dan hash kata sandi.
+Setelah itu pindahkan `.env.local` ke tempat lain dan jalankan `npm run db:setup` dengan alamat proyek baru, supaya kedua akun dan haknya terpasang, lalu ganti isi Vercel dari `.env.vercel`. File `.dump` di folder utama repo diabaikan Git; jangan memindahkannya ke folder lain di repo, karena isinya data pribadi pengunjung dan hash kata sandi. Hapus salinan lama kalau sudah ada yang baru. Setelah memulihkan, hapus lagi akun yang dihapus pemiliknya sesudah salinan itu dibuat.
 
-Diuji 23 Desember 2026, sebelum tabel akun ada, di MySQL 8.0.46 dan TiDB 8.5.3 di komputer sendiri: isi ke-11 tabel dan ke-10 foreign key sama setelah dipulihkan.
+Diuji 24 Desember 2026 di PostgreSQL 17 di komputer sendiri, lewat tiruan pooler Supabase: isi ke-19 tabel, foreign key, dan indeksnya sama setelah dipulihkan. Belum dicoba di proyek Supabase sungguhan.
 
 ## Tes
 
 | Perintah | Isi |
 | --- | --- |
 | `npm test` | Tes tanpa database: isi seed, koneksi, batas permintaan, pengiriman dari browser |
-| `npm run test:api` | Migrasi, seed, hak akun, semua endpoint, dan akun dengan MySQL sungguhan. Butuh [uv](akun.md) |
+| `npm run test:api` | Migrasi, seed, hak akun, semua endpoint, dan akun dengan PostgreSQL sungguhan. Butuh [uv](akun.md) |
 
-Tes API menghapus dan membuat ulang database `binusverse_tes`, dan hanya mau berjalan di MySQL komputer sendiri:
+Tes API menghapus dan membuat ulang database `binusverse_tes`, dan hanya mau berjalan di PostgreSQL komputer sendiri:
 
 ```bash
-TEST_DATABASE_SERVER="mysql://root:password@127.0.0.1:3306" npm run test:api
+TEST_DATABASE_SERVER="postgresql://postgres:password@127.0.0.1:5432" npm run test:api
 ```
 
-Di Windows (PowerShell): `$env:TEST_DATABASE_SERVER="mysql://root:password@127.0.0.1:3306"; npm run test:api`
+Di Windows (PowerShell): `$env:TEST_DATABASE_SERVER="postgresql://postgres:password@127.0.0.1:5432"; npm run test:api`
 
 Keduanya berjalan otomatis di GitHub setiap push.

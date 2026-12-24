@@ -1,51 +1,69 @@
-"""Koneksi MySQL. Aturannya sama dengan src/server/createPrisma.ts."""
+"""Koneksi PostgreSQL. Aturannya sama dengan src/server/createPrisma.ts."""
 
-import ssl
+import tempfile
+from functools import cache
+from typing import Any
 from urllib.parse import unquote, urlsplit
 
 import certifi
-import pymysql
+import psycopg
 
 _LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1"}
+# Detik. Sedikit di atas statement_timeout kedua akun, supaya PostgreSQL sempat membatalkan sendiri.
+_READ_TIMEOUT = 7
 
 
-class DatabaseSettingsError(pymysql.err.MySQLError):
-    """DATABASE_LOGIN_URL atau DATABASE_CA_CERT salah isi."""
+class DatabaseSettingsError(psycopg.OperationalError):
+    """DATABASE_LOGIN_URL salah isi."""
 
 
-def connect(url: str, ca: str | None = None) -> pymysql.Connection:
+class _Connection(psycopg.Connection):
+    """Tanpa batas ini, pooler yang tidak menjawab ditunggu sampai Vercel mematikan fungsinya."""
+
+    def wait(self, gen: Any, interval: float = 0.1, timeout: float | None = None) -> Any:
+        try:
+            return super().wait(gen, interval, timeout or _READ_TIMEOUT)
+        except psycopg.OperationalError as error:
+            if not error.sqlstate:  # bukan jawaban PostgreSQL, jadi rollback jangan ikut menunggu
+                self.pgconn.finish()
+            raise
+
+
+@cache
+def _certificate_file(ca: str) -> str:
+    """Driver hanya menerima CA sebagai file."""
+    with tempfile.NamedTemporaryFile("w", prefix="bv-ca-", suffix=".pem", delete=False) as file:
+        file.write(ca.replace("\\n", "\n"))
+    return file.name
+
+
+def connect(url: str, ca: str | None = None) -> psycopg.Connection:
     """
-    Alamatnya `mysql://pengguna:kata-sandi@host:port/database`. Di luar komputer sendiri
+    Alamatnya `postgresql://pengguna:kata-sandi@host:port/database`. Di luar komputer sendiri
     koneksi selalu terenkripsi dan sertifikatnya diperiksa, apa pun isi alamatnya.
     """
     try:
         parts = urlsplit(url)
-        port = parts.port or 3306
-        if parts.scheme not in ("mysql", "mariadb") or not parts.hostname:
+        port = parts.port or 5432
+        if parts.scheme not in ("postgresql", "postgres") or not parts.hostname:
             raise ValueError
     except ValueError:  # galat aslinya bisa memuat potongan alamat
-        raise DatabaseSettingsError("Alamat database harus diawali mysql://") from None
-    tls = None
+        raise DatabaseSettingsError("Alamat database harus diawali postgresql://") from None
+    tls = {"sslmode": "disable"}
     if parts.hostname not in _LOCAL_HOSTS:
-        tls = ssl.create_default_context(cafile=certifi.where())
-        if ca:
-            try:
-                tls.load_verify_locations(cadata=ca.replace("\\n", "\n"))
-            except (ssl.SSLError, ValueError) as cause:
-                raise DatabaseSettingsError("DATABASE_CA_CERT tidak bisa dibaca") from cause
-            # Sertifikat buatan penyedia sering tidak lengkap menurut aturan ketat Python 3.13.
-            # Penerbit dan nama host-nya tetap diperiksa.
-            tls.verify_flags &= ~ssl.VERIFY_X509_STRICT
-    return pymysql.connect(
+        root = _certificate_file(ca) if ca else certifi.where()
+        tls = {"sslmode": "verify-full", "sslrootcert": root}
+    return _Connection.connect(
         host=parts.hostname,
         port=port,
         user=unquote(parts.username or ""),
         password=unquote(parts.password or ""),
-        database=unquote(parts.path[1:]),
-        ssl=tls,
-        charset="utf8mb4",
+        dbname=unquote(parts.path[1:]),
         autocommit=True,
+        # Pooler Supabase di port 6543 membagi koneksi per transaksi, jadi tidak bisa menyimpan
+        # prepared statement. Nilai tetap dikirim terpisah dari perintahnya.
+        prepare_threshold=None,
         connect_timeout=3,
-        read_timeout=5,
-        write_timeout=5,
+        tcp_user_timeout=5_000,
+        **tls,
     )

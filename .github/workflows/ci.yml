@@ -16,13 +16,13 @@ jobs:
     runs-on: ubuntu-latest
     # Database kosong untuk tes API, hanya hidup selama CI (bukan database website).
     services:
-      mysql:
-        image: mysql:8.4
+      postgres:
+        image: postgres:17
         env:
-          MYSQL_ROOT_PASSWORD: password
-        ports: ["3306:3306"]
+          POSTGRES_PASSWORD: password
+        ports: ["5432:5432"]
         options: >-
-          --health-cmd "mysqladmin ping -h 127.0.0.1 -ppassword"
+          --health-cmd "pg_isready -U postgres"
           --health-interval 5s
           --health-timeout 5s
           --health-retries 20
@@ -46,7 +46,7 @@ jobs:
       - run: npm test
       - run: npm run test:api
         env:
-          TEST_DATABASE_SERVER: mysql://root:password@127.0.0.1:3306
+          TEST_DATABASE_SERVER: postgresql://postgres:password@127.0.0.1:5432
       - run: npm run typecheck
       - run: npm run build
       # Header keamanan dicek pada hasil build yang dijalankan sungguhan.
