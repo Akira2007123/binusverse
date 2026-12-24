@@ -22,7 +22,7 @@ export const PRIVACY = {
     },
     {
       title: "Untuk apa",
-      body: "Untuk membuat akunmu dan supaya pengelola tahu siapa saja yang memakai BINUSVERSE dan dari sekolah mana. Datamu tidak dijual dan tidak dipakai untuk iklan.",
+      body: "Untuk membuat akunmu, yang diperlukan untuk membuka kampus 3D, dan supaya pengelola tahu siapa saja yang memakai BINUSVERSE dan dari sekolah mana. Datamu tidak dijual dan tidak dipakai untuk iklan.",
     },
     {
       title: "Siapa yang bisa melihat",
@@ -42,7 +42,7 @@ export const PRIVACY = {
     },
     {
       title: "Cookie",
-      body: "Saat kamu masuk, satu cookie menyimpan tanda bahwa kamu sudah masuk, paling lama 7 hari. Selama menunggu kode dari email, satu cookie lain bertahan 15 menit dan alamat emailmu diingat di tab itu. Keduanya tidak dipakai untuk melacakmu.",
+      body: "Saat kamu login, satu cookie menyimpan tanda bahwa kamu sudah login, paling lama 7 hari. Selama menunggu kode dari email, satu cookie lain bertahan 15 menit dan alamat emailmu diingat di tab itu. Browsermu juga mencatat bahwa kamu sudah login supaya halaman utama menampilkan tombol yang sesuai, dan catatan itu hilang saat kamu logout. Semuanya tidak dipakai untuk melacakmu.",
     },
   ],
 } as const;

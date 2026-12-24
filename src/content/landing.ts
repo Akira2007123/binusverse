@@ -1,4 +1,5 @@
 import { TELEPORT } from "@/content/teleport";
+import { ACCOUNTS_ENABLED, REGISTRATION_OPEN } from "@/lib/authApi";
 
 /**
  * Nama tiap bagian landing. Dipakai untuk judul kecil di atas bagian itu DAN
@@ -15,6 +16,13 @@ const SECTION = {
 
 /** Jumlah tempat di menu Teleport /explore, supaya angka di landing selalu sesuai isi kampus 3D. */
 const SPOT_COUNT = TELEPORT.groups.reduce((n, g) => n + g.spots.length, 0);
+
+/** Cara masuk kampus 3D di langkah pertama How It Works, sesuai keadaan akun. */
+const ENTRY_STEP = REGISTRATION_OPEN
+  ? "lalu login. Belum punya akun? Daftar dulu, gratis."
+  : ACCOUNTS_ENABLED
+    ? "lalu login dengan akunmu."
+    : "tanpa daftar akun.";
 
 /** Teks landing page (F-01). Semua teks UI dikumpulkan di src/content/. */
 export const LANDING = {
@@ -42,8 +50,8 @@ export const LANDING = {
   heroStatus: "Kampus 3D masih versi awal dan terus dikembangkan.",
   cta: "Masuk Kampus",
   /**
-   * Notif saat tombol Masuk Kampus diklik (teks dari ari, 15 Des 2026). Tombol
-   * tidak membuka /explore selama kampus 3D masih dikembangkan.
+   * Notif saat tombol Masuk Kampus diklik (teks dari ari, 15 Des 2026). Selama akun
+   * aktif (NEXT_PUBLIC_ACCOUNTS), tombolnya membuka /explore setelah login.
    */
   ctaNotice: "Sedang dalam tahap pengembangan dan optimizing 3D",
   ctaNoticeClose: "Tutup notifikasi",
@@ -162,7 +170,9 @@ export const LANDING = {
         "Bukan absensi resmi BINUS. Tidak ada kehadiran yang benar-benar tercatat.",
         "Tidak terhubung ke BinusMaya. Aplikasi di dalam game adalah tiruan dengan data contoh.",
         "Tidak memeriksa WiFi kampus sungguhan. Di simulasi, kamu dianggap tersambung selama berada di kampus 3D.",
-        "Tidak meminta login, nama, atau data akun apa pun.",
+        ACCOUNTS_ENABLED
+          ? "Tidak meminta NIM, akun BINUS, atau kata sandi BINUS."
+          : "Tidak meminta login, nama, atau data akun apa pun.",
       ],
     },
   },
@@ -486,7 +496,7 @@ export const LANDING = {
       {
         icon: "click",
         title: "Klik Masuk Kampus",
-        body: "Buka dari browser HP atau laptop, tanpa daftar akun. Tunggu kampus selesai dimuat; di HP, putar layar ke posisi miring.",
+        body: `Buka dari browser HP atau laptop, ${ENTRY_STEP} Tunggu kampus selesai dimuat; di HP, putar layar ke posisi miring.`,
         hint: "Lama memuat tergantung koneksi",
       },
       {
@@ -564,5 +574,5 @@ export const HERO_STATS = [
     value: String(LANDING.studentLife.items.reduce((n, item) => n + item.photos.length, 0)),
     label: "foto kampus asli",
   },
-  { value: "Gratis", label: "tanpa akun & instalasi" },
+  { value: "Gratis", label: ACCOUNTS_ENABLED ? "tanpa instalasi" : "tanpa akun & instalasi" },
 ];

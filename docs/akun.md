@@ -2,17 +2,17 @@
 
 Dua macam akun, satu layanan Python (`auth_service/`) dengan kata sandi yang di-hash Argon2id:
 
-- **Pengunjung** mendaftar sendiri di `/daftar` dengan nama, Gmail, nomor telepon, asal sekolah, dan kata sandi. Akunnya baru jadi setelah kode dari email dimasukkan. Mereka bisa melihat dan menghapus datanya di `/akun`.
+- **Pengunjung** mendaftar sendiri di `/daftar` dengan nama, Gmail, nomor telepon, asal sekolah, dan kata sandi. Akunnya baru jadi setelah kode dari email dimasukkan. Mereka bisa melihat dan menghapus datanya di `/akun`. Selama akun aktif, kampus 3D (`/explore`) hanya bisa dibuka setelah login.
 - **Admin** dibuat lewat perintah di komputer sendiri, masuk di `/admin/login`, dan melihat daftar pengunjung. Kata sandi pengunjung tidak bisa dilihat siapa pun, termasuk admin.
 
-Status 24 Desember 2026: kodenya lengkap dan sudah dites di komputer, tetapi belum hidup di website. Yang kurang adalah database (K-8), akun Gmail pengirim, dan tinjauan isi `/privasi`. Selama variabelnya kosong, semua halaman akun menjawab 404 dan situs berjalan seperti biasa.
+Status 24 Desember 2026: kodenya lengkap dan sudah dites di komputer, tetapi belum hidup di website. Yang kurang adalah database (K-8), akun Gmail pengirim, dan tinjauan isi `/privasi`. Selama variabelnya kosong, semua halaman akun menjawab 404, `/explore` terbuka untuk siapa saja, dan situs berjalan seperti biasa.
 
 ## Cara kerjanya
 
 | Bagian | Tugas | Tempat |
 | --- | --- | --- |
 | Layanan Python | Daftar, masuk, keluar, ganti sandi, hapus akun, daftar pengunjung | `auth_service/`, dijalankan Vercel dari `api/admin/` dan `api/account/` |
-| Next.js | Halaman dan formulirnya; memeriksa sesi admin sebelum menampilkan `/admin` | `src/app/(akun)/`, `src/app/admin/`, `src/server/requireAdmin.ts` |
+| Next.js | Halaman dan formulirnya; memeriksa sesi admin sebelum menampilkan `/admin` dan sesi pengunjung sebelum menampilkan `/explore` | `src/app/(akun)/`, `src/app/admin/`, `src/server/requireAdmin.ts`, `src/server/requireVisitor.ts` |
 | MySQL | `Visitor`, `VisitorCredential`, `VisitorConsent`, `VisitorSession`, `VisitorCode`, `AdminUser`, `AdminCredential`, `AdminSession`, `AuthAttempt` | `prisma/schema.prisma` |
 
 | Endpoint | Fungsi |
@@ -29,6 +29,22 @@ Status 24 Desember 2026: kodenya lengkap dan sudah dites di komputer, tetapi bel
 Browser mengirim kata sandi langsung ke layanan Python; Next.js tidak pernah menerimanya. Sesi adalah token acak 32 byte di cookie, dan database hanya menyimpan SHA-256-nya.
 
 Halaman, Server Action, atau Route Handler admin yang baru **wajib** memanggil `requireAdmin()` sebelum membaca atau mengubah data. Menyembunyikan tombol atau memeriksa di layout tidak cukup.
+
+### Wajib login untuk kampus 3D
+
+`NEXT_PUBLIC_ACCOUNTS` mengatur semuanya sekaligus:
+
+| Isi | Landing | `/explore` |
+| --- | --- | --- |
+| Kosong | Tanpa tombol akun; **Masuk Kampus** hanya menampilkan notif pengembangan | Terbuka, tanpa login |
+| `1` | **Daftar**, **Login**, dan **Masuk Kampus** yang membuka `/explore` | Wajib login; yang belum dialihkan ke `/masuk` |
+| `tutup` | **Login** dan **Masuk Kampus**, tanpa **Daftar** | Wajib login, jadi orang baru tidak bisa masuk |
+
+`requireVisitor()` memeriksa cookie ke database di setiap permintaan, sebelum kampusnya ditampilkan. `/masuk?lanjut=explore` membawa pengunjung kembali ke kampus setelah login, mendaftar, atau mengganti kata sandi; selain kata `explore`, isinya diabaikan. Kalau database tidak bisa dihubungi, kampusnya tetap tertutup dan ada tombol coba lagi.
+
+Cookie sesi tidak ikut terkirim dari tautan di situs lain (`SameSite=Strict`), jadi `/masuk?lanjut=explore` memeriksa sesinya sekali lagi dan langsung kembali ke kampus kalau masih berlaku.
+
+Landing halaman statis dan tidak bisa membaca cookie sesi, jadi tombol **Akun saya** tampil dari catatan `bv-login` di `localStorage`. Catatan itu hanya untuk tampilan dan tidak membuka apa pun.
 
 ## Di komputer sendiri
 
@@ -72,7 +88,7 @@ Perintah akun memakai `DATABASE_ADMIN_URL`, atau `DATABASE_URL` bila itu kosong,
 
 Setelah langkah di [database.md](database.md) selesai:
 
-1. Kalau database website sudah ada sebelum fitur akun dibuat, jalankan `npm run db:migrate` ke sana lebih dulu, lalu dua `GRANT` terakhir di `prisma/sql/akun-website.sql`.
+1. Kalau database website sudah ada sebelum fitur akun dibuat, jalankan `npm run db:migrate` ke sana lebih dulu, lalu tiga `GRANT` terakhir di `prisma/sql/akun-website.sql`.
 2. Jalankan isi `prisma/sql/akun-login.sql` di database website dengan kata sandi baru, sama caranya dengan akun website.
 3. Siapkan Gmail pengirim. Buat akun Gmail khusus, bukan Gmail pribadi, karena alamatnya terlihat oleh setiap pendaftar. Nyalakan Verifikasi 2 Langkah, lalu buat sandi aplikasi di https://myaccount.google.com/apppasswords. Sandi 16 huruf itu hanya tampil sekali, dan mati setiap kali kata sandi Gmail-nya diganti.
 4. Di Vercel, **Settings > Environment Variables**, lingkungan Production:
@@ -82,13 +98,14 @@ Setelah langkah di [database.md](database.md) selesai:
    | `DATABASE_LOGIN_URL` | `mysql://<awalan>.bv_login:<kata-sandi>@<host>:4000/binusverse` | Secret |
    | `MAIL_USER` | Alamat Gmail pengirim | Secret |
    | `MAIL_PASSWORD` | Sandi aplikasi, bukan kata sandi Gmail | Secret |
-   | `NEXT_PUBLIC_ACCOUNTS` | `1`, diisi paling akhir | Biasa |
+   | `NEXT_PUBLIC_ACCOUNTS` | `1`, diisi paling akhir. `DATABASE_URL` harus sudah terisi, karena `/explore` memeriksa login lewat situ | Biasa |
 
    `DATABASE_CA_CERT`, bila ada, dipakai layanan ini juga.
 
 5. Dengan `DATABASE_ADMIN_URL` di `.env.local` mengarah ke database website, jalankan `npm run admin -- buat <nama>`, lalu kembalikan alamatnya ke database lokal.
 6. Pasang aturan Vercel Firewall di [keamanan.md](keamanan.md).
-7. Tinjau `/privasi` (teksnya di `src/content/privacy.ts`), deploy ulang, lalu daftar dengan Gmail sendiri dan pastikan kodenya sampai.
+7. Tinjau `/privasi` (teksnya di `src/content/privacy.ts`), deploy ulang, lalu daftar dengan Gmail sendiri. Pastikan kodenya sampai dan **Masuk Kampus** membuka kampus 3D; kalau yang tampil "Kampus 3D belum bisa dibuka", `GRANT` untuk `VisitorSession` belum dijalankan.
+8. Samakan teks Ariya di database website: dengan `NEXT_PUBLIC_ACCOUNTS` yang sama dan `DATABASE_ADMIN_URL` ke database itu di `.env.local`, jalankan `npm run db:seed -- --perbarui`. Ulangi setiap kali isinya diganti.
 
 Setelah deploy, **Settings > Cron Jobs** harus menampilkan `/api/account/cleanup`. Tekan **Run** sekali dan pastikan log-nya 200.
 
@@ -108,7 +125,7 @@ Untuk menutup pendaftaran, ganti isi `NEXT_PUBLIC_ACCOUNTS` menjadi `tutup`, lal
 - **Tidak membocorkan akun:** pendaftaran, lupa kata sandi, dan login menjawab sama, baik akunnya ada maupun tidak. Penjelasannya hanya dikirim ke email pemiliknya.
 - **Cookie:** `__Host-`, `HttpOnly`, `Secure`, `SameSite=Strict`. Berlaku 8 jam untuk admin dan 7 hari untuk pengunjung. Keluar menghapus sesi di database, jadi cookie yang tersalin ikut mati.
 - **CSRF:** permintaan dari situs lain ditolak lewat header `Origin`, selain `SameSite=Strict`.
-- **Hak database:** `bv_web` (website) tidak bisa membaca data pengunjung atau hash. `bv_login` (Python) hanya bisa menyentuh tabel akun, tidak bisa membuat admin, dan tidak bisa mengubah data pengunjung.
+- **Hak database:** `bv_web` (website) tidak bisa membaca data pengunjung atau hash. Dari sesi pengunjung hanya kunci dan masa berlakunya yang terbaca, bukan pemiliknya. `bv_login` (Python) hanya bisa menyentuh tabel akun, tidak bisa membuat admin, dan tidak bisa mengubah data pengunjung.
 - **Email:** tidak pernah memuat isian formulir, supaya situs ini tidak bisa dipakai mengirim pesan penipuan.
 - **Log:** percobaan yang gagal tercatat tanpa nama akun, email, kata sandi, atau IP.
 
@@ -125,6 +142,7 @@ Angka-angkanya ada di `auth_service/settings.py`, pengaturan Argon2 di `auth_ser
 
 ## Batas yang perlu diketahui
 
+- Login menjaga halaman `/explore`, bukan filenya. Orang yang tahu alamatnya tetap bisa mengunduh model 3D di `public/` dan kode JavaScript kampus tanpa akun; isinya hanya gedung, tidak ada data pribadi. Kampus yang sudah terbuka juga tidak langsung tertutup saat sesinya berakhir.
 - Admin belum punya faktor kedua (kode dari aplikasi). Pakai kata sandi yang tidak dipakai di tempat lain dan simpan di pengelola kata sandi.
 - Orang yang tahu nama akun atau email bisa sengaja menebak terus supaya akun itu terkunci 15 menit. Sesi yang sudah terbuka tidak terganggu, termasuk untuk menghapus akun. Ganti kata sandi lewat email membuka kuncian dan langsung memasukkan pemiliknya, tetapi penebaknya bisa mengunci lagi.
 - Orang dengan banyak alamat IP tetap bisa menghabiskan jatah 300 email pendaftaran, sehingga pendaftaran tertutup sampai 24 jam. Kalau itu terjadi, nyalakan **Attack Mode** di Vercel Firewall. Selama jatah itu habis, lamanya jawaban "lupa kata sandi" bisa menunjukkan apakah sebuah email punya akun.

@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { after, afterEach, before, test } from "node:test";
 import { PRIVACY_VERSION } from "@/content/privacy";
 import { createPrisma } from "@/server/createPrisma";
+import { isSignedIn } from "@/server/visitorSession";
 import { admin, closeDatabase, loginUrl, prepareDatabase, webUrl } from "./database";
 import { command, request, startService, stopServices, type Options } from "./pythonService";
 
@@ -492,6 +494,30 @@ test("hanya admin yang sudah masuk bisa melihat dan menghapus pengunjung", async
   assert.equal(await admin.visitor.count(), 1);
 });
 
+test("/explore: hanya cookie dari login yang masih berlaku yang diterima", async () => {
+  await createAccount();
+  const { token } = await signIn(FORM.email, PASSWORD);
+  assert.equal(await isSignedIn(token), true);
+  const [session] = await admin.visitorSession.findMany();
+  for (const wrong of [undefined, "", "A".repeat(43), session!.id, `${token}A`, "' OR 1=1 -- "]) {
+    assert.equal(await isSignedIn(wrong), false, String(wrong));
+  }
+  await send("account/session", "DELETE", undefined, cookie("bv_account", token));
+  assert.equal(await isSignedIn(token), false, "setelah logout");
+
+  const again = await signIn(FORM.email, PASSWORD);
+  await admin.visitorSession.updateMany({ data: { expiresAt: new Date(Date.now() - 1000) } });
+  assert.equal(await isSignedIn(again.token), false, "kedaluwarsa");
+
+  const last = await signIn(FORM.email, PASSWORD);
+  await admin.visitor.deleteMany();
+  assert.equal(await isSignedIn(last.token), false, "akunnya dihapus");
+  assert.match(
+    readFileSync("src/server/visitorSession.ts", "utf8"),
+    /"production" \? "__Host-bv_account" : "bv_account"/,
+  );
+});
+
 test("akun database website tidak bisa menyentuh data pengunjung, layanan akun tidak bisa mengubahnya", async () => {
   await createAccount();
   const web = createPrisma(webUrl());
@@ -500,7 +526,11 @@ test("akun database website tidak bisa menyentuh data pengunjung, layanan akun t
     await assert.rejects(web.visitor.findMany());
     await assert.rejects(web.visitorCredential.findMany());
     await assert.rejects(web.visitorCode.findMany());
+    // Dari sesi hanya kunci dan masa berlakunya yang terbaca, bukan pemiliknya.
+    await web.visitorSession.findMany({ select: { id: true, expiresAt: true } });
+    await assert.rejects(web.visitorSession.findMany({ select: { visitorId: true } }));
     await assert.rejects(web.visitorSession.findMany());
+    await assert.rejects(web.visitorSession.deleteMany());
     await assert.rejects(service.visitor.updateMany({ data: { name: "x" } }));
     await assert.rejects(service.$executeRaw`DROP TABLE Visitor`);
   } finally {

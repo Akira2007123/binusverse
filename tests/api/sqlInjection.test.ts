@@ -8,6 +8,7 @@ import { GET as zones } from "@/app/api/v1/campus/zones/route";
 import { POST as startSession } from "@/app/api/v1/sessions/route";
 import { POST as tourEvent } from "@/app/api/v1/tour/events/route";
 import { findAdmin } from "@/server/adminSession";
+import { isSignedIn } from "@/server/visitorSession";
 import { listHotspots, openGuideOption } from "@/server/contentService";
 import { db } from "@/server/db";
 import { get, newSession, post, read } from "./client";
@@ -110,6 +111,7 @@ test("tanpa validasi pun isian hanya dicari sebagai teks biasa", async () => {
     assert.equal(await db().tourCheckpoint.findFirst({ where: { id: attack } }), null);
     assert.equal(await db().anonymousSession.findFirst({ where: { id: attack } }), null);
     assert.equal(await findAdmin(attack), null);
+    assert.equal(await isSignedIn(attack), false);
     const [row] = await db().$queryRaw<{ text: string }[]>`SELECT ${attack} AS text`;
     assert.equal(row!.text, attack);
   }

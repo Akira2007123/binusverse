@@ -129,6 +129,7 @@ const guideOptions: SeedContent["guideOptions"] = GUIDE.flatMap((category) =>
   category.options.map(({ id, title, answer: shown }, i) => {
     // Teks soal data bergantung pada NEXT_PUBLIC_BACKEND. Database hanya ada bila
     // pencatatan aktif, jadi isinya selalu versi itu, di komputer mana pun seed jalan.
+    // Teks soal akun mengikuti NEXT_PUBLIC_ACCOUNTS di komputer ini (docs/akun.md).
     const answer = shown === STORED_DATA.off ? STORED_DATA.on : shown;
     const responseText = plainText(answer);
     const reviewStatus: ReviewStatus = answer.draft ? "draft" : "site_text";

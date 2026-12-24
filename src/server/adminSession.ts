@@ -1,6 +1,6 @@
 import "server-only";
-import { createHash } from "node:crypto";
 import { db } from "./db";
+import { sessionKey } from "./sessionToken";
 
 /**
  * Pemeriksaan sesi admin. Sesinya dibuat dan dihapus oleh layanan Python
@@ -13,12 +13,10 @@ export const ADMIN_COOKIE = process.env.NODE_ENV === "production" ? "__Host-bv_a
 
 /** Pemilik sesi yang masih berlaku, atau null. */
 export async function findAdmin(token: string | undefined) {
-  if (!token || !/^[A-Za-z0-9_-]{43}$/.test(token)) return null;
+  const id = sessionKey(token);
+  if (!id) return null;
   const session = await db().adminSession.findFirst({
-    where: {
-      id: createHash("sha256").update(token).digest("hex"),
-      expiresAt: { gt: new Date() },
-    },
+    where: { id, expiresAt: { gt: new Date() } },
     select: { expiresAt: true, admin: { select: { id: true, username: true } } },
   });
   return session && { ...session.admin, expiresAt: session.expiresAt };

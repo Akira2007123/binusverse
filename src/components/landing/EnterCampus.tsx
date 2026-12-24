@@ -1,9 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { showCampusNotice } from "@/components/landing/CampusNotice";
 import { Icon } from "@/components/landing/Icon";
 import { LANDING } from "@/content/landing";
 import { useClientEnvironment } from "@/hooks/useClientEnvironment";
+import { ACCOUNTS_ENABLED } from "@/lib/authApi";
 
 /**
  * Gaya tombol utama, dipakai juga oleh tombol lain di landing: oranye BINUS
@@ -25,10 +27,7 @@ type EnterCampusProps = {
   size?: "large" | "small" | "xl";
 };
 
-/**
- * Tombol "Masuk Kampus". Sementara tidak membuka /explore: kampus 3D masih
- * dikembangkan dan dioptimalkan, jadi klik hanya menampilkan notif (CampusNotice).
- */
+/** Tombol "Masuk Kampus", atau penjelasan kalau browsernya tidak bisa menampilkan 3D. */
 export function EnterCampus({ size = "large" }: EnterCampusProps) {
   const env = useClientEnvironment();
 
@@ -43,10 +42,38 @@ export function EnterCampus({ size = "large" }: EnterCampusProps) {
     );
   }
 
-  return (
-    <button type="button" onClick={showCampusNotice} className={`${PRIMARY_BUTTON} ${SIZES[size]}`}>
+  return <EnterCampusButton className={SIZES[size]} />;
+}
+
+/**
+ * Tanpa akun, tombol ini hanya menampilkan notif (CampusNotice), karena kampus 3D masih
+ * dikembangkan. Selama akun aktif, tombolnya membuka /explore, yang meminta login dulu.
+ */
+export function EnterCampusButton(props: { className: string; onClick?: () => void }) {
+  const className = `${PRIMARY_BUTTON} ${props.className}`;
+  const label = (
+    <>
       {LANDING.cta}
       <Icon name="right" className="h-[1.1em] w-[1.1em] shrink-0" />
+    </>
+  );
+  if (ACCOUNTS_ENABLED) {
+    return (
+      <Link href="/explore" prefetch={false} onClick={props.onClick} className={className}>
+        {label}
+      </Link>
+    );
+  }
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        props.onClick?.();
+        showCampusNotice();
+      }}
+      className={className}
+    >
+      {label}
     </button>
   );
 }

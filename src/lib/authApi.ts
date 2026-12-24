@@ -11,7 +11,15 @@ import { AUTH_UI } from "@/content/account";
  */
 const accounts = process.env.NEXT_PUBLIC_ACCOUNTS;
 export const REGISTRATION_OPEN = accounts === "1";
+/** Selama akun aktif, kampus 3D (/explore) hanya bisa dibuka setelah login. */
 export const ACCOUNTS_ENABLED = REGISTRATION_OPEN || accounts === "tutup";
+
+/**
+ * Tujuan orang yang membuka /explore tanpa login. Penandanya satu kata tetap, bukan alamat,
+ * jadi tautan ini tidak bisa dipakai mengalihkan orang ke situs lain.
+ */
+export const CAMPUS_QUERY = "?lanjut=explore";
+export const SIGN_IN_FOR_CAMPUS = `/masuk${CAMPUS_QUERY}`;
 
 /** `field`: nama isian yang perlu diperbaiki, bila masalahnya ada di satu isian. */
 export type Problem = { message: string; code?: string; field?: string };

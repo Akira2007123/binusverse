@@ -15,8 +15,15 @@ export const AUTH_UI = {
 export const ACCOUNT = {
   metaTitle: "Akun · BINUSVERSE",
   metaDescription: "Akun BINUSVERSE, proyek independen mahasiswa. Bukan akun resmi BINUS.",
-  /** Tautan di navbar dan menu. */
-  nav: { register: "Daftar", signIn: "Masuk", account: "Akun saya" },
+  /** Landing: tombol di navbar, hero, dan menu. */
+  nav: {
+    register: "Daftar",
+    signIn: "Login",
+    account: "Akun saya",
+    required: "Kampus 3D perlu akun, gratis.",
+    closed: "Pendaftaran ditutup. Kampus 3D untuk yang sudah punya akun.",
+    ready: "Kamu sudah login.",
+  },
   independent: "BINUSVERSE proyek independen mahasiswa. Ini bukan akun atau pendaftaran BINUS.",
   register: {
     title: "Daftar akun",
@@ -38,7 +45,7 @@ export const ACCOUNT = {
     submit: "Kirim kode ke emailku",
     sending: "Mengirim…",
     haveAccount: "Sudah punya akun?",
-    signIn: "Masuk",
+    signIn: "Login",
     closed: "Pendaftaran sedang ditutup. Akun yang sudah ada tetap bisa dipakai.",
   },
   code: {
@@ -55,9 +62,12 @@ export const ACCOUNT = {
     refill: "Isi ulang data",
   },
   signIn: {
-    title: "Masuk",
+    title: "Login",
+    /** Tampil saat dialihkan dari /explore. */
+    forCampus: "Login dulu untuk membuka kampus 3D.",
+    forCampusNew: "Login dulu untuk membuka kampus 3D. Belum punya akun? Daftar dulu, gratis.",
     email: "Email Gmail",
-    submit: "Masuk",
+    submit: "Login",
     sending: "Memeriksa…",
     forgot: "Lupa kata sandi",
     noAccount: "Belum punya akun?",
@@ -85,7 +95,8 @@ export const ACCOUNT = {
     ages: { adult: "18 tahun ke atas", guardian: "Di bawah 18 tahun, dengan izin wali" },
     since: "Terdaftar",
     agreed: "Setuju privasi",
-    logout: "Keluar",
+    enterCampus: "Masuk Kampus",
+    logout: "Logout",
     loggingOut: "Mengeluarkan…",
     retry: "Coba lagi",
     remove: "Hapus akun",

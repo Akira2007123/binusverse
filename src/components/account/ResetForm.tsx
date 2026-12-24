@@ -7,6 +7,7 @@ import { useAuthForm } from "@/components/account/useAuthForm";
 import { ACCOUNT } from "@/content/account";
 import { callAuth } from "@/lib/authApi";
 import { forgetPendingCode, setPendingCode, usePendingCode } from "@/lib/pendingCode";
+import { enterAccount } from "@/lib/signedIn";
 
 export function ResetForm() {
   const email = usePendingCode("sandi");
@@ -35,7 +36,7 @@ function NewPasswordStep({ email }: { email: string }) {
     const result = await callAuth("account/password", "PUT", { code, password });
     if (!result.problem) {
       forgetPendingCode("sandi");
-      window.location.replace("/akun");
+      enterAccount();
     }
     return result.problem;
   });

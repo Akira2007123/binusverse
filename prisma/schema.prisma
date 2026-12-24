@@ -205,8 +205,8 @@ model GuideSelection {
 }
 
 // ---------------------------------------------------------------------------
-// Login admin. Ditulis hanya oleh layanan Python (auth_service/); website cuma
-// boleh membaca AdminUser dan AdminSession. Lihat docs/akun.md.
+// Login admin. Ditulis hanya oleh layanan Python (auth_service/); dari tabel admin,
+// website cuma boleh membaca AdminUser dan AdminSession. Lihat docs/akun.md.
 // ---------------------------------------------------------------------------
 
 model AdminUser {
@@ -247,7 +247,8 @@ model AdminSession {
 
 // ---------------------------------------------------------------------------
 // Akun pengunjung. Hanya layanan Python (auth_service/) yang boleh membaca dan
-// menulisnya; akun database website tidak punya hak apa pun di sini.
+// menulisnya. Akun database website cuma boleh membaca id dan expires_at di
+// VisitorSession, untuk memeriksa login sebelum /explore dibuka.
 // ---------------------------------------------------------------------------
 
 /// Baris dibuat hanya setelah kode dari emailnya dimasukkan.

@@ -50,7 +50,7 @@ def already_registered(to: str) -> Mail:
         to,
         "Emailmu sudah punya akun BINUSVERSE",
         "Ada yang mendaftar di BINUSVERSE dengan email ini, padahal akunnya sudah ada."
-        " Kalau itu kamu, langsung masuk saja, atau pakai Lupa kata sandi."
+        " Kalau itu kamu, langsung login saja, atau pakai Lupa kata sandi."
         f" Kalau bukan, abaikan saja; akunmu tidak berubah.\n\n{_FOOTER}\n",
     )
 

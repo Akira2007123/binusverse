@@ -120,7 +120,7 @@ Jawaban berhasil: `{ "data": ... }`. Galat: `{ "error": { "code", "message", "re
 | `POST /api/v1/attendance-demo/check-in` `{ status }` | Mencatat simulasi absen, selalu berlabel demo |
 | `GET /api/v1/health` | Status API dan database |
 
-Dari situs, yang sudah dipakai adalah sesi, pilihan Ariya, dan simulasi absen. Teks yang tampil tetap dari `src/content/`, jadi database yang mati tidak terasa oleh pengunjung.
+Dari situs, yang sudah dipakai adalah sesi, pilihan Ariya, dan simulasi absen. Teks yang tampil tetap dari `src/content/`, jadi database yang mati tidak terasa oleh pengunjung. Kecuali selama akun aktif: login dan `/explore` membutuhkan database ([akun.md](akun.md)).
 
 ## Privasi dan keamanan
 
@@ -128,7 +128,7 @@ Dari situs, yang sudah dipakai adalah sesi, pilihan Ariya, dan simulasi absen. T
 - Sesi beserta kejadiannya dihapus mulai 30 hari setelah berakhir. Penghapusan berjalan saat ada sesi baru, paling banyak 50 sesi setiap kali. Kalau situs lama tidak dipakai, jalankan `DELETE FROM AnonymousSession WHERE expires_at < UTC_TIMESTAMP() - INTERVAL 30 DAY;`.
 - Setiap permintaan divalidasi dengan Zod dan dibatasi 2 KB. Permintaan tulis dari situs lain ditolak.
 - Batas per menit: 120 baca, 300 tulis, dan 60 sesi per alamat IP, cukup untuk satu kelas di WiFi yang sama. Hitungan ini ada di memori tiap server dan tidak disimpan. Batas yang berlaku di semua server dihitung dari database: 300 sesi baru per menit dari semua pengunjung, dan per sesi 30 kejadian per menit serta 300 seluruhnya untuk tiap jenis. Permintaan yang datang serentak bisa sedikit melewatinya.
-- Akun website hanya bisa membaca isi kampus, menambah sesi dan kejadian, menghapus sesi lama, dan memeriksa sesi admin. Hash kata sandi dan data pengunjung tidak bisa dibacanya.
+- Akun website hanya bisa membaca isi kampus, menambah sesi dan kejadian, menghapus sesi lama, dan memeriksa masa berlaku sesi admin dan pengunjung. Hash kata sandi dan data pengunjung tidak bisa dibacanya.
 
 Angka-angka ini ada di `src/server/config.ts`. Kalau lama simpan diubah, ubah juga jawaban "Data apa yang disimpan?" di `src/content/guide.ts`.
 

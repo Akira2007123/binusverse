@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import { AccountLinks, AccountNote } from "@/components/landing/AccountLinks";
 import { AutoHideHeader } from "@/components/landing/AutoHideHeader";
 import { BackToTop } from "@/components/landing/BackToTop";
 import { CampusNotice } from "@/components/landing/CampusNotice";
@@ -15,11 +15,9 @@ import { Reveal } from "@/components/landing/Reveal";
 import { ScrollSpyNav } from "@/components/landing/ScrollSpyNav";
 import { SectionSidebar } from "@/components/landing/SectionSidebar";
 import { SectionHeading } from "@/components/landing/SectionHeading";
-import { ACCOUNT } from "@/content/account";
 import { HERO_STATS, LANDING } from "@/content/landing";
 import { MAYA } from "@/content/phone";
 import { ZONES } from "@/content/zones";
-import { ACCOUNTS_ENABLED, REGISTRATION_OPEN } from "@/lib/authApi";
 import { version } from "../../package.json";
 
 /** Lebar isi halaman: sama di semua bagian supaya tepi kiri-kanan segaris. */
@@ -91,15 +89,8 @@ export default function Home() {
             </span>
           </a>
           <div className="flex shrink-0 items-center gap-2 lp-sm:gap-3">
-            {ACCOUNTS_ENABLED && (
-              <Link
-                href={REGISTRATION_OPEN ? "/daftar" : "/masuk"}
-                className="hidden px-2 py-2 text-sm font-semibold underline-offset-4 hover:underline lp-sm:block"
-              >
-                {REGISTRATION_OPEN ? ACCOUNT.nav.register : ACCOUNT.nav.signIn}
-              </Link>
-            )}
-            <div className="hidden lp-sm:block">
+            <AccountLinks place="header" />
+            <div className="hidden lp-md:block">
               <EnterCampus size="small" />
             </div>
             <GuideButton variant="header" />
@@ -142,6 +133,7 @@ export default function Home() {
                 {LANDING.ctaSecondary}
               </a>
             </div>
+            <AccountNote />
             <p className="flex items-center gap-2.5 text-sm leading-6 text-amber-200">
               <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-amber-400" />
               {LANDING.heroStatus}

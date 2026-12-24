@@ -14,8 +14,9 @@ import { hint, textLink } from "@/components/account/styles";
 import { useAuthForm, type Values } from "@/components/account/useAuthForm";
 import { ACCOUNT } from "@/content/account";
 import { PRIVACY_VERSION } from "@/content/privacy";
-import { callAuth } from "@/lib/authApi";
+import { callAuth, SIGN_IN_FOR_CAMPUS } from "@/lib/authApi";
 import { forgetPendingCode, setPendingCode, usePendingCode } from "@/lib/pendingCode";
+import { enterAccount, useWantsCampus } from "@/lib/signedIn";
 
 /** Dua langkah: isi data, lalu kode dari email. Akunnya baru dibuat setelah kodenya benar. */
 export function RegisterForm() {
@@ -29,6 +30,7 @@ const choice = "mt-0.5 h-5 w-5 shrink-0 accent-orange-500";
 
 function DetailsStep(props: { values: Values | null; onSent: (values: Values) => void }) {
   const t = ACCOUNT.register;
+  const forCampus = useWantsCampus();
   const { busy, problem, form } = useAuthForm(async (values) => {
     const result = await callAuth("account/register", "POST", values);
     if (!result.problem) {
@@ -126,7 +128,7 @@ function DetailsStep(props: { values: Values | null; onSent: (values: Values) =>
       </form>
       <p className={`mt-5 ${hint}`}>
         {t.haveAccount}{" "}
-        <Link href="/masuk" className={textLink}>
+        <Link href={forCampus ? SIGN_IN_FOR_CAMPUS : "/masuk"} className={textLink}>
           {t.signIn}
         </Link>
       </p>
@@ -141,7 +143,7 @@ function CodeStep({ email, values }: { email: string; values: Values | null }) {
     const result = await callAuth("account/register", "PUT", { code });
     if (!result.problem) {
       forgetPendingCode("daftar");
-      window.location.replace("/akun");
+      enterAccount();
     }
     return result.problem;
   });

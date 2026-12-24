@@ -12,6 +12,7 @@ Kondisi per 24 Desember 2026. API dan database ([database.md](database.md)) sert
 | Validasi input | Parameter URL `/explore` (`pos`, `cam`, `denah`), isi localStorage, dan kotak pencarian jurusan | `src/lib/validate.ts` dan pemakainya |
 | API | Validasi Zod, batas ukuran dan jumlah permintaan, tolak permintaan tulis dari situs lain, galat tanpa rincian | `src/server/` |
 | Akun admin dan pengunjung | Argon2id, cookie `__Host-`, batas tebakan, kode email, akun database terpisah | `auth_service/`, `src/server/requireAdmin.ts` |
+| Kampus 3D wajib login | Selama akun aktif, sesi diperiksa di server setiap kali `/explore` dibuka | `src/server/requireVisitor.ts` |
 | Cek otomatis | File rahasia, kunci, dan `NEXT_PUBLIC_*` yang berisi rahasia; header pada hasil build; celah di paket npm dan Python | `scripts/cek-keamanan.mjs`, `.github/workflows/ci.yml` |
 
 Cek sendiri: `npm run security -- https://binusverse-ariya.vercel.app`
@@ -22,7 +23,7 @@ SQL injection terjadi bila isian pengunjung ikut dibaca database sebagai perinta
 
 1. **Validasi.** ID hanya boleh huruf, angka, titik, dan tanda hubung, maksimal 64 karakter; pilihan lain harus persis salah satu yang terdaftar (`src/server/schemas.ts`). Nama akun admin dan setiap isian pendaftaran juga dibatasi (`auth_service/admins.py`, `auth_service/registration.py`).
 2. **Nilai terpisah dari perintah.** Website memakai Prisma, yang mengirim perintah dan nilainya sendiri-sendiri (prepared statement). Layanan Python memakai parameter `%s` milik PyMySQL, tidak pernah menyambung teks. Dua perintah dalam satu kiriman ditolak.
-3. **Hak akun minimum.** Akun database website tidak bisa mengubah isi kampus, menghapus tabel, atau membaca hash kata sandi dan data pengunjung (`prisma/sql/`).
+3. **Hak akun minimum.** Akun database website tidak bisa mengubah isi kampus, menghapus tabel, atau membaca hash kata sandi dan data pengunjung; dari sesi pengunjung hanya kunci dan masa berlakunya (`prisma/sql/`).
 4. **Galat umum.** Pesan dari MySQL tidak pernah sampai ke pengunjung.
 5. **Penjaga otomatis.** ESLint menolak `$queryRawUnsafe`, `$executeRawUnsafe`, dan `Prisma.raw`; Ruff menolak SQL yang disambung di Python (S608). `tests/api/sqlInjection.test.ts` menyerang semua masukan API setiap kali ada push, termasuk login dan pendaftaran.
 
@@ -111,5 +112,5 @@ Pola di atas sudah dicocokkan dengan semua alamat situs ini dan tidak menahan sa
 5. Pesan galat ke pengunjung umum saja; rinciannya hanya di log server, tanpa data pribadi.
 6. Sesi pengunjung anonim (`/api/v1`) tidak berisi nama, NIM, email, atau alamat IP, dan tidak disambungkan ke akun.
 7. Isian tidak pernah disambung menjadi teks SQL. Masukan baru ditambahkan ke `tests/api/sqlInjection.test.ts`.
-8. Halaman dan endpoint admin memanggil `requireAdmin()` sebelum membaca atau mengubah data.
+8. Halaman dan endpoint admin memanggil `requireAdmin()` sebelum membaca atau mengubah data. Halaman yang wajib login memanggil `requireVisitor()`.
 9. Isian pengunjung ditampilkan lewat React, tidak pernah sebagai HTML, dan alamat tautan tidak diambil dari isian.

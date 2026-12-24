@@ -3,7 +3,7 @@ export const ADMIN = {
   metaTitle: "Admin · BINUSVERSE",
   login: {
     title: "Masuk sebagai admin",
-    note: "Halaman ini hanya untuk pengelola BINUSVERSE. Pengunjung tidak perlu masuk.",
+    note: "Halaman ini hanya untuk pengelola BINUSVERSE. Akun pengunjung tidak berlaku di sini.",
     username: "Nama akun",
     submit: "Masuk",
     sending: "Memeriksa…",
@@ -34,7 +34,7 @@ export const ADMIN = {
   },
   error: {
     title: "Halaman admin sedang tidak tersedia",
-    body: "Database tidak bisa dihubungi. Situs untuk pengunjung tetap berjalan seperti biasa.",
+    body: "Database tidak bisa dihubungi. Halaman utama untuk pengunjung tetap berjalan seperti biasa.",
     retry: "Coba lagi",
   },
 } as const;

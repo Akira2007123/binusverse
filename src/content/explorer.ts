@@ -57,6 +57,13 @@ export const EXPLORER = {
     force: "Tetap buka kampus 3D",
     unsupportedTitle: "Kampus 3D tidak bisa dibuka di browser ini",
   },
+  /** Selama akun aktif, /explore memeriksa login dulu (src/server/requireVisitor.ts). */
+  gate: {
+    checking: "Memeriksa login…",
+    errorTitle: "Kampus 3D belum bisa dibuka",
+    errorBody: "Ada gangguan di server. Tunggu sebentar, lalu coba lagi.",
+    retry: "Coba lagi",
+  },
   zoneLabel: "Zona",
   quality: {
     label: "Kualitas grafis",

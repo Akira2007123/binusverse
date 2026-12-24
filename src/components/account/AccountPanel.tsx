@@ -1,12 +1,14 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { PasswordField, Submit } from "@/components/account/fields";
-import { hint, primaryButton, textLink } from "@/components/account/styles";
+import { hint, outlineButton, primaryButton, textLink } from "@/components/account/styles";
 import { useAuthForm } from "@/components/account/useAuthForm";
 import { ACCOUNT } from "@/content/account";
 import { callAuth, type Problem } from "@/lib/authApi";
 import { formatTime } from "@/lib/formatTime";
+import { rememberSignedIn } from "@/lib/signedIn";
 
 type Profile = {
   name: string;
@@ -17,6 +19,11 @@ type Profile = {
   agreedAt: string;
   createdAt: string;
 };
+
+function leave(to: string) {
+  rememberSignedIn(false);
+  window.location.replace(to);
+}
 
 /** Data akun sendiri. Halamannya statis; datanya diambil browser memakai cookie sesi. */
 export function AccountPanel() {
@@ -30,9 +37,12 @@ export function AccountPanel() {
     let ignore = false;
     void callAuth<Profile>("account", "GET").then((result) => {
       if (ignore) return;
-      if (result.problem?.code === "SIGNED_OUT") window.location.replace("/masuk");
+      if (result.problem?.code === "SIGNED_OUT") leave("/masuk");
       else if (result.problem) setProblem(result.problem);
-      else setProfile(result.data);
+      else {
+        rememberSignedIn(true);
+        setProfile(result.data);
+      }
     });
     return () => {
       ignore = true;
@@ -42,7 +52,7 @@ export function AccountPanel() {
   async function logout() {
     setLeaving(true);
     const result = await callAuth("account/session", "DELETE");
-    if (!result.problem) return window.location.replace("/masuk");
+    if (!result.problem) return leave("/masuk");
     setLeaving(false);
     setProblem(result.problem);
   }
@@ -87,7 +97,10 @@ export function AccountPanel() {
           <p role="alert" className="mt-4 text-sm text-amber-200 empty:hidden">
             {problem?.message}
           </p>
-          <button type="button" onClick={logout} disabled={leaving} className={primaryButton}>
+          <Link href="/explore" prefetch={false} className={primaryButton}>
+            {t.enterCampus}
+          </Link>
+          <button type="button" onClick={logout} disabled={leaving} className={outlineButton}>
             {leaving ? t.loggingOut : t.logout}
           </button>
           <button
@@ -107,7 +120,7 @@ function RemoveForm({ onCancel }: { onCancel: () => void }) {
   const t = ACCOUNT.home;
   const { busy, problem, form } = useAuthForm(async (values) => {
     const result = await callAuth("account", "DELETE", values);
-    if (!result.problem) window.location.replace("/");
+    if (!result.problem) leave("/");
     return result.problem;
   });
   return (
