@@ -3,7 +3,7 @@ Endpoint akun. Di Vercel tiap alamat dijalankan dari file bernama sama di api/, 
 sendiri semuanya dari `npm run admin -- server`.
 
     /api/admin/session     POST masuk, DELETE keluar
-    /api/admin/visitors    GET daftar pengunjung (?page=2), DELETE hapus satu
+    /api/admin/visitors    POST cari di daftar pengunjung, DELETE hapus satu
     /api/account           GET data sendiri
     /api/account/session   POST masuk, DELETE keluar
     /api/account/register  POST isi formulir (kode dikirim), PUT masukkan kode (akun jadi)
@@ -13,7 +13,7 @@ sendiri semuanya dari `npm run admin -- server`.
 
 import re
 
-from . import attempts, mailer, sessions, visitors
+from . import attempts, mailer, sessions, visitor_list, visitors
 from .admins import ADMINS, USERNAME
 from .errors import ApiError
 from .registration import parse, parse_email
@@ -31,7 +31,6 @@ ADMIN_COOKIE = "bv_admin"
 VISITOR_COOKIE = "bv_account"
 CODE_COOKIE = "bv_code"
 
-PAGE_SIZE = 50
 _UUID = re.compile(r"[0-9a-f-]{36}")
 
 
@@ -57,12 +56,13 @@ def _admin_log_out(request: Request) -> Reply:
     return Reply(200, {"signedIn": False}).drop_cookie(ADMIN_COOKIE)
 
 
-def _admin_list_visitors(request: Request) -> Reply:
-    page = request.page()
+def _admin_find_visitors(request: Request) -> Reply:
+    """POST, karena alamat permintaan bisa tercatat di log, dan yang dicari bisa nama atau nomor."""
+    query = visitor_list.parse(request.fields(*visitor_list.FIELDS))
     with database() as cursor:
         sessions.require(cursor, ADMINS, request.cookie(ADMIN_COOKIE))
         visitors.purge_codes(cursor)
-        return Reply(200, visitors.list_page(cursor, page, PAGE_SIZE))
+        return Reply(200, visitor_list.find(cursor, query))
 
 
 def _admin_delete_visitor(request: Request) -> Reply:
@@ -169,7 +169,7 @@ admin_session = make_app(
 admin_visitors = make_app(
     "admin/visitors",
     per_minute=60,
-    handlers={"GET": _admin_list_visitors, "DELETE": _admin_delete_visitor},
+    handlers={"POST": _admin_find_visitors, "DELETE": _admin_delete_visitor},
 )
 account = make_app("account", per_minute=60, handlers={"GET": _profile})
 account_session = make_app(

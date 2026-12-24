@@ -2,7 +2,6 @@
 
 import json
 import os
-import re
 import smtplib
 import sys
 import threading
@@ -12,7 +11,7 @@ import uuid
 from collections.abc import Callable, Iterable, Iterator
 from contextlib import contextmanager
 from http import HTTPStatus
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import urlsplit
 
 import psycopg
 
@@ -101,12 +100,6 @@ class Request:
         except UnicodeEncodeError:
             raise ApiError("INVALID_INPUT") from None
         return body
-
-    def page(self) -> int:
-        text = parse_qs(str(self._environ.get("QUERY_STRING", ""))).get("page", ["1"])[0]
-        if not re.fullmatch(r"[1-9][0-9]{0,4}", text):
-            raise ApiError("INVALID_INPUT")
-        return int(text)
 
     def cookie(self, name: str) -> str | None:
         """SimpleCookie tidak dipakai: satu cookie lain yang aneh membuatnya membuang semuanya."""
@@ -209,6 +202,8 @@ def make_app(route: str, per_minute: int, handlers: dict[str, Handler]) -> App:
     """`per_minute`: batas permintaan per alamat IP."""
 
     def handle(environ: Environ, request_id: str) -> Reply:
+        if not settings.serves(route):
+            raise ApiError("NOT_FOUND")
         method = str(environ["REQUEST_METHOD"])
         if method not in handlers:
             raise ApiError("METHOD_NOT_ALLOWED")

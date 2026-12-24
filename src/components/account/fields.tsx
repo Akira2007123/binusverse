@@ -1,12 +1,9 @@
 "use client";
 
 import { useId, useState, type InputHTMLAttributes } from "react";
-import { hint as hintStyle, primaryButton } from "@/components/account/styles";
+import { hint as hintStyle, inputBox, primaryButton } from "@/components/account/styles";
 import { AUTH_UI } from "@/content/account";
 import type { Problem } from "@/lib/authApi";
-
-const box =
-  "mt-1.5 w-full rounded-xl bg-white/10 px-4 py-3 text-base text-white ring-1 ring-white/20 focus:bg-white/15 focus:ring-2 focus:ring-orange-300 focus:outline-none aria-invalid:ring-2 aria-invalid:ring-amber-300 [html.light_&]:text-[#00203f]";
 
 type FieldProps = InputHTMLAttributes<HTMLInputElement> & {
   name: string;
@@ -36,7 +33,7 @@ export function Field({ label, hint, problem, ...input }: FieldProps) {
         required
         aria-invalid={invalid || undefined}
         aria-describedby={`${id}-p ${id}-h`}
-        className={box}
+        className={inputBox}
         {...input}
       />
       <FieldProblem id={`${id}-p`} name={input.name} problem={problem} />

@@ -260,7 +260,7 @@ def profile(cursor: Cursor, visitor_id: str) -> dict:
         (visitor_id,),
     )
     names = ("name", "email", "phone", "school", "age", "agreedAt", "createdAt")
-    return _as_json(cursor.fetchone(), names)
+    return as_json(cursor.fetchone(), names)
 
 
 def delete(cursor: Cursor, visitor_id: str) -> bool:
@@ -277,25 +277,7 @@ def delete(cursor: Cursor, visitor_id: str) -> bool:
         return bool(cursor.rowcount)
 
 
-def list_page(cursor: Cursor, page: int, size: int) -> dict:
-    cursor.execute('SELECT count(*) FROM binusverse."Visitor"')
-    (total,) = cursor.fetchone()
-    cursor.execute(
-        "SELECT visitor.id, name, email, phone, school, age_basis, visitor.created_at"
-        ' FROM binusverse."Visitor" AS visitor'
-        ' JOIN binusverse."VisitorConsent" ON visitor_id = visitor.id'
-        " ORDER BY visitor.created_at DESC, visitor.id LIMIT %s OFFSET %s",
-        (size, (page - 1) * size),
-    )
-    names = ("id", "name", "email", "phone", "school", "age", "createdAt")
-    return {
-        "total": total,
-        "pageSize": size,
-        "visitors": [_as_json(row, names) for row in cursor.fetchall()],
-    }
-
-
-def _as_json(row: tuple, names: tuple[str, ...]) -> dict:
+def as_json(row: tuple, names: tuple[str, ...]) -> dict:
     return {
         name: f"{value.isoformat(timespec='seconds')}Z" if isinstance(value, datetime) else value
         for name, value in zip(names, row, strict=True)

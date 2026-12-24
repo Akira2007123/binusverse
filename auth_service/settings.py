@@ -43,6 +43,16 @@ def registration_open() -> bool:
     return os.environ.get("NEXT_PUBLIC_ACCOUNTS") == "1"
 
 
+def serves(route: str) -> bool:
+    """
+    SITE_MODE, artinya di src/lib/siteMode.ts. Diperiksa di sini juga, karena di Vercel alamat
+    layanan ini tidak melewati Next.js.
+    """
+    mode = os.environ.get("SITE_MODE")
+    for_admin = route.startswith("admin/")
+    return for_admin if mode == "admin" else not (for_admin and mode == "publik")
+
+
 # Diisi True hanya oleh `npm run admin -- server`. `local`: galat lengkap dan isi email tampil
 # di terminal. `dev_cookies`: tidak semua browser menerima cookie Secure di http://localhost.
 # Bawaannya yang aman.

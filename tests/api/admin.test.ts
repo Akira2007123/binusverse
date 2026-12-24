@@ -269,6 +269,26 @@ test("perintah akun: aturan kata sandi, ganti kata sandi, dan hapus", async () =
   assert.equal(await admin.adminCredential.count(), 1);
 });
 
+test("dua website: yang admin hanya melayani admin, yang publik sama sekali tidak", async () => {
+  const ports = { admin: PORT + 5, publik: PORT + 6 };
+  for (const [mode, port] of Object.entries(ports)) {
+    await startService(port, [], { SITE_MODE: mode });
+    const signIn = await request("admin/session", {
+      ...{ port, method: "POST" },
+      body: JSON.stringify({ username: "admin", password: PASSWORD }),
+    });
+    const others = ["account", "account/session", "account/register", "account/password"];
+    const codes = await Promise.all(
+      others.map(async (path) => (await request(path, { port, method: "PATCH" })).code),
+    );
+    const isAdmin = mode === "admin";
+    assert.equal(signIn.code, isAdmin ? undefined : "NOT_FOUND", mode);
+    assert.equal(Boolean(signIn.token), isAdmin);
+    const expected = isAdmin ? "NOT_FOUND" : "METHOD_NOT_ALLOWED";
+    assert.deepEqual(codes, Array(others.length).fill(expected), mode);
+  }
+});
+
 test("akun database website tidak bisa membaca hash atau membuat sesi admin", async () => {
   const web = createPrisma(webUrl());
   const service = createPrisma(loginUrl());

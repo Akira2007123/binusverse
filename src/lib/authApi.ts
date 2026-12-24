@@ -26,7 +26,7 @@ export type Problem = { message: string; code?: string; field?: string };
 type Result<T> = { data: T; problem?: undefined } | { data?: undefined; problem: Problem };
 
 export async function callAuth<T = unknown>(
-  path: "admin/session" | "admin/visitors" | `admin/visitors?page=${number}` | AccountPath,
+  path: "admin/session" | "admin/visitors" | AccountPath,
   method: "GET" | "POST" | "PUT" | "DELETE",
   body?: Record<string, string>,
 ): Promise<Result<T>> {

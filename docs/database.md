@@ -36,6 +36,7 @@ Semua tabel ada di schema `binusverse`, bukan `public`, supaya tidak ikut terbuk
 | `NEXT_PUBLIC_BACKEND` | `1` = browser mengirim pilihan Ariya dan hasil simulasi absen | Vercel, setelah database siap |
 | `NEXT_PUBLIC_ACCOUNTS` | `1` = pendaftaran dibuka; `tutup` = hanya akun yang sudah ada; kosong = tidak ada halaman akun | Vercel, paling akhir; `.env.local` |
 | `MAIL_USER`, `MAIL_PASSWORD` | Gmail pengirim kode dan sandi aplikasinya | Vercel saja |
+| `SITE_MODE` | `admin` atau `publik`, kalau website admin dipisah ([akun.md](akun.md#website-khusus-admin)) | Vercel, berbeda di tiap proyek |
 
 Empat yang pertama diisi oleh `npm run db:setup`. File env (`.env.local` dan sejenisnya) tidak pernah ikut ke GitHub, termasuk contohnya; semuanya diabaikan lewat `.gitignore`. Alamat database asli juga tidak boleh ada di file lain yang ikut Git, di chat, atau tangkapan layar, walaupun repo-nya private. Karakter khusus di kata sandi ditulis dengan kode URL, misalnya `@` menjadi `%40`.
 
@@ -67,7 +68,7 @@ Kalau isi `.env.local` atau `.env.vercel` bocor:
 
 1. Ganti kata sandi database di dashboard (**Connect > Reset database password**).
 2. Jalankan `npm run db:setup -- --sandi-baru` dan masukkan kata sandi yang baru. Kata sandi kedua akun ikut diganti, dan semua admin serta pengunjung dikeluarkan.
-3. Ganti isi Vercel dari `.env.vercel` dan deploy ulang. Sampai itu selesai, situs tidak bisa membaca database.
+3. Ganti isi Vercel dari `.env.vercel` dan deploy ulang, juga di proyek website admin kalau ada. Sampai itu selesai, situs tidak bisa membaca database.
 4. Ganti kata sandi setiap admin dengan `npm run admin -- sandi <nama>`, karena `bv_login` bisa membaca dan mengganti hash-nya. Anggap data pendaftar sudah dilihat orang lain.
 
 Koneksi ke luar komputer sendiri selalu memakai TLS dan sertifikatnya diperiksa, baik dari website, seed, maupun migrasi. Port 5432 memberi satu koneksi tetap dan dipakai untuk migrasi. Port 6543 membagi koneksi per transaksi, cocok untuk fungsi Vercel yang bisa banyak sekaligus.
@@ -155,7 +156,7 @@ Memulihkannya ke proyek Supabase baru yang masih kosong:
 pg_restore --dbname="host=<host> port=5432 user=postgres.<ref> dbname=postgres sslmode=verify-full sslrootcert=prisma/supabase-ca.crt" --no-owner --no-privileges --single-transaction binusverse.dump
 ```
 
-Setelah itu pindahkan `.env.local` ke tempat lain dan jalankan `npm run db:setup` dengan alamat proyek baru, supaya kedua akun dan haknya terpasang, lalu ganti isi Vercel dari `.env.vercel`. File `.dump` di folder utama repo diabaikan Git; jangan memindahkannya ke folder lain di repo, karena isinya data pribadi pengunjung dan hash kata sandi. Hapus salinan lama kalau sudah ada yang baru. Setelah memulihkan, hapus lagi akun yang dihapus pemiliknya sesudah salinan itu dibuat.
+Setelah itu pindahkan `.env.local` ke tempat lain dan jalankan `npm run db:setup` dengan alamat proyek baru, supaya kedua akun dan haknya terpasang, lalu ganti isi Vercel dari `.env.vercel`, juga di proyek website admin kalau ada. File `.dump` di folder utama repo diabaikan Git; jangan memindahkannya ke folder lain di repo, karena isinya data pribadi pengunjung dan hash kata sandi. Hapus salinan lama kalau sudah ada yang baru. Setelah memulihkan, hapus lagi akun yang sudah dihapus sesudah salinan itu dibuat.
 
 Diuji 24 Desember 2026 di PostgreSQL 17 di komputer sendiri, lewat tiruan pooler Supabase: isi ke-19 tabel, foreign key, dan indeksnya sama setelah dipulihkan. Belum dicoba di proyek Supabase sungguhan.
 

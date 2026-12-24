@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { hint, textLink } from "@/components/account/styles";
+import { isFiltered, NO_FILTERS, VisitorFilters } from "@/components/admin/VisitorFilters";
 import { ADMIN } from "@/content/admin";
 import { callAuth, type Problem } from "@/lib/authApi";
 import { formatTime } from "@/lib/formatTime";
@@ -15,15 +16,18 @@ type Visitor = {
   age: "adult" | "guardian";
   createdAt: string;
 };
-type Page = { total: number; pageSize: number; visitors: Visitor[] };
+type Page = { total: number; pageSize: number; schools: string[]; visitors: Visitor[] };
+
+/** Jeda sebelum mencari, supaya tidak mengirim permintaan di tiap huruf yang diketik. */
+const TYPING_MS = 350;
 
 const pageCount = ({ total, pageSize }: Page) => Math.max(1, Math.ceil(total / pageSize));
 
 /** Daftar pengunjung untuk admin. Izinnya diperiksa lagi oleh layanan Python di tiap permintaan. */
 export function VisitorList() {
   const t = ADMIN.visitors;
-  const [page, setPage] = useState(1);
-  const [data, setData] = useState<Page | null>(null);
+  const [query, setQuery] = useState({ filters: NO_FILTERS, page: 1, wait: 0 });
+  const [data, setData] = useState<(Page & { filtered: boolean }) | null>(null);
   const [problem, setProblem] = useState<Problem | null>(null);
   const [confirming, setConfirming] = useState<string | null>(null);
   /** Ditambah setelah menghapus, supaya daftarnya diambil ulang. */
@@ -31,19 +35,23 @@ export function VisitorList() {
 
   useEffect(() => {
     let ignore = false;
-    void callAuth<Page>(`admin/visitors?page=${page}`, "GET").then((result) => {
+    const { filters, page, wait } = query;
+    const timer = setTimeout(async () => {
+      const body = { ...filters, page: String(page) };
+      const result = await callAuth<Page>("admin/visitors", "POST", body);
       if (ignore) return;
       setProblem(result.problem ?? null);
       if (!result.data) return;
       // Yang terakhir di halaman terakhir baru dihapus: mundur ke halaman yang masih ada isinya.
       const last = pageCount(result.data);
-      if (page > last) setPage(last);
-      else setData(result.data);
-    });
+      if (page > last) setQuery({ filters, page: last, wait: 0 });
+      else setData({ ...result.data, filtered: isFiltered(filters) });
+    }, wait);
     return () => {
       ignore = true;
+      clearTimeout(timer);
     };
-  }, [page, version]);
+  }, [query, version]);
 
   async function remove(id: string) {
     setConfirming(null);
@@ -52,31 +60,47 @@ export function VisitorList() {
     else setVersion((v) => v + 1);
   }
 
+  function summary() {
+    if (!data) return t.loading;
+    if (!data.filtered) return data.total ? t.total(data.total) : t.none;
+    return data.total ? t.matches(data.total) : t.noMatch;
+  }
+
+  const { page } = query;
   const pages = data ? pageCount(data) : 1;
+  /** Konfirmasi hapus dibatalkan, supaya tidak masih terbuka saat barisnya muncul lagi. */
+  function change(next: Partial<typeof query>) {
+    setConfirming(null);
+    setQuery({ ...query, ...next });
+  }
   return (
-    <section data-wide className="mt-8 border-t border-white/10 pt-6">
-      <h2 className="font-heading text-xl font-semibold">{t.title}</h2>
-      <p role="alert" className="mt-2 text-sm text-amber-200 empty:hidden">
+    <section aria-label={t.title}>
+      <VisitorFilters
+        filters={query.filters}
+        schools={data?.schools ?? []}
+        onChange={(filters) => change({ filters, page: 1, wait: TYPING_MS })}
+      />
+      <p role="alert" className="mt-4 text-sm text-amber-200 empty:hidden">
         {problem?.message}
       </p>
       {!problem || data ? (
-        <p className={`mt-1 ${hint}`}>
-          {data ? (data.total ? t.total(data.total) : t.none) : t.loading}
+        <p role="status" className={`mt-4 ${hint}`}>
+          {summary()}
         </p>
       ) : null}
       {data && data.total > 0 && (
         // relative: tanpa ini teks sr-only di tabel lolos dari overflow dan melebarkan halaman di HP.
         <div
-          className="relative mt-4 overflow-x-auto"
+          className="lp-surface relative mt-3 overflow-x-auto rounded-xl bg-[var(--lp-card)] px-4 ring-1 ring-white/10"
           tabIndex={0}
           role="region"
           aria-label={t.title}
         >
-          <table className="w-full min-w-[56rem] text-left text-sm">
+          <table className="w-full min-w-[68rem] text-left text-sm">
             <thead>
               <tr className="border-b border-white/20">
                 {t.columns.map((column) => (
-                  <th key={column} scope="col" className="py-2 pr-4 font-semibold">
+                  <th key={column} scope="col" className="py-3 pr-4 font-semibold">
                     {column}
                   </th>
                 ))}
@@ -87,7 +111,10 @@ export function VisitorList() {
             </thead>
             <tbody>
               {data.visitors.map((visitor) => (
-                <tr key={visitor.id} className="border-b border-white/10 align-top">
+                <tr key={visitor.id} className="border-b border-white/10 align-top last:border-0">
+                  <td className="w-40 py-3 pr-4 font-mono text-xs leading-5 select-all">
+                    {visitor.id}
+                  </td>
                   <th scope="row" className="max-w-48 py-3 pr-4 font-semibold break-words">
                     {visitor.name}
                   </th>
@@ -136,7 +163,7 @@ export function VisitorList() {
           <button
             type="button"
             disabled={page === 1}
-            onClick={() => setPage((p) => p - 1)}
+            onClick={() => change({ page: page - 1, wait: 0 })}
             className={`${textLink} disabled:opacity-40`}
           >
             {t.previous}
@@ -145,7 +172,7 @@ export function VisitorList() {
           <button
             type="button"
             disabled={page >= pages}
-            onClick={() => setPage((p) => p + 1)}
+            onClick={() => change({ page: page + 1, wait: 0 })}
             className={`${textLink} disabled:opacity-40`}
           >
             {t.next}

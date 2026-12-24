@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { primaryButton } from "@/components/account/styles";
 import { ADMIN } from "@/content/admin";
 import { callAuth } from "@/lib/authApi";
 
@@ -16,18 +15,18 @@ export function LogoutButton() {
   }
 
   return (
-    <>
+    <div>
       <button
         type="button"
         onClick={logout}
         disabled={state === "sending"}
-        className={`${primaryButton} lp-sm:w-auto`}
+        className="min-h-11 rounded-full px-5 font-heading text-sm font-semibold ring-1 ring-white/30 transition hover:bg-white/10 disabled:cursor-wait disabled:opacity-60"
       >
         {state === "sending" ? t.loggingOut : t.logout}
       </button>
-      <p role="alert" className="mt-3 text-sm text-amber-200 empty:hidden">
+      <p role="alert" className="mt-2 text-sm text-amber-200 empty:hidden">
         {state === "failed" ? t.logoutFailed : null}
       </p>
-    </>
+    </div>
   );
 }

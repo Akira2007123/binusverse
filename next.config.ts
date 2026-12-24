@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { ADMIN_SITE } from "./src/lib/siteMode";
 
 const isDev = process.env.NODE_ENV === "development";
 
@@ -68,6 +69,13 @@ const nextConfig: NextConfig = {
         headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
       },
     ];
+  },
+  redirects() {
+    if (!ADMIN_SITE) return [];
+    // Website admin hanya berisi /admin dan layanannya. Yang lain, termasuk model 3D dan API
+    // pengunjung, dialihkan sebelum sempat dilayani.
+    const own = "admin(?:/|$)|api/admin/|_next/|favicon\\.ico$";
+    return [{ source: `/((?!${own}).*)`, destination: "/admin", permanent: false }];
   },
   rewrites() {
     // Di Vercel alamat ini langsung dijalankan dari file Python di api/.

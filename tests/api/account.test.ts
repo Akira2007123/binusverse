@@ -91,6 +91,9 @@ async function createAccount(changes: Partial<typeof FORM> = {}) {
   assert.equal(done.status, 200, done.text);
   return done.token;
 }
+const NO_FILTER = { page: "1", search: "", school: "", age: "", since: "", until: "" };
+const listVisitors = (changes: Partial<typeof NO_FILTER>, options?: Options) =>
+  send("admin/visitors", "POST", { ...NO_FILTER, ...changes }, options);
 const wrongCode = (code: string) => (code === "00000000" ? "11111111" : "00000000");
 
 test("mendaftar: akun baru ada setelah kode dari email dimasukkan, lalu langsung masuk", async () => {
@@ -452,8 +455,7 @@ test("hanya admin yang sudah masuk bisa melihat dan menghapus pengunjung", async
   const siti = { name: "Siti Aminah", email: "sitiaminah@gmail.com", age: "adult" };
   const removedToken = await createAccount(siti);
   await send("account/password", "POST", { email: siti.email });
-  const list = (options?: Options, page = "") =>
-    send(`admin/visitors${page}`, "GET", undefined, options);
+  const list = (options?: Options, page = "1") => listVisitors({ page }, options);
   for (const options of [
     undefined,
     cookie("bv_admin", visitorToken),
@@ -478,9 +480,9 @@ test("hanya admin yang sudah masuk bisa melihat dan menghapus pengunjung", async
     ],
   );
   assert.doesNotMatch(result.text, /argon2|password|hash/i);
-  assert.equal(((await list(asAdmin, "?page=2")).data as typeof data).visitors.length, 0);
-  for (const page of ["0", "-1", "x", "1e3", "1 OR 1=1", "999999"]) {
-    assert.equal((await list(asAdmin, `?page=${encodeURIComponent(page)}`)).code, "INVALID_INPUT");
+  assert.equal(((await list(asAdmin, "2")).data as typeof data).visitors.length, 0);
+  for (const page of ["", "0", "-1", "x", "1e3", "1 OR 1=1", "999999"]) {
+    assert.equal((await list(asAdmin, page)).code, "INVALID_INPUT", page);
   }
 
   const { id } = data.visitors[0]!;
@@ -501,6 +503,116 @@ test("hanya admin yang sudah masuk bisa melihat dan menghapus pengunjung", async
   assert.deepEqual(left, [1, 1, 1, 1, 0]);
   assert.equal((await profile(removedToken)).code, "SIGNED_OUT");
   assert.equal((await profile(visitorToken)).status, 200);
+});
+
+test("admin bisa mencari dan menyaring pengunjung menurut sekolah, umur, dan tanggal daftar", async () => {
+  const people = [
+    // Jam di database UTC. 24 Desember 17.00 UTC sudah tanggal 25 di WIB.
+    ["Ade Lestari", "adelestari", "+6281234567890", "SMA Negeri 1 Tangerang", "adult", "24T16:59"],
+    [
+      "Budi 100%",
+      "budi.santoso",
+      "+6285711112222",
+      "sma negeri 1 tangerang",
+      "guardian",
+      "24T17:00",
+    ],
+    ["Citra_Ayu", "citra.ayu", "+6281399998888", "SMK Telkom", "guardian", "25T16:59"],
+    ["Dewi Ánh", "dewianh", "+6281255556666", "SMAN 1 Bandung", "adult", "25T17:00"],
+  ] as const;
+  const ids = people.map((_, i) => `${i}ade0000-0000-4000-8000-00000000000${i}`);
+  for (const [i, [name, key, phone, school, ageBasis, time]] of people.entries()) {
+    await admin.visitor.create({
+      data: {
+        ...{ id: ids[i]!, name, email: `${key}@gmail.com`, emailKey: key.replace(".", "") },
+        ...{ phone, school, createdAt: new Date(`2026-12-${time}:00Z`) },
+        consents: { create: { id: `c${i}`, policyVersion: "x", ageBasis, agreedAt: new Date() } },
+      },
+    });
+  }
+  const signedIn = await send("admin/session", "POST", {
+    username: "admin",
+    password: ADMIN_PASSWORD,
+  });
+  const asAdmin = cookie("bv_admin", signedIn.token);
+  type Found = { total: number; schools: string[]; visitors: { id: string; name: string }[] };
+  /** Huruf depan yang ketemu, menurut abjad. */
+  const find = async (changes: Partial<typeof NO_FILTER>) => {
+    const result = await listVisitors(changes, asAdmin);
+    assert.equal(result.status, 200, `${JSON.stringify(changes)} ${result.text}`);
+    const { total, visitors } = result.data as Found;
+    assert.equal(total, visitors.length);
+    return visitors
+      .map((v) => v.name[0])
+      .sort()
+      .join("");
+  };
+
+  const all = (await listVisitors({}, asAdmin)).data as Found;
+  assert.deepEqual(
+    all.visitors.map((v) => v.id),
+    ids.toReversed(),
+    "ID kunci utamanya ikut, yang terbaru di atas",
+  );
+  assert.equal(all.schools.length, 3, "beda huruf besar kecil tetap satu sekolah");
+
+  const cases: [Partial<typeof NO_FILTER>, string][] = [
+    [{ search: "  ADE  lestari " }, "A"],
+    [{ search: "ade" }, "A"], // bukan potongan di tengah ID
+    [{ search: ids[2] }, "C"],
+    [{ search: ids[2]!.slice(0, 6).toUpperCase() }, "C"],
+    [{ search: "Santoso@Gmail" }, "B"],
+    // Titik di alamat Gmail tidak berarti: balasan email bisa datang dengan tulisan lain.
+    [{ search: "BudiSantoso@gmail.com" }, "B"],
+    [{ search: "a.d.e.lestari@gmail.com" }, "A"],
+    [{ search: "telkom" }, "C"],
+    [{ search: "dewi a\u0301nh" }, "D"],
+    ...[
+      ...["0812-3456-7890", "+62 812 3456", "(0812) 3456", "62812345", "+62 (0)812-3456-7890"],
+      // Salinan dari WhatsApp dan kontak: tanda hubung khusus dan karakter yang tidak terlihat.
+      ...["\u202a+62 812\u20113456\u20117890\u202c", "0812\u20133456\u20137890"],
+    ].map((search): [object, string] => [{ search }, "A"]),
+    [{ search: "621" }, ""], // potongan nomor, bukan kode negara
+    // Tanda LIKE dicari apa adanya.
+    [{ search: "%" }, "B"],
+    [{ search: "_" }, "C"],
+    [{ search: "\\" }, ""],
+    [{ search: "tidak ada" }, ""],
+    [{ school: "SMA NEGERI 1 TANGERANG" }, "AB"],
+    [{ school: "SMA Negeri 1" }, ""],
+    [{ age: "adult" }, "AD"],
+    [{ age: "guardian" }, "BC"],
+    [{ since: "2026-12-25" }, "BCD"],
+    [{ until: "2026-12-25" }, "ABC"],
+    [{ since: "2026-12-25", until: "2026-12-25" }, "BC"],
+    [{ since: "2026-12-26", until: "2026-12-25" }, ""],
+    [{ since: "0001-01-01", until: "9999-12-31" }, "ABCD"],
+    [{ search: "a", school: "smk telkom", age: "guardian", since: "2026-12-25" }, "C"],
+    [{ school: "smk telkom", age: "adult" }, ""],
+  ];
+  for (const [changes, expected] of cases) {
+    assert.equal(await find(changes), expected, JSON.stringify(changes));
+  }
+  for (const attack of [
+    "' OR '1'='1",
+    "') OR 1=1 -- ",
+    '\'; DROP TABLE binusverse."Visitor"; --',
+  ]) {
+    assert.equal(await find({ search: attack }), "");
+    assert.equal(await find({ school: attack }), "");
+  }
+  for (const wrong of [
+    ...["x", "' OR 1=1 --", "2026-2-1", "2026-02-30", "0000-01-01", "20261225", "2026-12-25 "].map(
+      (since) => ({ since }),
+    ),
+    ...[{ until: "x" }, { age: "semua" }, { search: "a\0" }, { school: "a\0" }],
+    ...[{ search: "a".repeat(151) }, { school: "a".repeat(151) }],
+  ]) {
+    assert.equal((await listVisitors(wrong, asAdmin)).code, "INVALID_INPUT", JSON.stringify(wrong));
+  }
+  assert.equal((await listVisitors({ search: "ade" })).code, "SIGNED_OUT");
+  const old = await send("admin/visitors?page=1", "GET", undefined, asAdmin);
+  assert.equal(old.code, "METHOD_NOT_ALLOWED", "yang dicari tidak pernah lewat alamat");
 });
 
 test("/explore: hanya cookie dari login yang masih berlaku yang diterima", async () => {

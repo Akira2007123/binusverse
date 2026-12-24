@@ -126,7 +126,7 @@ test("layanan Python: isian SQL juga hanya teks biasa, perintah kedua ditolak", 
   const script = `
 import json, os, re, sys
 import psycopg
-from auth_service import admins, sessions, visitors
+from auth_service import admins, sessions, visitor_list, visitors
 from auth_service.database import connect
 from auth_service.errors import ApiError
 from auth_service.registration import Registration
@@ -171,7 +171,13 @@ with connect(os.environ["LOGIN_URL"]) as connection, connection.cursor(binary=Tr
         saved = visitors.profile(cursor, visitor_id)
         assert (saved["name"], saved["school"]) == (form.name, form.school), saved
         assert visitors.delete(cursor, attack) is False
-    assert visitors.list_page(cursor, 1, 50)["total"] == len(attacks)
+    everyone = visitor_list.parse({"page": "1", "search": "", "school": "", "age": "", "since": "", "until": ""})
+    assert visitor_list.find(cursor, everyone)["total"] == len(attacks)
+    for attack in attacks:
+        same = [text for text in attacks if attack.lower() in text.lower()]
+        for name, expected in {"search": len(same), "school": 1, "age": 0}.items():
+            found = visitor_list.find(cursor, {**everyone, "phone": attack, name: attack})
+            assert found["total"] == expected, (name, attack, found["total"])
     cursor.execute('DELETE FROM binusverse."Visitor"')
     try:
         cursor.execute("SELECT 1; SELECT 2")

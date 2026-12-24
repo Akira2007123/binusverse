@@ -50,12 +50,18 @@ def _clean(field: str, label: str, text: str, longest: int, extra: str) -> str:
     return value
 
 
-def parse_phone(text: str) -> str:
-    # Nomor yang disalin dari kontak atau WhatsApp sering membawa tanda hubung khusus dan
-    # karakter yang tidak terlihat.
+def without_separators(phone: str) -> str:
+    """
+    Nomor yang disalin dari kontak atau WhatsApp sering membawa tanda hubung khusus dan karakter
+    yang tidak terlihat.
+    """
     separators = {"Zs", "Pd", "Ps", "Pe", "Cf"}
-    digits = "".join(c for c in text if c != "." and unicodedata.category(c) not in separators)
-    match = _MOBILE.fullmatch(digits.strip())
+    kept = (c for c in phone if c != "." and unicodedata.category(c) not in separators)
+    return "".join(kept).strip()
+
+
+def parse_phone(text: str) -> str:
+    match = _MOBILE.fullmatch(without_separators(text))
     if not match:
         raise _invalid("phone", "Pakai nomor HP Indonesia, misalnya 0812 3456 7890.")
     return f"+62{match[1]}"

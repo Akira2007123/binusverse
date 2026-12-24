@@ -12,6 +12,7 @@ const env = (extra: Record<string, string> = {}) => ({
   MAIL_USER: "",
   MAIL_PASSWORD: "",
   NEXT_PUBLIC_ACCOUNTS: "1",
+  SITE_MODE: "",
   ...extra,
 });
 

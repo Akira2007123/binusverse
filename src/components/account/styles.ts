@@ -9,4 +9,8 @@ export const outlineButton =
 export const textLink =
   "py-1 text-sm font-semibold text-orange-300 underline-offset-4 hover:underline";
 
+/** Kotak isian. Tingginya sama untuk teks, tanggal, dan pilihan. */
+export const inputBox =
+  "mt-1.5 h-12 w-full rounded-xl bg-white/10 px-4 text-base text-white ring-1 ring-white/20 focus:bg-white/15 focus:ring-2 focus:ring-orange-300 focus:outline-none aria-invalid:ring-2 aria-invalid:ring-amber-300 scheme-dark *:bg-[#003b78] [html.light_&]:text-[#00203f] [html.light_&]:scheme-light [html.light_&]:*:bg-white";
+
 export const hint = "text-sm leading-relaxed text-slate-300";

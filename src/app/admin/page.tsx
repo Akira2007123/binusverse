@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { hint } from "@/components/account/styles";
 import { LogoutButton } from "@/components/admin/LogoutButton";
 import { VisitorList } from "@/components/admin/VisitorList";
 import { ADMIN } from "@/content/admin";
@@ -11,9 +12,11 @@ import { requireAdmin } from "@/server/requireAdmin";
  */
 export default function AdminPage() {
   return (
-    <Suspense fallback={<p className="mt-4 text-sm text-slate-300">{ADMIN.home.checking}</p>}>
-      <AdminHome />
-    </Suspense>
+    <div className="mx-auto w-full max-w-7xl">
+      <Suspense fallback={<p className={hint}>{ADMIN.home.checking}</p>}>
+        <AdminHome />
+      </Suspense>
+    </div>
   );
 }
 
@@ -22,14 +25,13 @@ async function AdminHome() {
   const t = ADMIN.home;
   return (
     <>
-      <h1 className="mt-4 font-heading text-2xl font-semibold">{t.title}</h1>
-      <dl className="mt-5 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm">
-        <dt className="text-slate-300">{t.signedInAs}</dt>
-        <dd className="font-semibold break-words">{admin.username}</dd>
-        <dt className="text-slate-300">{t.until}</dt>
-        <dd>{formatTime(admin.expiresAt)}</dd>
-      </dl>
-      <LogoutButton />
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 className="font-heading text-2xl font-semibold">{t.title}</h1>
+          <p className={`mt-1 ${hint}`}>{t.session(admin.username, formatTime(admin.expiresAt))}</p>
+        </div>
+        <LogoutButton />
+      </div>
       <VisitorList />
     </>
   );

@@ -10,6 +10,7 @@ ERRORS: dict[str, tuple[int, str]] = {
     "SIGNED_OUT": (401, "Sesimu sudah berakhir. Silakan login lagi."),
     "REGISTRATION_CLOSED": (403, "Pendaftaran sedang ditutup."),
     "FORBIDDEN_ORIGIN": (403, "Permintaan harus berasal dari situs BINUSVERSE."),
+    "NOT_FOUND": (404, "Alamat ini tidak ada di situs ini."),
     "METHOD_NOT_ALLOWED": (405, "Metode tidak dikenal."),
     "PAYLOAD_TOO_LARGE": (413, "Isi permintaan terlalu besar."),
     "UNSUPPORTED_MEDIA": (415, "Isi permintaan harus berformat JSON."),

@@ -3,7 +3,7 @@
 Dua macam akun, satu layanan Python (`auth_service/`) dengan kata sandi yang di-hash Argon2id:
 
 - **Pengunjung** mendaftar sendiri di `/daftar` dengan nama, Gmail, nomor telepon, asal sekolah, dan kata sandi. Akunnya baru jadi setelah kode dari email dimasukkan. Mereka bisa melihat datanya di `/akun`; yang bisa menghapus akun hanya admin. Selama akun aktif, kampus 3D (`/explore`) hanya bisa dibuka setelah login.
-- **Admin** dibuat lewat perintah di komputer sendiri, masuk di `/admin/login`, dan melihat daftar pengunjung. Kata sandi pengunjung tidak bisa dilihat siapa pun, termasuk admin.
+- **Admin** dibuat lewat perintah di komputer sendiri, masuk di `/admin/login`, lalu mencari, menyaring, dan menghapus data pengunjung. Halamannya bisa dipasang sebagai website tersendiri, lihat [Website khusus admin](#website-khusus-admin). Kata sandi pengunjung tidak bisa dilihat siapa pun, termasuk admin.
 
 Status 24 Desember 2026: kodenya lengkap dan sudah dites di komputer, tetapi belum hidup di website. Yang kurang adalah menyambungkan Supabase ([database.md](database.md)), akun Gmail pengirim, dan tinjauan isi `/privasi`. Selama variabelnya kosong, semua halaman akun menjawab 404, `/explore` terbuka untuk siapa saja, dan situs berjalan seperti biasa.
 
@@ -24,7 +24,7 @@ Status 24 Desember 2026: kodenya lengkap dan sudah dites di komputer, tetapi bel
 | `POST`, `PUT /api/account/password` | Lupa kata sandi: kirim kode, lalu sandi baru |
 | `GET /api/account/cleanup` | Membuang data kedaluwarsa. Dipanggil Vercel sekali sehari (`crons` di `vercel.json`) |
 | `POST`, `DELETE /api/admin/session` | Admin masuk dan keluar |
-| `GET`, `DELETE /api/admin/visitors` | Daftar pengunjung (`?page=`); hapus satu akun |
+| `POST`, `DELETE /api/admin/visitors` | Cari di daftar pengunjung, 50 per halaman; hapus satu akun. Yang dicari dikirim di isi permintaan, karena alamat permintaan bisa tercatat di log |
 
 Browser mengirim kata sandi langsung ke layanan Python; Next.js tidak pernah menerimanya. Sesi adalah token acak 32 byte di cookie, dan database hanya menyimpan SHA-256-nya.
 
@@ -107,6 +107,26 @@ Setelah deploy, **Settings > Cron Jobs** harus menampilkan `/api/account/cleanup
 Vercel mengenali file di `api/` sendiri dan memasang paket dari `uv.lock`. Diuji 24 Desember 2026 dengan `vercel build` dan runtime Python Vercel di komputer sendiri, tersambung ke PostgreSQL lewat tiruan pooler Supabase; belum pernah dijalankan di Vercel sungguhan, dan email belum pernah dikirim lewat Gmail sungguhan.
 
 Untuk menutup pendaftaran, ganti isi `NEXT_PUBLIC_ACCOUNTS` menjadi `tutup`, lalu deploy ulang. Tidak ada akun baru yang bisa dibuat, tetapi yang sudah mendaftar tetap bisa masuk dan membaca `/privasi`. Mengosongkan variabelnya menghilangkan semua halaman itu, jadi lakukan hanya kalau data pengunjungnya juga sudah dihapus (lihat [database.md](database.md)).
+
+## Website khusus admin
+
+Kode yang sama dipasang dua kali di Vercel dengan `SITE_MODE` yang berbeda. Setiap push memperbarui keduanya, dan keduanya memakai database serta akun admin yang sama.
+
+| `SITE_MODE` | Isi situsnya |
+| --- | --- |
+| `admin` | Hanya `/admin`. Alamat lain, termasuk pendaftaran, kampus 3D, dan `/api/v1`, dialihkan ke sana |
+| `publik` | Semuanya kecuali halaman dan layanan admin, yang menjawab 404 |
+| kosong | Semuanya di satu alamat, untuk komputer sendiri |
+
+Salah ketik menggagalkan build. Yang didapat dari memisahkannya: cookie admin hanya berlaku di alamat website admin, jadi celah di situs publik tidak bisa memakai sesi admin, dan website admin bisa ditutup untuk semua orang selain pemilik akun Vercel.
+
+1. Di Vercel: **Create New > Project**, lalu **Import** di samping repo `binusverse`. Beri nama lain, misalnya `binusverse-admin`.
+2. Di **Environment Variables**, lingkungan **Production** saja: impor `.env.vercel`, lalu tambahkan `SITE_MODE` berisi `admin`. `MAIL_USER`, `MAIL_PASSWORD`, dan `NEXT_PUBLIC_ACCOUNTS` tidak diperlukan. Tekan **Deploy**.
+3. **Settings > Deployment Protection**: pilih **All Deployments** dengan Vercel Authentication (gratis di Hobby sejak September 2026). Pengunjung lain berhenti di halaman login Vercel dan tidak pernah sampai ke login admin.
+4. Buka alamatnya dan masuk dengan akun admin yang sudah ada.
+5. Baru setelah itu, di proyek website publik: tambahkan `SITE_MODE` berisi `publik` dan deploy ulang. `/admin` di sana hilang. Deploy lama tetap punya alamatnya sendiri dengan `/admin` di dalamnya, jadi pastikan **Settings > Deployment Protection** di proyek ini paling sedikit **Standard Protection**, yang mengunci alamat-alamat itu.
+
+Untuk mencobanya di komputer sendiri, isi `SITE_MODE` di `.env.local`.
 
 ## Pengamanan
 
