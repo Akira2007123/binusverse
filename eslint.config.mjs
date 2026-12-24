@@ -89,6 +89,7 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     "src/generated/**",
     ".venv/**",
+    "ai-service/**",
     ".vercel/**",
   ]),
 ]);

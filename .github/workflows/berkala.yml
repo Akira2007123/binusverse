@@ -37,7 +37,7 @@ jobs:
         with:
           node-version: 22
       - run: npm ci --ignore-scripts
-      # Ketiganya selalu jalan, supaya satu email memuat semua yang perlu diperbarui.
+      # Semuanya selalu jalan, supaya satu email memuat semua yang perlu diperbarui.
       - run: npm audit --omit=dev --audit-level=high
       - if: always()
         run: node scripts/cek-pembaruan.mjs
@@ -46,3 +46,8 @@ jobs:
           pipx install uv==0.11.32
           uv export --quiet --locked --no-dev --output-file /tmp/python.txt
           uvx pip-audit==2.10.1 --disable-pip --require-hashes --requirement /tmp/python.txt
+      - name: pip-audit ai-service
+        if: always()
+        run: |
+          uv export --quiet --locked --no-dev --directory ai-service --output-file /tmp/ai.txt
+          uvx pip-audit==2.10.1 --disable-pip --require-hashes --requirement /tmp/ai.txt

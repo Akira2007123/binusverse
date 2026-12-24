@@ -1,0 +1,40 @@
+# Layanan AI (asisten kampus). Terpisah dari layanan akun di pyproject.toml utama, supaya paketnya
+# tidak pernah ikut ke fungsi login di Vercel. Lihat docs/asisten-kampus.md.
+[project]
+name = "binusverse-ai"
+version = "0.1.0"
+requires-python = "==3.13.*"
+dependencies = [
+  "beautifulsoup4==4.15.0",
+  "httpx==0.29.0",
+  "protego==0.7.0",
+  "pydantic==2.14.4",
+  "pydantic-settings==2.16.4",
+  "pyyaml==6.0.5",
+  "trafilatura==2.4.0",
+]
+
+[dependency-groups]
+# Hanya di komputer sendiri dan CI. Ruff memakai yang di pyproject.toml utama.
+dev = [
+  "pytest==9.2.0",
+  "trustme==1.2.1",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"
+filterwarnings = ["ignore:SOCKS support in urllib3"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "SIM", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101", "S104"]

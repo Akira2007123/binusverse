@@ -6,7 +6,7 @@
   "functions": {
     "api/**/*.py": {
       "maxDuration": 20,
-      "excludeFiles": "{.github,.next,docs,node_modules,prisma,public,scripts,src,tests}/**"
+      "excludeFiles": "{.github,.next,ai-service,docs,node_modules,prisma,public,scripts,src,tests}/**"
     }
   }
 }

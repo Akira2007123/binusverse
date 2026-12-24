@@ -56,8 +56,12 @@ next-env.d.ts
 
 # Python
 __pycache__/
-/.venv/
+.venv/
 .ruff_cache/
+.pytest_cache/
+
+# halaman BINUS yang diambil dan draf asisten kampus, hanya di komputer sendiri
+/ai-service/**/datasets/
 
 # Prisma Client, dibuat oleh `prisma generate`
 /src/generated/

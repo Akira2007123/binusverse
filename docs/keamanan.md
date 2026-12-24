@@ -69,7 +69,7 @@ git push
 
 Kalau build-nya gagal, batalkan dengan `git checkout package.json package-lock.json` lalu `npm install`. `npm update` tetap di rentang versi `package.json`, jadi tidak melompat ke versi besar yang baru (Prisma 8, TypeScript 7); itu dikerjakan terpisah.
 
-Kalau yang merah langkah `pip-audit`, yang perlu diperbarui paket Python: pasang uv ([akun.md](akun.md#di-komputer-sendiri)), naikkan nomor versi paket itu di `pyproject.toml` kalau tertulis di sana, jalankan `uv lock --upgrade`, lalu commit `pyproject.toml` dan `uv.lock`.
+Kalau yang merah langkah `pip-audit`, yang perlu diperbarui paket Python: pasang uv ([akun.md](akun.md#di-komputer-sendiri)), naikkan nomor versi paket itu di `pyproject.toml` kalau tertulis di sana, jalankan `uv lock --upgrade`, lalu commit `pyproject.toml` dan `uv.lock`. Untuk langkah `pip-audit ai-service`, berkasnya yang di folder `ai-service/` dan perintahnya `uv lock --upgrade --directory ai-service`.
 
 Kalau yang merah bagian **situs**, buka https://binusverse-ariya.vercel.app. Penyebab yang paling sering: proyek Supabase dijeda ([database.md](database.md#batas-paket-gratis)), atau Bot Protection menahan pemeriksaannya.
 

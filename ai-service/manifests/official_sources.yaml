@@ -1,0 +1,95 @@
+# Satu-satunya halaman yang boleh dibaca program ini. Menambah sumber berarti menambah entri di
+# sini, lalu menulis faktanya di summaries/<id>.md. Arti tiap isian ada di docs/asisten-kampus.md.
+campus: BINUS @Alam Sutera
+
+allowed_domains:
+  - support.binus.ac.id
+  - curriculum.binus.ac.id
+  - binus.ac.id
+
+sources:
+  - id: alamat-dan-kode-ruangan
+    url: https://support.binus.ac.id/919-1911607/
+    title: Kampus Universitas Bina Nusantara
+    category: location
+    language: id
+    permission: facts_only
+    permission_note: Tidak ada izin memakai ulang teksnya (dicek 24 Desember 2026), jadi hanya fakta.
+    must_contain: [Alam Sutera, A0701]
+    max_age_days: 540
+    review_every_days: 90
+
+  - id: program-studi-s1
+    url: https://support.binus.ac.id/486-182399
+    title: Undergraduate Programs (S1)
+    category: study_program
+    language: id
+    permission: facts_only
+    permission_note: Tidak ada izin memakai ulang teksnya (dicek 24 Desember 2026), jadi hanya fakta.
+    must_contain: ["BINUS @Alam Sutera", Computer Science]
+    max_age_days: 365
+    review_every_days: 60
+
+  - id: loket-binus-support
+    url: https://support.binus.ac.id/en/398-2011033
+    title: BINUS Support Location
+    category: campus_service
+    language: id
+    permission: facts_only
+    permission_note: Tidak ada izin memakai ulang teksnya (dicek 24 Desember 2026), jadi hanya fakta.
+    must_contain: ["BINUS Support @Alam Sutera", Atrium]
+    max_age_days: 365
+    review_every_days: 30
+
+  - id: sejarah-kampus
+    url: https://curriculum.binus.ac.id/general-information-undergraduate-program/2/
+    title: General Information, Undergraduate Program
+    category: general_information
+    language: id
+    permission: facts_only
+    permission_note: Tertulis "All rights reserved" (dicek 24 Desember 2026), jadi hanya fakta.
+    # Hanya untuk sejarah. Daftar program studinya dari 2023 dan sudah berubah.
+    must_contain: [Alam Sutera, September 2014]
+    review_every_days: 180
+
+  # binus.ac.id menolak program, jadi hanya bisa dibuka di browser biasa. Kalau isinya sudah
+  # dibaca dan faktanya ditulis di summaries/<id>.md, ganti permission menjadi facts_only.
+  - id: beranda-alam-sutera
+    url: https://binus.ac.id/alsut/
+    title: BINUS @Alam Sutera
+    category: campus
+    language: id
+    access: manual
+    permission: link_only
+    permission_note: Halamannya tidak bisa dibaca program, dan izinnya tidak diketahui.
+
+  - id: tentang-alam-sutera
+    url: https://binus.ac.id/alsut/2024/01/29/about-us/
+    title: About Us, BINUS @Alam Sutera
+    category: campus
+    language: id
+    access: manual
+    permission: link_only
+    permission_note: Halamannya tidak bisa dibaca program, dan izinnya tidak diketahui.
+
+  - id: kunjungan-perpustakaan
+    url: https://support.binus.ac.id/355-138743
+    title: Kunjungan perpustakaan
+    category: facility
+    language: id
+    permission: facts_only
+    permission_note: Tidak ada izin memakai ulang teksnya (dicek 24 Desember 2026), jadi hanya fakta.
+    must_contain: [Greater Jakarta]
+    enabled: false
+    note: Halamannya tidak menyebut Alam Sutera, jadi belum pasti berlaku di sana.
+
+  - id: parkir
+    url: https://support.binus.ac.id/327-1211525
+    title: Parkir
+    category: facility
+    language: id
+    permission: facts_only
+    permission_note: Tidak ada izin memakai ulang teksnya (dicek 24 Desember 2026), jadi hanya fakta.
+    must_contain: [Alam Sutera]
+    enabled: false
+    note: Memuat dua tarif berbeda untuk Alam Sutera. Pastikan dulu mana yang berlaku.

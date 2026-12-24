@@ -10,6 +10,7 @@ Kode dikelompokkan menurut bagian pengalaman di dokumen requirement MVP. Kode ID
 | `src/app/admin/` | Halaman login dan data pengunjung untuk admin, bisa menjadi website tersendiri, lihat [akun.md](akun.md) | |
 | `src/server/` | Kode yang hanya jalan di server: koneksi database, validasi, batas permintaan, sesi anonim dan admin | F-17 |
 | `api/`, `auth_service/` | Layanan akun dalam Python. `api/` hanya pintu masuk untuk Vercel | |
+| `ai-service/` | Asisten kampus: pengumpul sumber resmi BINUS, dalam Python dan dengan paketnya sendiri, lihat [asisten-kampus.md](asisten-kampus.md) | |
 | `src/components/landing/` | Bagian-bagian landing page | F-01 |
 | `src/components/ui/` | UI 2D di atas scene: HUD nama zona, minimap, panel info, layar absen, menu pengaturan, ringkasan tur | F-07 sampai F-11 |
 | `src/components/controls/` | UI kontrol: joystick mobile, area geser kamera, tips kontrol | F-02, F-03 |
