@@ -30,9 +30,9 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
+# file env, tidak pernah ikut ke GitHub (termasuk contohnya)
 .env*
-!.env.example
+*.env
 
 # salinan database (mysqldump)
 /*.sql
