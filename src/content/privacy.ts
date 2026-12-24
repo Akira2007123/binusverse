@@ -1,0 +1,47 @@
+/**
+ * Pemberitahuan privasi (/privasi), yang disetujui saat mendaftar.
+ *
+ * Kalau artinya berubah (data baru, tujuan baru, pihak baru), ganti `version` di
+ * sini dan POLICY_VERSION di auth_service/settings.py. Versinya dicatat bersama
+ * tiap persetujuan. DRAF: belum ditinjau ari.
+ */
+export const PRIVACY = {
+  version: "2026-12-24",
+  metaTitle: "Pemberitahuan privasi · BINUSVERSE",
+  title: "Pemberitahuan privasi",
+  versionLabel: "Berlaku sejak 24 Desember 2026",
+  sections: [
+    {
+      title: "Siapa yang mengelola",
+      body: "BINUSVERSE dibuat oleh seorang mahasiswa Computer Science BINUS sebagai proyek independen. Ini bukan layanan resmi BINUS University, dan datamu tidak dikirim ke BINUS.",
+    },
+    {
+      title: "Data yang disimpan",
+      body: "Saat mendaftar: nama, alamat Gmail, nomor telepon, asal sekolah, pilihan umur, dan waktu kamu menyetujui halaman ini. Kata sandimu tidak disimpan, hanya hasil acaknya (Argon2id) yang tidak bisa dibaca balik. Alamat IP tidak disimpan.",
+    },
+    {
+      title: "Untuk apa",
+      body: "Untuk membuat akunmu dan supaya pengelola tahu siapa saja yang memakai BINUSVERSE dan dari sekolah mana. Datamu tidak dijual dan tidak dipakai untuk iklan.",
+    },
+    {
+      title: "Siapa yang bisa melihat",
+      body: "Kamu dan admin BINUSVERSE. Datanya berada di layanan hosting dan database yang dipakai situs ini, dan kode pendaftaran dikirim lewat Gmail.",
+    },
+    {
+      title: "Berapa lama",
+      body: "Sampai akunnya dihapus. Pendaftaran yang tidak diselesaikan dengan kode tidak menjadi akun, dan datanya dibuang otomatis setelah kodenya kedaluwarsa.",
+    },
+    {
+      title: "Di bawah 18 tahun",
+      body: "Mintalah izin orang tua atau walimu dulu. Orang tua atau wali boleh meminta akun anaknya dihapus.",
+    },
+    {
+      title: "Hakmu",
+      body: "Lihat datamu di Akun saya, dan hapus kapan saja dari sana. Ada data yang salah atau pertanyaan? Balas email kode dari BINUSVERSE.",
+    },
+    {
+      title: "Cookie",
+      body: "Saat kamu masuk, satu cookie menyimpan tanda bahwa kamu sudah masuk, paling lama 7 hari. Cookie ini tidak dipakai untuk melacakmu.",
+    },
+  ],
+} as const;

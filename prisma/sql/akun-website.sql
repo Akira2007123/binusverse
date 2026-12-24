@@ -22,3 +22,8 @@ GRANT SELECT, INSERT, DELETE ON binusverse.AnonymousSession TO 'bv_web'@'%';
 GRANT SELECT, INSERT ON binusverse.TourEvent TO 'bv_web'@'%';
 GRANT SELECT, INSERT ON binusverse.AttendanceDemo TO 'bv_web'@'%';
 GRANT SELECT, INSERT ON binusverse.GuideSelection TO 'bv_web'@'%';
+
+-- Memeriksa cookie admin. AdminCredential (hash kata sandi) dan semua tabel pengunjung
+-- sengaja tidak diberikan; itu hanya untuk akun di akun-login.sql.
+GRANT SELECT ON binusverse.AdminUser TO 'bv_web'@'%';
+GRANT SELECT ON binusverse.AdminSession TO 'bv_web'@'%';

@@ -2,6 +2,7 @@ import { EXPLORER } from "@/content/explorer";
 import { HERO_STATS, LANDING } from "@/content/landing";
 import { TELEPORT } from "@/content/teleport";
 import { ZONES } from "@/content/zones";
+import { ACCOUNTS_ENABLED } from "@/lib/authApi";
 import { BACKEND_ENABLED } from "@/lib/visitorApi";
 
 /**
@@ -48,13 +49,18 @@ const storedDataSource = { source: "Ditulis untuk Ariya dari cara kerja situs", 
 
 /**
  * Jawaban "Data apa yang disimpan?", dengan dan tanpa pencatatan ke database.
- * Harus selalu cocok dengan yang benar-benar dikirim (src/lib/visitorApi.ts)
+ * Harus selalu cocok dengan yang benar-benar dikirim (src/lib/visitorApi.ts),
+ * isi formulir pendaftaran (src/content/privacy.ts),
  * dan lama simpannya (SESSION di src/server/config.ts).
  */
+const accountData = ACCOUNTS_ENABLED
+  ? "Akun tidak wajib. Kalau kamu mendaftar, BINUSVERSE menyimpan nama, alamat Gmail, nomor telepon, dan asal sekolahmu. Kamu bisa menghapusnya kapan saja di Akun saya, dan rinciannya ada di pemberitahuan privasi saat mendaftar."
+  : "BINUSVERSE tidak meminta nama, email, nomor HP, atau login.";
+
 export const STORED_DATA: Record<"on" | "off", GuideAnswer> = {
   on: {
     paragraphs: [
-      "BINUSVERSE tidak meminta nama, email, nomor HP, atau login.",
+      accountData,
       "Saat kamu memilih pertanyaan di Ariya atau mencoba simulasi absen, server mencatat pilihan dan waktunya dengan kode sesi acak. Kode itu disimpan di satu cookie selama 24 jam. Nama kelas, alamat IP, dan jenis perangkatmu tidak ikut disimpan di database, dan catatannya dihapus mulai 30 hari setelah sesinya berakhir.",
       "Browser kamu juga menyimpan pilihan tema terang/gelap dan kualitas grafis kampus 3D, supaya tidak perlu diatur ulang di kunjungan berikutnya.",
     ],
@@ -62,7 +68,7 @@ export const STORED_DATA: Record<"on" | "off", GuideAnswer> = {
   },
   off: {
     paragraphs: [
-      "BINUSVERSE tidak meminta nama, email, nomor HP, atau login, dan tidak memasang alat pelacak pengunjung.",
+      `${accountData} Tidak ada alat pelacak pengunjung.`,
       "Browser kamu hanya menyimpan pilihan tema terang/gelap dan kualitas grafis kampus 3D, supaya tidak perlu diatur ulang di kunjungan berikutnya. Absen di simulasi hilang saat halaman ditutup.",
     ],
     ...storedDataSource,

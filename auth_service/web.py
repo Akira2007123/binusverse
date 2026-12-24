@@ -1,0 +1,218 @@
+"""Bagian yang sama untuk semua endpoint: aplikasi WSGI tanpa framework, batas, dan galat."""
+
+import json
+import os
+import re
+import smtplib
+import sys
+import threading
+import time
+import traceback
+import uuid
+from collections.abc import Callable, Iterable, Iterator
+from contextlib import contextmanager
+from http import HTTPStatus
+from urllib.parse import parse_qs, urlsplit
+
+import pymysql
+from pymysql.cursors import Cursor
+
+from . import settings
+from .database import connect
+from .errors import ApiError
+from .settings import MAX_BODY_BYTES
+
+Environ = dict[str, object]
+App = Callable[[Environ, Callable], Iterable[bytes]]
+
+
+class Request:
+    def __init__(self, environ: Environ):
+        self._environ = environ
+
+    def fields(self, *names: str) -> dict[str, str]:
+        """Isi JSON. Harus tepat memuat `names`, semuanya teks."""
+        media_type = str(self._environ.get("CONTENT_TYPE", "")).split(";")[0].strip().lower()
+        if media_type != "application/json":
+            raise ApiError("UNSUPPORTED_MEDIA")
+        length = str(self._environ.get("CONTENT_LENGTH") or "0")
+        if not length.isdecimal():
+            raise ApiError("INVALID_INPUT")
+        if int(length) > MAX_BODY_BYTES:
+            raise ApiError("PAYLOAD_TOO_LARGE")
+        try:
+            body = json.loads(self._environ["wsgi.input"].read(int(length)))
+        except (ValueError, RecursionError):
+            raise ApiError("INVALID_INPUT") from None
+        if (
+            not isinstance(body, dict)
+            or body.keys() != set(names)
+            or not all(isinstance(value, str) for value in body.values())
+        ):
+            raise ApiError("INVALID_INPUT")
+        try:
+            # JSON boleh memuat separuh emoji (\ud83d), yang tidak bisa diubah menjadi byte.
+            "".join(body.values()).encode()
+        except UnicodeEncodeError:
+            raise ApiError("INVALID_INPUT") from None
+        return body
+
+    def page(self) -> int:
+        text = parse_qs(str(self._environ.get("QUERY_STRING", ""))).get("page", ["1"])[0]
+        if not re.fullmatch(r"[1-9][0-9]{0,4}", text):
+            raise ApiError("INVALID_INPUT")
+        return int(text)
+
+    def cookie(self, name: str) -> str | None:
+        """SimpleCookie tidak dipakai: satu cookie lain yang aneh membuatnya membuang semuanya."""
+        for part in str(self._environ.get("HTTP_COOKIE", "")).split(";"):
+            key, _, value = part.strip().partition("=")
+            if key == cookie_name(name):
+                return value
+        return None
+
+
+class Reply:
+    def __init__(self, status: int, data: object):
+        self.status, self.data = status, data
+        self.cookies: list[str] = []
+
+    def set_cookie(self, name: str, value: str, seconds: int) -> "Reply":
+        secure = "" if settings.dev_cookies else "; Secure"
+        self.cookies.append(
+            f"{cookie_name(name)}={value}; Path=/; Max-Age={seconds}; HttpOnly;"
+            f" SameSite=Strict{secure}"
+        )
+        return self
+
+    def drop_cookie(self, name: str) -> "Reply":
+        return self.set_cookie(name, "", 0)
+
+
+Handler = Callable[[Request], Reply]
+
+
+def cookie_name(name: str) -> str:
+    """Awalan __Host- membuat browser hanya menerimanya lewat HTTPS dari situs ini sendiri."""
+    return name if settings.dev_cookies else f"__Host-{name}"
+
+
+@contextmanager
+def database() -> Iterator[Cursor]:
+    url = os.environ.get("DATABASE_LOGIN_URL")
+    if not url:
+        raise ApiError("DATABASE_UNAVAILABLE")
+    with connect(url, os.environ.get("DATABASE_CA_CERT")) as link, link.cursor() as cursor:
+        yield cursor
+
+
+_ip_lock = threading.Lock()
+_ip_counts: dict[tuple[str, str], int] = {}
+_ip_minute = 0
+
+
+def _limit_by_ip(environ: Environ, route: str, limit: int) -> None:
+    """
+    Hanya di memori server ini; IP tidak pernah disimpan atau ditulis di log.
+
+    Di Vercel REMOTE_ADDR diisi dari header yang ditulis Vercel sendiri. Kunci HTTP_X_REAL_IP
+    tidak dipakai, karena pengunjung bisa menimpanya dengan header `X_Real_Ip` (garis bawah).
+    """
+    global _ip_minute
+    address = environ.get("REMOTE_ADDR")
+    if settings.local:  # supaya tes bisa meniru banyak pengunjung
+        address = environ.get("HTTP_X_REAL_IP") or address
+    key = (route, str(address or "").split(",")[0].strip())
+    minute = int(time.monotonic() // 60)
+    with _ip_lock:
+        if minute != _ip_minute or len(_ip_counts) >= 10_000:
+            _ip_counts.clear()
+            _ip_minute = minute
+        _ip_counts[key] = _ip_counts.get(key, 0) + 1
+        if _ip_counts[key] > limit:
+            raise ApiError("RATE_LIMITED", retry_after=60)
+
+
+def _assert_same_origin(environ: Environ) -> None:
+    """Perlindungan CSRF, bersama cookie SameSite=Strict. Browser selalu mengirim Origin."""
+    host = environ.get("HTTP_X_FORWARDED_HOST") or environ.get("HTTP_HOST")
+    try:
+        origin = urlsplit(str(environ.get("HTTP_ORIGIN", ""))).netloc
+    except ValueError:
+        origin = ""
+    if not origin or origin != host:
+        raise ApiError("FORBIDDEN_ORIGIN")
+
+
+def _log(level: str, route: str, request_id: str, code: str, cause: Exception | None) -> None:
+    """Satu baris JSON. Isian, IP, dan pesan galat asli sengaja tidak ditulis."""
+    line = {"level": level, "route": route, "requestId": request_id, "code": code}
+    if cause:
+        line["type"] = type(cause).__name__
+        if isinstance(cause, pymysql.err.MySQLError) and cause.args:
+            line["causes"] = [str(cause.args[0])] if isinstance(cause.args[0], int) else []
+        if isinstance(cause, smtplib.SMTPResponseException):
+            line["causes"] = [str(cause.smtp_code)]
+    print(json.dumps(line), file=sys.stderr, flush=True)
+    if cause and settings.local:
+        traceback.print_exception(cause)
+
+
+# Dicatat supaya percobaan pembobolan terlihat di log Vercel.
+_WATCHED = {"INVALID_CREDENTIALS", "ACCOUNT_LOCKED", "INVALID_CODE", "MAIL_LIMIT"}
+
+
+def make_app(route: str, per_minute: int, handlers: dict[str, Handler]) -> App:
+    """`per_minute`: batas permintaan per alamat IP."""
+
+    def handle(environ: Environ, request_id: str) -> Reply:
+        method = str(environ["REQUEST_METHOD"])
+        if method not in handlers:
+            raise ApiError("METHOD_NOT_ALLOWED")
+        _limit_by_ip(environ, route, per_minute)
+        if method != "GET":
+            _assert_same_origin(environ)
+        try:
+            return handlers[method](Request(environ))
+        except ApiError:
+            raise
+        except pymysql.err.MySQLError as cause:
+            code, error = "DATABASE_UNAVAILABLE", cause
+        except (smtplib.SMTPException, OSError) as cause:
+            code, error = "MAIL_UNAVAILABLE", cause
+        except Exception as cause:
+            code, error = "INTERNAL", cause
+        _log("error", route, request_id, code, error)
+        raise ApiError(code)
+
+    def app(environ: Environ, start_response: Callable) -> Iterable[bytes]:
+        request_id = str(uuid.uuid4())
+        headers = [
+            ("Content-Type", "application/json"),
+            ("X-Content-Type-Options", "nosniff"),  # tidak pernah dibaca sebagai halaman HTML
+            ("Cache-Control", "no-store"),
+            ("X-Request-Id", request_id),
+        ]
+        try:
+            reply = handle(environ, request_id)
+            status = reply.status
+            body: object = {"data": reply.data}
+            headers += [("Set-Cookie", cookie) for cookie in reply.cookies]
+        except ApiError as error:
+            if error.code in _WATCHED:
+                _log("warn", route, request_id, error.code, None)
+            status = error.status
+            details = {"code": error.code, "message": error.message, "requestId": request_id}
+            if error.field:
+                details["field"] = error.field
+            body = {"error": details}
+            if error.retry_after:
+                headers.append(("Retry-After", str(error.retry_after)))
+            if status == HTTPStatus.METHOD_NOT_ALLOWED:
+                headers.append(("Allow", ", ".join(handlers)))
+        payload = json.dumps(body).encode()
+        headers.append(("Content-Length", str(len(payload))))
+        start_response(f"{status} {HTTPStatus(status).phrase}", headers)
+        return [payload]
+
+    return app

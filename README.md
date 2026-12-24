@@ -23,6 +23,7 @@ Buka http://localhost:3000. Database tidak wajib untuk menjalankan situs; cara m
 | `npm run start` | Menjalankan hasil build |
 | `npm run db:migrate` | Membuat atau memperbarui tabel database |
 | `npm run db:seed` | Mengisi database dari `src/content/` |
+| `npm run admin -- <perintah>` | Akun admin dan layanan akun, lihat [docs/akun.md](docs/akun.md) |
 | `npm test` | Tes tanpa database |
 | `npm run test:api` | Tes API dengan MySQL di komputer sendiri |
 | `npm run lint` | ESLint |
@@ -35,4 +36,4 @@ Lihat [docs/struktur-folder.md](docs/struktur-folder.md). Pengamanan situs: [doc
 
 ## Stack
 
-Next.js 16 (App Router), React 19, TypeScript strict, Tailwind CSS 4, MySQL dengan Prisma 7. Three.js, React Three Fiber, Drei, dan Zustand menyusul sesuai Development Checklist.
+Next.js 16 (App Router), React 19, TypeScript strict, Tailwind CSS 4, MySQL dengan Prisma 7, Python 3.13 dengan Argon2id untuk login admin. Three.js, React Three Fiber, Drei, dan Zustand menyusul sesuai Development Checklist.

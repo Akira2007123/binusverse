@@ -5,7 +5,9 @@ import { createPortal } from "react-dom";
 import { showCampusNotice } from "@/components/landing/CampusNotice";
 import { Icon } from "@/components/landing/Icon";
 import { LANDING_FONTS } from "@/components/landing/fonts";
+import { ACCOUNT } from "@/content/account";
 import { LANDING } from "@/content/landing";
+import { ACCOUNTS_ENABLED } from "@/lib/authApi";
 
 const noop = () => () => {};
 
@@ -133,18 +135,30 @@ export function MobileMenu() {
             ))}
           </ul>
         </nav>
-        {/* Kampus 3D sedang dikembangkan: tutup menu, lalu tampilkan notif (bukan buka /explore). */}
-        <button
-          type="button"
-          onClick={() => {
-            setOpen(false);
-            showCampusNotice();
-          }}
-          className="mt-auto flex items-center justify-center gap-2 rounded-full bg-orange-500 py-3.5 font-heading font-semibold text-[#00203f] transition hover:bg-orange-400 active:scale-95"
-        >
-          {LANDING.cta}
-          <Icon name="right" className="h-[1.1em] w-[1.1em] shrink-0" />
-        </button>
+        <div className="mt-auto">
+          {ACCOUNTS_ENABLED && (
+            <div className="mb-5 flex gap-6 text-base font-semibold">
+              <a href="/daftar" className="underline-offset-4 hover:underline">
+                {ACCOUNT.nav.register}
+              </a>
+              <a href="/akun" className="underline-offset-4 hover:underline">
+                {ACCOUNT.nav.account}
+              </a>
+            </div>
+          )}
+          {/* Kampus 3D sedang dikembangkan: tutup menu, lalu tampilkan notif (bukan buka /explore). */}
+          <button
+            type="button"
+            onClick={() => {
+              setOpen(false);
+              showCampusNotice();
+            }}
+            className="flex w-full items-center justify-center gap-2 rounded-full bg-orange-500 py-3.5 font-heading font-semibold text-[#00203f] transition hover:bg-orange-400 active:scale-95"
+          >
+            {LANDING.cta}
+            <Icon name="right" className="h-[1.1em] w-[1.1em] shrink-0" />
+          </button>
+        </div>
       </div>
     </div>
   );

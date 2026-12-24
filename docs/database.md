@@ -1,6 +1,6 @@
 # Database dan API
 
-Backend BINUSVERSE (F-17): MySQL lewat Prisma 7, dengan API `/api/v1` di aplikasi Next.js yang sama. Tabelnya mengikuti ERD v1.0. Tidak ada login dan tidak ada data pribadi.
+Backend BINUSVERSE (F-17): MySQL lewat Prisma 7, dengan API `/api/v1` di aplikasi Next.js yang sama. Tabelnya mengikuti ERD v1.0. API ini anonim. Akun admin dan pengunjung, beserta data pribadinya, dijelaskan di [akun.md](akun.md).
 
 Status 23 Desember 2026: penyedia MySQL (K-8) belum dipilih, jadi database belum dipasang di website. Selama itu situs berjalan seperti biasa: API menjawab 503 dan browser pengunjung tidak mengirim apa pun.
 
@@ -12,6 +12,9 @@ Status 23 Desember 2026: penyedia MySQL (K-8) belum dipilih, jadi database belum
 | `GuideCategory`, `GuideOption` | Menu dan jawaban Ariya | Seed |
 | `AnonymousSession` | Kode sesi acak (hanya SHA-256-nya) dan masa berlakunya | API |
 | `TourEvent`, `AttendanceDemo`, `GuideSelection` | Titik tur, simulasi absen, dan pertanyaan Ariya yang dipilih, beserta waktunya | API |
+| `AdminUser`, `AdminCredential`, `AdminSession` | Akun admin, hash kata sandinya, dan sesi | [Layanan akun](akun.md) |
+| `Visitor`, `VisitorCredential`, `VisitorConsent`, `VisitorSession`, `VisitorCode` | Data pendaftar, hash kata sandi, persetujuan, sesi, dan kode email | [Layanan akun](akun.md) |
+| `AuthAttempt` | Percobaan masuk dan pengiriman email, untuk membatasi jumlahnya | [Layanan akun](akun.md) |
 
 Kolom di luar ERD ada di migrasi kedua (`tambah_sumber_foto_posisi`): sumber dan status tinjauan jawaban Ariya, foto hotspot, serta posisi dan radius titik tur. Semuanya boleh kosong atau punya nilai bawaan.
 
@@ -22,12 +25,15 @@ Kolom di luar ERD ada di migrasi kedua (`tambah_sumber_foto_posisi`): sumber dan
 | Nama | Isi | Di mana |
 | --- | --- | --- |
 | `DATABASE_URL` | Akun website, hak minimum | Vercel dan `.env.local` |
-| `DATABASE_ADMIN_URL` | Akun untuk migrasi dan seed | `.env.local` saja |
+| `DATABASE_ADMIN_URL` | Akun untuk migrasi, seed, dan `npm run admin` | `.env.local` saja |
+| `DATABASE_LOGIN_URL` | Akun database untuk layanan akun, hak minimum | Vercel; di komputer sendiri hanya bila `DATABASE_URL` bukan akun `root` |
 | `DATABASE_SHADOW_URL` | Database bayangan untuk `prisma migrate dev`, bila akunnya tidak boleh membuat database | `.env.local`, opsional |
 | `DATABASE_CA_CERT` | Sertifikat CA, hanya bila penyedia memakai sertifikat buatan sendiri (misalnya Aiven) | Vercel dan `.env.local`, opsional |
 | `NEXT_PUBLIC_BACKEND` | `1` = browser mengirim pilihan Ariya dan hasil simulasi absen | Vercel, setelah database siap |
+| `NEXT_PUBLIC_ACCOUNTS` | `1` = halaman pendaftaran dan akun tampil | Vercel, paling akhir; `.env.local` |
+| `MAIL_USER`, `MAIL_PASSWORD` | Gmail pengirim kode dan sandi aplikasinya | Vercel saja |
 
-File env (`.env.local` dan sejenisnya) tidak pernah ikut ke GitHub, termasuk contohnya; semuanya diabaikan lewat `.gitignore`. Repo ini publik, jadi alamat database asli juga tidak boleh ada di file lain yang ikut Git, di chat, atau tangkapan layar. Karakter khusus di kata sandi ditulis dengan kode URL, misalnya `@` menjadi `%40`.
+File env (`.env.local` dan sejenisnya) tidak pernah ikut ke GitHub, termasuk contohnya; semuanya diabaikan lewat `.gitignore`. Alamat database asli juga tidak boleh ada di file lain yang ikut Git, di chat, atau tangkapan layar, walaupun repo-nya private. Karakter khusus di kata sandi ditulis dengan kode URL, misalnya `@` menjadi `%40`.
 
 ## Di komputer sendiri
 
@@ -79,7 +85,7 @@ Dikerjakan setelah penyedia dipilih. Contohnya memakai TiDB Cloud Starter (kompa
 
 Untuk Preview, biarkan `DATABASE_URL` kosong atau pakai database lain, supaya percobaan tidak tercampur dengan data asli.
 
-Untuk mematikan pencatatan, hapus `NEXT_PUBLIC_BACKEND` dan `DATABASE_URL` di Vercel, lalu deploy ulang. Setelah itu tidak ada lagi sesi baru yang memicu penghapusan otomatis, jadi hapus sendiri catatan pengunjung dengan akun admin. Kejadiannya ikut terhapus:
+Untuk mematikan pencatatan, hapus `NEXT_PUBLIC_BACKEND` dan `DATABASE_URL` di Vercel (juga `DATABASE_LOGIN_URL`, `NEXT_PUBLIC_ACCOUNTS`, dan `MAIL_USER`, karena akun ikut mati), lalu deploy ulang. Setelah itu tidak ada lagi sesi baru yang memicu penghapusan otomatis, jadi hapus sendiri catatan pengunjung dengan akun admin. Kejadiannya ikut terhapus:
 
 ```sql
 DELETE FROM AnonymousSession;
@@ -88,7 +94,7 @@ DELETE FROM AnonymousSession;
 ## Mengubah tabel atau isi
 
 - **Tabel:** ubah `prisma/schema.prisma`, jalankan `npx prisma migrate dev --name <nama>` lalu `npx prisma generate` dengan database di komputer sendiri, dan commit foldernya. Setelah itu arahkan `DATABASE_ADMIN_URL` ke database website dan jalankan `npm run db:migrate` **sebelum** kode barunya di-deploy. Migrasi yang sudah dijalankan tidak diubah lagi.
-- **Tabel baru:** tambahkan juga baris `GRANT`-nya di `prisma/sql/akun-website.sql` dan jalankan baris itu di database website. Tanpa itu API menjawab 503.
+- **Tabel baru:** tambahkan juga baris `GRANT`-nya di `prisma/sql/akun-website.sql` (atau `akun-login.sql` untuk tabel akun) dan jalankan baris itu di database website. Tanpa itu API menjawab 503.
 - **Isi kampus dan Ariya:** ubah `src/content/`, lalu `npm run db:seed`. Perintah ini hanya menambah yang belum ada dan melaporkan yang berbeda. `npm run db:seed -- --perbarui` menimpa yang berbeda dan menyembunyikan yang sudah tidak ada. Seed tidak pernah menghapus baris atau menyentuh data pengunjung.
 
 `migrate dev`, `migrate reset`, dan `db push` bisa mengosongkan database, jadi ketiganya ditolak bila alamatnya bukan komputer sendiri.
@@ -119,11 +125,11 @@ Dari situs, yang sudah dipakai adalah sesi, pilihan Ariya, dan simulasi absen. T
 - Sesi beserta kejadiannya dihapus mulai 30 hari setelah berakhir. Penghapusan berjalan saat ada sesi baru, paling banyak 50 sesi setiap kali. Kalau situs lama tidak dipakai, jalankan `DELETE FROM AnonymousSession WHERE expires_at < UTC_TIMESTAMP() - INTERVAL 30 DAY;`.
 - Setiap permintaan divalidasi dengan Zod dan dibatasi 2 KB. Permintaan tulis dari situs lain ditolak.
 - Batas per menit: 120 baca, 300 tulis, dan 60 sesi per alamat IP, cukup untuk satu kelas di WiFi yang sama. Hitungan ini ada di memori tiap server dan tidak disimpan. Batas yang berlaku di semua server dihitung dari database: 300 sesi baru per menit dari semua pengunjung, dan per sesi 30 kejadian per menit serta 300 seluruhnya untuk tiap jenis. Permintaan yang datang serentak bisa sedikit melewatinya.
-- Akun website hanya bisa membaca isi kampus, menambah sesi dan kejadian, dan menghapus sesi lama.
+- Akun website hanya bisa membaca isi kampus, menambah sesi dan kejadian, menghapus sesi lama, dan memeriksa sesi admin. Hash kata sandi dan data pengunjung tidak bisa dibacanya.
 
 Angka-angka ini ada di `src/server/config.ts`. Kalau lama simpan diubah, ubah juga jawaban "Data apa yang disimpan?" di `src/content/guide.ts`.
 
-Tambahan yang disarankan: satu aturan rate limit di Vercel Firewall untuk alamat berawalan `/api/`, misalnya 600 permintaan per menit per IP. Paket Hobby menyediakan satu aturan. Aturan ini menahan banjir permintaan sebelum sampai ke fungsi dan database.
+Penahan sebelum permintaan sampai ke fungsi dan database dipasang di Vercel Firewall, lihat [keamanan.md](keamanan.md). Satu-satunya aturan rate limit di paket Hobby dipakai untuk login dan pendaftaran.
 
 ## Backup dan pemulihan
 
@@ -139,16 +145,16 @@ Di MySQL biasa, ganti `--skip-lock-tables` dengan `--single-transaction`. Memuli
 mysql -h <host> -P 4000 -u "<awalan>.root" -p --ssl-mode=VERIFY_IDENTITY --ssl-ca=<file-ca> binusverse_pulih -e "source binusverse.sql"
 ```
 
-Setelah isinya diperiksa, beri akun website hak atas `binusverse_pulih` (baris `GRANT` di `prisma/sql/akun-website.sql` dengan nama database itu), lalu arahkan `DATABASE_URL` ke sana. File `.sql` di folder utama repo diabaikan Git; jangan memindahkannya ke folder lain di repo, karena isinya data pengunjung.
+Setelah isinya diperiksa, beri akun website hak atas `binusverse_pulih` (baris `GRANT` di `prisma/sql/akun-website.sql` dengan nama database itu), lalu arahkan `DATABASE_URL` ke sana. Kalau akun sudah dipasang, lakukan hal yang sama untuk `akun-login.sql` dan `DATABASE_LOGIN_URL`; keduanya harus menunjuk ke database yang sama. File `.sql` di folder utama repo diabaikan Git; jangan memindahkannya ke folder lain di repo, karena isinya data pribadi pengunjung dan hash kata sandi.
 
-Diuji 23 Desember 2026 di MySQL 8.0.46 dan TiDB 8.5.3 di komputer sendiri: isi ke-11 tabel dan ke-10 foreign key sama setelah dipulihkan.
+Diuji 23 Desember 2026, sebelum tabel akun ada, di MySQL 8.0.46 dan TiDB 8.5.3 di komputer sendiri: isi ke-11 tabel dan ke-10 foreign key sama setelah dipulihkan.
 
 ## Tes
 
 | Perintah | Isi |
 | --- | --- |
 | `npm test` | Tes tanpa database: isi seed, koneksi, batas permintaan, pengiriman dari browser |
-| `npm run test:api` | Migrasi, seed, hak akun, dan semua endpoint dengan MySQL sungguhan |
+| `npm run test:api` | Migrasi, seed, hak akun, semua endpoint, dan akun dengan MySQL sungguhan. Butuh [uv](akun.md) |
 
 Tes API menghapus dan membuat ulang database `binusverse_tes`, dan hanya mau berjalan di MySQL komputer sendiri:
 

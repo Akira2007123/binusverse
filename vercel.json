@@ -1,4 +1,11 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "regions": ["sin1"]
+  "framework": "nextjs",
+  "regions": ["sin1"],
+  "functions": {
+    "api/**/*.py": {
+      "maxDuration": 20,
+      "excludeFiles": "{.github,.next,docs,node_modules,prisma,public,scripts,src,tests}/**"
+    }
+  }
 }

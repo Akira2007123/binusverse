@@ -47,8 +47,10 @@ next-env.d.ts
 # keluaran sementara ekspor Blender
 /scripts/blend/build/
 
-# cache Python
+# Python
 __pycache__/
+/.venv/
+.ruff_cache/
 
 # Prisma Client, dibuat oleh `prisma generate`
 /src/generated/

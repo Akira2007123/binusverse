@@ -1,0 +1,28 @@
+# Layanan akun admin dan pengunjung (auth_service/). Dibaca Vercel dan uv.
+[project]
+name = "binusverse-auth"
+version = "0.1.0"
+requires-python = "==3.13.*"
+dependencies = [
+  "argon2-cffi==25.1.0",
+  "certifi",
+  "pymysql==1.2.4",
+]
+
+[dependency-groups]
+# Hanya di komputer sendiri dan CI, tidak ikut ke Vercel.
+dev = [
+  "cryptography==51.0.1", # MySQL 8 tanpa TLS (komputer sendiri) membutuhkannya
+  "python-dotenv",
+  "ruff==0.17.8",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 100
+include = ["auth_service/**/*.py", "api/**/*.py"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "SIM", "RUF"]

@@ -12,7 +12,11 @@ import { SEED } from "../../prisma/seed/content";
  *   TEST_DATABASE_SERVER="mysql://root:password@127.0.0.1:3306" npm run test:api
  */
 const NAME = "binusverse_tes";
-const WEB_USER = "bv_web_tes";
+/** Akun database di prisma/sql/ dan nama tiruannya untuk tes. */
+const ACCOUNTS = {
+  "akun-website.sql": ["bv_web", "bv_web_tes"],
+  "akun-login.sql": ["bv_login", "bv_login_tes"],
+} as const;
 const WEB_PASSWORD = "password";
 
 function server(): URL {
@@ -36,26 +40,32 @@ function address(database: string, user?: string, password?: string): string {
 /** Akun admin, untuk menyiapkan dan memeriksa isi. API sendiri memakai akun website. */
 export let admin: PrismaClient;
 export const adminUrl = () => address(NAME);
-export const webUrl = () => address(NAME, WEB_USER, WEB_PASSWORD);
+export const webUrl = () => address(NAME, ACCOUNTS["akun-website.sql"][1], WEB_PASSWORD);
+/** Akun layanan Python (auth_service/). */
+export const loginUrl = () => address(NAME, ACCOUNTS["akun-login.sql"][1], WEB_PASSWORD);
 
 export async function prepareDatabase() {
   const root = createPrisma(address("mysql"));
   await root.$executeRawUnsafe(`DROP DATABASE IF EXISTS ${NAME}`);
   await root.$executeRawUnsafe(`CREATE DATABASE ${NAME}`);
-  await root.$executeRawUnsafe(`DROP USER IF EXISTS '${WEB_USER}'@'%'`);
+  for (const [, user] of Object.values(ACCOUNTS)) {
+    await root.$executeRawUnsafe(`DROP USER IF EXISTS '${user}'@'%'`);
+  }
 
   // Perintah yang sama dengan yang dijalankan ke database produksi.
   execFileSync(process.execPath, ["node_modules/prisma/build/index.js", "migrate", "deploy"], {
     env: { ...process.env, DATABASE_ADMIN_URL: adminUrl() },
     stdio: "pipe",
   });
-  const grants = readFileSync("prisma/sql/akun-website.sql", "utf8")
-    .replace(/^--.*$/gm, "")
-    .replaceAll("binusverse.", `${NAME}.`)
-    .replaceAll("'bv_web'", `'${WEB_USER}'`)
-    .replaceAll("GANTI-KATA-SANDI-INI", WEB_PASSWORD);
-  for (const statement of grants.split(";")) {
-    if (statement.trim()) await root.$executeRawUnsafe(statement);
+  for (const [file, [user, testUser]] of Object.entries(ACCOUNTS)) {
+    const grants = readFileSync(`prisma/sql/${file}`, "utf8")
+      .replace(/^--.*$/gm, "")
+      .replaceAll("binusverse.", `${NAME}.`)
+      .replaceAll(`'${user}'`, `'${testUser}'`)
+      .replaceAll("GANTI-KATA-SANDI-INI", WEB_PASSWORD);
+    for (const statement of grants.split(";")) {
+      if (statement.trim()) await root.$executeRawUnsafe(statement);
+    }
   }
   await root.$disconnect();
 

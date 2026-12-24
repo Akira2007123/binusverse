@@ -69,6 +69,15 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  rewrites() {
+    // Di Vercel alamat ini langsung dijalankan dari file Python di api/.
+    // Di komputer sendiri layanannya dinyalakan dengan `npm run admin -- server`.
+    if (process.env.VERCEL) return [];
+    return ["/api/admin/:path*", "/api/account/:path*"].map((source) => ({
+      source,
+      destination: `http://127.0.0.1:8001${source}`,
+    }));
+  },
   partialPrefetching: true,
   turbopack: {
     rules: {

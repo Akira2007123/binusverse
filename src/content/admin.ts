@@ -1,0 +1,40 @@
+/** Teks halaman admin (/admin). Hanya untuk pengelola situs, tidak ditautkan dari mana pun. */
+export const ADMIN = {
+  metaTitle: "Admin · BINUSVERSE",
+  login: {
+    title: "Masuk sebagai admin",
+    note: "Halaman ini hanya untuk pengelola BINUSVERSE. Pengunjung tidak perlu masuk.",
+    username: "Nama akun",
+    submit: "Masuk",
+    sending: "Memeriksa…",
+  },
+  home: {
+    checking: "Memeriksa sesi…",
+    title: "Admin",
+    signedInAs: "Masuk sebagai",
+    until: "Sesi berakhir",
+    logout: "Keluar",
+    loggingOut: "Mengeluarkan…",
+    logoutFailed: "Belum berhasil keluar. Coba lagi.",
+  },
+  visitors: {
+    title: "Pengunjung terdaftar",
+    loading: "Memuat daftar…",
+    none: "Belum ada yang mendaftar.",
+    total: (n: number) => `${n} akun, yang terbaru di atas`,
+    columns: ["Nama", "Email", "Nomor telepon", "Asal sekolah", "Umur", "Terdaftar"],
+    ages: { adult: "18+", guardian: "Di bawah 18, izin wali" },
+    remove: "Hapus",
+    removeLabel: (name: string) => `Hapus akun ${name}`,
+    confirm: "Yakin hapus?",
+    cancel: "Batal",
+    previous: "Sebelumnya",
+    next: "Berikutnya",
+    page: (page: number, pages: number) => `Halaman ${page} dari ${pages}`,
+  },
+  error: {
+    title: "Halaman admin sedang tidak tersedia",
+    body: "Database tidak bisa dihubungi. Situs untuk pengunjung tetap berjalan seperti biasa.",
+    retry: "Coba lagi",
+  },
+} as const;

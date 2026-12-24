@@ -1,0 +1,90 @@
+import { execFileSync, spawn, type ChildProcess } from "node:child_process";
+import { adminUrl, loginUrl } from "./database";
+
+/** Layanan Python (auth_service/) sungguhan, dengan akun database berhak minimum. */
+
+const python = ["run", "python", "-m", "auth_service"];
+const env = (extra: Record<string, string> = {}) => ({
+  ...process.env,
+  DATABASE_ADMIN_URL: adminUrl(),
+  DATABASE_LOGIN_URL: loginUrl(),
+  // Email tidak pernah dikirim saat tes, hanya tampil di log layanan.
+  MAIL_USER: "",
+  MAIL_PASSWORD: "",
+  ...extra,
+});
+
+/** Perintah `npm run admin -- ...`, kata sandinya lewat stdin. */
+export const command = (args: string[], input = "") =>
+  execFileSync("uv", [...python, ...args], { env: env(), input, encoding: "utf8", stdio: "pipe" });
+
+const services: ChildProcess[] = [];
+
+/** Mengembalikan pembaca log-nya. */
+export async function startService(
+  port: number,
+  args: string[] = [],
+  extra?: Record<string, string>,
+) {
+  const child = spawn("uv", [...python, "server", "--port", String(port), ...args], {
+    env: env(extra),
+    stdio: ["ignore", "pipe", "pipe"],
+    detached: true,
+  });
+  services.push(child);
+  let log = "\n";
+  child.stderr!.on("data", (chunk) => (log += chunk));
+  await new Promise<void>((resolve, reject) => {
+    child.stdout!.once("data", () => resolve());
+    child.once("exit", () => reject(new Error(`Layanan Python berhenti: ${log}`)));
+  });
+  return () => log;
+}
+
+export function stopServices() {
+  // `uv run` menjalankan Python sebagai proses anak, jadi keduanya dihentikan.
+  for (const { pid } of services) {
+    if (process.platform === "win32") execFileSync("taskkill", ["/pid", `${pid}`, "/T", "/F"]);
+    else process.kill(-pid!);
+  }
+}
+
+export type Options = {
+  method?: string;
+  headers?: Record<string, string | undefined>;
+  body?: string;
+  port?: number;
+};
+
+let visitor = 0;
+/** Header bernilai `undefined` dihapus. Tiap permintaan memakai alamat IP baru. */
+export async function request(
+  path: string,
+  { method = "POST", headers = {}, body, port }: Options & { port: number },
+) {
+  visitor += 1;
+  const all = {
+    origin: `http://127.0.0.1:${port}`,
+    "content-type": "application/json",
+    "x-real-ip": `2001:db8::${visitor.toString(16)}`,
+    ...headers,
+  };
+  const response = await fetch(`http://127.0.0.1:${port}/api/${path}`, {
+    method,
+    headers: Object.entries(all).filter((h): h is [string, string] => h[1] !== undefined),
+    body,
+  });
+  const text = await response.text();
+  const json = JSON.parse(text) as {
+    data?: unknown;
+    error?: { code: string; message: string; field?: string };
+  };
+  const cookies = response.headers.getSetCookie();
+  const cookie = cookies[0] ?? "";
+  const token = /^[^=]+=([\w-]{43});/.exec(cookie)?.[1];
+  const { code, field } = json.error ?? {};
+  return {
+    ...{ status: response.status, code, field, data: json.data, text },
+    ...{ cookie, cookies, token, response },
+  };
+}

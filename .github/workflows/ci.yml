@@ -7,7 +7,7 @@ on:
     branches: ["**"]
   pull_request:
 
-# Repo ini publik: token CI hanya boleh membaca kode.
+# Token CI hanya boleh membaca kode.
 permissions:
   contents: read
 
@@ -37,6 +37,10 @@ jobs:
       # Paling awal, supaya rahasia yang ikut di-commit ketahuan walau cek lain gagal.
       - run: npm run security
       - run: npm ci
+      # Layanan akun (Python). uv memasang versi yang terkunci di uv.lock.
+      - run: pipx install uv==0.11.32
+      - run: uv sync --locked
+      - run: uv run ruff check . && uv run ruff format --check .
       - run: npm run lint
       - run: npm run format:check
       - run: npm test
@@ -51,3 +55,6 @@ jobs:
           npm run security -- http://localhost:3100
       # Paket yang ikut ke situs tidak boleh punya celah tingkat high ke atas.
       - run: npm audit --omit=dev --audit-level=high
+      - run: |
+          uv export --quiet --locked --no-dev --output-file /tmp/python.txt
+          uvx pip-audit==2.10.1 --disable-pip --require-hashes --requirement /tmp/python.txt

@@ -1,0 +1,129 @@
+# Akun admin dan pengunjung
+
+Dua macam akun, satu layanan Python (`auth_service/`) dengan kata sandi yang di-hash Argon2id:
+
+- **Pengunjung** mendaftar sendiri di `/daftar` dengan nama, Gmail, nomor telepon, asal sekolah, dan kata sandi. Akunnya baru jadi setelah kode dari email dimasukkan. Mereka bisa melihat dan menghapus datanya di `/akun`.
+- **Admin** dibuat lewat perintah di komputer sendiri, masuk di `/admin/login`, dan melihat daftar pengunjung. Kata sandi pengunjung tidak bisa dilihat siapa pun, termasuk admin.
+
+Status 24 Desember 2026: kodenya lengkap dan sudah dites di komputer, tetapi belum hidup di website. Yang kurang adalah database (K-8), akun Gmail pengirim, dan tinjauan isi `/privasi`. Selama variabelnya kosong, semua halaman akun menjawab 404 dan situs berjalan seperti biasa.
+
+## Cara kerjanya
+
+| Bagian | Tugas | Tempat |
+| --- | --- | --- |
+| Layanan Python | Daftar, masuk, keluar, ganti sandi, hapus akun, daftar pengunjung | `auth_service/`, dijalankan Vercel dari `api/admin/` dan `api/account/` |
+| Next.js | Halaman dan formulirnya; memeriksa sesi admin sebelum menampilkan `/admin` | `src/app/(akun)/`, `src/app/admin/`, `src/server/requireAdmin.ts` |
+| MySQL | `Visitor`, `VisitorCredential`, `VisitorConsent`, `VisitorSession`, `VisitorCode`, `AdminUser`, `AdminCredential`, `AdminSession`, `AuthAttempt` | `prisma/schema.prisma` |
+
+| Endpoint | Fungsi |
+| --- | --- |
+| `POST /api/account/register` | Memeriksa formulir dan mengirim kode ke Gmail |
+| `PUT /api/account/register` `{ code }` | Kode benar: akun dibuat dan langsung masuk |
+| `POST`, `DELETE /api/account/session` | Masuk dan keluar |
+| `GET`, `DELETE /api/account` | Data sendiri; menghapus akun dengan kata sandi |
+| `POST`, `PUT /api/account/password` | Lupa kata sandi: kirim kode, lalu sandi baru |
+| `POST`, `DELETE /api/admin/session` | Admin masuk dan keluar |
+| `GET`, `DELETE /api/admin/visitors` | Daftar pengunjung (`?page=`); hapus satu akun |
+
+Browser mengirim kata sandi langsung ke layanan Python; Next.js tidak pernah menerimanya. Sesi adalah token acak 32 byte di cookie, dan database hanya menyimpan SHA-256-nya.
+
+Halaman, Server Action, atau Route Handler admin yang baru **wajib** memanggil `requireAdmin()` sebelum membaca atau mengubah data. Menyembunyikan tombol atau memeriksa di layout tidak cukup.
+
+## Di komputer sendiri
+
+Siapkan dulu database dan `.env.local` menurut [database.md](database.md), lalu pasang [uv](https://docs.astral.sh/uv/getting-started/installation/). uv mengunduh Python 3.13 dan paketnya sendiri. Di Windows pakai CMD atau PowerShell, karena Git Bash menampilkan kata sandi yang diketik. Mac dengan prosesor Intel tidak punya paket siap pakai dan harus memasang Rust, OpenSSL, dan compiler C dulu.
+
+Tambahkan satu baris di `.env.local` supaya pendaftarannya tampil:
+
+```bash
+NEXT_PUBLIC_ACCOUNTS=1
+```
+
+Buat tabel dan akun admin pertama:
+
+```bash
+npm run db:migrate
+npm run admin -- buat admin
+```
+
+Nama akun admin bebas, tetapi jangan nama orang atau email. Kata sandinya diketik saat diminta, minimal 15 karakter; beberapa kata acak lebih mudah diingat daripada simbol.
+
+Setelah itu jalankan di dua terminal:
+
+```bash
+npm run admin -- server
+npm run dev
+```
+
+Pendaftaran ada di http://localhost:3000/daftar dan admin di http://localhost:3000/admin. Tanpa `MAIL_USER`, email tidak dikirim: kodenya tampil di terminal `npm run admin -- server`.
+
+| Perintah | Fungsi |
+| --- | --- |
+| `npm run admin -- daftar` | Nama semua akun admin |
+| `npm run admin -- buat <nama>` | Akun admin baru |
+| `npm run admin -- sandi <nama>` | Ganti kata sandi. Semua sesi akun itu dikeluarkan dan kunciannya dibuka |
+| `npm run admin -- hapus <nama>` | Hapus akun admin beserta sesinya |
+| `npm run admin -- server` | Layanan akun untuk `npm run dev`. Untuk `npm start` tambahkan `--produksi` |
+
+Perintah akun memakai `DATABASE_ADMIN_URL`, atau `DATABASE_URL` bila itu kosong, dan menulis nama database tujuannya di baris pertama.
+
+## Memasang di Vercel
+
+Setelah langkah di [database.md](database.md) selesai:
+
+1. Kalau database website sudah ada sebelum fitur akun dibuat, jalankan `npm run db:migrate` ke sana lebih dulu, lalu dua `GRANT` terakhir di `prisma/sql/akun-website.sql`.
+2. Jalankan isi `prisma/sql/akun-login.sql` di database website dengan kata sandi baru, sama caranya dengan akun website.
+3. Siapkan Gmail pengirim. Buat akun Gmail khusus, bukan Gmail pribadi, karena alamatnya terlihat oleh setiap pendaftar. Nyalakan Verifikasi 2 Langkah, lalu buat sandi aplikasi di https://myaccount.google.com/apppasswords. Sandi 16 huruf itu hanya tampil sekali, dan mati setiap kali kata sandi Gmail-nya diganti.
+4. Di Vercel, **Settings > Environment Variables**, lingkungan Production:
+
+   | Nama | Isi | Tipe |
+   | --- | --- | --- |
+   | `DATABASE_LOGIN_URL` | `mysql://<awalan>.bv_login:<kata-sandi>@<host>:4000/binusverse` | Secret |
+   | `MAIL_USER` | Alamat Gmail pengirim | Secret |
+   | `MAIL_PASSWORD` | Sandi aplikasi, bukan kata sandi Gmail | Secret |
+   | `NEXT_PUBLIC_ACCOUNTS` | `1`, diisi paling akhir | Biasa |
+
+   `DATABASE_CA_CERT`, bila ada, dipakai layanan ini juga.
+
+5. Dengan `DATABASE_ADMIN_URL` di `.env.local` mengarah ke database website, jalankan `npm run admin -- buat <nama>`, lalu kembalikan alamatnya ke database lokal.
+6. Pasang aturan Vercel Firewall di [keamanan.md](keamanan.md).
+7. Tinjau `/privasi` (teksnya di `src/content/privacy.ts`), deploy ulang, lalu daftar dengan Gmail sendiri dan pastikan kodenya sampai.
+
+Vercel mengenali file di `api/` sendiri dan memasang paket dari `uv.lock`. Diuji dengan `vercel build` dan runtime Python Vercel di komputer sendiri; belum pernah dijalankan di Vercel sungguhan, dan email belum pernah dikirim lewat Gmail sungguhan.
+
+Untuk menutup pendaftaran sementara, hapus `NEXT_PUBLIC_ACCOUNTS` **dan** `MAIL_USER`, lalu deploy ulang. Yang pertama hanya menyembunyikan halamannya; tanpa yang kedua endpoint-nya masih menerima pendaftaran.
+
+## Pengamanan
+
+- **Hash:** Argon2id 64 MiB, 3 putaran, 4 jalur, salt acak 16 byte per akun (pilihan kedua RFC 9106, di atas batas minimum OWASP). Hash dengan pengaturan lama diperbarui saat pemiliknya masuk.
+- **Kata sandi:** minimal 12 karakter untuk pengunjung dan 15 untuk admin. Yang umum, berulang, atau berisi nama sendiri ditolak.
+- **Email fiktif:** hanya `@gmail.com` dengan bentuk yang sah, dan akunnya baru ada setelah kode 6 angka dari kotak masuk itu dimasukkan di browser yang sama. Kode berlaku 15 menit dan mati setelah 5 kali salah.
+- **Satu Gmail satu akun:** titik di alamat Gmail diabaikan dan alias `+` ditolak.
+- **Bot:** isian jebakan yang tidak terlihat orang, paling banyak 5 email per alamat per jam dan 400 email sehari untuk seluruh situs, ditambah aturan di Vercel Firewall. Bot yang punya ribuan Gmail asli tetap bisa mendaftar.
+- **Batas tebakan:** 10 per akun dalam 15 menit, dihitung di database sehingga berlaku di semua server, termasuk untuk tebakan serentak. Ditambah batas per menit per alamat IP di memori server; IP tidak disimpan.
+- **Tidak membocorkan akun:** pendaftaran, lupa kata sandi, dan login menjawab sama, baik akunnya ada maupun tidak. Penjelasannya hanya dikirim ke email pemiliknya.
+- **Cookie:** `__Host-`, `HttpOnly`, `Secure`, `SameSite=Strict`. Berlaku 8 jam untuk admin dan 7 hari untuk pengunjung. Keluar menghapus sesi di database, jadi cookie yang tersalin ikut mati.
+- **CSRF:** permintaan dari situs lain ditolak lewat header `Origin`, selain `SameSite=Strict`.
+- **Hak database:** `bv_web` (website) tidak bisa membaca data pengunjung atau hash. `bv_login` (Python) hanya bisa menyentuh tabel akun, tidak bisa membuat admin, dan tidak bisa mengubah data pengunjung.
+- **Email:** tidak pernah memuat isian formulir, supaya situs ini tidak bisa dipakai mengirim pesan penipuan.
+- **Log:** percobaan yang gagal tercatat tanpa nama akun, email, kata sandi, atau IP.
+
+Angka-angkanya ada di `auth_service/settings.py`, pengaturan Argon2 di `auth_service/passwords.py`. XSS, SQL injection, dan firewall dijelaskan di [keamanan.md](keamanan.md).
+
+## Data pribadi
+
+- Yang disimpan hanya yang diisi di formulir, pilihan umur, dan waktu persetujuan. NIM, alamat IP, dan jenis perangkat tidak disimpan.
+- Isi pendaftaran yang tidak diselesaikan dibuang otomatis setelah kodenya kedaluwarsa.
+- `/privasi` adalah draf dan **harus ditinjau sebelum pendaftaran dibuka**. Kalau artinya berubah, ganti `version` di `src/content/privacy.ts` dan `POLICY_VERSION` di `auth_service/settings.py`; tes menolak kalau keduanya berbeda.
+- Salinan database (`mysqldump`) berisi data ini juga. Simpan di tempat pribadi dan hapus kalau sudah tidak perlu.
+
+## Batas yang perlu diketahui
+
+- Admin belum punya faktor kedua (kode dari aplikasi). Pakai kata sandi yang tidak dipakai di tempat lain dan simpan di pengelola kata sandi.
+- Orang yang tahu nama akun atau email bisa sengaja menebak terus supaya akun itu terkunci 15 menit. Sesi yang sudah terbuka tidak terganggu, dan ganti kata sandi lewat email membuka kunciannya.
+- Lupa kata sandi admin hanya bisa diatasi dengan `npm run admin -- sandi <nama>` oleh orang yang memegang `DATABASE_ADMIN_URL`.
+- Nomor telepon dan asal sekolah tidak diverifikasi, jadi bisa diisi asal.
+
+## Tes
+
+`npm run test:api` ikut menjalankan layanan Python dan membutuhkan uv. Kode Python dicek dengan `uv run ruff check .` dan `uv run ruff format --check .`.

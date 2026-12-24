@@ -1,0 +1,170 @@
+"""
+Endpoint akun. Di Vercel tiap alamat dijalankan dari file bernama sama di api/, di komputer
+sendiri semuanya dari `npm run admin -- server`.
+
+    /api/admin/session     POST masuk, DELETE keluar
+    /api/admin/visitors    GET daftar pengunjung (?page=2), DELETE hapus satu
+    /api/account           GET data sendiri, DELETE hapus akun sendiri
+    /api/account/session   POST masuk, DELETE keluar
+    /api/account/register  POST isi formulir (kode dikirim), PUT masukkan kode (akun jadi)
+    /api/account/password  POST minta kode, PUT kode dan kata sandi baru
+"""
+
+import re
+
+from . import mailer, sessions, visitors
+from .admins import ADMINS, USERNAME
+from .errors import ApiError
+from .registration import parse, parse_email
+from .settings import ADMIN_SESSION_HOURS, CODE_MINUTES, VISITOR_SESSION_HOURS
+from .visitors import VISITORS
+from .web import Reply, Request, database, make_app
+
+# Harus sama dengan ADMIN_COOKIE di src/server/adminSession.ts.
+ADMIN_COOKIE = "bv_admin"
+VISITOR_COOKIE = "bv_account"
+CODE_COOKIE = "bv_code"
+
+PAGE_SIZE = 50
+_UUID = re.compile(r"[0-9a-f-]{36}")
+
+
+def _admin_log_in(request: Request) -> Reply:
+    form = request.fields("username", "password")
+    username = form["username"].strip().lower()
+    if not form["password"] or not username:
+        raise ApiError("INVALID_INPUT")
+    if not USERNAME.fullmatch(username):
+        raise ApiError("INVALID_CREDENTIALS")
+    with database() as cursor:
+        token = sessions.log_in(
+            cursor, ADMINS, username, form["password"], request.cookie(ADMIN_COOKIE)
+        )
+    return Reply(200, {"signedIn": True}).set_cookie(
+        ADMIN_COOKIE, token, ADMIN_SESSION_HOURS * 3600
+    )
+
+
+def _admin_log_out(request: Request) -> Reply:
+    with database() as cursor:
+        sessions.log_out(cursor, ADMINS, request.cookie(ADMIN_COOKIE))
+    return Reply(200, {"signedIn": False}).drop_cookie(ADMIN_COOKIE)
+
+
+def _admin_list_visitors(request: Request) -> Reply:
+    page = request.page()
+    with database() as cursor:
+        sessions.require(cursor, ADMINS, request.cookie(ADMIN_COOKIE))
+        visitors.purge_codes(cursor)
+        return Reply(200, visitors.list_page(cursor, page, PAGE_SIZE))
+
+
+def _admin_delete_visitor(request: Request) -> Reply:
+    form = request.fields("id")
+    with database() as cursor:
+        sessions.require(cursor, ADMINS, request.cookie(ADMIN_COOKIE))
+        deleted = _UUID.fullmatch(form["id"]) and visitors.delete(cursor, form["id"])
+    return Reply(200, {"deleted": bool(deleted)})
+
+
+def _signed_in(token: str) -> Reply:
+    return Reply(200, {"signedIn": True}).set_cookie(
+        VISITOR_COOKIE, token, VISITOR_SESSION_HOURS * 3600
+    )
+
+
+def _log_in(request: Request) -> Reply:
+    form = request.fields("email", "password")
+    _, key = parse_email(form["email"])
+    with database() as cursor:
+        return _signed_in(
+            sessions.log_in(cursor, VISITORS, key, form["password"], request.cookie(VISITOR_COOKIE))
+        )
+
+
+def _log_out(request: Request) -> Reply:
+    with database() as cursor:
+        sessions.log_out(cursor, VISITORS, request.cookie(VISITOR_COOKIE))
+    return Reply(200, {"signedIn": False}).drop_cookie(VISITOR_COOKIE)
+
+
+def _profile(request: Request) -> Reply:
+    with database() as cursor:
+        visitor_id = sessions.require(cursor, VISITORS, request.cookie(VISITOR_COOKIE))
+        return Reply(200, visitors.profile(cursor, visitor_id))
+
+
+def _delete_account(request: Request) -> Reply:
+    form = request.fields("password")
+    with database() as cursor:
+        visitor_id = sessions.require(cursor, VISITORS, request.cookie(VISITOR_COOKIE))
+        visitors.delete_own(cursor, visitor_id, form["password"])
+    return Reply(200, {"deleted": True}).drop_cookie(VISITOR_COOKIE)
+
+
+def _code_sent(token: str, mail: mailer.Mail) -> Reply:
+    """Dikirim setelah koneksi database ditutup, karena server email bisa lambat."""
+    mailer.send(mail)
+    return Reply(202, {"sent": True}).set_cookie(CODE_COOKIE, token, CODE_MINUTES * 60)
+
+
+def _register(request: Request) -> Reply:
+    form = parse(
+        request.fields("name", "email", "phone", "school", "password", "age", "consent", "website")
+    )
+    with database() as cursor:
+        token, mail = visitors.start_registration(cursor, form)
+    return _code_sent(token, mail)
+
+
+def _confirm_registration(request: Request) -> Reply:
+    form = request.fields("code")
+    with database() as cursor:
+        token = visitors.finish_registration(cursor, request.cookie(CODE_COOKIE), form["code"])
+    return _signed_in(token).drop_cookie(CODE_COOKIE)
+
+
+def _forgot_password(request: Request) -> Reply:
+    email, key = parse_email(request.fields("email")["email"])
+    with database() as cursor:
+        token, mail = visitors.start_reset(cursor, email, key)
+    return _code_sent(token, mail)
+
+
+def _reset_password(request: Request) -> Reply:
+    form = request.fields("code", "password")
+    with database() as cursor:
+        token = visitors.finish_reset(
+            cursor, request.cookie(CODE_COOKIE), form["code"], form["password"]
+        )
+    return _signed_in(token).drop_cookie(CODE_COOKIE)
+
+
+# Batas pengunjung lebih longgar, karena satu kelas bisa mendaftar dari satu WiFi sekolah.
+admin_session = make_app(
+    "admin/session", per_minute=20, handlers={"POST": _admin_log_in, "DELETE": _admin_log_out}
+)
+admin_visitors = make_app(
+    "admin/visitors",
+    per_minute=60,
+    handlers={"GET": _admin_list_visitors, "DELETE": _admin_delete_visitor},
+)
+account = make_app("account", per_minute=60, handlers={"GET": _profile, "DELETE": _delete_account})
+account_session = make_app(
+    "account/session", per_minute=60, handlers={"POST": _log_in, "DELETE": _log_out}
+)
+account_register = make_app(
+    "account/register", per_minute=60, handlers={"POST": _register, "PUT": _confirm_registration}
+)
+account_password = make_app(
+    "account/password", per_minute=30, handlers={"POST": _forgot_password, "PUT": _reset_password}
+)
+
+ROUTES = {
+    "/api/admin/session": admin_session,
+    "/api/admin/visitors": admin_visitors,
+    "/api/account": account,
+    "/api/account/session": account_session,
+    "/api/account/register": account_register,
+    "/api/account/password": account_password,
+}

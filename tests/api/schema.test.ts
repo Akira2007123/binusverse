@@ -27,6 +27,18 @@ const ERD: Record<string, string[]> = {
   ],
   GuideSelection: ["id", "session_id", "option_id", "selected_at"],
 };
+/** Akun admin dan pengunjung (auth_service/). Di ERD v1.0 baru disebut namanya, tanpa kolom. */
+const ACCOUNT_TABLES: Record<string, string[]> = {
+  AdminUser: ["id", "username"],
+  AdminCredential: ["admin_id", "password_hash"],
+  AdminSession: ["id", "admin_id", "expires_at"],
+  AuthAttempt: ["id", "attempt_key"],
+  Visitor: ["id", "name", "email", "email_key", "phone", "school"],
+  VisitorCredential: ["visitor_id", "password_hash"],
+  VisitorConsent: ["id", "visitor_id", "policy_version", "age_basis", "agreed_at"],
+  VisitorSession: ["id", "visitor_id", "expires_at"],
+  VisitorCode: ["id", "purpose", "email_key", "code_hash", "payload", "tries", "expires_at"],
+};
 /** Tambahan di luar ERD v1.0 (K-12). */
 const EXTRA: Record<string, string[]> = {
   Hotspot: ["image_url"],
@@ -34,14 +46,14 @@ const EXTRA: Record<string, string[]> = {
   GuideOption: ["source_name", "source_url", "review_status", "reviewed_at", "content_version"],
 };
 
-test("migrasi di database kosong membuat tepat 10 tabel ERD dengan kolomnya (F-17)", async () => {
+test("migrasi di database kosong membuat tepat 10 tabel ERD dan 9 tabel akun (F-17)", async () => {
   const rows = await admin.$queryRaw<{ t: string; c: string }[]>`
     SELECT TABLE_NAME AS t, COLUMN_NAME AS c FROM information_schema.COLUMNS
     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME <> '_prisma_migrations'`;
   const actual: Record<string, string[]> = {};
   for (const { t, c } of rows) (actual[t] ??= []).push(c);
   const expected = Object.fromEntries(
-    Object.entries(ERD).map(([table, columns]) => [
+    Object.entries({ ...ERD, ...ACCOUNT_TABLES }).map(([table, columns]) => [
       table,
       [...columns, "created_at", "updated_at", ...(EXTRA[table] ?? [])].sort(),
     ]),
@@ -50,12 +62,14 @@ test("migrasi di database kosong membuat tepat 10 tabel ERD dengan kolomnya (F-1
   assert.deepEqual(actual, expected);
 });
 
-test("semua relasi ERD punya foreign key", async () => {
+test("semua relasi punya foreign key", async () => {
   const rows = await admin.$queryRaw<{ link: string }[]>`
     SELECT CONCAT(TABLE_NAME, '.', COLUMN_NAME, ' -> ', REFERENCED_TABLE_NAME) AS link
     FROM information_schema.KEY_COLUMN_USAGE
     WHERE TABLE_SCHEMA = DATABASE() AND REFERENCED_TABLE_NAME IS NOT NULL`;
   assert.deepEqual(rows.map((row) => row.link).sort(), [
+    "AdminCredential.admin_id -> AdminUser",
+    "AdminSession.admin_id -> AdminUser",
     "Asset.zone_id -> CampusZone",
     "AttendanceDemo.session_id -> AnonymousSession",
     "GuideOption.category_id -> GuideCategory",
@@ -66,6 +80,9 @@ test("semua relasi ERD punya foreign key", async () => {
     "TourCheckpoint.zone_id -> CampusZone",
     "TourEvent.checkpoint_id -> TourCheckpoint",
     "TourEvent.session_id -> AnonymousSession",
+    "VisitorConsent.visitor_id -> Visitor",
+    "VisitorCredential.visitor_id -> Visitor",
+    "VisitorSession.visitor_id -> Visitor",
   ]);
 });
 

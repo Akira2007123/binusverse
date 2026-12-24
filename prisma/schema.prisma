@@ -1,9 +1,11 @@
 // Database BINUSVERSE (F-17). Acuannya ERD v1.0: 10 tabel MVP, nama tabel dan
-// kolom sama persis dengan gambar ERD. Modul lanjutan di ERD (Building, NPC,
-// Visitor, AdminUser, WiFi attendance, dan lainnya) sengaja belum dibuat.
+// kolom sama persis dengan gambar ERD. Dari modul lanjutan di ERD baru
+// AdminUser dan modul Visitor yang dibuat (24 Des 2026); Building, NPC, WiFi
+// attendance, dan lainnya sengaja belum.
 //
-// Tidak ada kolom data pribadi: jangan menambah nama, email, NIM, nomor HP,
-// alamat IP, atau sidik perangkat di tabel mana pun. Lihat docs/database.md.
+// Data pribadi hanya boleh ada di Visitor dan VisitorCode, dan hanya yang
+// diputuskan pemilik proyek: nama, email, nomor HP, asal sekolah. Jangan menambah
+// NIM, alamat IP, atau sidik perangkat di tabel mana pun. Lihat docs/akun.md.
 
 generator client {
   provider = "prisma-client"
@@ -200,4 +202,143 @@ model GuideSelection {
 
   @@index([sessionId, createdAt])
   @@index([optionId])
+}
+
+// ---------------------------------------------------------------------------
+// Login admin. Ditulis hanya oleh layanan Python (auth_service/); website cuma
+// boleh membaca AdminUser dan AdminSession. Lihat docs/akun.md.
+// ---------------------------------------------------------------------------
+
+model AdminUser {
+  id        String   @id @db.VarChar(64)
+  /// Nama akun, misalnya "admin". Bukan nama orang atau email.
+  username  String   @unique @db.VarChar(32)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  credential AdminCredential?
+  sessions   AdminSession[]
+}
+
+/// Dipisah dari AdminUser supaya akun database website tidak bisa membaca hash.
+model AdminCredential {
+  adminId      String   @id @map("admin_id") @db.VarChar(64)
+  /// Argon2id, lengkap dengan salt dan parameternya ($argon2id$v=19$m=...).
+  passwordHash String   @map("password_hash") @db.VarChar(255)
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @default(now()) @updatedAt @map("updated_at")
+
+  admin AdminUser @relation(fields: [adminId], references: [id], onDelete: Cascade)
+}
+
+model AdminSession {
+  /// SHA-256 dari token acak di cookie. Token aslinya tidak pernah disimpan.
+  id        String   @id @db.VarChar(64)
+  adminId   String   @map("admin_id") @db.VarChar(64)
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  admin AdminUser @relation(fields: [adminId], references: [id], onDelete: Cascade)
+
+  @@index([adminId])
+  @@index([expiresAt])
+}
+
+// ---------------------------------------------------------------------------
+// Akun pengunjung. Hanya layanan Python (auth_service/) yang boleh membaca dan
+// menulisnya; akun database website tidak punya hak apa pun di sini.
+// ---------------------------------------------------------------------------
+
+/// Baris dibuat hanya setelah kode dari emailnya dimasukkan.
+model Visitor {
+  id        String   @id @db.VarChar(64)
+  name      String   @db.VarChar(100)
+  /// Selalu @gmail.com, seperti yang diketik pendaftarnya.
+  email     String   @db.VarChar(100)
+  /// Nama Gmail tanpa titik: satu kotak masuk hanya bisa punya satu akun.
+  emailKey  String   @unique @map("email_key") @db.VarChar(64)
+  /// +628..., tidak diverifikasi.
+  phone     String   @db.VarChar(20)
+  school    String   @db.VarChar(150)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  credential VisitorCredential?
+  consents   VisitorConsent[]
+  sessions   VisitorSession[]
+
+  @@index([createdAt])
+}
+
+model VisitorCredential {
+  visitorId    String   @id @map("visitor_id") @db.VarChar(64)
+  /// Argon2id, sama dengan AdminCredential.
+  passwordHash String   @map("password_hash") @db.VarChar(255)
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @default(now()) @updatedAt @map("updated_at")
+
+  visitor Visitor @relation(fields: [visitorId], references: [id], onDelete: Cascade)
+}
+
+/// Bukti persetujuan: versi pemberitahuan privasi yang disetujui dan kapan.
+model VisitorConsent {
+  id            String   @id @db.VarChar(64)
+  visitorId     String   @map("visitor_id") @db.VarChar(64)
+  policyVersion String   @map("policy_version") @db.VarChar(20)
+  /// adult: 18 tahun ke atas. guardian: di bawah 18, orang tua atau wali mengizinkan.
+  ageBasis      String   @map("age_basis") @db.VarChar(20)
+  agreedAt      DateTime @map("agreed_at")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @default(now()) @updatedAt @map("updated_at")
+
+  visitor Visitor @relation(fields: [visitorId], references: [id], onDelete: Cascade)
+
+  @@index([visitorId])
+}
+
+model VisitorSession {
+  /// SHA-256 dari token acak di cookie. Token aslinya tidak pernah disimpan.
+  id        String   @id @db.VarChar(64)
+  visitorId String   @map("visitor_id") @db.VarChar(64)
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  visitor Visitor @relation(fields: [visitorId], references: [id], onDelete: Cascade)
+
+  @@index([visitorId])
+  @@index([expiresAt])
+}
+
+/// Kode email yang menunggu dimasukkan, untuk mendaftar atau mengganti kata sandi.
+model VisitorCode {
+  /// SHA-256 dari token di cookie browser yang memintanya.
+  id        String   @id @db.VarChar(64)
+  /// daftar atau sandi.
+  purpose   String   @db.VarChar(20)
+  emailKey  String   @map("email_key") @db.VarChar(64)
+  /// SHA-256 dari token dan kodenya.
+  codeHash  String   @map("code_hash") @db.VarChar(64)
+  /// Isian yang menunggu. Kosong berarti kodenya tidak pernah berlaku.
+  payload   Json?
+  tries     Int      @default(0)
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  @@index([emailKey])
+  @@index([expiresAt])
+}
+
+/// Tebakan kata sandi dan pengiriman kode, untuk dibatasi. Dibuang setelah sehari.
+model AuthAttempt {
+  id         String   @id @db.VarChar(64)
+  /// SHA-256 dari jenis percobaan dan nama akun atau emailnya, tidak pernah mentah.
+  attemptKey String   @map("attempt_key") @db.VarChar(64)
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @default(now()) @updatedAt @map("updated_at")
+
+  @@index([attemptKey, createdAt])
+  @@index([createdAt])
 }

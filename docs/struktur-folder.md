@@ -6,7 +6,10 @@ Kode dikelompokkan menurut bagian pengalaman di dokumen requirement MVP. Kode ID
 | --- | --- | --- |
 | `src/app/` | Route Next.js: landing page (`/`) dan halaman Campus Explorer | F-01, F-02 |
 | `src/app/api/v1/` | Endpoint API, lihat [database.md](database.md) | F-17 |
-| `src/server/` | Kode yang hanya jalan di server: koneksi database, validasi, batas permintaan, sesi anonim | F-17 |
+| `src/app/(akun)/`, `src/app/privasi/` | Daftar, masuk, lupa kata sandi, akun pengunjung, dan pemberitahuan privasi, lihat [akun.md](akun.md) | |
+| `src/app/admin/` | Halaman login dan daftar pengunjung untuk admin, lihat [akun.md](akun.md) | |
+| `src/server/` | Kode yang hanya jalan di server: koneksi database, validasi, batas permintaan, sesi anonim dan admin | F-17 |
+| `api/`, `auth_service/` | Layanan akun dalam Python. `api/` hanya pintu masuk untuk Vercel | |
 | `src/components/landing/` | Bagian-bagian landing page | F-01 |
 | `src/components/ui/` | UI 2D di atas scene: HUD nama zona, minimap, panel info, layar absen, menu pengaturan, ringkasan tur | F-07 sampai F-11 |
 | `src/components/controls/` | UI kontrol: joystick mobile, area geser kamera, tips kontrol | F-02, F-03 |

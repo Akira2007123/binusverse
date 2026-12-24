@@ -1,0 +1,185 @@
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { after, before, test } from "node:test";
+import { POST as selectOption } from "@/app/api/v1/ai-guide/selections/route";
+import { POST as checkIn } from "@/app/api/v1/attendance-demo/check-in/route";
+import { GET as hotspots } from "@/app/api/v1/campus/hotspots/route";
+import { GET as zones } from "@/app/api/v1/campus/zones/route";
+import { POST as startSession } from "@/app/api/v1/sessions/route";
+import { POST as tourEvent } from "@/app/api/v1/tour/events/route";
+import { findAdmin } from "@/server/adminSession";
+import { listHotspots, openGuideOption } from "@/server/contentService";
+import { db } from "@/server/db";
+import { get, newSession, post, read } from "./client";
+import { admin, adminUrl, closeDatabase, loginUrl, prepareDatabase } from "./database";
+
+/**
+ * SQL injection: isian pengunjung tidak boleh pernah dibaca MySQL sebagai
+ * perintah. Dites berlapis: ditolak validasi, tidak berbahaya kalau validasinya
+ * terlewat, dan tidak bisa menumpuk perintah kedua. Login admin dites lewat HTTP
+ * di admin.test.ts.
+ */
+
+before(prepareDatabase);
+after(closeDatabase);
+
+const ATTACKS = [
+  "'",
+  '"',
+  "\\",
+  "\\' OR 1=1 -- ",
+  "' OR '1'='1",
+  "' OR 1=1 -- ",
+  "lobby' OR 'a'='a",
+  "lobby'/**/OR/**/1=1#",
+  "lobby\0' OR 1=1 -- ",
+  "' UNION SELECT id, password_hash FROM AdminCredential -- ",
+  "'; DROP TABLE AnonymousSession; -- ",
+  "' AND SLEEP(3) -- ",
+  "' INTO OUTFILE '/tmp/bv' -- ",
+  "1 OR 1=1",
+  "%",
+  "\u00bf' OR 1=1 -- ",
+  "\uff07 OR 1=1 -- ",
+];
+
+/** Jumlah baris semua tabel. Harus sama sebelum dan sesudah serangan. */
+async function snapshot() {
+  const tables = await admin.$queryRaw<{ name: string }[]>`
+    SELECT TABLE_NAME AS name FROM information_schema.TABLES
+    WHERE TABLE_SCHEMA = DATABASE() ORDER BY TABLE_NAME`;
+  const counts: Record<string, number> = {};
+  for (const { name } of tables) {
+    const [row] = await admin.$queryRawUnsafe<{ n: bigint }[]>(
+      `SELECT COUNT(*) AS n FROM \`${name}\``,
+    );
+    counts[name] = Number(row!.n);
+  }
+  return counts;
+}
+
+test("semua masukan API menolak isian SQL sebelum sampai ke database", async () => {
+  const cookie = await newSession();
+  const initial = await snapshot();
+  const started = Date.now();
+  for (const attack of ATTACKS) {
+    const query = encodeURIComponent(attack);
+    const responses = {
+      zone: await hotspots(get(`campus/hotspots?zone=${query}`)),
+      "nama parameter": await zones(get(`campus/zones?${query}=1`)),
+      optionId: await selectOption(post("ai-guide/selections", { optionId: attack }, { cookie })),
+      checkpointId: await tourEvent(
+        post("tour/events", { checkpointId: attack, eventType: "reached" }, { cookie }),
+      ),
+      eventType: await tourEvent(
+        post("tour/events", { checkpointId: "lobby", eventType: attack }, { cookie }),
+      ),
+      status: await checkIn(post("attendance-demo/check-in", { status: attack }, { cookie })),
+      "nama field": await startSession(post("sessions", { [attack]: 1 }, { cookie })),
+      "bentuk objek": await selectOption(
+        post("ai-guide/selections", { optionId: { not: attack } }, { cookie }),
+      ),
+    };
+    for (const [input, response] of Object.entries(responses)) {
+      const { status, error } = await read(response);
+      assert.deepEqual([status, error?.code], [400, "INVALID_INPUT"], `${input}: ${attack}`);
+      assert.doesNotMatch(JSON.stringify(error), /SQL|syntax|MySQL|Prisma/i);
+    }
+  }
+  assert.ok(Date.now() - started < 3000, "SLEEP tidak boleh dijalankan");
+  assert.deepEqual(await snapshot(), initial);
+});
+
+test("cookie sesi berisi SQL dianggap tidak ada sesi", async () => {
+  const name = (await newSession()).split("=")[0];
+  const body = { checkpointId: "lobby", eventType: "reached" };
+  // Header HTTP tidak bisa memuat NUL atau huruf di luar Latin-1.
+  for (const attack of ATTACKS.filter((text) => /^[\x20-\x7e]*$/.test(text))) {
+    const response = await tourEvent(post("tour/events", body, { cookie: `${name}=${attack}` }));
+    assert.equal(response.status, 401, attack);
+  }
+});
+
+test("tanpa validasi pun isian hanya dicari sebagai teks biasa", async () => {
+  const initial = await snapshot();
+  const everything = (await listHotspots()).length;
+  assert.ok(everything > 0);
+  for (const attack of ATTACKS) {
+    assert.deepEqual(await listHotspots(attack), [], attack);
+    await assert.rejects(openGuideOption(attack), { code: "NOT_FOUND" });
+    assert.equal(await db().tourCheckpoint.findFirst({ where: { id: attack } }), null);
+    assert.equal(await db().anonymousSession.findFirst({ where: { id: attack } }), null);
+    assert.equal(await findAdmin(attack), null);
+    const [row] = await db().$queryRaw<{ text: string }[]>`SELECT ${attack} AS text`;
+    assert.equal(row!.text, attack);
+  }
+  assert.deepEqual(await snapshot(), initial);
+});
+
+test("layanan Python: isian SQL juga hanya teks biasa, perintah kedua ditolak", () => {
+  const script = `
+import json, os, re, sys
+import pymysql
+from auth_service import admins, sessions, visitors
+from auth_service.database import connect
+from auth_service.errors import ApiError
+from auth_service.registration import Registration
+
+attacks = json.loads(sys.stdin.read())
+
+def rejected(action, *codes):
+    try:
+        action()
+    except ApiError as error:
+        assert error.code in codes, error.code
+    else:
+        raise AssertionError("diterima")
+
+with connect(os.environ["ADMIN_URL"]) as connection, connection.cursor() as cursor:
+    admins.create_admin(cursor, "korban", "isi bebas untuk tes")
+    cursor.execute("SELECT password_hash FROM AdminCredential")
+    before = cursor.fetchall()
+    for attack in attacks:
+        admins.change_password(cursor, attack, "kata sandi milik penyerang")
+        admins.delete_admin(cursor, attack)
+        cursor.execute("SELECT %s", (attack,))
+        assert cursor.fetchone() == (attack,), attack
+    cursor.execute("SELECT password_hash FROM AdminCredential")
+    assert cursor.fetchall() == before and admins.list_admins(cursor) == ["korban"]
+    admins.delete_admin(cursor, "korban")
+
+with connect(os.environ["LOGIN_URL"]) as connection, connection.cursor() as cursor:
+    for number, attack in enumerate(attacks):
+        for accounts in (admins.ADMINS, visitors.VISITORS):
+            log_in = lambda: sessions.log_in(cursor, accounts, attack, "x", attack)
+            rejected(log_in, "INVALID_CREDENTIALS")
+            rejected(lambda: sessions.require(cursor, accounts, attack), "SIGNED_OUT")
+        # Pemeriksaan formulir sengaja dilewati: kalau suatu hari longgar, SQL-nya tetap aman.
+        form = Registration(attack[:100], attack[:100], f"kunci{number}", attack[:20], attack[:150], "x", "adult")
+        token, mail = visitors.start_registration(cursor, form)
+        code = re.search(r"[0-9]{6}", mail.text)[0]
+        rejected(lambda: visitors.finish_registration(cursor, token, attack), "INVALID_CODE")
+        rejected(lambda: visitors.finish_registration(cursor, attack, code), "CODE_EXPIRED")
+        session = visitors.finish_registration(cursor, token, code)
+        visitor_id = sessions.require(cursor, visitors.VISITORS, session)
+        saved = visitors.profile(cursor, visitor_id)
+        assert (saved["name"], saved["school"]) == (form.name, form.school), saved
+        assert visitors.delete(cursor, attack) is False
+    assert visitors.list_page(cursor, 1, 50)["total"] == len(attacks)
+    cursor.execute("DELETE FROM Visitor")
+    try:
+        cursor.execute("SELECT 1; SELECT 2")
+    except pymysql.err.ProgrammingError:
+        print("aman")
+`;
+  const output = execFileSync("uv", ["run", "python", "-c", script], {
+    env: { ...process.env, ADMIN_URL: adminUrl(), LOGIN_URL: loginUrl() },
+    input: JSON.stringify(ATTACKS),
+    encoding: "utf8",
+  });
+  assert.equal(output.trim(), "aman");
+});
+
+test("koneksi website menolak dua perintah sekaligus", async () => {
+  await assert.rejects(db().$queryRawUnsafe("SELECT 1; SELECT 2"));
+});
