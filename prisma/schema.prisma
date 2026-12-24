@@ -1,0 +1,203 @@
+// Database BINUSVERSE (F-17). Acuannya ERD v1.0: 10 tabel MVP, nama tabel dan
+// kolom sama persis dengan gambar ERD. Modul lanjutan di ERD (Building, NPC,
+// Visitor, AdminUser, WiFi attendance, dan lainnya) sengaja belum dibuat.
+//
+// Tidak ada kolom data pribadi: jangan menambah nama, email, NIM, nomor HP,
+// alamat IP, atau sidik perangkat di tabel mana pun. Lihat docs/database.md.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+// ---------------------------------------------------------------------------
+// Isi kampus. Sumbernya src/content/ di repo, disalin ke sini oleh prisma/seed.
+// ---------------------------------------------------------------------------
+
+model CampusZone {
+  id           String   @id @db.VarChar(64)
+  name         String   @db.VarChar(100)
+  description  String   @db.Text
+  slug         String   @unique @db.VarChar(100)
+  displayOrder Int      @map("display_order")
+  isPublished  Boolean  @default(false) @map("is_published")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @default(now()) @updatedAt @map("updated_at")
+
+  hotspots    Hotspot[]
+  checkpoints TourCheckpoint[]
+  assets      Asset[]
+
+  @@index([isPublished, displayOrder])
+}
+
+model Hotspot {
+  id          String   @id @db.VarChar(64)
+  zoneId      String   @map("zone_id") @db.VarChar(64)
+  title       String   @db.VarChar(150)
+  description String   @db.Text
+  positionX   Float    @map("position_x") @db.Float
+  positionY   Float    @map("position_y") @db.Float
+  positionZ   Float    @map("position_z") @db.Float
+  /// Tambahan di luar ERD v1.0 (K-12): satu foto berizin per hotspot (F-07).
+  imageUrl    String?  @map("image_url") @db.Text
+  isPublished Boolean  @default(false) @map("is_published")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at")
+
+  zone CampusZone @relation(fields: [zoneId], references: [id], onDelete: Restrict)
+
+  @@index([zoneId, isPublished])
+}
+
+model TourCheckpoint {
+  id          String   @id @db.VarChar(64)
+  zoneId      String   @map("zone_id") @db.VarChar(64)
+  title       String   @db.VarChar(150)
+  description String   @db.Text
+  /// Urutan di tur, mulai dari 1.
+  sequence    Int      @unique
+  /// Tambahan di luar ERD v1.0 (K-12): titik tujuan panah dan radius tiba (F-06).
+  /// Kosong selama tempatnya belum ada di model 3D.
+  positionX   Float?   @map("position_x") @db.Float
+  positionY   Float?   @map("position_y") @db.Float
+  positionZ   Float?   @map("position_z") @db.Float
+  radius      Float?   @db.Float
+  isPublished Boolean  @default(false) @map("is_published")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at")
+
+  zone   CampusZone  @relation(fields: [zoneId], references: [id], onDelete: Restrict)
+  events TourEvent[]
+
+  @@index([zoneId])
+}
+
+model Asset {
+  id        String   @id @db.VarChar(64)
+  zoneId    String   @map("zone_id") @db.VarChar(64)
+  name      String   @db.VarChar(150)
+  assetUrl  String   @map("asset_url") @db.Text
+  assetType String   @map("asset_type") @db.VarChar(50)
+  version   String   @db.VarChar(50)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  zone CampusZone @relation(fields: [zoneId], references: [id], onDelete: Restrict)
+
+  @@index([zoneId])
+}
+
+// ---------------------------------------------------------------------------
+// Sesi anonim dan kejadiannya. Terhapus bersama sesinya (ON DELETE CASCADE).
+// ---------------------------------------------------------------------------
+
+model AnonymousSession {
+  /// SHA-256 dari token acak di cookie. Token aslinya tidak pernah disimpan.
+  id        String   @id @db.VarChar(64)
+  createdAt DateTime @default(now()) @map("created_at")
+  expiresAt DateTime @map("expires_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  tourEvents      TourEvent[]
+  attendanceDemos AttendanceDemo[]
+  guideSelections GuideSelection[]
+
+  @@index([createdAt])
+  @@index([expiresAt])
+}
+
+model TourEvent {
+  id           String   @id @default(uuid(7)) @db.VarChar(64)
+  sessionId    String   @map("session_id") @db.VarChar(64)
+  checkpointId String   @map("checkpoint_id") @db.VarChar(64)
+  eventType    String   @map("event_type") @db.VarChar(50)
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @default(now()) @updatedAt @map("updated_at")
+
+  session    AnonymousSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  checkpoint TourCheckpoint   @relation(fields: [checkpointId], references: [id], onDelete: Restrict)
+
+  @@index([sessionId, createdAt])
+  @@index([checkpointId])
+}
+
+/// Demonstrasi saja, bukan absensi resmi BINUS.
+model AttendanceDemo {
+  id        String   @id @default(uuid(7)) @db.VarChar(64)
+  sessionId String   @map("session_id") @db.VarChar(64)
+  status    String   @db.VarChar(50)
+  checkedAt DateTime @map("checked_at")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  session AnonymousSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId, createdAt])
+}
+
+// ---------------------------------------------------------------------------
+// Panduan Ariya: menu tetap, kategori -> pilihan (-> submenu) -> teks.
+// ---------------------------------------------------------------------------
+
+model GuideCategory {
+  id           String   @id @db.VarChar(64)
+  name         String   @db.VarChar(100)
+  description  String   @db.Text
+  displayOrder Int      @map("display_order")
+  isPublished  Boolean  @default(false) @map("is_published")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @default(now()) @updatedAt @map("updated_at")
+
+  options GuideOption[]
+
+  @@index([isPublished, displayOrder])
+}
+
+model GuideOption {
+  id             String    @id @db.VarChar(64)
+  categoryId     String    @map("category_id") @db.VarChar(64)
+  /// Terisi bila pilihan ini ada di dalam submenu.
+  parentOptionId String?   @map("parent_option_id") @db.VarChar(64)
+  title          String    @db.VarChar(150)
+  responseText   String    @map("response_text") @db.Text
+  /// Tambahan di luar ERD v1.0 (K-12): asal teks dan status tinjauannya (F-19).
+  sourceName     String?   @map("source_name") @db.VarChar(150)
+  sourceUrl      String?   @map("source_url") @db.Text
+  /// draft, site_text, atau reviewed. Artinya ada di prisma/seed/content.ts.
+  reviewStatus   String    @default("draft") @map("review_status") @db.VarChar(50)
+  reviewedAt     DateTime? @map("reviewed_at")
+  /// Sidik isi teks; berganti hanya kalau teksnya berubah.
+  contentVersion String?   @map("content_version") @db.VarChar(50)
+  displayOrder   Int       @map("display_order")
+  isPublished    Boolean   @default(false) @map("is_published")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @default(now()) @updatedAt @map("updated_at")
+
+  category   GuideCategory    @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  parent     GuideOption?     @relation("Submenu", fields: [parentOptionId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  children   GuideOption[]    @relation("Submenu")
+  selections GuideSelection[]
+
+  @@index([categoryId, displayOrder])
+  @@index([parentOptionId])
+}
+
+model GuideSelection {
+  id         String   @id @default(uuid(7)) @db.VarChar(64)
+  sessionId  String   @map("session_id") @db.VarChar(64)
+  optionId   String   @map("option_id") @db.VarChar(64)
+  selectedAt DateTime @default(now()) @map("selected_at")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @default(now()) @updatedAt @map("updated_at")
+
+  session AnonymousSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  option  GuideOption      @relation(fields: [optionId], references: [id], onDelete: Restrict)
+
+  @@index([sessionId, createdAt])
+  @@index([optionId])
+}

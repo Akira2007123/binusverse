@@ -2,6 +2,7 @@ import { EXPLORER } from "@/content/explorer";
 import { HERO_STATS, LANDING } from "@/content/landing";
 import { TELEPORT } from "@/content/teleport";
 import { ZONES } from "@/content/zones";
+import { BACKEND_ENABLED } from "@/lib/visitorApi";
 
 /**
  * Isi panduan Ariya (F-18, spec v3): menu bertingkat
@@ -14,9 +15,10 @@ import { ZONES } from "@/content/zones";
  * baru untuk Ariya diberi `draft: true` dan tampil berlabel "Draf" sampai
  * ditinjau ari.
  *
- * Bentuknya bisa dipetakan ke tabel ERD v1.0 saat backend dibuat:
+ * File ini sumber isinya. prisma/seed menyalinnya ke tabel ERD v1.0:
  * kategori = GuideCategory, pertanyaan = GuideOption (category_id),
- * jawaban = GuideOption.response_text, urutan array = display_order.
+ * jawaban = GuideOption.response_text, urutan array = display_order. Jawaban
+ * `draft` ikut disalin tetapi tidak terbit.
  */
 export type GuideAnswer = {
   paragraphs: readonly string[];
@@ -41,6 +43,31 @@ export type GuideCategory = {
 const { tour, simulation, studentLife, majors, howItWorks } = LANDING;
 // "Gratis, tanpa akun & instalasi" dari angka di hero.
 const free = HERO_STATS[2]!;
+
+const storedDataSource = { source: "Ditulis untuk Ariya dari cara kerja situs", draft: true };
+
+/**
+ * Jawaban "Data apa yang disimpan?", dengan dan tanpa pencatatan ke database.
+ * Harus selalu cocok dengan yang benar-benar dikirim (src/lib/visitorApi.ts)
+ * dan lama simpannya (SESSION di src/server/config.ts).
+ */
+export const STORED_DATA: Record<"on" | "off", GuideAnswer> = {
+  on: {
+    paragraphs: [
+      "BINUSVERSE tidak meminta nama, email, nomor HP, atau login.",
+      "Saat kamu memilih pertanyaan di Ariya atau mencoba simulasi absen, server mencatat pilihan dan waktunya dengan kode sesi acak. Kode itu disimpan di satu cookie selama 24 jam. Nama kelas, alamat IP, dan jenis perangkatmu tidak ikut disimpan di database, dan catatannya dihapus mulai 30 hari setelah sesinya berakhir.",
+      "Browser kamu juga menyimpan pilihan tema terang/gelap dan kualitas grafis kampus 3D, supaya tidak perlu diatur ulang di kunjungan berikutnya.",
+    ],
+    ...storedDataSource,
+  },
+  off: {
+    paragraphs: [
+      "BINUSVERSE tidak meminta nama, email, nomor HP, atau login, dan tidak memasang alat pelacak pengunjung.",
+      "Browser kamu hanya menyimpan pilihan tema terang/gelap dan kualitas grafis kampus 3D, supaya tidak perlu diatur ulang di kunjungan berikutnya. Absen di simulasi hilang saat halaman ditutup.",
+    ],
+    ...storedDataSource,
+  },
+};
 
 export const GUIDE: readonly GuideCategory[] = [
   {
@@ -69,14 +96,7 @@ export const GUIDE: readonly GuideCategory[] = [
       {
         id: "data",
         title: "Data apa yang disimpan?",
-        answer: {
-          paragraphs: [
-            "BINUSVERSE tidak meminta nama, email, nomor HP, atau login, dan tidak memasang alat pelacak pengunjung.",
-            "Browser kamu hanya menyimpan pilihan tema terang/gelap dan kualitas grafis kampus 3D, supaya tidak perlu diatur ulang di kunjungan berikutnya. Absen di simulasi hilang saat halaman ditutup.",
-          ],
-          source: "Ditulis untuk Ariya dari cara kerja situs",
-          draft: true,
-        },
+        answer: BACKEND_ENABLED ? STORED_DATA.on : STORED_DATA.off,
       },
     ],
   },

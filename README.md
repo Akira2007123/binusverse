@@ -5,14 +5,14 @@ A 3D virtual tour of BINUS Alam Sutera campus for prospective students. Explore 
 
 ## Menjalankan
 
-Butuh Node.js 20.9 atau lebih baru.
+Butuh Node.js 22.12, atau 24 ke atas.
 
 ```bash
 npm install
 npm run dev
 ```
 
-Buka http://localhost:3000.
+Buka http://localhost:3000. Database tidak wajib untuk menjalankan situs; cara memasangnya ada di [docs/database.md](docs/database.md).
 
 ## Skrip
 
@@ -21,6 +21,10 @@ Buka http://localhost:3000.
 | `npm run dev` | Server development |
 | `npm run build` | Build produksi |
 | `npm run start` | Menjalankan hasil build |
+| `npm run db:migrate` | Membuat atau memperbarui tabel database |
+| `npm run db:seed` | Mengisi database dari `src/content/` |
+| `npm test` | Tes tanpa database |
+| `npm run test:api` | Tes API dengan MySQL di komputer sendiri |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | Cek tipe TypeScript (strict) |
 | `npm run security` | Cek rahasia yang ikut di-commit; tambah alamat situs untuk mengecek header keamanannya |
@@ -31,4 +35,4 @@ Lihat [docs/struktur-folder.md](docs/struktur-folder.md). Pengamanan situs: [doc
 
 ## Stack
 
-Next.js 16 (App Router), React 19, TypeScript strict, Tailwind CSS 4. Three.js, React Three Fiber, Drei, dan Zustand menyusul sesuai Development Checklist.
+Next.js 16 (App Router), React 19, TypeScript strict, Tailwind CSS 4, MySQL dengan Prisma 7. Three.js, React Three Fiber, Drei, dan Zustand menyusul sesuai Development Checklist.

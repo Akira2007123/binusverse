@@ -30,8 +30,12 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
+# file env, tidak pernah ikut ke GitHub (termasuk contohnya)
 .env*
+*.env
+
+# salinan database (mysqldump)
+/*.sql
 
 # vercel
 .vercel
@@ -45,3 +49,6 @@ next-env.d.ts
 
 # cache Python
 __pycache__/
+
+# Prisma Client, dibuat oleh `prisma generate`
+/src/generated/

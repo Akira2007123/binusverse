@@ -14,6 +14,18 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
+    # Database kosong untuk tes API, hanya hidup selama CI (bukan database website).
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: password
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1 -ppassword"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
     steps:
       - uses: actions/checkout@v4
         with:
@@ -27,6 +39,10 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run format:check
+      - run: npm test
+      - run: npm run test:api
+        env:
+          TEST_DATABASE_SERVER: mysql://root:password@127.0.0.1:3306
       - run: npm run typecheck
       - run: npm run build
       # Header keamanan dicek pada hasil build yang dijalankan sungguhan.

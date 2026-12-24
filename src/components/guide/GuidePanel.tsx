@@ -4,6 +4,7 @@ import { type RefObject, useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/landing/Icon";
 import type { GuideCategory, GuideOption } from "@/content/guide";
 import { GUIDE_UI as ui } from "@/content/guideUi";
+import { recordGuideSelection } from "@/lib/visitorApi";
 import { useGuideStore } from "@/stores/guideStore";
 
 type GuideModule = typeof import("@/content/guide");
@@ -346,15 +347,20 @@ function HomeView({
   );
 }
 
-function OptionList({ options, exclude }: { options: readonly GuideOption[]; exclude?: string }) {
+function OptionList({ category, exclude }: { category: GuideCategory; exclude?: string }) {
   const openOption = useGuideStore((s) => s.openOption);
+  const choose = (option: GuideOption) => {
+    openOption(option.id);
+    // Jawaban draf belum terbit di database, jadi tidak ikut dicatat.
+    if (!option.answer.draft) recordGuideSelection(category.id, option.id);
+  };
   return (
     <ul className="flex flex-col gap-2">
-      {options
+      {category.options
         .filter((o) => o.id !== exclude)
         .map((o) => (
           <li key={o.id}>
-            <button type="button" onClick={() => openOption(o.id)} className={row}>
+            <button type="button" onClick={() => choose(o)} className={row}>
               <span className="min-w-0 flex-1 text-sm leading-6 font-semibold">{o.title}</span>
               <Icon name="chevron" className="h-5 w-5 shrink-0 text-orange-300" />
             </button>
@@ -379,7 +385,7 @@ function CategoryView({
         </h3>
         <p className="text-sm leading-6 text-slate-300">{category.description}</p>
       </div>
-      <OptionList options={category.options} />
+      <OptionList category={category} />
     </div>
   );
 }
@@ -457,7 +463,7 @@ function AnswerView({
           <h4 id="ariya-lainnya" className="text-sm font-semibold text-slate-200">
             {ui.more(category.title)}
           </h4>
-          <OptionList options={category.options} exclude={option.id} />
+          <OptionList category={category} exclude={option.id} />
         </section>
       )}
     </div>
