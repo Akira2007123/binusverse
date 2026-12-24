@@ -2,7 +2,7 @@
 Endpoint akun. Di Vercel tiap alamat dijalankan dari file bernama sama di api/, di komputer
 sendiri semuanya dari `npm run admin -- server`.
 
-    /api/admin/session     POST masuk, DELETE keluar
+    /api/admin/session     POST masuk (dua langkah), DELETE keluar, GET catatan keamanan
     /api/admin/visitors    POST cari di daftar pengunjung, DELETE hapus satu
     /api/account           GET data sendiri
     /api/account/session   POST masuk, DELETE keluar
@@ -13,8 +13,9 @@ sendiri semuanya dari `npm run admin -- server`.
 
 import re
 
-from . import attempts, mailer, sessions, visitor_list, visitors
+from . import admins, attempts, events, mailer, sessions, visitor_list, visitors
 from .admins import ADMINS, USERNAME
+from .database import database
 from .errors import ApiError
 from .registration import parse, parse_email
 from .settings import (
@@ -24,7 +25,7 @@ from .settings import (
     registration_open,
 )
 from .visitors import VISITORS
-from .web import Reply, Request, database, make_app
+from .web import Reply, Request, make_app, notify
 
 # Harus sama dengan ADMIN_COOKIE di src/server/adminSession.ts.
 ADMIN_COOKIE = "bv_admin"
@@ -35,16 +36,21 @@ _VISITOR_ID = re.compile(r"0|[1-9][0-9]{0,8}")
 
 
 def _admin_log_in(request: Request) -> Reply:
-    form = request.fields("username", "password")
+    """Tanpa `code`: kata sandinya diperiksa dulu, lalu kode dari HP diminta."""
+    form = request.fields("username", "password", "code")
     username = form["username"].strip().lower()
     if not form["password"] or not username:
         raise ApiError("INVALID_INPUT")
     if not USERNAME.fullmatch(username):
         raise ApiError("INVALID_CREDENTIALS")
     with database() as cursor:
-        token = sessions.log_in(
-            cursor, ADMINS, username, form["password"], request.cookie(ADMIN_COOKIE)
+        if not form["code"]:
+            setup = admins.ask_code(cursor, username, form["password"])
+            return Reply(200, {"signedIn": False, "setup": setup})
+        token = admins.log_in(
+            cursor, username, form["password"], form["code"], request.cookie(ADMIN_COOKIE)
         )
+    notify()
     return Reply(200, {"signedIn": True}).set_cookie(
         ADMIN_COOKIE, token, ADMIN_SESSION_HOURS * 3600
     )
@@ -54,6 +60,12 @@ def _admin_log_out(request: Request) -> Reply:
     with database() as cursor:
         sessions.log_out(cursor, ADMINS, request.cookie(ADMIN_COOKIE))
     return Reply(200, {"signedIn": False}).drop_cookie(ADMIN_COOKIE)
+
+
+def _admin_events(request: Request) -> Reply:
+    with database() as cursor:
+        sessions.require(cursor, ADMINS, request.cookie(ADMIN_COOKIE))
+        return Reply(200, {"events": events.latest(cursor)})
 
 
 def _admin_find_visitors(request: Request) -> Reply:
@@ -68,10 +80,15 @@ def _admin_find_visitors(request: Request) -> Reply:
 def _admin_delete_visitor(request: Request) -> Reply:
     form = request.fields("id")
     with database() as cursor:
-        sessions.require(cursor, ADMINS, request.cookie(ADMIN_COOKIE))
+        admin_id = sessions.require(cursor, ADMINS, request.cookie(ADMIN_COOKIE))
         if not _VISITOR_ID.fullmatch(form["id"]):
             raise ApiError("INVALID_INPUT")
-        return Reply(200, {"deleted": visitors.delete(cursor, int(form["id"]))})
+        with cursor.connection.transaction():
+            deleted = visitors.delete(cursor, int(form["id"]))
+            if deleted:
+                name = admins.username_of(cursor, admin_id)
+                events.record(cursor, "visitor_deleted", f"ID {form['id']} oleh {name}")
+        return Reply(200, {"deleted": deleted})
 
 
 def _signed_in(token: str) -> Reply:
@@ -154,18 +171,23 @@ def _reset_password(request: Request) -> Reply:
 def _clean_up(_request: Request) -> Reply:
     """
     Data kedaluwarsa biasanya dibuang saat ada permintaan lain. Ini untuk hari yang sepi, supaya
-    data pendaftaran yang tidak diselesaikan tidak tertinggal. Aman dipanggil siapa saja.
+    data pendaftaran yang tidak diselesaikan tidak tertinggal, dan untuk mengirim catatan keamanan
+    yang belum terkirim. Aman dipanggil siapa saja.
     """
     with database() as cursor:
         for purge in (visitors.PURGE_CODES, VISITORS.purge, ADMINS.purge, attempts.PURGE):
             while cursor.execute(purge).rowcount:
                 pass
+        events.remind_backup(cursor)
+    notify()
     return Reply(200, {"done": True})
 
 
 # Batas pengunjung lebih longgar, karena satu kelas bisa mendaftar dari satu WiFi sekolah.
 admin_session = make_app(
-    "admin/session", per_minute=20, handlers={"POST": _admin_log_in, "DELETE": _admin_log_out}
+    "admin/session",
+    per_minute=20,
+    handlers={"POST": _admin_log_in, "DELETE": _admin_log_out, "GET": _admin_events},
 )
 admin_visitors = make_app(
     "admin/visitors",

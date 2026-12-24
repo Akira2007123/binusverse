@@ -8,6 +8,12 @@ VISITOR_SESSION_HOURS = 7 * 24
 # Tebakan kata sandi per akun, dihitung di database, jadi berlaku di semua server.
 LOGIN_LIMIT = 10
 LOGIN_WINDOW_MINUTES = 15
+# Kata sandi pengunjung boleh yang mudah ditebak, jadi tebakannya juga dibatasi per 24 jam.
+# Pemiliknya bisa masuk lagi lewat Lupa kata sandi.
+VISITOR_LOGIN_LIMIT_PER_DAY = 100
+# Kode salah dari HP admin per 24 jam, setelah kata sandinya benar. Dengan angka ini orang yang
+# sudah tahu kata sandinya punya peluang sekitar 1% dalam setahun.
+ADMIN_CODE_LIMIT = 10
 
 # Kode verifikasi lewat email.
 CODE_DIGITS = 8
@@ -18,17 +24,23 @@ CODE_TRIES = 5
 # Satu WiFi sekolah adalah satu jaringan; naikkan yang pertama untuk acara besar.
 MAILS_PER_NETWORK = 60
 MAILS_PER_NETWORK_AND_ADDRESS = 5
-# Dari semua jaringan, dihitung di database. Lebih longgar, supaya satu orang jahil tidak bisa
-# menghabiskan jatah milik orang lain.
+# Dari semua jaringan, dihitung di database. Yang per jam lebih longgar, supaya satu jaringan
+# tidak bisa menghabiskannya. Yang per hari menjaga jatah seluruh situs, tapi bisa dihabiskan
+# satu jaringan dalam beberapa jam.
 MAILS_PER_ADDRESS = 15
+MAILS_PER_ADDRESS_PER_DAY = 20
 # Seluruh situs dalam sehari, bersama-sama di bawah jatah akun Gmail biasa. Dipisah, supaya
 # banjir pendaftaran tidak ikut menutup ganti kata sandi.
 MAILS_PER_DAY = {"umum": 300, "akun": 100}
 
 MAX_BODY_BYTES = 4_096
 
-# Admin memakai panjang minimum NIST SP 800-63B-4 untuk kata sandi tanpa faktor kedua. Kata sandi
-# pengunjung lebih pendek, tapi wajib berisi empat jenis karakter (passwords.py).
+# Admin diingatkan lewat email bila selama ini tidak ada cadangan database baru.
+BACKUP_REMINDER_DAYS = 7
+
+# Admin memakai panjang minimum NIST SP 800-63B-4 untuk kata sandi tanpa faktor kedua, walau
+# sekarang ada kode dari HP. Kata sandi pengunjung lebih pendek, tapi wajib berisi empat jenis
+# karakter (passwords.py).
 ADMIN_PASSWORD_MIN = 15
 VISITOR_PASSWORD_MIN = 8
 PASSWORD_MAX = 128

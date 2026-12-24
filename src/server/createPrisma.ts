@@ -33,9 +33,14 @@ export function connectionConfig(databaseUrl: string, ca = process.env.DATABASE_
   };
 }
 
-/** Dipakai website dan skrip seed. Website memakainya lewat db() di db.ts. */
-export function createPrisma(databaseUrl: string): PrismaClient {
-  return new PrismaClient({
-    adapter: new PrismaPg(connectionConfig(databaseUrl), { schema: DATABASE_SCHEMA }),
-  });
+/**
+ * Dipakai website dan skrip di prisma/. Website memakainya lewat db() di db.ts. `options` untuk
+ * skrip yang satu perintahnya boleh lebih lama.
+ */
+export function createPrisma(
+  databaseUrl: string,
+  options?: { query_timeout: number },
+): PrismaClient {
+  const config = { ...connectionConfig(databaseUrl), ...options };
+  return new PrismaClient({ adapter: new PrismaPg(config, { schema: DATABASE_SCHEMA }) });
 }

@@ -14,17 +14,20 @@ from hmac import compare_digest
 from psycopg import Cursor, Error, IntegrityError
 
 from . import attempts, mailer
+from .database import as_json
 from .errors import ApiError
 from .passwords import hash_password
 from .registration import Registration, parse_password
-from .sessions import TOKEN, Accounts, open_session
+from .sessions import TOKEN, Accounts, open_session, unlock
 from .settings import (
     CODE_DIGITS,
     CODE_MINUTES,
     CODE_TRIES,
     MAILS_PER_ADDRESS,
+    MAILS_PER_ADDRESS_PER_DAY,
     MAILS_PER_DAY,
     POLICY_VERSION,
+    VISITOR_LOGIN_LIMIT_PER_DAY,
     VISITOR_SESSION_HOURS,
 )
 
@@ -47,6 +50,7 @@ VISITORS = Accounts(
     purge='DELETE FROM binusverse."VisitorSession" WHERE id IN ('
     'SELECT id FROM binusverse."VisitorSession"'
     " WHERE expires_at < timezone('UTC', now()) LIMIT 200)",
+    daily_limit=VISITOR_LOGIN_LIMIT_PER_DAY,
 )
 
 REGISTER, RESET = "daftar", "sandi"
@@ -58,7 +62,7 @@ class Pending:
 
     token: str
     mail: mailer.Mail | None
-    spent: tuple[str, ...]
+    spent: list[str]
 
 
 PURGE_CODES = (
@@ -75,19 +79,24 @@ def purge_codes(cursor: Cursor) -> None:
 
 def _reserve_for_site(cursor: Cursor, pool: str) -> str:
     per_day = MAILS_PER_DAY[pool]
-    return attempts.reserve(cursor, f"kode-semua-{pool}", "", per_day, 24 * 60, "MAIL_LIMIT")
+    return attempts.reserve(cursor, f"kode-semua-{pool}", "", per_day, 24 * 60, "MAIL_QUOTA")
 
 
-def _reserve_mail(cursor: Cursor, purpose: str, email_key: str, pool: str) -> tuple[str, str]:
-    """Jatah alamat email itu, lalu jatah seluruh situs."""
-    own = attempts.reserve(
-        cursor, f"kode-{purpose}", email_key, MAILS_PER_ADDRESS, 60, "MAIL_LIMIT"
-    )
+def _reserve_mail(cursor: Cursor, purpose: str, email_key: str, pool: str) -> list[str]:
+    """Jatah alamat email itu per jam dan per hari, lalu jatah seluruh situs."""
+    scope, spent = f"kode-{purpose}", []
     try:
-        return own, _reserve_for_site(cursor, pool)
+        for name, limit, minutes in (
+            (scope, MAILS_PER_ADDRESS, 60),
+            (f"{scope}-hari", MAILS_PER_ADDRESS_PER_DAY, 24 * 60),
+        ):
+            spent.append(attempts.reserve(cursor, name, email_key, limit, minutes, "MAIL_LIMIT"))
+        spent.append(_reserve_for_site(cursor, pool))
     except ApiError:
-        attempts.forget(cursor, own)
+        for attempt in spent:
+            attempts.forget(cursor, attempt)
         raise
+    return spent
 
 
 def cancel(cursor: Cursor, pending: Pending) -> None:
@@ -221,18 +230,18 @@ def start_reset(cursor: Cursor, email: str, email_key: str) -> Pending:
     Email yang belum terdaftar tetap dikirimi surat, supaya jawaban dan lamanya sama. Suratnya
     dipindah ke jatah pendaftaran, jadi email karangan tidak menghabiskan jatah pemilik akun.
     """
-    own, for_site = _reserve_mail(cursor, RESET, email_key, "akun")
+    *own, for_site = _reserve_mail(cursor, RESET, email_key, "akun")
     cursor.execute('SELECT id FROM binusverse."Visitor" WHERE email_key = %s', (email_key,))
     if row := cursor.fetchone():
         token, code = _open_code(cursor, RESET, email_key, {"id": row[0]})
-        return Pending(token, mailer.reset_code(email, code), (own, for_site))
+        return Pending(token, mailer.reset_code(email, code), [*own, for_site])
     attempts.forget(cursor, for_site)
     token, _ = _open_code(cursor, RESET, email_key, None)
     try:
         for_site = _reserve_for_site(cursor, "umum")
     except ApiError:  # jawabannya tetap sama, suratnya saja yang tidak dikirim
-        return Pending(token, None, (own,))
-    return Pending(token, mailer.not_registered(email), (own, for_site))
+        return Pending(token, None, own)
+    return Pending(token, mailer.not_registered(email), [*own, for_site])
 
 
 def finish_reset(cursor: Cursor, token: str | None, code: str, password: str) -> str:
@@ -249,7 +258,7 @@ def finish_reset(cursor: Cursor, token: str | None, code: str, password: str) ->
             'DELETE FROM binusverse."VisitorSession" WHERE visitor_id = %s', (data["id"],)
         )
         session = open_session(cursor, VISITORS, data["id"])
-    attempts.clear(cursor, VISITORS.scope, email_key)
+    unlock(cursor, VISITORS, email_key)
     return session
 
 
@@ -276,10 +285,3 @@ def delete(cursor: Cursor, visitor_id: int) -> bool:
         cursor.execute(VISITORS.lock, (visitor_id,))
         cursor.execute('DELETE FROM binusverse."Visitor" WHERE id = %s', (visitor_id,))
         return bool(cursor.rowcount)
-
-
-def as_json(row: tuple, names: tuple[str, ...]) -> dict:
-    return {
-        name: f"{value.isoformat(timespec='seconds')}Z" if isinstance(value, datetime) else value
-        for name, value in zip(names, row, strict=True)
-    }

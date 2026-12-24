@@ -1,0 +1,48 @@
+# Pemeriksaan yang jalan sendiri. Kalau gagal, GitHub mengirim email ke pemilik repo.
+name: Pemeriksaan berkala
+
+on:
+  schedule:
+    - cron: "17 23 * * *" # tiap hari 06.17 WIB
+    - cron: "37 0 * * 1" # Senin 07.37 WIB
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  situs:
+    if: github.event.schedule != '37 0 * * 1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # Database yang dijeda atau kata sandinya salah juga ketahuan di sini. Alamat kedua sekaligus
+      # mengirim pemberitahuan yang tertunda.
+      - run: |
+          for path in /api/v1/health /api/account/cleanup; do
+            curl --fail --silent --show-error --max-time 30 --retry 3 --retry-delay 20 \
+              --retry-all-errors "https://binusverse-ariya.vercel.app$path"
+            echo
+          done
+
+  pustaka:
+    if: github.event.schedule != '17 23 * * *'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+      # Ketiganya selalu jalan, supaya satu email memuat semua yang perlu diperbarui.
+      - run: npm audit --omit=dev --audit-level=high
+      - if: always()
+        run: node scripts/cek-pembaruan.mjs
+      - if: always()
+        run: |
+          pipx install uv==0.11.32
+          uv export --quiet --locked --no-dev --output-file /tmp/python.txt
+          uvx pip-audit==2.10.1 --disable-pip --require-hashes --requirement /tmp/python.txt

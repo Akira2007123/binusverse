@@ -242,6 +242,21 @@ test("gagal menghapus sesi lama tidak menggagalkan sesi baru", async () => {
   }
 });
 
+test("database hampir penuh: kejadian anonim baru ditolak, sesinya tetap berlaku", async () => {
+  const cookie = await newSession();
+  const limits = LIMITS as { databaseBytes: number };
+  const normal = limits.databaseBytes;
+  limits.databaseBytes = 1;
+  try {
+    assert.equal((await startSession(post("sessions", {}))).status, 429);
+    const status = { status: "present" };
+    assert.equal((await checkIn(post("attendance-demo/check-in", status, { cookie }))).status, 429);
+    assert.equal((await startSession(post("sessions", {}, { cookie }))).status, 200);
+  } finally {
+    limits.databaseBytes = normal;
+  }
+});
+
 test("database mati atau belum dipasang: 503 yang sama, tanpa alamat atau nama akun", async () => {
   const store = globalThis as { bvPrisma?: PrismaClient };
   const working = store.bvPrisma;

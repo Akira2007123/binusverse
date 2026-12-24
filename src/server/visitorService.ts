@@ -38,6 +38,18 @@ async function findSession(headers: Headers) {
   });
 }
 
+let size = { bytes: 0, checkedAt: -Infinity };
+
+/** Menolak catatan anonim baru bila databasenya hampir penuh. Ukurannya dicek sekali semenit. */
+async function assertRoom() {
+  if (Date.now() - size.checkedAt > LIMITS.windowMs) {
+    const [row] = await db().$queryRaw<[{ bytes: bigint }]>`
+      SELECT pg_database_size(current_database()) AS bytes`;
+    size = { bytes: Number(row.bytes), checkedAt: Date.now() };
+  }
+  if (size.bytes > LIMITS.databaseBytes) throw new ApiError("RATE_LIMITED");
+}
+
 /** Sesi yang masih berlaku dipakai lagi, supaya memuat ulang halaman tidak menambah baris. */
 export async function startSession(headers: Headers) {
   const current = await findSession(headers);
@@ -48,11 +60,12 @@ export async function startSession(headers: Headers) {
     where: { createdAt: { gt: new Date(now - LIMITS.windowMs) } },
   });
   if (recent >= LIMITS.newSessions) throw new ApiError("RATE_LIMITED");
+  await purgeOldSessions(now);
+  await assertRoom();
 
   const token = randomBytes(32).toString("base64url");
   const expiresAt = new Date(now + SESSION.hours * HOUR);
   await db().anonymousSession.create({ data: { id: sessionId(token), expiresAt } });
-  await purgeOldSessions(now);
   const cookie = [
     `${SESSION_COOKIE}=${token}`,
     "Path=/",
@@ -67,7 +80,7 @@ export async function startSession(headers: Headers) {
 /**
  * Kejadian di sesi itu ikut terhapus (ON DELETE CASCADE). Dicari dulu lalu
  * dihapus menurut ID, supaya sekali jalan paling banyak SESSION.purgeBatch. Kalau
- * gagal, sesi baru tetap jadi dan sesi berikutnya mencoba lagi.
+ * gagal, sesi baru tetap dibuat dan sesi berikutnya mencoba lagi.
  */
 async function purgeOldSessions(now: number) {
   try {
@@ -98,6 +111,7 @@ async function requireSession(
   if (recent >= LIMITS.perSession || total >= LIMITS.perSessionTotal) {
     throw new ApiError("RATE_LIMITED");
   }
+  await assertRoom();
   return session.id;
 }
 

@@ -32,7 +32,9 @@ const ERD: Record<string, string[]> = {
 const ACCOUNT_TABLES: Record<string, string[]> = {
   AdminUser: ["id", "username"],
   AdminCredential: ["admin_id", "password_hash"],
+  AdminTwoFactor: ["admin_id", "secret", "confirmed_at", "last_step"],
   AdminSession: ["id", "admin_id", "expires_at"],
+  SecurityEvent: ["id", "kind", "detail", "notified_at"],
   AuthAttempt: ["id", "attempt_key"],
   Visitor: ["id", "name", "email", "email_key", "phone", "school"],
   VisitorCredential: ["visitor_id", "password_hash"],
@@ -47,7 +49,7 @@ const EXTRA: Record<string, string[]> = {
   GuideOption: ["source_name", "source_url", "review_status", "reviewed_at", "content_version"],
 };
 
-test("migrasi di database kosong membuat tepat 10 tabel ERD dan 9 tabel akun (F-17)", async () => {
+test("migrasi di database kosong membuat tepat 10 tabel ERD dan 11 tabel akun (F-17)", async () => {
   const rows = await admin.$queryRaw<{ t: string; c: string }[]>`
     SELECT table_name AS t, column_name AS c FROM information_schema.columns
     WHERE table_schema NOT IN ('pg_catalog', 'information_schema')
@@ -75,6 +77,7 @@ test("semua relasi punya foreign key", async () => {
   assert.deepEqual(rows.map((row) => row.link).sort(), [
     "AdminCredential.admin_id -> AdminUser",
     "AdminSession.admin_id -> AdminUser",
+    "AdminTwoFactor.admin_id -> AdminUser",
     "Asset.zone_id -> CampusZone",
     "AttendanceDemo.session_id -> AnonymousSession",
     "GuideOption.category_id -> GuideCategory",

@@ -3,6 +3,7 @@
 import contextlib
 import re
 import secrets
+from collections.abc import Callable
 from dataclasses import dataclass
 
 from psycopg import Cursor, Error
@@ -28,22 +29,27 @@ class Accounts:
     current: str  # id sesi -> id akun
     close: str  # id sesi
     purge: str
+    daily_limit: int | None = None  # tebakan per 24 jam, selain batas per 15 menit
 
 
 def check_password(
     cursor: Cursor, accounts: Accounts, key: str, password: str
 ) -> tuple[str | int, str]:
     """Id akun dan hash-nya bila cocok. Akun yang tidak ada dijawab sama persis."""
-    attempt = attempts.reserve(
-        cursor, accounts.scope, key, LOGIN_LIMIT, LOGIN_WINDOW_MINUTES, "ACCOUNT_LOCKED"
-    )
-    cursor.execute(accounts.find, (key,))
-    account_id, stored_hash = cursor.fetchone() or (None, None)
+    limits = [(accounts.scope, LOGIN_LIMIT, LOGIN_WINDOW_MINUTES, "ACCOUNT_LOCKED")]
+    if accounts.daily_limit:
+        limits.append((_daily(accounts), accounts.daily_limit, 24 * 60, "ACCOUNT_LOCKED_TODAY"))
+    spent = []
     try:
+        for scope, *limit in limits:
+            spent.append(attempts.reserve(cursor, scope, key, *limit))
+        cursor.execute(accounts.find, (key,))
+        account_id, stored_hash = cursor.fetchone() or (None, None)
         matches = verify_password(stored_hash, password)
     except ApiError:
-        # Server penuh, kata sandinya belum diperiksa: bukan tebakan.
-        attempts.forget(cursor, attempt)
+        # Terkunci atau server penuh, kata sandinya belum diperiksa: bukan tebakan.
+        for attempt in spent:
+            attempts.forget(cursor, attempt)
         raise
     if not matches:
         raise ApiError("INVALID_CREDENTIALS")
@@ -60,7 +66,24 @@ def open_session(cursor: Cursor, accounts: Accounts, account_id: str | int) -> s
 def log_in(
     cursor: Cursor, accounts: Accounts, key: str, password: str, old_token: str | None
 ) -> str:
-    account_id, stored_hash = check_password(cursor, accounts, key, password)
+    checked = check_password(cursor, accounts, key, password)
+    return start(cursor, accounts, key, password, checked, old_token)
+
+
+def start(
+    cursor: Cursor,
+    accounts: Accounts,
+    key: str,
+    password: str,
+    checked: tuple[str | int, str],
+    old_token: str | None,
+    confirm: Callable[[], None] | None = None,
+) -> str:
+    """
+    Sesi baru setelah check_password(). `confirm` memeriksa langkah kedua di transaksi yang sama;
+    galatnya membatalkan login.
+    """
+    account_id, stored_hash = checked
     new_hash = hash_password(password) if needs_rehash(stored_hash) else stored_hash
     with contextlib.suppress(Error):
         cursor.execute(accounts.purge)
@@ -71,12 +94,24 @@ def log_in(
         cursor.execute(accounts.lock, (account_id,))
         if cursor.fetchone() != (stored_hash,):
             raise ApiError("INVALID_CREDENTIALS")
+        if confirm:
+            confirm()
         if new_hash != stored_hash:
             cursor.execute(accounts.rehash, (new_hash, account_id))
         log_out(cursor, accounts, old_token)
         token = open_session(cursor, accounts, account_id)
-    attempts.clear(cursor, accounts.scope, key)
+    unlock(cursor, accounts, key)
     return token
+
+
+def _daily(accounts: Accounts) -> str:
+    return f"{accounts.scope}-hari"
+
+
+def unlock(cursor: Cursor, accounts: Accounts, key: str) -> None:
+    """Tebakan sebelumnya tidak dihitung lagi: pemiliknya sudah terbukti."""
+    for scope in (accounts.scope, _daily(accounts)):
+        attempts.clear(cursor, scope, key)
 
 
 def log_out(cursor: Cursor, accounts: Accounts, token: str | None) -> None:

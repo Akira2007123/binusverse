@@ -9,6 +9,7 @@ GRANT USAGE ON SCHEMA binusverse TO bv_login;
 
 GRANT SELECT ON binusverse."AdminUser" TO bv_login;
 GRANT SELECT, UPDATE ON binusverse."AdminCredential" TO bv_login;
+GRANT SELECT, INSERT, UPDATE ON binusverse."AdminTwoFactor" TO bv_login;
 GRANT SELECT, INSERT, DELETE ON binusverse."AdminSession" TO bv_login;
 
 -- Data pengunjung bisa ditambah dan dihapus, tapi tidak diubah.
@@ -19,6 +20,11 @@ GRANT SELECT, INSERT, DELETE ON binusverse."VisitorSession" TO bv_login;
 GRANT SELECT, INSERT, UPDATE, DELETE ON binusverse."VisitorCode" TO bv_login;
 
 GRANT SELECT, INSERT, DELETE ON binusverse."AuthAttempt" TO bv_login;
+
+-- Catatan keamanan hanya bisa ditambah dan ditandai sudah dikirim. Isinya tidak bisa diubah atau
+-- dihapus, jadi orang yang membobol situsnya tidak bisa menghilangkan jejaknya.
+GRANT SELECT, INSERT ON binusverse."SecurityEvent" TO bv_login;
+GRANT UPDATE (notified_at) ON binusverse."SecurityEvent" TO bv_login;
 
 -- Perintah yang macet tidak boleh menahan koneksi pengunjung lain.
 ALTER ROLE bv_login SET statement_timeout = '5s';

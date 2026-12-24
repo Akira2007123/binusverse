@@ -6,9 +6,9 @@ from datetime import date
 
 from psycopg import Cursor
 
+from .database import as_json
 from .errors import ApiError
 from .registration import AGES, without_separators
-from .visitors import as_json
 
 # Semua isian selalu dikirim; yang kosong berarti tanpa filter itu.
 FIELDS = ("page", "search", "school", "age", "since", "until")

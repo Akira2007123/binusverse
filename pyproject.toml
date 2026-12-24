@@ -7,6 +7,7 @@ dependencies = [
   "argon2-cffi==25.1.0",
   "certifi",
   "psycopg[binary]==3.3.11",
+  "segno==1.6.6",
 ]
 
 [dependency-groups]

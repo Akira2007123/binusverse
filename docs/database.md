@@ -14,9 +14,10 @@ Supabase hanya dipakai sebagai database. Login tetap Argon2id di layanan Python,
 | `GuideCategory`, `GuideOption` | Menu dan jawaban Ariya | Seed |
 | `AnonymousSession` | Kode sesi acak (hanya SHA-256-nya) dan masa berlakunya | API |
 | `TourEvent`, `AttendanceDemo`, `GuideSelection` | Titik tur, simulasi absen, dan pertanyaan Ariya yang dipilih, beserta waktunya | API |
-| `AdminUser`, `AdminCredential`, `AdminSession` | Akun admin, hash kata sandinya, dan sesi | [Layanan akun](akun.md) |
+| `AdminUser`, `AdminCredential`, `AdminTwoFactor`, `AdminSession` | Akun admin, hash kata sandinya, kunci kode HP, dan sesi | [Layanan akun](akun.md) |
 | `Visitor`, `VisitorCredential`, `VisitorConsent`, `VisitorSession`, `VisitorCode` | Data pendaftar, hash kata sandi, persetujuan, sesi, dan kode email | [Layanan akun](akun.md) |
 | `AuthAttempt` | Percobaan masuk dan pengiriman email, untuk membatasi jumlahnya | [Layanan akun](akun.md) |
+| `SecurityEvent` | Catatan keamanan di `/admin` dan email pemberitahuannya | [Layanan akun](akun.md) |
 
 Kolom di luar ERD ada di migrasi kedua (`tambah_sumber_foto_posisi`): sumber dan status tinjauan jawaban Ariya, foto hotspot, serta posisi dan radius titik tur. Semuanya boleh kosong atau punya nilai bawaan.
 
@@ -36,6 +37,7 @@ Semua tabel ada di schema `binusverse`, bukan `public`, supaya tidak ikut terbuk
 | `NEXT_PUBLIC_BACKEND` | `1` = browser mengirim pilihan Ariya dan hasil simulasi absen | Vercel, setelah database siap |
 | `NEXT_PUBLIC_ACCOUNTS` | `1` = pendaftaran dibuka; `tutup` = hanya akun yang sudah ada; kosong = tidak ada halaman akun | Vercel, paling akhir; `.env.local` |
 | `MAIL_USER`, `MAIL_PASSWORD` | Gmail pengirim kode dan sandi aplikasinya | Vercel saja |
+| `NOTIFY_EMAIL` | Tujuan pemberitahuan keamanan, kalau bukan `MAIL_USER` | Vercel, opsional |
 | `SITE_MODE` | `admin` atau `publik`, kalau website admin dipisah ([akun.md](akun.md#website-khusus-admin)) | Vercel, berbeda di tiap proyek |
 
 Empat yang pertama diisi oleh `npm run db:setup`. File env (`.env.local` dan sejenisnya) tidak pernah ikut ke GitHub, termasuk contohnya; semuanya diabaikan lewat `.gitignore`. Alamat database asli juga tidak boleh ada di file lain yang ikut Git, di chat, atau tangkapan layar, walaupun repo-nya private. Karakter khusus di kata sandi ditulis dengan kode URL, misalnya `@` menjadi `%40`.
@@ -69,7 +71,7 @@ Kalau isi `.env.local` atau `.env.vercel` bocor:
 1. Ganti kata sandi database di dashboard (**Connect > Reset database password**).
 2. Jalankan `npm run db:setup -- --sandi-baru` dan masukkan kata sandi yang baru. Kata sandi kedua akun ikut diganti, dan semua admin serta pengunjung dikeluarkan.
 3. Ganti isi Vercel dari `.env.vercel` dan deploy ulang, juga di proyek website admin kalau ada. Sampai itu selesai, situs tidak bisa membaca database.
-4. Ganti kata sandi setiap admin dengan `npm run admin -- sandi <nama>`, karena `bv_login` bisa membaca dan mengganti hash-nya. Anggap data pendaftar sudah dilihat orang lain.
+4. Ganti kata sandi setiap admin dengan `npm run admin -- sandi <nama>`, **lalu** hapus semua baris di tabel `AdminTwoFactor` (Table Editor, schema `binusverse`) dan langsung login untuk memasang kode baru di HP, karena `bv_login` bisa membaca dan mengganti hash serta kunci kodenya. Anggap data pendaftar sudah dilihat orang lain.
 
 Koneksi ke luar komputer sendiri selalu memakai TLS dan sertifikatnya diperiksa, baik dari website, seed, maupun migrasi. Port 5432 memberi satu koneksi tetap dan dipakai untuk migrasi. Port 6543 membagi koneksi per transaksi, cocok untuk fungsi Vercel yang bisa banyak sekaligus.
 
@@ -102,8 +104,10 @@ Akun yang sudah terdaftar ada di tabel `Visitor`. Tanpa layanan akun, pemiliknya
 
 ## Mengubah tabel atau isi
 
+Jalankan `npm run db:backup` **sebelum** mengubah `schema.prisma` atau memasang patch yang membawa migrasi baru. Sesudahnya perintah itu baru bisa jalan lagi setelah `npm run db:setup`.
+
 - **Tabel:** ubah `prisma/schema.prisma`, lalu dengan database di komputer sendiri jalankan `npx prisma migrate dev --create-only --name <nama>`. Bungkus isi `migration.sql` yang baru dengan `BEGIN;` di baris pertama dan `COMMIT;` di baris terakhir, supaya yang terputus di tengah tidak meninggalkan setengah tabel. Pasang dengan `npx prisma migrate dev`, jalankan `npx prisma generate`, dan commit foldernya. Setelah itu kembalikan `.env.local` milik Supabase dan jalankan `npm run db:setup`, **sebelum** kode barunya di-deploy, dan langsung push sesudahnya kalau migrasinya mengubah kolom yang masih dipakai kode lama. Migrasi yang sudah dijalankan tidak diubah lagi.
-- **Tabel baru:** tambahkan juga baris `GRANT`-nya di `prisma/sql/akun-website.sql` (atau `akun-login.sql` untuk tabel akun), lengkap dengan `binusverse.`. `npm run db:setup` memasangnya. Tanpa itu API menjawab 503.
+- **Tabel baru:** tambahkan juga baris `GRANT`-nya di `prisma/sql/akun-website.sql` (atau `akun-login.sql` untuk tabel akun), lengkap dengan `binusverse.`. `npm run db:setup` memasangnya. Tanpa itu API menjawab 503. Tentukan juga di `prisma/backup/data.ts` apakah isinya ikut dicadangkan; tesnya gagal kalau terlewat.
 - **Isi kampus dan Ariya:** ubah `src/content/`, lalu `npm run db:seed`. Perintah ini hanya menambah yang belum ada dan melaporkan yang berbeda. `npm run db:seed -- --perbarui` menimpa yang berbeda dan menyembunyikan yang sudah tidak ada. Seed tidak pernah menghapus baris atau menyentuh data pengunjung.
 
 `migrate dev`, `migrate reset`, dan `db push` bisa mengosongkan database, jadi ketiganya ditolak bila alamatnya bukan komputer sendiri.
@@ -133,7 +137,7 @@ Dari situs, yang sudah dipakai adalah sesi, pilihan Ariya, dan simulasi absen. T
 - Sesi berlaku 24 jam lewat satu cookie `HttpOnly`, `Secure`, `SameSite=Strict`, dan baru dibuat saat kejadian pertama. Nama, NIM, email, alamat IP, jenis perangkat, dan nama kelas tidak disimpan.
 - Sesi beserta kejadiannya dihapus mulai 30 hari setelah berakhir. Penghapusan berjalan saat ada sesi baru, paling banyak 50 sesi setiap kali. Kalau situs lama tidak dipakai, jalankan `DELETE FROM binusverse."AnonymousSession" WHERE expires_at < timezone('UTC', now()) - INTERVAL '30 days';`.
 - Setiap permintaan divalidasi dengan Zod dan dibatasi 2 KB. Permintaan tulis dari situs lain ditolak.
-- Batas per menit: 120 baca, 300 tulis, dan 60 sesi per alamat IP, cukup untuk satu kelas di WiFi yang sama. Hitungan ini ada di memori tiap server dan tidak disimpan. Batas yang berlaku di semua server dihitung dari database: 300 sesi baru per menit dari semua pengunjung, dan per sesi 30 kejadian per menit serta 300 seluruhnya untuk tiap jenis. Permintaan yang datang serentak bisa sedikit melewatinya.
+- Batas per menit: 120 baca, 300 tulis, dan 60 sesi per alamat IP, cukup untuk satu kelas di WiFi yang sama. Hitungan ini ada di memori tiap server dan tidak disimpan. Batas yang berlaku di semua server dihitung dari database: 300 sesi baru per menit dari semua pengunjung, dan per sesi 30 kejadian per menit serta 300 seluruhnya untuk tiap jenis. Kalau databasenya sudah berisi 300 MB, kejadian anonim tidak dicatat lagi supaya pendaftaran dan login tetap punya tempat. Untuk menyalakannya lagi, kosongkan catatan anonim di SQL Editor: `TRUNCATE binusverse."AnonymousSession" CASCADE;`. Yang ikut kosong hanya `TourEvent`, `AttendanceDemo`, dan `GuideSelection`; pendaftar tidak tersentuh. Permintaan yang datang serentak bisa sedikit melewatinya.
 - Akun website hanya bisa membaca isi kampus, menambah sesi dan kejadian, menghapus sesi lama, dan memeriksa masa berlaku sesi admin dan pengunjung. Hash kata sandi dan data pengunjung tidak bisa dibacanya.
 - Data API Supabase dimatikan. Kalaupun menyala, tabelnya tidak ikut terbuka: akun `anon` dan `authenticated` tidak punya hak atas schema `binusverse`, dan `npm run db:setup` berhenti kalau ternyata punya.
 - Orang yang bisa masuk ke dashboard Supabase bisa membaca semua data pendaftar. Pakai verifikasi dua langkah di akun itu, dan jangan membagikannya.
@@ -144,21 +148,36 @@ Penahan sebelum permintaan sampai ke fungsi dan database dipasang di Vercel Fire
 
 ## Backup dan pemulihan
 
-Paket gratis Supabase tidak menyimpan backup, jadi buat salinan sendiri sebelum migrasi dan secara berkala selama ada pendaftar. Butuh `pg_dump` versi 17 atau lebih baru, sama dengan versi PostgreSQL di Supabase (`winget install PostgreSQL.PostgreSQL.17`). Pemasangnya tidak mendaftarkan programnya, jadi di CMD jalankan dulu `set "PATH=%PATH%;C:\Program Files\PostgreSQL\17\bin"`. Perintah berikut dijalankan di jendela yang sama, dari folder repo. `<host>` dan `<ref>` ada di alamat Session pooler. Kata sandi database ditanyakan saat dijalankan:
+Paket gratis Supabase tidak menyimpan backup, jadi buat sendiri: sebelum setiap migrasi, dan paling sedikit seminggu sekali selama ada pendaftar. Kalau tujuh hari terlewat, pengingatnya dikirim lewat email. Dijalankan di CMD, dari folder repo di komputer yang pernah menjalankan `npm run db:setup`:
 
 ```bash
-pg_dump --dbname="host=<host> port=5432 user=postgres.<ref> dbname=postgres sslmode=verify-full sslrootcert=prisma/supabase-ca.crt" --schema=binusverse --no-owner --no-privileges --format=custom --file=binusverse.dump
+npm run db:backup
 ```
 
-Memulihkannya ke proyek Supabase baru yang masih kosong:
+Perintah ini meminta kata sandi untuk filenya (minimal 15 karakter), lalu menulis satu file `.cadangan` di folder `binusverse-cadangan`, di sebelah folder repo dan bukan di dalamnya. File itu langsung dibuka lagi untuk memastikan isinya lengkap. Isinya dikunci dengan AES-256-GCM: tanpa kata sandinya tidak bisa dibuka siapa pun, **termasuk pemiliknya**, jadi simpan di pengelola kata sandi. Karena terkunci, filenya boleh disalin ke flashdisk atau Google Drive.
+
+| Ikut disimpan | Tidak ikut |
+| --- | --- |
+| Pendaftar, hash kata sandinya, dan persetujuannya | Isi kampus dan Ariya: disalin lagi dari `src/content/` oleh `npm run db:setup` |
+| Akun admin, hash kata sandi, dan kunci verifikasi dua langkahnya | Sesi, kode email, dan hitungan tebakan: semua orang login lagi |
+| Catatan keamanan | Catatan pengunjung anonim, yang memang dihapus setelah 30 hari |
+
+Memulihkannya:
 
 ```bash
-pg_restore --dbname="host=<host> port=5432 user=postgres.<ref> dbname=postgres sslmode=verify-full sslrootcert=prisma/supabase-ca.crt" --no-owner --no-privileges --single-transaction binusverse.dump
+npm run db:restore
 ```
 
-Setelah itu pindahkan `.env.local` ke tempat lain dan jalankan `npm run db:setup` dengan alamat proyek baru, supaya kedua akun dan haknya terpasang, lalu ganti isi Vercel dari `.env.vercel`, juga di proyek website admin kalau ada. File `.dump` di folder utama repo diabaikan Git; jangan memindahkannya ke folder lain di repo, karena isinya data pribadi pengunjung dan hash kata sandi. Hapus salinan lama kalau sudah ada yang baru. Setelah memulihkan, hapus lagi akun yang sudah dihapus sesudah salinan itu dibuat.
+Yang dipakai file terbaru di folder itu; untuk file lain tulis alamatnya: `npm run db:restore -- ..\binusverse-cadangan\<nama file>`. Sebelum mengubah apa pun, perintah ini menampilkan yang akan dikembalikan dan menunggu jawaban `ya`.
 
-Diuji 24 Desember 2026 di PostgreSQL 17 di komputer sendiri, lewat tiruan pooler Supabase: isi ke-19 tabel, foreign key, dan indeksnya sama setelah dipulihkan. Belum dicoba di proyek Supabase sungguhan.
+- Hanya yang hilang yang dikembalikan, dengan nomor ID yang sama. Yang masih ada di database tidak diubah.
+- Pendaftar yang dihapus admin setelah cadangannya dibuat ditanyakan terpisah, selama databasenya masih yang sama, karena bisa jadi pemiliknya yang meminta. Admin yang dihapus dengan `npm run admin -- hapus` tidak dikembalikan.
+- Pendaftar yang nomor atau emailnya sudah dipakai orang baru dilewati dan disebutkan nomornya.
+- Semuanya masuk, atau tidak sama sekali.
+
+Kalau databasenya hilang seluruhnya: buat proyek Supabase baru, pindahkan `.env.local` ke tempat lain, jalankan `npm run db:setup` dengan alamat proyek baru, lalu `npm run db:restore`, **sebelum** pendaftaran dibuka lagi. Catatan penghapusan sesudah cadangan itu ikut hilang, jadi pendaftar yang sudah dihapus kembali tanpa ditanyakan: cari email "Pendaftar dihapus: ID ..." yang lebih baru dari cadangannya, lalu hapus lagi ID itu di `/admin`. Setelah itu ganti isi Vercel dari `.env.vercel`, juga di proyek website admin, dan deploy ulang.
+
+Cadangan lama tetap bisa dipulihkan setelah ada tabel atau kolom baru, selama kolom lamanya masih ada. Diuji otomatis di PostgreSQL 17 (`tests/api/backup.test.ts`), belum dicoba di proyek Supabase sungguhan.
 
 ## Tes
 

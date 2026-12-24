@@ -34,9 +34,15 @@ yarn-error.log*
 .env*
 *.env
 
-# salinan database (pg_dump)
-/*.sql
-/*.dump
+# salinan dan ekspor data: berisi data pendaftar, tidak pernah ikut ke GitHub
+*.cadangan*
+*.dump
+*.backup
+*.csv
+*.tsv
+*.sql.gz
+*.sql
+!/prisma/**/*.sql
 
 # vercel
 .vercel

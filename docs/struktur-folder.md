@@ -22,7 +22,7 @@ Kode dikelompokkan menurut bagian pengalaman di dokumen requirement MVP. Kode ID
 | `src/hooks/` | React hooks bersama, misalnya deteksi perangkat | F-01, F-15 |
 | `src/lib/` | Utilitas tanpa React, misalnya cek WebGL2 | F-01, N-10 |
 | `src/types/` | Tipe TypeScript bersama | |
-| `prisma/` | Skema tabel (ERD v1.0), migrasi, data awal, dan hak akun database | F-17 |
+| `prisma/` | Skema tabel (ERD v1.0), migrasi, data awal, hak akun database, serta cadangan dan pemulihannya | F-17 |
 | `tests/` | Tes otomatis: `unit/` tanpa database, `api/` dengan PostgreSQL | N-09 |
 | `public/models/campus/` | Model gedung kampus (`campus.glb`) dan manifest-nya, dibuat oleh `scripts/blend/` | N-03, F-15 |
 | `scripts/blend/` | Skrip dari file Blender ke model website | Week 2 |

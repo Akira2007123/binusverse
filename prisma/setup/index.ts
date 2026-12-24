@@ -2,9 +2,9 @@ import { spawnSync } from "node:child_process";
 import { copyFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { parseEnv } from "node:util";
 import type { PrismaClient } from "@/generated/prisma/client";
-import { createPrisma } from "@/server/createPrisma";
 import { errorCodes } from "@/server/errors";
 import { accountExists, ACCOUNTS, newPassword, setUpAccount } from "../accounts";
+import { DENIED, run, using } from "../run";
 import { SEED } from "../seed/content";
 import { syncContent } from "../seed/sync";
 import { envLines, findPooler, poolerUrl, savedPassword, withValues } from "./address";
@@ -30,18 +30,6 @@ const saved = parseEnv(localText);
 // Sertifikat resmi Supabase, bukan rahasia. Dibaca createPrisma() dan perintah migrasi.
 const ca = readFileSync("prisma/supabase-ca.crt", "utf8").trim().replace(/\r?\n/g, "\\n");
 process.env.DATABASE_CA_CERT = ca;
-
-/** Penolakan masuk: dari PostgreSQL, atau dari pooler yang belum mengenal akunnya. */
-const DENIED = ["28P01", "28000", "08P01", "XX000"];
-
-async function using<T>(url: string, work: (prisma: PrismaClient) => Promise<T>): Promise<T> {
-  const prisma = createPrisma(url);
-  try {
-    return await work(prisma);
-  } finally {
-    await prisma.$disconnect();
-  }
-}
 
 /** true bila bisa masuk, false bila ditolak. Galat lain, misalnya jaringan, diteruskan. */
 async function canSignIn(url: string): Promise<boolean> {
@@ -224,21 +212,4 @@ async function main() {
   });
 }
 
-/** Pesan untuk galat yang umum. Pesan aslinya bisa memuat nama akun, jadi hanya kodenya. */
-function explain(error: unknown): string {
-  const codes = errorCodes(error);
-  const has = (pattern: RegExp) => codes.some((code) => pattern.test(code));
-  if (codes.length === 0 && error instanceof Error) return error.message;
-  if (has(/^TlsConnectionError$/)) {
-    return `Sertifikatnya bukan milik Supabase (${codes.join(", ")}). Coba jaringan lain, atau matikan pemeriksaan HTTPS di antivirus.`;
-  }
-  if (has(/^(DatabaseNotReachable|ConnectionClosed|SocketTimeout|CONNECTION_LOST)$/)) {
-    return `Supabase tidak bisa dihubungi (${codes.join(", ")}). Periksa internet. Kalau memakai WiFi kampus atau kantor, coba hotspot HP.`;
-  }
-  return `Gagal dengan kode ${codes.join(", ")}. ${error instanceof Error ? error.name : ""}`;
-}
-
-main().catch((error: unknown) => {
-  console.error(`\nBERHENTI: ${explain(error)}`);
-  process.exitCode = 1;
-});
+void run(main);

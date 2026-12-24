@@ -11,9 +11,7 @@ import type { Problem } from "@/lib/authApi";
 const t = ACCOUNT.code;
 
 /** Sama dengan CODE_DIGITS di auth_service/settings.py. */
-const DIGITS = 8;
-
-const digitsOnly = (text: string) => text.normalize("NFKC").replace(/\D/g, "").slice(0, DIGITS);
+const EMAIL_DIGITS = 8;
 
 export const CodeSentTo = ({ email }: { email: string }) => (
   <p className={`mt-2 ${hint}`}>
@@ -26,12 +24,25 @@ export const CodeSentTo = ({ email }: { email: string }) => (
  * isi otomatis dari HP, dan pembaca layar bekerja seperti biasa. Beri `key` baru setiap kali kode
  * baru dikirim, supaya angka yang lama tidak tertinggal.
  */
-export function CodeField({ problem }: { problem: Problem | null }) {
+export function CodeField({
+  problem,
+  label = t.code,
+  format = t.codeFormat,
+  digits = EMAIL_DIGITS,
+  autoFocus = true,
+}: {
+  problem: Problem | null;
+  label?: string;
+  format?: string;
+  digits?: number;
+  autoFocus?: boolean;
+}) {
   const id = useId();
   const [code, setCode] = useState("");
   const [selected, setSelected] = useState([0, 0]);
   const [shown, setShown] = useState(problem);
   const invalid = problem?.field === "code";
+  const digitsOnly = (text: string) => text.normalize("NFKC").replace(/\D/g, "").slice(0, digits);
   if (problem !== shown) {
     setShown(problem);
     // Salah atau kedaluwarsa: langsung bisa diisi kode lain.
@@ -41,14 +52,14 @@ export function CodeField({ problem }: { problem: Problem | null }) {
   /** Kursornya tidak terlihat, jadi selalu di belakang angka terakhir. */
   function onSelect({ currentTarget: input }: SyntheticEvent<HTMLInputElement>) {
     const { selectionStart, selectionEnd } = input;
-    if (selectionStart === selectionEnd) input.setSelectionRange(DIGITS, DIGITS);
+    if (selectionStart === selectionEnd) input.setSelectionRange(digits, digits);
     setSelected([selectionStart ?? 0, selectionEnd ?? 0]);
   }
 
   /** Kode yang lengkap menggantikan yang sudah terisi. */
   function onPaste(event: ClipboardEvent<HTMLInputElement>) {
     const pasted = digitsOnly(event.clipboardData.getData("text"));
-    if (pasted.length < DIGITS) return;
+    if (pasted.length < digits) return;
     event.preventDefault();
     setCode(pasted);
   }
@@ -56,16 +67,16 @@ export function CodeField({ problem }: { problem: Problem | null }) {
   const [from = 0, to = 0] = selected;
   /** Kotak yang akan diisi atau, kalau ada yang diblok, yang akan diganti. */
   const isActive = (box: number) =>
-    from === to ? box === Math.min(code.length, DIGITS - 1) : box >= from && box < to;
+    from === to ? box === Math.min(code.length, digits - 1) : box >= from && box < to;
 
   return (
     <div className="mt-4">
       <label htmlFor={id} className="text-sm font-semibold">
-        {t.code}
+        {label}
       </label>
       <div className="group relative mt-1.5">
         <div aria-hidden className="grid auto-cols-fr grid-flow-col gap-1.5 lp-sm:gap-2">
-          {Array.from({ length: DIGITS }, (_, i) => (
+          {Array.from({ length: digits }, (_, i) => (
             <span key={i} data-active={isActive(i) || undefined} className={codeBox}>
               {code[i]}
             </span>
@@ -81,10 +92,10 @@ export function CodeField({ problem }: { problem: Problem | null }) {
           onClick={onSelect}
           inputMode="numeric"
           autoComplete="one-time-code"
-          pattern={`[0-9]{${DIGITS}}`}
-          title={t.codeFormat}
+          pattern={`[0-9]{${digits}}`}
+          title={format}
           required
-          autoFocus
+          autoFocus={autoFocus}
           aria-invalid={invalid || undefined}
           aria-describedby={`${id}-p`}
           // Bukan opacity-0: Safari di iPhone tidak menawarkan Tempel di isian yang tembus pandang.

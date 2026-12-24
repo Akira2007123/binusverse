@@ -1,6 +1,21 @@
 # Pengamanan website
 
-Kondisi per 24 Desember 2026. API dan database ([database.md](database.md)) serta akun admin dan pengunjung ([akun.md](akun.md)) baru aktif setelah variabelnya diisi di Vercel. Sebelum itu tidak ada yang dikirim ke server, dan yang tersimpan hanya pilihan tampilan (tema, kualitas grafis) di browser pengunjung sendiri.
+Kondisi per 25 Desember 2026. API dan database ([database.md](database.md)) serta akun admin dan pengunjung ([akun.md](akun.md)) baru aktif setelah variabelnya diisi di Vercel. Sebelum itu tidak ada yang dikirim ke server, dan yang tersimpan hanya pilihan tampilan (tema, kualitas grafis) di browser pengunjung sendiri.
+
+## Sepuluh poin keamanan
+
+| Poin | Yang terpasang | Yang tetap tugasmu |
+| --- | --- | --- |
+| Validasi input | Setiap isian diperiksa di server; lihat [SQL injection](#pencegahan-sql-injection) dan [XSS](#pencegahan-xss) | |
+| HTTPS dan password hashing | HTTPS wajib, juga ke Supabase dan Gmail dengan sertifikat yang diperiksa. Argon2id untuk semua kata sandi | |
+| Rate limit dan 2FA | Batas tebakan, email, dan permintaan; kode dari HP untuk admin ([akun.md](akun.md#verifikasi-dua-langkah-admin)) | Pasang aturan [Vercel Firewall](#vercel-firewall). Nyalakan 2FA di akun GitHub, Vercel, Supabase, dan Gmail pengirim |
+| Rahasia tidak bocor | File `.env`, kata sandi, dan kunci ditolak sebelum `git commit` dan sekali lagi di GitHub | Jangan memotret atau mengirim `.env.local` dan `.env.vercel` |
+| Penyimpanan aman, tanpa eksekusi script | Situs tidak menerima unggahan file, dan di `public/` hanya boleh ada gambar, model, suara, dan font. Kode website tidak bisa menjalankan program atau menyentuh file di server (dijaga ESLint), dan layanan Python tidak menjalankan program (dijaga Ruff) | |
+| Hak akses server | Tiga akun database dengan hak berbeda; Data API Supabase tertutup; `npm run dev` dan `npm start` hanya bisa dibuka dari komputer sendiri | Jangan membagikan akun Vercel dan Supabase |
+| Debug mode mati | Galat ke pengunjung selalu umum; source map dan `X-Powered-By` dimatikan dan dicek di setiap push | |
+| Update library | Versi terbaru per 25 Desember 2026; diperiksa setiap minggu ([caranya](#update-library)) | Pasang pembaruannya kalau ada email dari GitHub |
+| Backup dan restore | `npm run db:backup` dan `npm run db:restore` ([database.md](database.md#backup-dan-pemulihan)) | Jalankan seminggu sekali |
+| Log dan notifikasi | Catatan keamanan di `/admin` dan email ([akun.md](akun.md#catatan-keamanan-dan-pemberitahuan)); situs dicek setiap hari | |
 
 ## Yang sudah terpasang
 
@@ -13,7 +28,9 @@ Kondisi per 24 Desember 2026. API dan database ([database.md](database.md)) sert
 | API | Validasi Zod, batas ukuran dan jumlah permintaan, tolak permintaan tulis dari situs lain, galat tanpa rincian | `src/server/` |
 | Akun admin dan pengunjung | Argon2id, cookie `__Host-`, batas tebakan, kode email, akun database terpisah | `auth_service/`, `src/server/requireAdmin.ts` |
 | Kampus 3D wajib login | Selama akun aktif, sesi diperiksa di server setiap kali `/explore` dibuka | `src/server/requireVisitor.ts` |
-| Cek otomatis | File rahasia, kunci, dan `NEXT_PUBLIC_*` yang berisi rahasia; header pada hasil build; celah di paket npm dan Python | `scripts/cek-keamanan.mjs`, `.github/workflows/ci.yml` |
+| Cek otomatis | File rahasia, salinan data, kunci, dan `NEXT_PUBLIC_*` yang berisi rahasia; header dan source map pada hasil build; celah di paket npm dan Python | `scripts/cek-keamanan.mjs`, `.github/workflows/ci.yml` |
+| Cek sebelum commit | Pemeriksaan rahasia yang sama, di komputer sendiri. Dipasang oleh `npm install` | `scripts/pasang-hook.mjs` |
+| Pemeriksaan berkala | Tiap hari situs dan databasenya, tiap Senin paket yang perlu diperbarui. Kalau gagal, GitHub mengirim email ke pemilik repo | `.github/workflows/berkala.yml` |
 
 Cek sendiri: `npm run security -- https://binusverse-ariya.vercel.app`
 
@@ -38,6 +55,23 @@ XSS (cross-site scripting) terjadi bila isian seseorang tampil di layar orang la
 3. **Browser ikut menolak.** CSP memblokir skrip dari situs lain dan atribut seperti `onerror`. API selalu menjawab JSON dengan `nosniff`, jadi tidak bisa dibuka sebagai halaman.
 4. **Cookie tidak terbaca.** Cookie sesi `HttpOnly`, jadi skrip apa pun tidak bisa mencurinya.
 5. **Penjaga otomatis.** ESLint menolak `dangerouslySetInnerHTML`, `innerHTML`, `document.write`, `eval`, dan tautan `javascript:`. Pengecualiannya hanya dua skrip tetap di `src/app/layout.tsx`. `tests/api/account.test.ts` mengirim isian XSS ke setiap kolom pendaftaran.
+
+## Update library
+
+Setiap Senin GitHub memeriksa paket yang dipakai situs. Email "Pemeriksaan berkala: Some jobs were not successful" dengan bagian **pustaka** yang merah berarti ada pembaruan. Di CMD, dari folder repo:
+
+```bash
+npm update
+npm run build
+git commit -am "Perbarui library"
+git push
+```
+
+Kalau build-nya gagal, batalkan dengan `git checkout package.json package-lock.json` lalu `npm install`. `npm update` tetap di rentang versi `package.json`, jadi tidak melompat ke versi besar yang baru (Prisma 8, TypeScript 7); itu dikerjakan terpisah.
+
+Kalau yang merah langkah `pip-audit`, yang perlu diperbarui paket Python: pasang uv ([akun.md](akun.md#di-komputer-sendiri)), naikkan nomor versi paket itu di `pyproject.toml` kalau tertulis di sana, jalankan `uv lock --upgrade`, lalu commit `pyproject.toml` dan `uv.lock`.
+
+Kalau yang merah bagian **situs**, buka https://binusverse-ariya.vercel.app. Penyebab yang paling sering: proyek Supabase dijeda ([database.md](database.md#batas-paket-gratis)), atau Bot Protection menahan pemeriksaannya.
 
 ## Vercel Firewall
 
@@ -87,9 +121,9 @@ Satu WiFi sekolah berbagi satu alamat IP, jadi 60 cukup untuk sekitar 30 orang y
 
 `Matches expression` tidak membedakan huruf besar dan kecil, jadi `/WP-ADMIN` ikut tertahan.
 
-Slot ketiga dibiarkan kosong untuk keadaan darurat.
+Slot ketiga dibiarkan kosong untuk keadaan darurat, kecuali Bot Protection dipasang di `Challenge` (di bawah).
 
-**Bot Protection:** di **Firewall** > **Rules** > **Bot Management**, pilih `Log` dulu. Kalau setelah sehari tidak ada pengunjung asli yang ikut tercatat, ganti ke `Challenge`. Setelah itu skrip seperti `npm run security -- https://...` ikut tertahan. Cek juga **Settings > Cron Jobs**: kalau pembersihan harian (`/api/account/cleanup`) ikut gagal, kecualikan alamat itu.
+**Bot Protection:** di **Firewall** > **Rules** > **Bot Management**, pilih `Log` dulu. Kalau setelah sehari tidak ada pengunjung asli yang ikut tercatat, ganti ke `Challenge`. Setelah itu skrip ikut tertahan, termasuk `npm run security -- https://...` dan pemeriksaan harian dari GitHub. Karena itu, sebelum memilih `Challenge`, pakai slot aturan ketiga untuk `Bypass` pada `Request Path` `/api/v1/health` dan `/api/account/cleanup`, lalu cek **Settings > Cron Jobs**.
 
 Setiap perubahan baru berlaku setelah **Save Rule**, **Review Changes**, dan **Publish**. Untuk mengecek, buka `/.env` di situs: jawabannya harus 403, bukan 404. Kalau situs sedang diserang, nyalakan **Attack Mode** di halaman yang sama.
 
@@ -97,6 +131,8 @@ Pola di atas sudah dicocokkan dengan semua alamat situs ini dan tidak menahan sa
 
 ## Batas yang perlu diketahui
 
+- Di Vercel semua kode dalam satu proyek melihat variabel yang sama, jadi website Next.js secara teknis juga menerima `DATABASE_LOGIN_URL` dan `MAIL_PASSWORD` walaupun tidak pernah memakainya. Memisahkannya butuh proyek Vercel ketiga.
+- Pemeriksaan sebelum commit bisa dilewati dengan `git commit --no-verify`. Pakai itu hanya kalau kamu yakin yang dilaporkan bukan rahasia.
 - CSP masih memakai `'unsafe-inline'` untuk skrip. Next.js menaruh data halaman statis sebagai skrip inline, dan cara menghapusnya (nonce) mewajibkan setiap halaman dirender di server per kunjungan, jadi lebih lambat dan tidak bisa disimpan di CDN. Selama isian selalu ditampilkan lewat React, risikonya kecil. Tinjau lagi sebelum menambah isian bebas seperti komentar. Trusted Types sudah dicoba dan belum bisa dipakai: Next.js 16.5 sendiri melanggarnya.
 - Domain luar (analytics, penyimpanan model, video) akan ditolak browser sampai ditambahkan ke `CSP` di `next.config.ts` dan ke daftar yang sama di `scripts/cek-keamanan.mjs`. Toolbar komentar Vercel di alamat preview ikut ditolak.
 - Semua berkas di `public/` bisa diunduh siapa saja. Header di atas tidak menyembunyikannya.

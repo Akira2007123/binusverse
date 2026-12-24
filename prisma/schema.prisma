@@ -217,6 +217,7 @@ model AdminUser {
   updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
 
   credential AdminCredential?
+  twoFactor  AdminTwoFactor?
   sessions   AdminSession[]
 }
 
@@ -227,6 +228,22 @@ model AdminCredential {
   passwordHash String   @map("password_hash") @db.VarChar(255)
   createdAt    DateTime @default(now()) @map("created_at")
   updatedAt    DateTime @default(now()) @updatedAt @map("updated_at")
+
+  admin AdminUser @relation(fields: [adminId], references: [id], onDelete: Cascade)
+}
+
+/// Verifikasi dua langkah: kunci yang juga tersimpan di aplikasi authenticator admin. Menghapus
+/// barisnya membuat login berikutnya menampilkan kode QR baru, misalnya setelah HP-nya hilang.
+model AdminTwoFactor {
+  adminId     String    @id @map("admin_id") @db.VarChar(64)
+  /// Base32. Harus bisa dibaca lagi untuk menghitung kodenya, jadi tidak bisa di-hash.
+  secret      String    @db.VarChar(64)
+  /// Kosong sampai kode pertama dari aplikasinya benar.
+  confirmedAt DateTime? @map("confirmed_at")
+  /// Nomor urut kode terakhir yang dipakai. Satu kode hanya berlaku sekali.
+  lastStep    Int       @default(0) @map("last_step")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @default(now()) @updatedAt @map("updated_at")
 
   admin AdminUser @relation(fields: [adminId], references: [id], onDelete: Cascade)
 }
@@ -342,5 +359,21 @@ model AuthAttempt {
   updatedAt  DateTime @default(now()) @updatedAt @map("updated_at")
 
   @@index([attemptKey, createdAt])
+  @@index([createdAt])
+}
+
+/// Catatan keamanan di /admin dan email pemberitahuannya. Layanan akun hanya bisa menambah, tidak
+/// bisa menghapus. Tanpa nama, email, atau alamat IP pengunjung.
+model SecurityEvent {
+  id         String    @id @db.VarChar(64)
+  /// Daftarnya di auth_service/events.py.
+  kind       String    @db.VarChar(30)
+  /// Nama akun admin, ID pendaftar, atau nama layanan yang bermasalah.
+  detail     String    @default("") @db.VarChar(100)
+  /// Kosong berarti belum dikirim lewat email.
+  notifiedAt DateTime? @map("notified_at")
+  createdAt  DateTime  @default(now()) @map("created_at")
+  updatedAt  DateTime  @default(now()) @updatedAt @map("updated_at")
+
   @@index([createdAt])
 }

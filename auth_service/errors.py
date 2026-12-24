@@ -18,8 +18,14 @@ ERRORS: dict[str, tuple[int, str]] = {
         429,
         f"Terlalu banyak percobaan. Coba lagi {LOGIN_WINDOW_MINUTES} menit lagi.",
     ),
+    "ACCOUNT_LOCKED_TODAY": (
+        429,
+        "Terlalu banyak percobaan hari ini. Pakai Lupa kata sandi untuk masuk lagi.",
+    ),
+    "CODE_LOCKED": (429, "Terlalu banyak kode salah. Coba lagi besok."),
     "RATE_LIMITED": (429, "Terlalu banyak permintaan. Coba lagi sebentar lagi."),
     "MAIL_LIMIT": (429, "Terlalu banyak kode diminta. Coba lagi nanti."),
+    "MAIL_QUOTA": (429, "Terlalu banyak kode diminta. Coba lagi nanti."),  # jatah seluruh situs
     "INTERNAL": (500, "Terjadi kesalahan di server."),
     "DATABASE_UNAVAILABLE": (503, "Layanan akun sedang tidak tersedia."),
     "MAIL_UNAVAILABLE": (503, "Email kode belum bisa dikirim. Coba lagi nanti."),

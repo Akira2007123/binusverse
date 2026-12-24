@@ -13,6 +13,7 @@ import {
   stopServices,
   type Options,
 } from "./pythonService";
+import { adminLogin, enrol } from "./twoFactor";
 
 /** Akun pengunjung lewat HTTP sungguhan: layanan Python (auth_service/) dan PostgreSQL. */
 
@@ -25,6 +26,7 @@ let readLog: () => string;
 before(async () => {
   await prepareDatabase();
   command(["buat", "admin"], `${ADMIN_PASSWORD}\n${ADMIN_PASSWORD}\n`);
+  await enrol("admin");
   readLog = await startService(PORT);
 });
 after(async () => {
@@ -39,6 +41,7 @@ afterEach(async () => {
   await admin.visitorCode.deleteMany();
   await admin.authAttempt.deleteMany();
   await admin.adminSession.deleteMany();
+  await admin.securityEvent.deleteMany();
 });
 
 let mailsSent = 0;
@@ -98,6 +101,8 @@ const restartIds = () =>
 const NO_FILTER = { page: "1", search: "", school: "", age: "", since: "", until: "" };
 const listVisitors = (changes: Partial<typeof NO_FILTER>, options?: Options) =>
   send("admin/visitors", "POST", { ...NO_FILTER, ...changes }, options);
+const eventKinds = async () =>
+  (await admin.securityEvent.findMany({ orderBy: { createdAt: "asc" } })).map(({ kind }) => kind);
 const wrongCode = (code: string) => (code === "00000000" ? "11111111" : "00000000");
 
 test("mendaftar: akun baru ada setelah kode dari email dimasukkan, lalu langsung masuk", async () => {
@@ -160,6 +165,11 @@ test("isian yang tidak sah ditolak dengan nama isiannya", async () => {
     [
       "name",
       ["", "B", "<script>alert(1)</script>", "Budi\u0000", "http://x.y/z", "123", "a".repeat(101)],
+    ],
+    [
+      "name",
+      // Huruf yang tampil kosong, dan tanda yang bertumpuk sampai meluber ke baris lain.
+      ["\u3164\u3164", "\u115f\u1160", "Budi\uffa0", `ab${"\u0301".repeat(7)}`],
     ],
     ["school", ["", "<img src=x onerror=alert(1)>", "SMA 1; DROP TABLE Visitor", "11"]],
     [
@@ -323,9 +333,13 @@ test("satu jaringan tidak bisa menghabiskan jatah email orang lain", async () =>
   assert.equal((await invent(99, "orang lain")).status, 202);
 });
 
-test("satu email paling banyak 15 kode per jam dari semua jaringan", async () => {
+test("satu email paling banyak 15 kode per jam dan 20 per hari dari semua jaringan", async () => {
   for (let i = 0; i < 15; i += 1) assert.equal((await register()).status, 202);
   assert.equal((await register({ email: "budisantoso@gmail.com" })).code, "MAIL_LIMIT");
+  const createdAt = new Date(Date.now() - 2 * 60 * 60 * 1000);
+  await admin.authAttempt.updateMany({ data: { createdAt } });
+  for (let i = 0; i < 5; i += 1) assert.equal((await register()).status, 202);
+  assert.equal((await register()).code, "MAIL_LIMIT");
   assert.equal((await register({ email: "orangbaru@gmail.com" })).status, 202);
   assert.equal((await ask(FORM.email)).status, 202, "ganti kata sandi dihitung terpisah");
 });
@@ -335,8 +349,9 @@ test("jatah harian pendaftaran habis: ganti kata sandi tetap jalan", async () =>
   await admin.authAttempt.deleteMany();
   await register({ email: "orangbaru@gmail.com" });
   await fillPool(300);
-  assert.equal((await register({ email: "orangketiga@gmail.com" })).code, "MAIL_LIMIT");
-  assert.equal(await admin.authAttempt.count(), 301, "yang ditolak tidak memotong jatahnya");
+  assert.equal((await register({ email: "orangketiga@gmail.com" })).code, "MAIL_QUOTA");
+  assert.equal(await admin.authAttempt.count(), 302, "yang ditolak tidak memotong jatahnya");
+  assert.deepEqual(await eventKinds(), ["register_quota"]);
 
   const before = (await mails()).length;
   const none = await ask("tidakada@gmail.com");
@@ -349,7 +364,7 @@ test("jatah harian pendaftaran habis: ganti kata sandi tetap jalan", async () =>
   await fillPool(100);
   const strip = (text: string) => text.replace(/"requestId": "[^"]+"/, "");
   const [full, unknown] = [await ask(FORM.email), await ask("tidakada@gmail.com")];
-  assert.equal(full.code, "MAIL_LIMIT");
+  assert.equal(full.code, "MAIL_QUOTA");
   assert.equal(strip(full.text), strip(unknown.text));
 });
 
@@ -366,6 +381,8 @@ test("email gagal dikirim: data pendaftar tidak disimpan dan jatahnya kembali", 
   );
   assert.equal(await admin.visitorCode.count(), 0);
   assert.equal(await admin.authAttempt.count(), 0);
+  await send("account/register", "POST", FORM, { port });
+  assert.deepEqual(await eventKinds(), ["mail_failed"], "sekali per jam");
 });
 
 test("pendaftaran ditutup: tidak ada akun baru, yang lama tetap bisa masuk", async () => {
@@ -423,6 +440,36 @@ test("masuk, keluar, dan kuncian setelah 10 tebakan", async () => {
   assert.equal(strip(wrong.text), strip(unknown.text));
   for (let i = 0; i < 9; i += 1) await signIn(FORM.email, `tebakan ${i}`);
   assert.equal((await signIn(FORM.email, PASSWORD)).code, "ACCOUNT_LOCKED");
+  assert.deepEqual(await eventKinds(), ["visitor_locked"]);
+});
+
+test("100 tebakan dalam sehari menutup akun sampai pemiliknya mengganti kata sandi", async () => {
+  await createAccount();
+  await admin.authAttempt.deleteMany();
+  await signIn(FORM.email, "salah");
+  const rows = await admin.authAttempt.findMany();
+  assert.equal(rows.length, 2, "per 15 menit dan per hari");
+  // 99 tebakan lain sejak beberapa jam lalu.
+  const createdAt = new Date(Date.now() - 5 * 60 * 60 * 1000);
+  await admin.authAttempt.createMany({
+    data: rows.flatMap(({ attemptKey }) =>
+      Array.from({ length: 99 }, (_, i) => ({
+        ...{ id: `${attemptKey.slice(0, 40)}-${i}`, attemptKey, createdAt },
+      })),
+    ),
+  });
+  // Yang ditolak tidak ikut dihitung, jadi pesannya tidak berubah menjadi "15 menit lagi".
+  for (let i = 0; i < 11; i += 1) await signIn(FORM.email, PASSWORD);
+  const closed = await signIn(FORM.email, PASSWORD);
+  assert.deepEqual([closed.status, closed.code], [429, "ACCOUNT_LOCKED_TODAY"]);
+  assert.match(closed.text, /Lupa kata sandi/);
+
+  const changed = "Budi-2027";
+  const asked = await send("account/password", "POST", { email: FORM.email });
+  const body = { code: (await lastMail()).code, password: changed };
+  const reset = await send("account/password", "PUT", body, cookie("bv_code", asked.token));
+  assert.equal(reset.status, 200, reset.text);
+  assert.equal((await signIn(FORM.email, changed)).status, 200);
 });
 
 test("kata sandi yang dibuat sebelum aturannya diganti tetap bisa dipakai masuk", async () => {
@@ -490,10 +537,7 @@ test("hanya admin yang sudah masuk bisa melihat dan menghapus pengunjung", async
   ]) {
     assert.equal((await list(options)).code, "SIGNED_OUT");
   }
-  const { token } = await send("admin/session", "POST", {
-    username: "admin",
-    password: ADMIN_PASSWORD,
-  });
+  const { token } = await send("admin/session", "POST", await adminLogin("admin", ADMIN_PASSWORD));
   const asAdmin = cookie("bv_admin", token);
   const result = await list(asAdmin);
   const data = result.data as { total: number; visitors: Record<string, string | number>[] };
@@ -520,6 +564,11 @@ test("hanya admin yang sudah masuk bisa melihat dan menghapus pengunjung", async
   }
   assert.deepEqual((await remove(id, asAdmin)).data, { deleted: true });
   assert.deepEqual((await remove(id, asAdmin)).data, { deleted: false });
+  const removals = await admin.securityEvent.findMany({ where: { kind: "visitor_deleted" } });
+  assert.deepEqual(
+    removals.map(({ detail }) => detail),
+    [`ID ${id} oleh admin`],
+  );
   // Semua datanya ikut hilang, dan hanya datanya: yang tersisa milik pengunjung satunya.
   const left = await Promise.all([
     admin.visitor.count(),
@@ -560,10 +609,7 @@ test("admin bisa mencari dan menyaring pengunjung menurut sekolah, umur, dan tan
     });
     ids.push(id);
   }
-  const signedIn = await send("admin/session", "POST", {
-    username: "admin",
-    password: ADMIN_PASSWORD,
-  });
+  const signedIn = await send("admin/session", "POST", await adminLogin("admin", ADMIN_PASSWORD));
   const asAdmin = cookie("bv_admin", signedIn.token);
   type Found = { total: number; schools: string[]; visitors: { id: number; name: string }[] };
   /** Huruf depan yang ketemu, menurut abjad. */

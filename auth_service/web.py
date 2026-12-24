@@ -1,22 +1,21 @@
 """Bagian yang sama untuk semua endpoint: aplikasi WSGI tanpa framework, batas, dan galat."""
 
 import json
-import os
 import smtplib
 import sys
 import threading
 import time
 import traceback
 import uuid
-from collections.abc import Callable, Iterable, Iterator
-from contextlib import contextmanager
+from collections.abc import Callable, Iterable
 from http import HTTPStatus
+from pathlib import Path
 from urllib.parse import urlsplit
 
 import psycopg
 
-from . import settings
-from .database import connect
+from . import events, mailer, settings
+from .database import database
 from .errors import ApiError
 from .settings import MAILS_PER_NETWORK, MAILS_PER_NETWORK_AND_ADDRESS, MAX_BODY_BYTES
 
@@ -48,6 +47,7 @@ class _Counter:
 
 _requests = _Counter(60)
 _mails = _Counter(3600)
+_reports = _Counter(3600)
 
 
 def _address(environ: Environ) -> str:
@@ -135,19 +135,6 @@ def cookie_name(name: str) -> str:
     return name if settings.dev_cookies else f"__Host-{name}"
 
 
-@contextmanager
-def database() -> Iterator[psycopg.Cursor]:
-    url = os.environ.get("DATABASE_LOGIN_URL")
-    if not url:
-        raise ApiError("DATABASE_UNAVAILABLE")
-    # Bentuk biner memaksa satu perintah per kiriman, juga untuk perintah tanpa parameter.
-    with (
-        connect(url, os.environ.get("DATABASE_CA_CERT")) as link,
-        link.cursor(binary=True) as cursor,
-    ):
-        yield cursor
-
-
 def _assert_same_origin(environ: Environ) -> None:
     """Perlindungan CSRF, bersama cookie SameSite=Strict. Browser selalu mengirim Origin."""
     host = environ.get("HTTP_X_FORWARDED_HOST") or environ.get("HTTP_HOST")
@@ -180,6 +167,9 @@ def _database_causes(cause: psycopg.Error) -> list[str]:
     return [text for text in known if text in message]
 
 
+_FOLDER = str(Path(__file__).parent)
+
+
 def _log(level: str, route: str, request_id: str, code: str, cause: Exception | None) -> None:
     """Satu baris JSON. Isian, IP, dan pesan galat asli sengaja tidak ditulis."""
     line = {"level": level, "route": route, "requestId": request_id, "code": code}
@@ -189,13 +179,47 @@ def _log(level: str, route: str, request_id: str, code: str, cause: Exception | 
             line["causes"] = _database_causes(cause)
         if isinstance(cause, smtplib.SMTPResponseException):
             line["causes"] = [str(cause.smtp_code)]
+        if code == "INTERNAL":  # kesalahan di kode kita sendiri: cukup tempatnya, tanpa isinya
+            own = [f for f in traceback.extract_tb(cause.__traceback__) if _FOLDER in f.filename]
+            line["at"] = f"{Path(own[-1].filename).name}:{own[-1].lineno}"
     print(json.dumps(line), file=sys.stderr, flush=True)
     if cause and settings.local:
         traceback.print_exception(cause)
 
 
 # Dicatat supaya percobaan pembobolan terlihat di log Vercel.
-_WATCHED = {"INVALID_CREDENTIALS", "ACCOUNT_LOCKED", "INVALID_CODE", "MAIL_LIMIT"}
+_WATCHED = {
+    *("INVALID_CREDENTIALS", "ACCOUNT_LOCKED", "INVALID_CODE", "CODE_LOCKED"),
+    *("ACCOUNT_LOCKED_TODAY", "MAIL_LIMIT", "MAIL_QUOTA"),
+}
+
+
+def notify() -> None:
+    """
+    Email pemberitahuan ke pengelola. Kalau gagal, permintaan yang sedang dilayani tidak ikut
+    gagal; pembersihan harian mencobanya lagi.
+    """
+    try:
+        events.deliver()
+    except mailer.MailSettingsError:
+        pass  # website admin boleh tanpa akun email: dikirim oleh pembersihan harian situs publik
+    except Exception as cause:
+        _log("error", "notify", "", "MAIL_UNAVAILABLE", cause)
+
+
+def _report(route: str, code: str) -> None:
+    """Catatan keamanan dari jawaban galat, paling banyak satu per jam untuk tiap jenis."""
+    kind = events.for_error(route, code)
+    if not kind or _reports.add(kind, route) > 1:
+        return
+    try:
+        with database() as cursor:
+            events.record(cursor, kind, route if kind == "server_error" else "", every_hours=1)
+    except Exception as cause:
+        _log("error", "events", "", "DATABASE_UNAVAILABLE", cause)
+        return
+    if code != "MAIL_UNAVAILABLE":  # server emailnya baru saja tidak menjawab
+        notify()
 
 
 def make_app(route: str, per_minute: int, handlers: dict[str, Handler]) -> App:
@@ -240,6 +264,7 @@ def make_app(route: str, per_minute: int, handlers: dict[str, Handler]) -> App:
         except ApiError as error:
             if error.code in _WATCHED:
                 _log("warn", route, request_id, error.code, None)
+            _report(route, error.code)
             status = error.status
             details = {"code": error.code, "message": error.message, "requestId": request_id}
             if error.field:

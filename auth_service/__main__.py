@@ -22,7 +22,7 @@ from wsgiref.simple_server import WSGIServer, make_server
 
 from dotenv import load_dotenv
 
-from . import admins, settings
+from . import admins, events, settings
 from .database import connect
 from .passwords import admin_password_problem, normalize
 from .routes import ROUTES
@@ -111,6 +111,7 @@ def _manage(command: str, username: str | None) -> None:
         connection.cursor() as cursor,
     ):
         action(cursor)
+        events.record(cursor, "admin_account", f"{username} {done}")
     print(f"Akun {username} {done}.")
 
 

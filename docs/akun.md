@@ -3,7 +3,7 @@
 Dua macam akun, satu layanan Python (`auth_service/`) dengan kata sandi yang di-hash Argon2id:
 
 - **Pengunjung** mendaftar sendiri di `/daftar` dengan nama, Gmail, nomor telepon, asal sekolah, dan kata sandi. Akunnya baru jadi setelah kode dari email dimasukkan. Mereka bisa melihat datanya di `/akun`; yang bisa menghapus akun hanya admin. Selama akun aktif, kampus 3D (`/explore`) hanya bisa dibuka setelah login.
-- **Admin** dibuat lewat perintah di komputer sendiri, masuk di `/admin/login`, lalu mencari, menyaring, dan menghapus data pengunjung. Halamannya bisa dipasang sebagai website tersendiri, lihat [Website khusus admin](#website-khusus-admin). Kata sandi pengunjung tidak bisa dilihat siapa pun, termasuk admin.
+- **Admin** dibuat lewat perintah di komputer sendiri, masuk di `/admin/login` dengan kata sandi dan kode dari HP, lalu mencari, menyaring, dan menghapus data pengunjung. Halamannya bisa dipasang sebagai website tersendiri, lihat [Website khusus admin](#website-khusus-admin). Kata sandi pengunjung tidak bisa dilihat siapa pun, termasuk admin.
 
 Status 25 Desember 2026: hidup di website. Isi `/privasi` masih draf. Kalau variabelnya dikosongkan, semua halaman akun menjawab 404, `/explore` terbuka untuk siapa saja, dan situs berjalan seperti biasa.
 
@@ -13,7 +13,7 @@ Status 25 Desember 2026: hidup di website. Isi `/privasi` masih draf. Kalau vari
 | --- | --- | --- |
 | Layanan Python | Daftar, masuk, keluar, ganti sandi, daftar pengunjung dan menghapusnya | `auth_service/`, dijalankan Vercel dari `api/admin/` dan `api/account/` |
 | Next.js | Halaman dan formulirnya; memeriksa sesi admin sebelum menampilkan `/admin` dan sesi pengunjung sebelum menampilkan `/explore` | `src/app/(akun)/`, `src/app/admin/`, `src/server/requireAdmin.ts`, `src/server/requireVisitor.ts` |
-| PostgreSQL | `Visitor`, `VisitorCredential`, `VisitorConsent`, `VisitorSession`, `VisitorCode`, `AdminUser`, `AdminCredential`, `AdminSession`, `AuthAttempt` | `prisma/schema.prisma` |
+| PostgreSQL | `Visitor`, `VisitorCredential`, `VisitorConsent`, `VisitorSession`, `VisitorCode`, `AdminUser`, `AdminCredential`, `AdminTwoFactor`, `AdminSession`, `AuthAttempt`, `SecurityEvent` | `prisma/schema.prisma` |
 
 | Endpoint | Fungsi |
 | --- | --- |
@@ -23,7 +23,9 @@ Status 25 Desember 2026: hidup di website. Isi `/privasi` masih draf. Kalau vari
 | `GET /api/account` | Data sendiri |
 | `POST`, `PUT /api/account/password` | Lupa kata sandi: kirim kode, lalu sandi baru |
 | `GET /api/account/cleanup` | Membuang data kedaluwarsa. Dipanggil Vercel sekali sehari (`crons` di `vercel.json`) |
-| `POST`, `DELETE /api/admin/session` | Admin masuk dan keluar |
+| `POST /api/admin/session` `{ username, password, code }` | Admin masuk. `code` kosong: hanya memeriksa kata sandi, dan di login pertama mengembalikan kunci untuk dipasang di HP |
+| `DELETE /api/admin/session` | Admin keluar |
+| `GET /api/admin/session` | Catatan keamanan, 50 kejadian terakhir |
 | `POST`, `DELETE /api/admin/visitors` | Cari di daftar pengunjung, 50 per halaman; hapus satu akun. Yang dicari dikirim di isi permintaan, karena alamat permintaan bisa tercatat di log |
 
 `Visitor.id` adalah nomor urut dari PostgreSQL: pendaftar pertama 0, berikutnya 1, dan seterusnya. Nomor yang akunnya dihapus tidak dipakai lagi. Kalau server database mati mendadak, nomornya bisa melompat sampai sekitar 32; itu cara kerja PostgreSQL dan bukan berarti ada data yang hilang. Hanya admin yang melihat nomornya, dan mencari nomor yang persis sama menaruh pemiliknya di baris teratas.
@@ -47,6 +49,35 @@ Halaman, Server Action, atau Route Handler admin yang baru **wajib** memanggil `
 Cookie sesi tidak ikut terkirim dari tautan di situs lain (`SameSite=Strict`), jadi `/masuk?lanjut=explore` memeriksa sesinya sekali lagi dan langsung kembali ke kampus kalau masih berlaku.
 
 Landing halaman statis dan tidak bisa membaca cookie sesi, jadi tombol **Akun saya** tampil dari catatan `bv-login` di `localStorage`. Catatan itu hanya untuk tampilan dan tidak membuka apa pun.
+
+### Verifikasi dua langkah admin
+
+Wajib untuk semua akun admin; pengunjung tidak memakainya. Setelah kata sandinya benar, login pertama menampilkan kode QR. Pindai dengan Google Authenticator atau aplikasi sejenis, lalu ketik 6 angka yang muncul. Login berikutnya meminta angka itu setiap kali.
+
+**Pasang segera setelah akunnya dibuat atau setelah fitur ini di-deploy.** Selama belum dipasang, siapa pun yang tahu kata sandinya bisa memasang HP-nya sendiri. Kalau halamannya sudah meminta kode padahal kamu belum pernah memasangnya, ganti kata sandinya, lalu ikuti langkah di bawah.
+
+Kalau setelah deploy `/admin` langsung terbuka tanpa meminta kode, itu sesi dari versi lama: tekan **Keluar**, lalu login lagi.
+
+HP hilang atau aplikasinya terhapus: di dashboard Supabase buka **Table Editor**, ganti schema menjadi `binusverse`, buka tabel `AdminTwoFactor`, lalu hapus baris akunnya. Login berikutnya menampilkan kode QR baru.
+
+### Catatan keamanan dan pemberitahuan
+
+Bagian bawah `/admin` menampilkan 50 kejadian terakhir. Yang ditandai "ya" juga dikirim lewat email, digabung kalau ada beberapa:
+
+| Kejadian | Email |
+| --- | --- |
+| Admin login; verifikasi dua langkah dipasang; akun admin dibuat, diganti, atau dihapus | ya |
+| Login admin dikunci karena kata sandi salah, atau karena kode dari HP salah | ya |
+| Pendaftar dihapus (hanya nomor ID-nya); cadangan dipulihkan | ya |
+| Jatah email habis; email gagal dikirim; galat di server (paling banyak sekali per jam untuk tiap jenis) | ya |
+| Tujuh hari tidak ada cadangan baru padahal ada pendaftar | ya |
+| Akun pengunjung dikunci; cadangan dibuat | tidak |
+
+Emailnya dikirim ke `MAIL_USER`, atau ke `NOTIFY_EMAIL` kalau variabel itu diisi. Website khusus admin tidak punya `MAIL_*`, jadi kejadian di sana baru dikirim saat situs publik menjalankan pembersihan harian. Supaya langsung terkirim, isi juga `MAIL_USER` dan `MAIL_PASSWORD` di proyek admin.
+
+Catatannya tidak memuat nama, email, atau alamat IP pengunjung. Layanan akun hanya bisa menambahnya, tidak bisa mengubah atau menghapus, jadi orang yang membobol situsnya tidak bisa menghilangkan jejaknya.
+
+**Kalau ada login yang bukan kamu:** jalankan `npm run admin -- sandi <nama>` (semua sesi akun itu keluar), hapus barisnya di `AdminTwoFactor`, login lagi untuk memasang HP-mu, lalu lihat siapa yang dihapus dan pulihkan dari cadangan ([database.md](database.md#backup-dan-pemulihan)). Perintah itu butuh uv. Pasang sekarang, jangan menunggu kejadian: `winget install --id astral-sh.uv -e`, buka jendela CMD baru, lalu pastikan `npm run admin -- daftar` menampilkan nama akunmu.
 
 ## Di komputer sendiri
 
@@ -97,9 +128,10 @@ Setelah langkah di [database.md](database.md) selesai:
    | --- | --- | --- |
    | `MAIL_USER` | Alamat Gmail pengirim | Secret |
    | `MAIL_PASSWORD` | Sandi aplikasi, bukan kata sandi Gmail | Secret |
+   | `NOTIFY_EMAIL` | Tujuan pemberitahuan keamanan, kalau bukan `MAIL_USER`. Opsional | Secret |
    | `NEXT_PUBLIC_ACCOUNTS` | `1`, diisi paling akhir | Biasa |
 
-4. Buat akun admin dari komputer yang menjalankan `npm run db:setup`: `npm run admin -- buat <nama>`.
+4. Buat akun admin dari komputer yang menjalankan `npm run db:setup`: `npm run admin -- buat <nama>`. Setelah deploy, langsung login dan pasang kodenya di HP.
 5. Pasang aturan Vercel Firewall di [keamanan.md](keamanan.md).
 6. Tinjau `/privasi` (teksnya di `src/content/privacy.ts`), deploy ulang, lalu daftar dengan Gmail sendiri. Pastikan kodenya sampai dan **Masuk Kampus** membuka kampus 3D; kalau yang tampil "Kampus 3D belum bisa dibuka", ulangi `npm run db:setup`.
 7. Samakan teks Ariya di database website: dengan `NEXT_PUBLIC_ACCOUNTS` yang sama di `.env.local`, jalankan `npm run db:seed -- --perbarui`. Ulangi setiap kali isinya diganti.
@@ -123,7 +155,7 @@ Kode yang sama dipasang dua kali di Vercel dengan `SITE_MODE` yang berbeda. Seti
 Salah ketik menggagalkan build. Yang didapat dari memisahkannya: cookie admin hanya berlaku di alamat website admin, jadi celah di situs publik tidak bisa memakai sesi admin, dan website admin bisa ditutup untuk semua orang selain pemilik akun Vercel.
 
 1. Di Vercel: **Create New > Project**, lalu **Import** di samping repo `binusverse`. Beri nama lain, misalnya `binusverse-admin`.
-2. Di **Environment Variables**, lingkungan **Production** saja: impor `.env.vercel`, lalu tambahkan `SITE_MODE` berisi `admin`. `MAIL_USER`, `MAIL_PASSWORD`, dan `NEXT_PUBLIC_ACCOUNTS` tidak diperlukan. Tekan **Deploy**.
+2. Di **Environment Variables**, lingkungan **Production** saja: impor `.env.vercel`, lalu tambahkan `SITE_MODE` berisi `admin`. `NEXT_PUBLIC_ACCOUNTS` tidak diperlukan, dan `MAIL_USER` serta `MAIL_PASSWORD` hanya untuk pemberitahuan yang langsung terkirim. Tekan **Deploy**.
 3. **Settings > Deployment Protection**: pilih **All Deployments** dengan Vercel Authentication (gratis di Hobby sejak September 2026). Pengunjung lain berhenti di halaman login Vercel dan tidak pernah sampai ke login admin.
 4. Buka alamatnya dan masuk dengan akun admin yang sudah ada.
 5. Baru setelah itu, di proyek website publik: tambahkan `SITE_MODE` berisi `publik` dan deploy ulang. `/admin` di sana hilang. Deploy lama tetap punya alamatnya sendiri dengan `/admin` di dalamnya, jadi pastikan **Settings > Deployment Protection** di proyek ini paling sedikit **Standard Protection**, yang mengunci alamat-alamat itu.
@@ -138,8 +170,9 @@ Untuk mencobanya di komputer sendiri, isi `SITE_MODE` di `.env.local`.
 - **Email fiktif:** hanya `@gmail.com` dengan bentuk yang sah, dan akunnya baru ada setelah kode 8 angka dari kotak masuk itu dimasukkan di browser yang sama. Kode berlaku 15 menit dan mati setelah 5 kali salah.
 - **Satu Gmail satu akun:** titik di alamat Gmail diabaikan dan alias `+` ditolak.
 - **Bot:** isian jebakan yang tidak terlihat orang, dan batas jumlah email di bawah, ditambah aturan di Vercel Firewall. Bot yang punya ribuan Gmail asli tetap bisa mendaftar.
-- **Batas email:** dari satu jaringan paling banyak 5 kode per alamat dan 60 email per jam; dari semua jaringan 15 kode per alamat per jam. Seluruh situs 300 email pendaftaran dan 100 email ganti kata sandi per hari, dihitung terpisah supaya banjir pendaftaran tidak ikut menutup ganti kata sandi. Email yang gagal dikirim tidak dihitung, dan data pendaftarnya langsung dibuang. Satu WiFi sekolah adalah satu jaringan: sebelum acara besar, naikkan `MAILS_PER_NETWORK`.
-- **Batas tebakan:** 10 per akun dalam 15 menit, dihitung di database sehingga berlaku di semua server, termasuk untuk tebakan serentak. Ditambah batas per menit per alamat IP di memori server; IP tidak disimpan.
+- **Batas email:** dari satu jaringan paling banyak 5 kode per alamat dan 60 email per jam; dari semua jaringan 15 kode per alamat per jam dan 20 per hari. Seluruh situs 300 email pendaftaran dan 100 email ganti kata sandi per hari, dihitung terpisah supaya banjir pendaftaran tidak ikut menutup ganti kata sandi. Email yang gagal dikirim tidak dihitung, dan data pendaftarnya langsung dibuang. Satu WiFi sekolah adalah satu jaringan: sebelum acara besar, naikkan `MAILS_PER_NETWORK`.
+- **Batas tebakan:** 10 per akun dalam 15 menit, dan untuk pengunjung 100 dalam 24 jam, dihitung di database sehingga berlaku di semua server, termasuk untuk tebakan serentak. Ditambah batas per menit per alamat IP di memori server; IP tidak disimpan.
+- **Verifikasi dua langkah admin:** kode TOTP (RFC 6238) dari HP, berlaku sekitar satu menit dan hanya sekali. Setelah 10 kode salah dalam 24 jam, login akun itu ditutup sampai besok. Kode salah hanya dihitung kalau kata sandinya benar, jadi orang lain tidak bisa mengunci adminnya dengan cara ini.
 - **Tidak membocorkan akun:** pendaftaran, lupa kata sandi, dan login menjawab sama, baik akunnya ada maupun tidak. Penjelasannya hanya dikirim ke email pemiliknya.
 - **Cookie:** `__Host-`, `HttpOnly`, `Secure`, `SameSite=Strict`. Berlaku 8 jam untuk admin dan 7 hari untuk pengunjung. Keluar menghapus sesi di database, jadi cookie yang tersalin ikut mati.
 - **CSRF:** permintaan dari situs lain ditolak lewat header `Origin`, selain `SameSite=Strict`.
@@ -157,13 +190,13 @@ Angka-angkanya ada di `auth_service/settings.py`, pengaturan Argon2 di `auth_ser
 - Kode yang terkirim tersimpan di folder Terkirim Gmail pengirim, beserta alamat penerimanya. Kosongkan sesekali.
 - `/privasi` adalah draf dan **harus ditinjau sebelum pendaftaran dibuka**. Kalau artinya berubah, ganti `PRIVACY_VERSION` di `src/content/privacy.ts` dan `POLICY_VERSION` di `auth_service/settings.py`; kalau keduanya berbeda, pendaftaran ditolak dan tesnya gagal. Yang dicatat adalah versi yang tampil saat formulirnya dikirim.
 - Pengunjung tidak bisa menghapus akunnya sendiri. `/privasi` menjanjikan mereka boleh memintanya dengan membalas email kode, jadi baca balasan di Gmail pengirim (`MAIL_USER`), pastikan alamat pengirimnya sama dengan akunnya, lalu hapus di `/admin`.
-- Salinan database (`pg_dump`) berisi data ini juga. Simpan di tempat pribadi dan hapus kalau sudah tidak perlu.
+- File cadangan (`npm run db:backup`) berisi data ini juga, tetapi terkunci kata sandi. Hapus yang lebih lama dari 30 hari, karena isinya masih memuat akun yang sudah dihapus.
 
 ## Batas yang perlu diketahui
 
 - Login menjaga halaman `/explore`, bukan filenya. Orang yang tahu alamatnya tetap bisa mengunduh model 3D di `public/` dan kode JavaScript kampus tanpa akun; isinya hanya gedung, tidak ada data pribadi. Kampus yang sudah terbuka juga tidak langsung tertutup saat sesinya berakhir.
-- Admin belum punya faktor kedua (kode dari aplikasi). Pakai kata sandi yang tidak dipakai di tempat lain dan simpan di pengelola kata sandi.
-- Orang yang tahu nama akun atau email bisa sengaja menebak terus supaya akun itu terkunci 15 menit. Sesi yang sudah terbuka tidak terganggu. Ganti kata sandi lewat email membuka kuncian dan langsung memasukkan pemiliknya, tetapi penebaknya bisa mengunci lagi.
+- Kunci verifikasi dua langkah harus bisa dibaca layanan akun, jadi tidak bisa di-hash. Orang yang mendapat isi `DATABASE_LOGIN_URL` bisa membacanya; ikuti langkah kebocoran di [database.md](database.md).
+- Orang yang tahu nama akun atau email bisa sengaja menebak terus supaya akun itu terkunci 15 menit, atau sehari untuk pengunjung setelah 100 tebakan. Sesi yang sudah terbuka tidak terganggu. Ganti kata sandi lewat email membuka kuncian dan langsung memasukkan pemiliknya, tetapi penebaknya bisa mengunci lagi. Kalau ia juga meminta kode terus selama beberapa jam, jatah 20 kode sehari untuk email itu habis, dan pemiliknya baru bisa masuk lagi setelah paling lama 24 jam.
 - Orang dengan banyak alamat IP tetap bisa menghabiskan jatah 300 email pendaftaran, sehingga pendaftaran tertutup sampai 24 jam. Kalau itu terjadi, nyalakan **Attack Mode** di Vercel Firewall. Selama jatah itu habis, lamanya jawaban "lupa kata sandi" bisa menunjukkan apakah sebuah email punya akun.
 - Batas per jaringan dihitung di memori tiap server Vercel, jadi bisa lebih longgar kalau server-nya bertambah. Batas per alamat email dan per hari dihitung di database.
 - Lupa kata sandi admin hanya bisa diatasi dengan `npm run admin -- sandi <nama>` oleh orang yang memegang `DATABASE_ADMIN_URL`.

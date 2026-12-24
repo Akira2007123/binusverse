@@ -74,6 +74,21 @@ def not_registered(to: str) -> Mail:
     )
 
 
+def security_notice(lines: list[str]) -> Mail:
+    """Untuk pengelola: NOTIFY_EMAIL, atau kotak masuk pengirimnya sendiri."""
+    return Mail(
+        _setting("NOTIFY_EMAIL") or _setting("MAIL_USER"),
+        "Catatan keamanan BINUSVERSE",
+        "Yang baru tercatat:\n\n"
+        + "".join(f"- {line}\n" for line in lines)
+        + "\nKalau ada login admin yang bukan kamu, segera ganti kata sandinya. Di laptop, dari"
+        " folder binusverse: npm run admin -- sandi <nama akun>. Semua sesinya ikut dikeluarkan."
+        " Kalau muncul 'uv' is not recognized, jalankan dulu: winget install --id astral-sh.uv -e,"
+        " lalu buka CMD baru."
+        "\n\nDaftar lengkapnya ada di website admin, bagian Catatan keamanan.\n",
+    )
+
+
 def _setting(name: str) -> str:
     """Spasi dibuang: Google menampilkan sandi aplikasi dengan spasi, dan sering ikut tersalin."""
     return "".join(os.environ.get(name, "").split())

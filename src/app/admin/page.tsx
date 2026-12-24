@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { hint } from "@/components/account/styles";
 import { LogoutButton } from "@/components/admin/LogoutButton";
+import { SecurityLog } from "@/components/admin/SecurityLog";
 import { VisitorList } from "@/components/admin/VisitorList";
 import { ADMIN } from "@/content/admin";
 import { formatTime } from "@/lib/formatTime";
@@ -33,6 +34,7 @@ async function AdminHome() {
         <LogoutButton />
       </div>
       <VisitorList />
+      <SecurityLog />
     </>
   );
 }
