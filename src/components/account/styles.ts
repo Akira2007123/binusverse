@@ -15,6 +15,6 @@ export const inputBox =
 
 /** Satu angka kode email. Yang akan diisi ditandai selama isiannya aktif. */
 export const codeBox =
-  "flex h-14 items-center justify-center rounded-xl bg-white/10 font-heading text-2xl font-semibold text-white ring-1 ring-white/20 outline-orange-300 group-focus-within:data-active:outline-2 [html.light_&]:text-[#00203f] [html.light_&]:outline-[#c2410c]";
+  "flex h-14 items-center justify-center rounded-lg lp-sm:rounded-xl bg-white/10 font-heading text-2xl font-semibold text-white ring-1 ring-white/20 outline-orange-300 group-focus-within:data-active:outline-2 [html.light_&]:text-[#00203f] [html.light_&]:outline-[#c2410c]";
 
 export const hint = "text-sm leading-relaxed text-slate-300";

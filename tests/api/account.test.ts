@@ -83,7 +83,7 @@ async function mails() {
 }
 async function lastMail() {
   const text = (await mails()).at(-1) ?? "";
-  return { subject: text.split("\n")[0], text, code: /\b\d{6}\b/.exec(text)?.[0] ?? "" };
+  return { subject: text.split("\n")[0], text, code: /\b\d{8}\b/.exec(text)?.[0] ?? "" };
 }
 async function createAccount(changes: Partial<typeof FORM> = {}) {
   const { token, text } = await register(changes);
@@ -98,7 +98,7 @@ const restartIds = () =>
 const NO_FILTER = { page: "1", search: "", school: "", age: "", since: "", until: "" };
 const listVisitors = (changes: Partial<typeof NO_FILTER>, options?: Options) =>
   send("admin/visitors", "POST", { ...NO_FILTER, ...changes }, options);
-const wrongCode = (code: string) => (code === "000000" ? "111111" : "000000");
+const wrongCode = (code: string) => (code === "00000000" ? "11111111" : "00000000");
 
 test("mendaftar: akun baru ada setelah kode dari email dimasukkan, lalu langsung masuk", async () => {
   const sent = await register({ name: "  Budi   Santoso " });

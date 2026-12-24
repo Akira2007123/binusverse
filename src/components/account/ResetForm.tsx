@@ -7,7 +7,12 @@ import { hint } from "@/components/account/styles";
 import { useAuthForm } from "@/components/account/useAuthForm";
 import { ACCOUNT } from "@/content/account";
 import { callAuth } from "@/lib/authApi";
-import { forgetPendingCode, setPendingCode, usePendingCode } from "@/lib/pendingCode";
+import {
+  forgetPendingCode,
+  setPendingCode,
+  usePendingCode,
+  useResetEmail,
+} from "@/lib/pendingCode";
 import { enterAccount } from "@/lib/signedIn";
 
 export function ResetForm() {
@@ -17,6 +22,7 @@ export function ResetForm() {
 
 function EmailStep() {
   const t = ACCOUNT.reset;
+  const typed = useResetEmail();
   const { busy, problem, form } = useAuthForm(async ({ email = "" }) => {
     const result = await callAuth("account/password", "POST", { email });
     if (!result.problem) setPendingCode("sandi", email.trim());
@@ -25,7 +31,8 @@ function EmailStep() {
   return (
     <form {...form} className="mt-2">
       <p className={hint}>{t.note}</p>
-      <EmailField label={t.email} problem={problem} />
+      {/* `key`: Next.js menyimpan halaman ini, jadi isian yang lama harus diganti sendiri. */}
+      <EmailField key={typed} label={t.email} defaultValue={typed} problem={problem} />
       <Submit label={t.send} busyLabel={t.sending} busy={busy} problem={problem} />
     </form>
   );

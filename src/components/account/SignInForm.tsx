@@ -7,6 +7,7 @@ import { hint, textLink } from "@/components/account/styles";
 import { useAuthForm } from "@/components/account/useAuthForm";
 import { ACCOUNT } from "@/content/account";
 import { callAuth, CAMPUS_QUERY, REGISTRATION_OPEN } from "@/lib/authApi";
+import { startReset } from "@/lib/pendingCode";
 import { enterAccount, resumeCampus, useWantsCampus } from "@/lib/signedIn";
 
 export function SignInForm() {
@@ -32,10 +33,17 @@ export function SignInForm() {
         <EmailField label={t.email} autoComplete="username" problem={problem} />
         <PasswordField problem={problem} />
         <Submit label={t.submit} busyLabel={t.sending} busy={busy} problem={problem} />
+        <Link
+          href={`/lupa-sandi${keep}`}
+          onClick={(event) => {
+            const form = new FormData(event.currentTarget.closest("form")!);
+            startReset(String(form.get("email")).trim());
+          }}
+          className={`mt-4 inline-block ${textLink}`}
+        >
+          {t.forgot}
+        </Link>
       </form>
-      <Link href={`/lupa-sandi${keep}`} className={`mt-4 inline-block ${textLink}`}>
-        {t.forgot}
-      </Link>
       {REGISTRATION_OPEN && (
         <p className={`mt-2 ${hint}`}>
           {t.noAccount}{" "}

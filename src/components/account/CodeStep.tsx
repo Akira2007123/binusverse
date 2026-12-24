@@ -11,7 +11,7 @@ import type { Problem } from "@/lib/authApi";
 const t = ACCOUNT.code;
 
 /** Sama dengan CODE_DIGITS di auth_service/settings.py. */
-const DIGITS = 6;
+const DIGITS = 8;
 
 const digitsOnly = (text: string) => text.normalize("NFKC").replace(/\D/g, "").slice(0, DIGITS);
 
@@ -64,7 +64,7 @@ export function CodeField({ problem }: { problem: Problem | null }) {
         {t.code}
       </label>
       <div className="group relative mt-1.5">
-        <div aria-hidden className="grid grid-cols-6 gap-2 lp-sm:gap-3">
+        <div aria-hidden className="grid auto-cols-fr grid-flow-col gap-1.5 lp-sm:gap-2">
           {Array.from({ length: DIGITS }, (_, i) => (
             <span key={i} data-active={isActive(i) || undefined} className={codeBox}>
               {code[i]}

@@ -26,13 +26,15 @@ function stored(purpose: Purpose): string | null {
   }
 }
 
+const subscribe = (listener: () => void) => {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+};
+
 /** Alamat email yang ditunggu kodenya, atau null bila belum meminta. */
 export function usePendingCode(purpose: Purpose): string | null {
   return useSyncExternalStore(
-    (listener) => {
-      listeners.add(listener);
-      return () => listeners.delete(listener);
-    },
+    subscribe,
     () => {
       if (!emails.has(purpose)) emails.set(purpose, stored(purpose));
       return emails.get(purpose) ?? null;
@@ -58,6 +60,20 @@ export function setPendingCode(purpose: Purpose, email: string | null) {
   emails.set(purpose, email);
   listeners.forEach((listener) => listener());
 }
+
+let typedEmail = "";
+
+/** Tautan Lupa kata sandi: selalu mulai dari awal, dengan email yang sudah ditulis saat login. */
+export function startReset(email: string) {
+  typedEmail = email;
+  setPendingCode("sandi", null);
+}
+export const useResetEmail = () =>
+  useSyncExternalStore(
+    subscribe,
+    () => typedEmail,
+    () => "",
+  );
 
 /** Setelah kodenya diterima. Tampilannya dibiarkan, karena halamannya sedang berpindah. */
 export const forgetPendingCode = (purpose: Purpose) => store(purpose, null);

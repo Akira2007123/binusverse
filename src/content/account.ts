@@ -51,10 +51,10 @@ export const ACCOUNT = {
   },
   code: {
     title: "Masukkan kode",
-    sentTo: "Kode 6 angka dikirim ke",
+    sentTo: "Kode 8 angka dikirim ke",
     hint: "Berlaku 15 menit. Kalau belum ada, cek folder Spam.",
     code: "Kode",
-    codeFormat: "6 angka dari email",
+    codeFormat: "8 angka dari email",
     submit: "Buat akun",
     sending: "Memeriksa…",
     resend: "Kirim kode baru",
