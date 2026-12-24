@@ -6,30 +6,8 @@ export const ADMIN = {
     title: "Masuk sebagai admin",
     note: "Halaman ini hanya untuk pengelola BINUSVERSE. Akun pengunjung tidak berlaku di sini.",
     username: "Nama akun",
-    submit: "Lanjut",
-    sending: "Memeriksa…",
-  },
-  /** Langkah kedua: kode dari aplikasi authenticator di HP. */
-  twoFactor: {
-    title: "Masukkan kode dari HP",
-    note: "Buka aplikasi authenticator, lalu ketik 6 angka untuk BINUSVERSE Admin.",
-    code: "Kode",
-    format: "6 angka dari aplikasi authenticator",
     submit: "Masuk",
-    back: "Kembali",
-    lost: "HP hilang atau aplikasinya terhapus? Hapus baris akunmu di tabel AdminTwoFactor di Supabase, lalu login lagi untuk memasang yang baru.",
-    setupTitle: "Pasang kode login di HP",
-    setupNote:
-      "Mulai sekarang login admin butuh kata sandi dan kode dari HP. Pemasangannya hanya sekali.",
-    install:
-      "Pasang Google Authenticator atau aplikasi sejenis di HP, lalu tekan tambah dan pilih pindai kode QR.",
-    scan: "Pindai kode QR ini.",
-    qr: "Kode QR untuk aplikasi authenticator",
-    onPhone: "Sedang membuka halaman ini di HP yang sama?",
-    open: "Buka aplikasinya",
-    typed: "Atau ketik kunci ini di aplikasinya:",
-    enter: "Ketik 6 angka yang muncul di aplikasi.",
-    activate: "Aktifkan dan masuk",
+    sending: "Memeriksa…",
   },
   home: {
     checking: "Memeriksa sesi…",

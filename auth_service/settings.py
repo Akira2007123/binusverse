@@ -11,9 +11,6 @@ LOGIN_WINDOW_MINUTES = 15
 # Kata sandi pengunjung boleh yang mudah ditebak, jadi tebakannya juga dibatasi per 24 jam.
 # Pemiliknya bisa masuk lagi lewat Lupa kata sandi.
 VISITOR_LOGIN_LIMIT_PER_DAY = 100
-# Kode salah dari HP admin per 24 jam, setelah kata sandinya benar. Dengan angka ini orang yang
-# sudah tahu kata sandinya punya peluang sekitar 1% dalam setahun.
-ADMIN_CODE_LIMIT = 10
 
 # Kode verifikasi lewat email.
 CODE_DIGITS = 8
@@ -38,9 +35,8 @@ MAX_BODY_BYTES = 4_096
 # Admin diingatkan lewat email bila selama ini tidak ada cadangan database baru.
 BACKUP_REMINDER_DAYS = 7
 
-# Admin memakai panjang minimum NIST SP 800-63B-4 untuk kata sandi tanpa faktor kedua, walau
-# sekarang ada kode dari HP. Kata sandi pengunjung lebih pendek, tapi wajib berisi empat jenis
-# karakter (passwords.py).
+# Admin memakai panjang minimum NIST SP 800-63B-4 untuk kata sandi tanpa faktor kedua. Kata sandi
+# pengunjung lebih pendek, tapi wajib berisi empat jenis karakter (passwords.py).
 ADMIN_PASSWORD_MIN = 15
 VISITOR_PASSWORD_MIN = 8
 PASSWORD_MAX = 128

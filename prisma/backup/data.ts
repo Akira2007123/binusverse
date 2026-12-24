@@ -5,7 +5,6 @@ import type { PrismaClient } from "@/generated/prisma/client";
 export const SAVED = [
   "AdminUser",
   "AdminCredential",
-  "AdminTwoFactor",
   "SecurityEvent",
   "Visitor",
   "VisitorCredential",
@@ -43,7 +42,7 @@ export const readBackup = (prisma: PrismaClient) =>
           WHERE finished_at IS NOT NULL ORDER BY 1`
       ).map(({ name }) => name),
       admins: await tx.adminUser.findMany({
-        include: { credential: true, twoFactor: true },
+        include: { credential: true },
         orderBy: { id: "asc" },
       }),
       visitors: await tx.visitor.findMany({
@@ -125,9 +124,6 @@ export async function restore(
     });
     await tx.adminCredential.createMany({
       data: admins.map(({ credential }) => credential).filter(present),
-    });
-    await tx.adminTwoFactor.createMany({
-      data: admins.map(({ twoFactor }) => twoFactor).filter(present),
     });
     // Nomornya biasanya dibuat PostgreSQL sendiri. Di sini nomor lamanya yang dipakai.
     await tx.$executeRaw`

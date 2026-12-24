@@ -32,7 +32,6 @@ const ERD: Record<string, string[]> = {
 const ACCOUNT_TABLES: Record<string, string[]> = {
   AdminUser: ["id", "username"],
   AdminCredential: ["admin_id", "password_hash"],
-  AdminTwoFactor: ["admin_id", "secret", "confirmed_at", "last_step"],
   AdminSession: ["id", "admin_id", "expires_at"],
   SecurityEvent: ["id", "kind", "detail", "notified_at"],
   AuthAttempt: ["id", "attempt_key"],
@@ -77,7 +76,6 @@ test("semua relasi punya foreign key", async () => {
   assert.deepEqual(rows.map((row) => row.link).sort(), [
     "AdminCredential.admin_id -> AdminUser",
     "AdminSession.admin_id -> AdminUser",
-    "AdminTwoFactor.admin_id -> AdminUser",
     "Asset.zone_id -> CampusZone",
     "AttendanceDemo.session_id -> AnonymousSession",
     "GuideOption.category_id -> GuideCategory",

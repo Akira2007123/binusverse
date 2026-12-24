@@ -11,20 +11,14 @@ from psycopg import Cursor
 
 from . import attempts, mailer
 from .database import as_json, database
-from .settings import ADMIN_CODE_LIMIT, BACKUP_REMINDER_DAYS, LOGIN_LIMIT, LOGIN_WINDOW_MINUTES
+from .settings import BACKUP_REMINDER_DAYS, LOGIN_LIMIT, LOGIN_WINDOW_MINUTES
 
 _LOCKED = f"ditutup {LOGIN_WINDOW_MINUTES} menit setelah {LOGIN_LIMIT} kali kata sandi salah"
 # Jenis: kalimatnya, dan apakah dikirim lewat email.
 _KINDS = {
     "admin_login": ("Admin {} login.", True),
     "admin_account": ("Akun admin {}.", True),
-    "two_factor_on": ("Verifikasi dua langkah untuk akun {} dipasang.", True),
     "admin_locked": (f"Login admin {_LOCKED}.", True),
-    "code_locked": (
-        f"Ada yang tahu kata sandi admin tapi {ADMIN_CODE_LIMIT} kali salah memasukkan kode dari"
-        " HP. Kalau bukan kamu, segera ganti kata sandinya.",
-        True,
-    ),
     "visitor_locked": (
         "Akun seorang pengunjung ditutup sementara karena terlalu banyak kata sandi salah.",
         False,
@@ -44,6 +38,9 @@ _KINDS = {
         " npm run db:backup",
         True,
     ),
+    # Tidak dicatat lagi sejak kode dari HP dihilangkan, tapi masih ada di catatan yang lama.
+    "two_factor_on": ("Verifikasi dua langkah untuk akun {} dipasang.", False),
+    "code_locked": ("Kode dari HP 10 kali salah, padahal kata sandi adminnya benar.", False),
 }
 _MAILED = [kind for kind, (_, mailed) in _KINDS.items() if mailed]
 _SHOWN = 50
@@ -57,7 +54,6 @@ def for_error(route: str, code: str) -> str | None:
     if code.startswith("ACCOUNT_LOCKED"):
         return "admin_locked" if route == "admin/session" else "visitor_locked"
     return {
-        "CODE_LOCKED": "code_locked",
         "MAIL_UNAVAILABLE": "mail_failed",
         "INTERNAL": "server_error",
     }.get(code)

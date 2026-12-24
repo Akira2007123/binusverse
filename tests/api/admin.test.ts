@@ -13,7 +13,6 @@ import {
   stopServices,
   type Options,
 } from "./pythonService";
-import { adminLogin, enrol, phoneCode } from "./twoFactor";
 
 /**
  * Login admin lewat HTTP sungguhan: layanan Python (auth_service/) dinyalakan
@@ -27,7 +26,6 @@ let readLog: () => string;
 before(async () => {
   await prepareDatabase();
   command(["buat", "admin"], `${PASSWORD}\n${PASSWORD}\n`);
-  await enrol("admin");
   readLog = await startService(PORT);
 });
 after(async () => {
@@ -46,7 +44,7 @@ afterEach(async () => {
 
 const call = (options: Options) => request("admin/session", { port: PORT, ...options });
 const login = async (username: string, password: string, options: Options = {}) =>
-  call({ body: JSON.stringify(await adminLogin(username, password)), ...options });
+  call({ body: JSON.stringify({ username, password }), ...options });
 const withCookie = (token: string | undefined) => ({ cookie: `${ADMIN_COOKIE}=${token}` });
 
 test("kata sandi disimpan sebagai Argon2id 64 MiB, bukan teks asli", async () => {
@@ -141,6 +139,7 @@ test("setelah 10 tebakan akun terkunci 15 menit, akun lain tidak ikut", async ()
   for (let i = 0; i < 10; i += 1) assert.equal((await login("admin", `tebakan ${i}`)).status, 401);
   const locked = await login("admin", PASSWORD);
   assert.deepEqual([locked.status, locked.code], [429, "ACCOUNT_LOCKED"]);
+  assert.deepEqual(await eventKinds(), ["admin_locked"]);
   assert.equal(locked.response.headers.get("retry-after"), "900");
   assert.equal((await login("lain", "salah")).status, 401);
   // Akun yang tidak ada ikut terkunci, supaya kuncian tidak membocorkan akun mana yang ada.
@@ -177,7 +176,7 @@ test("satu alamat IP paling banyak 20 permintaan per menit", async () => {
 });
 
 test("permintaan dari situs lain dan isi yang tidak sesuai ditolak sebelum menyentuh database", async () => {
-  const good = JSON.stringify({ username: "admin", password: PASSWORD, code: "" });
+  const good = JSON.stringify({ username: "admin", password: PASSWORD });
   const cases: [string, number, Options][] = [
     ["FORBIDDEN_ORIGIN", 403, { body: good, headers: { origin: undefined } }],
     ["FORBIDDEN_ORIGIN", 403, { body: good, headers: { origin: "https://jahat.example" } }],
@@ -186,7 +185,6 @@ test("permintaan dari situs lain dan isi yang tidak sesuai ditolak sebelum menye
     ["FORBIDDEN_ORIGIN", 403, { method: "DELETE", headers: { origin: "https://jahat.example" } }],
     ["METHOD_NOT_ALLOWED", 405, { method: "PUT", body: good }],
     ["METHOD_NOT_ALLOWED", 405, { method: "PATCH" }],
-    ["INVALID_INPUT", 400, { body: JSON.stringify({ username: "admin", password: PASSWORD }) }],
     ["UNSUPPORTED_MEDIA", 415, { body: good, headers: { "content-type": "text/plain" } }],
     ["PAYLOAD_TOO_LARGE", 413, { body: JSON.stringify({ username: "a".repeat(5000) }) }],
     ["INVALID_INPUT", 400, { body: "" }],
@@ -194,9 +192,9 @@ test("permintaan dari situs lain dan isi yang tidak sesuai ditolak sebelum menye
     ["INVALID_INPUT", 400, { body: "[".repeat(2000) }],
     ["INVALID_INPUT", 400, { body: "[]" }],
     ["INVALID_INPUT", 400, { body: '{"username":"admin"}' }],
-    ["INVALID_INPUT", 400, { body: '{"username":"admin","password":"","code":""}' }],
-    ["INVALID_INPUT", 400, { body: '{"username":"admin","password":["x"],"code":""}' }],
-    ["INVALID_INPUT", 400, { body: '{"username":"admin","password":"\\ud83d","code":""}' }],
+    ["INVALID_INPUT", 400, { body: '{"username":"admin","password":""}' }],
+    ["INVALID_INPUT", 400, { body: '{"username":"admin","password":["x"]}' }],
+    ["INVALID_INPUT", 400, { body: '{"username":"admin","password":"\\ud83d"}' }],
     ["INVALID_INPUT", 400, { body: `${good.slice(0, -1)},"role":"super"}` }],
   ];
   for (const [code, status, options] of cases) {
@@ -240,7 +238,6 @@ test("hash lama yang lebih ringan diperbarui saat berhasil masuk", async () => {
   await admin.adminUser.create({
     data: { id: "lama", username: "lama", credential: { create: { passwordHash: old } } },
   });
-  await enrol("lama");
   const password = "hash lama yang lebih ringan";
   assert.equal((await login("lama", password)).status, 200);
   const updated = await admin.adminCredential.findUniqueOrThrow({ where: { adminId: "lama" } });
@@ -265,7 +262,6 @@ test("perintah akun: aturan kata sandi, ganti kata sandi, dan hapus", async () =
   assert.match(command(["daftar"]), /\nadmin\n$/);
 
   command(["buat", "editor"], `${PASSWORD}\n${PASSWORD}\n`);
-  await enrol("editor");
   const { token } = await login("editor", PASSWORD);
   const mine = await login("admin", PASSWORD);
   const next = "sepeda ungu naik gunung é";
@@ -288,7 +284,7 @@ test("dua website: yang admin hanya melayani admin, yang publik sama sekali tida
     await startService(port, [], { SITE_MODE: mode });
     const signIn = await request("admin/session", {
       ...{ port, method: "POST" },
-      body: JSON.stringify(await adminLogin("admin", PASSWORD)),
+      body: JSON.stringify({ username: "admin", password: PASSWORD }),
     });
     const others = ["account", "account/session", "account/register", "account/password"];
     const codes = await Promise.all(
@@ -302,91 +298,14 @@ test("dua website: yang admin hanya melayani admin, yang publik sama sekali tida
   }
 });
 
-/** Akun admin baru yang belum pernah login, jadi belum punya kode di HP. */
-async function newAdmin(username: string) {
-  command(["buat", username], `${PASSWORD}\n${PASSWORD}\n`);
-  await admin.securityEvent.deleteMany();
-  const send = (code: string, password = PASSWORD) =>
-    call({ body: JSON.stringify({ username, password, code }) });
-  const setUp = async () => {
-    const result = await send("");
-    assert.deepEqual([result.status, result.cookie], [200, ""], result.text);
-    return result.data as { signedIn: boolean; setup: Setup | null };
-  };
-  const remove = () => admin.adminUser.delete({ where: { username } });
-  return { send, setUp, remove };
-}
-type Setup = { secret: string; uri: string; qr: { size: number; path: string } };
 const eventKinds = async () =>
   (await admin.securityEvent.findMany({ orderBy: { createdAt: "asc" } })).map(({ kind }) => kind);
 
-test("kode HP dihitung seperti contoh di RFC 6238", () => {
-  const output = python(`
-from auth_service.two_factor import code_at
-key = "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ"
-print([code_at(key, at // 30) for at in (59, 1111111109, 1111111111, 1234567890, 2000000000)])`);
-  assert.equal(output.trim(), "['287082', '081804', '050471', '005924', '279037']");
-});
-
-test("login pertama memasang kode di HP, sesudah itu kata sandi saja tidak cukup", async () => {
-  const { send, setUp, remove } = await newAdmin("baru");
-  assert.equal((await send("", "salah")).code, "INVALID_CREDENTIALS");
-  assert.equal((await send("123456")).code, "INVALID_CODE", "belum ada kunci yang dipasang");
-
-  const first = await setUp();
-  const { secret, uri, qr } = first.setup!;
-  assert.equal(first.signedIn, false);
-  assert.match(secret, /^[A-Z2-7]{32}$/);
-  assert.equal(
-    uri,
-    `otpauth://totp/BINUSVERSE%20Admin%3Abaru?secret=${secret}&issuer=BINUSVERSE%20Admin`,
-  );
-  assert.match(qr.path, /^(M\d+ \d+h\d+v1h-\d+z)+$/);
-  assert.ok(qr.size > 40 && qr.size < 80);
-
-  // Selama belum dipasang, kunci yang lama mati begitu halamannya dibuka lagi.
-  const second = (await setUp()).setup!;
-  assert.notEqual(second.secret, secret);
-  const old = await send(phoneCode(secret));
-  assert.deepEqual([old.status, old.code, old.field], [400, "INVALID_CODE", "code"]);
-  const done = await send(phoneCode(second.secret));
-  assert.equal(done.status, 200, done.text);
-  assert.equal((await findAdmin(done.token))?.username, "baru");
-  assert.deepEqual((await eventKinds()).sort(), ["admin_login", "two_factor_on"]);
-
-  assert.deepEqual(await setUp(), { signedIn: false, setup: null }, "kuncinya tidak tampil lagi");
-  assert.equal((await send(phoneCode(second.secret))).code, "INVALID_CODE", "sudah dipakai");
-  assert.equal((await send(phoneCode(second.secret, 2))).code, "INVALID_CODE", "terlalu cepat");
-  assert.equal((await send(phoneCode(second.secret, 1))).status, 200, "jam HP sedikit maju");
-  assert.equal(await admin.authAttempt.count(), 0);
-  await remove();
-});
-
-test("satu kode tidak bisa membuka dua sesi walau dikirim serentak", async () => {
-  const body = JSON.stringify(await adminLogin("admin", PASSWORD));
-  const results = await Promise.all(Array.from({ length: 6 }, () => call({ body })));
-  assert.equal(results.filter((result) => result.status === 200).length, 1);
-  assert.equal(await admin.adminSession.count(), 1);
-});
-
-test("10 kode salah menutup login admin sehari dan tercatat, juga kalau serentak", async () => {
-  const wrong = async () => {
-    const body = await adminLogin("admin", PASSWORD);
-    const code = body.code === "000000" ? "111111" : "000000";
-    return call({ body: JSON.stringify({ ...body, code }) });
-  };
-  const codes: (string | undefined)[] = [];
-  for (let round = 0; round < 3; round += 1) {
-    const results = await Promise.all(Array.from({ length: 8 }, wrong));
-    codes.push(...results.map((result) => result.code));
-  }
-  // Kata sandinya benar, jadi yang terkunci kodenya, bukan kata sandinya.
-  assert.equal(codes.filter((code) => code === "INVALID_CODE").length, 10, codes.join());
-  assert.equal(codes.filter((code) => code === "CODE_LOCKED").length, 14, codes.join());
-  assert.equal((await login("admin", PASSWORD)).code, "CODE_LOCKED", "kode yang benar pun ditolak");
-  assert.equal((await login("admin", "salah")).code, "INVALID_CREDENTIALS");
-  assert.deepEqual(await eventKinds(), ["code_locked"]);
-  assert.equal(await admin.adminSession.count(), 0);
+test("login admin tercatat, yang gagal tidak", async () => {
+  assert.equal((await login("admin", "salah")).status, 401);
+  assert.deepEqual(await eventKinds(), []);
+  assert.equal((await login("admin", PASSWORD)).status, 200);
+  assert.deepEqual(await eventKinds(), ["admin_login"]);
 });
 
 test("catatan keamanan hanya untuk admin yang sudah login, terbaru di atas", async () => {
@@ -484,7 +403,6 @@ test("akun database website tidak bisa membaca hash atau membuat sesi admin", as
   try {
     const [user] = await web.adminUser.findMany();
     await assert.rejects(web.adminCredential.findMany());
-    await assert.rejects(web.adminTwoFactor.findMany());
     await assert.rejects(web.securityEvent.findMany());
     await assert.rejects(web.authAttempt.findMany());
     const session = { id: "x", adminId: user!.id, expiresAt: new Date(Date.now() + 60_000) };
@@ -496,7 +414,6 @@ test("akun database website tidak bisa membaca hash atau membuat sesi admin", as
     // Orang yang membobol layanannya tidak bisa menghapus atau mengubah jejaknya.
     await assert.rejects(service.securityEvent.deleteMany());
     await assert.rejects(service.$executeRaw`UPDATE binusverse."SecurityEvent" SET kind = 'x'`);
-    await assert.rejects(service.adminTwoFactor.deleteMany());
     await assert.rejects(service.$executeRaw`DROP TABLE binusverse."AdminSession"`);
   } finally {
     await web.$disconnect();

@@ -14,7 +14,7 @@ Supabase hanya dipakai sebagai database. Login tetap Argon2id di layanan Python,
 | `GuideCategory`, `GuideOption` | Menu dan jawaban Ariya | Seed |
 | `AnonymousSession` | Kode sesi acak (hanya SHA-256-nya) dan masa berlakunya | API |
 | `TourEvent`, `AttendanceDemo`, `GuideSelection` | Titik tur, simulasi absen, dan pertanyaan Ariya yang dipilih, beserta waktunya | API |
-| `AdminUser`, `AdminCredential`, `AdminTwoFactor`, `AdminSession` | Akun admin, hash kata sandinya, kunci kode HP, dan sesi | [Layanan akun](akun.md) |
+| `AdminUser`, `AdminCredential`, `AdminSession` | Akun admin, hash kata sandinya, dan sesi | [Layanan akun](akun.md) |
 | `Visitor`, `VisitorCredential`, `VisitorConsent`, `VisitorSession`, `VisitorCode` | Data pendaftar, hash kata sandi, persetujuan, sesi, dan kode email | [Layanan akun](akun.md) |
 | `AuthAttempt` | Percobaan masuk dan pengiriman email, untuk membatasi jumlahnya | [Layanan akun](akun.md) |
 | `SecurityEvent` | Catatan keamanan di `/admin` dan email pemberitahuannya | [Layanan akun](akun.md) |
@@ -71,7 +71,7 @@ Kalau isi `.env.local` atau `.env.vercel` bocor:
 1. Ganti kata sandi database di dashboard (**Connect > Reset database password**).
 2. Jalankan `npm run db:setup -- --sandi-baru` dan masukkan kata sandi yang baru. Kata sandi kedua akun ikut diganti, dan semua admin serta pengunjung dikeluarkan.
 3. Ganti isi Vercel dari `.env.vercel` dan deploy ulang, juga di proyek website admin kalau ada. Sampai itu selesai, situs tidak bisa membaca database.
-4. Ganti kata sandi setiap admin dengan `npm run admin -- sandi <nama>`, **lalu** hapus semua baris di tabel `AdminTwoFactor` (Table Editor, schema `binusverse`) dan langsung login untuk memasang kode baru di HP, karena `bv_login` bisa membaca dan mengganti hash serta kunci kodenya. Anggap data pendaftar sudah dilihat orang lain.
+4. Ganti kata sandi setiap admin dengan `npm run admin -- sandi <nama>`, karena `bv_login` bisa membaca dan mengganti hash-nya. Anggap data pendaftar sudah dilihat orang lain.
 
 Koneksi ke luar komputer sendiri selalu memakai TLS dan sertifikatnya diperiksa, baik dari website, seed, maupun migrasi. Port 5432 memberi satu koneksi tetap dan dipakai untuk migrasi. Port 6543 membagi koneksi per transaksi, cocok untuk fungsi Vercel yang bisa banyak sekaligus.
 
@@ -106,7 +106,7 @@ Akun yang sudah terdaftar ada di tabel `Visitor`. Tanpa layanan akun, pemiliknya
 
 Jalankan `npm run db:backup` **sebelum** mengubah `schema.prisma` atau memasang patch yang membawa migrasi baru. Sesudahnya perintah itu baru bisa jalan lagi setelah `npm run db:setup`.
 
-- **Tabel:** ubah `prisma/schema.prisma`, lalu dengan database di komputer sendiri jalankan `npx prisma migrate dev --create-only --name <nama>`. Bungkus isi `migration.sql` yang baru dengan `BEGIN;` di baris pertama dan `COMMIT;` di baris terakhir, supaya yang terputus di tengah tidak meninggalkan setengah tabel. Pasang dengan `npx prisma migrate dev`, jalankan `npx prisma generate`, dan commit foldernya. Setelah itu kembalikan `.env.local` milik Supabase dan jalankan `npm run db:setup`, **sebelum** kode barunya di-deploy, dan langsung push sesudahnya kalau migrasinya mengubah kolom yang masih dipakai kode lama. Migrasi yang sudah dijalankan tidak diubah lagi.
+- **Tabel:** ubah `prisma/schema.prisma`, lalu dengan database di komputer sendiri jalankan `npx prisma migrate dev --create-only --name <nama>`. Bungkus isi `migration.sql` yang baru dengan `BEGIN;` di baris pertama dan `COMMIT;` di baris terakhir, supaya yang terputus di tengah tidak meninggalkan setengah tabel. Pasang dengan `npx prisma migrate dev`, jalankan `npx prisma generate`, dan commit foldernya. Setelah itu kembalikan `.env.local` milik Supabase dan jalankan `npm run db:setup`, **sebelum** kode barunya di-deploy, dan langsung push sesudahnya kalau migrasinya mengubah kolom yang masih dipakai kode lama. Kalau migrasinya menghapus tabel atau kolom, urutannya dibalik: push dulu, tunggu kedua proyek Vercel selesai deploy, baru `npm run db:setup`. Migrasi yang sudah dijalankan tidak diubah lagi.
 - **Tabel baru:** tambahkan juga baris `GRANT`-nya di `prisma/sql/akun-website.sql` (atau `akun-login.sql` untuk tabel akun), lengkap dengan `binusverse.`. `npm run db:setup` memasangnya. Tanpa itu API menjawab 503. Tentukan juga di `prisma/backup/data.ts` apakah isinya ikut dicadangkan; tesnya gagal kalau terlewat.
 - **Isi kampus dan Ariya:** ubah `src/content/`, lalu `npm run db:seed`. Perintah ini hanya menambah yang belum ada dan melaporkan yang berbeda. `npm run db:seed -- --perbarui` menimpa yang berbeda dan menyembunyikan yang sudah tidak ada. Seed tidak pernah menghapus baris atau menyentuh data pengunjung.
 
@@ -159,7 +159,7 @@ Perintah ini meminta kata sandi untuk filenya (minimal 15 karakter), lalu menuli
 | Ikut disimpan | Tidak ikut |
 | --- | --- |
 | Pendaftar, hash kata sandinya, dan persetujuannya | Isi kampus dan Ariya: disalin lagi dari `src/content/` oleh `npm run db:setup` |
-| Akun admin, hash kata sandi, dan kunci verifikasi dua langkahnya | Sesi, kode email, dan hitungan tebakan: semua orang login lagi |
+| Akun admin dan hash kata sandinya | Sesi, kode email, dan hitungan tebakan: semua orang login lagi |
 | Catatan keamanan | Catatan pengunjung anonim, yang memang dihapus setelah 30 hari |
 
 Memulihkannya:
@@ -177,7 +177,7 @@ Yang dipakai file terbaru di folder itu; untuk file lain tulis alamatnya: `npm r
 
 Kalau databasenya hilang seluruhnya: buat proyek Supabase baru, pindahkan `.env.local` ke tempat lain, jalankan `npm run db:setup` dengan alamat proyek baru, lalu `npm run db:restore`, **sebelum** pendaftaran dibuka lagi. Catatan penghapusan sesudah cadangan itu ikut hilang, jadi pendaftar yang sudah dihapus kembali tanpa ditanyakan: cari email "Pendaftar dihapus: ID ..." yang lebih baru dari cadangannya, lalu hapus lagi ID itu di `/admin`. Setelah itu ganti isi Vercel dari `.env.vercel`, juga di proyek website admin, dan deploy ulang.
 
-Cadangan lama tetap bisa dipulihkan setelah ada tabel atau kolom baru, selama kolom lamanya masih ada. Diuji otomatis di PostgreSQL 17 (`tests/api/backup.test.ts`), belum dicoba di proyek Supabase sungguhan.
+Cadangan lama tetap bisa dipulihkan setelah ada tabel atau kolom baru, selama kolom lamanya masih ada. Cadangan dari sebelum kode HP admin dihilangkan juga tetap bisa dipulihkan; kunci kodenya diabaikan. Diuji otomatis di PostgreSQL 17 (`tests/api/backup.test.ts`), belum dicoba di proyek Supabase sungguhan.
 
 ## Tes
 

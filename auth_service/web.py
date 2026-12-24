@@ -189,8 +189,8 @@ def _log(level: str, route: str, request_id: str, code: str, cause: Exception | 
 
 # Dicatat supaya percobaan pembobolan terlihat di log Vercel.
 _WATCHED = {
-    *("INVALID_CREDENTIALS", "ACCOUNT_LOCKED", "INVALID_CODE", "CODE_LOCKED"),
-    *("ACCOUNT_LOCKED_TODAY", "MAIL_LIMIT", "MAIL_QUOTA"),
+    *("INVALID_CREDENTIALS", "ACCOUNT_LOCKED", "ACCOUNT_LOCKED_TODAY", "INVALID_CODE"),
+    *("MAIL_LIMIT", "MAIL_QUOTA"),
 }
 
 

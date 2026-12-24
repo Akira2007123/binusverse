@@ -217,7 +217,6 @@ model AdminUser {
   updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
 
   credential AdminCredential?
-  twoFactor  AdminTwoFactor?
   sessions   AdminSession[]
 }
 
@@ -228,22 +227,6 @@ model AdminCredential {
   passwordHash String   @map("password_hash") @db.VarChar(255)
   createdAt    DateTime @default(now()) @map("created_at")
   updatedAt    DateTime @default(now()) @updatedAt @map("updated_at")
-
-  admin AdminUser @relation(fields: [adminId], references: [id], onDelete: Cascade)
-}
-
-/// Verifikasi dua langkah: kunci yang juga tersimpan di aplikasi authenticator admin. Menghapus
-/// barisnya membuat login berikutnya menampilkan kode QR baru, misalnya setelah HP-nya hilang.
-model AdminTwoFactor {
-  adminId     String    @id @map("admin_id") @db.VarChar(64)
-  /// Base32. Harus bisa dibaca lagi untuk menghitung kodenya, jadi tidak bisa di-hash.
-  secret      String    @db.VarChar(64)
-  /// Kosong sampai kode pertama dari aplikasinya benar.
-  confirmedAt DateTime? @map("confirmed_at")
-  /// Nomor urut kode terakhir yang dipakai. Satu kode hanya berlaku sekali.
-  lastStep    Int       @default(0) @map("last_step")
-  createdAt   DateTime  @default(now()) @map("created_at")
-  updatedAt   DateTime  @default(now()) @updatedAt @map("updated_at")
 
   admin AdminUser @relation(fields: [adminId], references: [id], onDelete: Cascade)
 }

@@ -22,7 +22,6 @@ ERRORS: dict[str, tuple[int, str]] = {
         429,
         "Terlalu banyak percobaan hari ini. Pakai Lupa kata sandi untuk masuk lagi.",
     ),
-    "CODE_LOCKED": (429, "Terlalu banyak kode salah. Coba lagi besok."),
     "RATE_LIMITED": (429, "Terlalu banyak permintaan. Coba lagi sebentar lagi."),
     "MAIL_LIMIT": (429, "Terlalu banyak kode diminta. Coba lagi nanti."),
     "MAIL_QUOTA": (429, "Terlalu banyak kode diminta. Coba lagi nanti."),  # jatah seluruh situs

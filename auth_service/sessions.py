@@ -64,26 +64,15 @@ def open_session(cursor: Cursor, accounts: Accounts, account_id: str | int) -> s
 
 
 def log_in(
-    cursor: Cursor, accounts: Accounts, key: str, password: str, old_token: str | None
-) -> str:
-    checked = check_password(cursor, accounts, key, password)
-    return start(cursor, accounts, key, password, checked, old_token)
-
-
-def start(
     cursor: Cursor,
     accounts: Accounts,
     key: str,
     password: str,
-    checked: tuple[str | int, str],
     old_token: str | None,
-    confirm: Callable[[], None] | None = None,
+    opened: Callable[[], None] | None = None,
 ) -> str:
-    """
-    Sesi baru setelah check_password(). `confirm` memeriksa langkah kedua di transaksi yang sama;
-    galatnya membatalkan login.
-    """
-    account_id, stored_hash = checked
+    """`opened` ikut di transaksi yang membuka sesinya, misalnya untuk mencatat login."""
+    account_id, stored_hash = check_password(cursor, accounts, key, password)
     new_hash = hash_password(password) if needs_rehash(stored_hash) else stored_hash
     with contextlib.suppress(Error):
         cursor.execute(accounts.purge)
@@ -94,12 +83,12 @@ def start(
         cursor.execute(accounts.lock, (account_id,))
         if cursor.fetchone() != (stored_hash,):
             raise ApiError("INVALID_CREDENTIALS")
-        if confirm:
-            confirm()
         if new_hash != stored_hash:
             cursor.execute(accounts.rehash, (new_hash, account_id))
         log_out(cursor, accounts, old_token)
         token = open_session(cursor, accounts, account_id)
+        if opened:
+            opened()
     unlock(cursor, accounts, key)
     return token
 

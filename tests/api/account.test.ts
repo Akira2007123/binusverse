@@ -13,7 +13,6 @@ import {
   stopServices,
   type Options,
 } from "./pythonService";
-import { adminLogin, enrol } from "./twoFactor";
 
 /** Akun pengunjung lewat HTTP sungguhan: layanan Python (auth_service/) dan PostgreSQL. */
 
@@ -21,12 +20,12 @@ const PORT = 8111;
 // Memuat nama pendaftarnya, dan itu boleh.
 const PASSWORD = "Budi Santoso-2026";
 const ADMIN_PASSWORD = "kuda baterai staples benar";
+const ADMIN = { username: "admin", password: ADMIN_PASSWORD };
 let readLog: () => string;
 
 before(async () => {
   await prepareDatabase();
   command(["buat", "admin"], `${ADMIN_PASSWORD}\n${ADMIN_PASSWORD}\n`);
-  await enrol("admin");
   readLog = await startService(PORT);
 });
 after(async () => {
@@ -537,7 +536,7 @@ test("hanya admin yang sudah masuk bisa melihat dan menghapus pengunjung", async
   ]) {
     assert.equal((await list(options)).code, "SIGNED_OUT");
   }
-  const { token } = await send("admin/session", "POST", await adminLogin("admin", ADMIN_PASSWORD));
+  const { token } = await send("admin/session", "POST", ADMIN);
   const asAdmin = cookie("bv_admin", token);
   const result = await list(asAdmin);
   const data = result.data as { total: number; visitors: Record<string, string | number>[] };
@@ -609,7 +608,7 @@ test("admin bisa mencari dan menyaring pengunjung menurut sekolah, umur, dan tan
     });
     ids.push(id);
   }
-  const signedIn = await send("admin/session", "POST", await adminLogin("admin", ADMIN_PASSWORD));
+  const signedIn = await send("admin/session", "POST", ADMIN);
   const asAdmin = cookie("bv_admin", signedIn.token);
   type Found = { total: number; schools: string[]; visitors: { id: number; name: string }[] };
   /** Huruf depan yang ketemu, menurut abjad. */

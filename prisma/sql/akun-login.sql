@@ -9,7 +9,6 @@ GRANT USAGE ON SCHEMA binusverse TO bv_login;
 
 GRANT SELECT ON binusverse."AdminUser" TO bv_login;
 GRANT SELECT, UPDATE ON binusverse."AdminCredential" TO bv_login;
-GRANT SELECT, INSERT, UPDATE ON binusverse."AdminTwoFactor" TO bv_login;
 GRANT SELECT, INSERT, DELETE ON binusverse."AdminSession" TO bv_login;
 
 -- Data pengunjung bisa ditambah dan dihapus, tapi tidak diubah.

@@ -45,7 +45,6 @@ beforeEach(async () => {
     data: {
       ...{ id: "a1", username: "admin", createdAt: at(1), updatedAt: at(1) },
       credential: { create: { passwordHash: "$argon2id$admin" } },
-      twoFactor: { create: { secret: "ABC", confirmedAt: at(3), lastStep: 59_000_000 } },
     },
   });
   await admin.securityEvent.create({
@@ -70,7 +69,10 @@ test("database kosong terisi lagi persis sama, dan nomor pendaftar berlanjut", a
   await empty();
   await admin.$executeRaw`ALTER SEQUENCE binusverse."Visitor_id_seq" RESTART`;
 
-  await bringBack(backup);
+  // Cadangan dari sebelum kode HP admin dihilangkan masih memuat kuncinya. Itu diabaikan.
+  const twoFactor = { adminId: "a1", secret: "ABC", confirmedAt: at(3), lastStep: 59_000_000 };
+  const old = { ...backup, admins: backup.admins.map((row) => ({ ...row, twoFactor })) };
+  await bringBack(parseBackup(JSON.stringify(old)));
   const now = await saved();
   assert.deepEqual(contents(now), contents(backup));
   assert.equal(now.events.length, 2, "pemulihannya ikut tercatat");
@@ -81,9 +83,9 @@ test("database kosong terisi lagi persis sama, dan nomor pendaftar berlanjut", a
     SELECT table_name AS name, count(*)::int AS count FROM information_schema.columns
     WHERE table_schema = 'binusverse' GROUP BY 1`;
   const { admins, visitors, events } = backup;
-  const { credential: adminKey, twoFactor, ...user } = admins[0]!;
+  const { credential: adminKey, ...user } = admins[0]!;
   const { credential, consents, ...visitor } = visitors[0]!;
-  const rows = [user, adminKey, twoFactor, events[0], visitor, credential, consents[0]];
+  const rows = [user, adminKey, events[0], visitor, credential, consents[0]];
   SAVED.forEach((table, i) =>
     assert.equal(
       Object.keys(rows[i]!).length,

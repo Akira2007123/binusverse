@@ -8,7 +8,7 @@ Kondisi per 25 Desember 2026. API dan database ([database.md](database.md)) sert
 | --- | --- | --- |
 | Validasi input | Setiap isian diperiksa di server; lihat [SQL injection](#pencegahan-sql-injection) dan [XSS](#pencegahan-xss) | |
 | HTTPS dan password hashing | HTTPS wajib, juga ke Supabase dan Gmail dengan sertifikat yang diperiksa. Argon2id untuk semua kata sandi | |
-| Rate limit dan 2FA | Batas tebakan, email, dan permintaan; kode dari HP untuk admin ([akun.md](akun.md#verifikasi-dua-langkah-admin)) | Pasang aturan [Vercel Firewall](#vercel-firewall). Nyalakan 2FA di akun GitHub, Vercel, Supabase, dan Gmail pengirim |
+| Rate limit dan 2FA | Batas tebakan, email, dan permintaan ([akun.md](akun.md)). Login admin tanpa 2FA, sesuai keputusan pemilik situs | Pasang aturan [Vercel Firewall](#vercel-firewall). Nyalakan 2FA di akun GitHub, Vercel, Supabase, dan Gmail pengirim |
 | Rahasia tidak bocor | File `.env`, kata sandi, dan kunci ditolak sebelum `git commit` dan sekali lagi di GitHub | Jangan memotret atau mengirim `.env.local` dan `.env.vercel` |
 | Penyimpanan aman, tanpa eksekusi script | Situs tidak menerima unggahan file, dan di `public/` hanya boleh ada gambar, model, suara, dan font. Kode website tidak bisa menjalankan program atau menyentuh file di server (dijaga ESLint), dan layanan Python tidak menjalankan program (dijaga Ruff) | |
 | Hak akses server | Tiga akun database dengan hak berbeda; Data API Supabase tertutup; `npm run dev` dan `npm start` hanya bisa dibuka dari komputer sendiri | Jangan membagikan akun Vercel dan Supabase |

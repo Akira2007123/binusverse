@@ -2,7 +2,7 @@
 Endpoint akun. Di Vercel tiap alamat dijalankan dari file bernama sama di api/, di komputer
 sendiri semuanya dari `npm run admin -- server`.
 
-    /api/admin/session     POST masuk (dua langkah), DELETE keluar, GET catatan keamanan
+    /api/admin/session     POST masuk, DELETE keluar, GET catatan keamanan
     /api/admin/visitors    POST cari di daftar pengunjung, DELETE hapus satu
     /api/account           GET data sendiri
     /api/account/session   POST masuk, DELETE keluar
@@ -36,20 +36,14 @@ _VISITOR_ID = re.compile(r"0|[1-9][0-9]{0,8}")
 
 
 def _admin_log_in(request: Request) -> Reply:
-    """Tanpa `code`: kata sandinya diperiksa dulu, lalu kode dari HP diminta."""
-    form = request.fields("username", "password", "code")
+    form = request.fields("username", "password")
     username = form["username"].strip().lower()
     if not form["password"] or not username:
         raise ApiError("INVALID_INPUT")
     if not USERNAME.fullmatch(username):
         raise ApiError("INVALID_CREDENTIALS")
     with database() as cursor:
-        if not form["code"]:
-            setup = admins.ask_code(cursor, username, form["password"])
-            return Reply(200, {"signedIn": False, "setup": setup})
-        token = admins.log_in(
-            cursor, username, form["password"], form["code"], request.cookie(ADMIN_COOKIE)
-        )
+        token = admins.log_in(cursor, username, form["password"], request.cookie(ADMIN_COOKIE))
     notify()
     return Reply(200, {"signedIn": True}).set_cookie(
         ADMIN_COOKIE, token, ADMIN_SESSION_HOURS * 3600
