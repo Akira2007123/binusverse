@@ -20,15 +20,61 @@ from pymysql.cursors import Cursor
 from . import settings
 from .database import connect
 from .errors import ApiError
-from .settings import MAX_BODY_BYTES
+from .settings import MAILS_PER_NETWORK, MAILS_PER_NETWORK_AND_ADDRESS, MAX_BODY_BYTES
 
 Environ = dict[str, object]
 App = Callable[[Environ, Callable], Iterable[bytes]]
 
 
+class _Counter:
+    """
+    Hitungan per jendela waktu, hanya di memori server ini; alamat IP tidak pernah disimpan atau
+    ditulis di log.
+    """
+
+    def __init__(self, seconds: int):
+        self.seconds = seconds
+        self._lock = threading.Lock()
+        self._counts: dict[tuple[str, ...], int] = {}
+        self._window = 0
+
+    def add(self, *key: str) -> int:
+        window = int(time.monotonic() // self.seconds)
+        with self._lock:
+            if window != self._window or len(self._counts) >= 10_000:
+                self._counts.clear()
+                self._window = window
+            self._counts[key] = self._counts.get(key, 0) + 1
+            return self._counts[key]
+
+
+_requests = _Counter(60)
+_mails = _Counter(3600)
+
+
+def _address(environ: Environ) -> str:
+    """
+    Di Vercel REMOTE_ADDR diisi dari header yang ditulis Vercel sendiri. Kunci HTTP_X_REAL_IP
+    tidak dipakai, karena pengunjung bisa menimpanya dengan header `X_Real_Ip` (garis bawah).
+    """
+    address = environ.get("REMOTE_ADDR")
+    if settings.local:  # supaya tes bisa meniru banyak pengunjung
+        address = environ.get("HTTP_X_REAL_IP") or address
+    return str(address or "").split(",")[0].strip()
+
+
 class Request:
     def __init__(self, environ: Environ):
         self._environ = environ
+
+    def count_mail(self, email_key: str) -> None:
+        """Satu jaringan tidak boleh menghabiskan jatah email seluruh situs."""
+        address = _address(self._environ)
+        if (
+            _mails.add(address, email_key) > MAILS_PER_NETWORK_AND_ADDRESS
+            or _mails.add(address) > MAILS_PER_NETWORK
+        ):
+            raise ApiError("MAIL_LIMIT", retry_after=_mails.seconds)
 
     def fields(self, *names: str) -> dict[str, str]:
         """Isi JSON. Harus tepat memuat `names`, semuanya teks."""
@@ -106,33 +152,6 @@ def database() -> Iterator[Cursor]:
         yield cursor
 
 
-_ip_lock = threading.Lock()
-_ip_counts: dict[tuple[str, str], int] = {}
-_ip_minute = 0
-
-
-def _limit_by_ip(environ: Environ, route: str, limit: int) -> None:
-    """
-    Hanya di memori server ini; IP tidak pernah disimpan atau ditulis di log.
-
-    Di Vercel REMOTE_ADDR diisi dari header yang ditulis Vercel sendiri. Kunci HTTP_X_REAL_IP
-    tidak dipakai, karena pengunjung bisa menimpanya dengan header `X_Real_Ip` (garis bawah).
-    """
-    global _ip_minute
-    address = environ.get("REMOTE_ADDR")
-    if settings.local:  # supaya tes bisa meniru banyak pengunjung
-        address = environ.get("HTTP_X_REAL_IP") or address
-    key = (route, str(address or "").split(",")[0].strip())
-    minute = int(time.monotonic() // 60)
-    with _ip_lock:
-        if minute != _ip_minute or len(_ip_counts) >= 10_000:
-            _ip_counts.clear()
-            _ip_minute = minute
-        _ip_counts[key] = _ip_counts.get(key, 0) + 1
-        if _ip_counts[key] > limit:
-            raise ApiError("RATE_LIMITED", retry_after=60)
-
-
 def _assert_same_origin(environ: Environ) -> None:
     """Perlindungan CSRF, bersama cookie SameSite=Strict. Browser selalu mengirim Origin."""
     host = environ.get("HTTP_X_FORWARDED_HOST") or environ.get("HTTP_HOST")
@@ -169,7 +188,8 @@ def make_app(route: str, per_minute: int, handlers: dict[str, Handler]) -> App:
         method = str(environ["REQUEST_METHOD"])
         if method not in handlers:
             raise ApiError("METHOD_NOT_ALLOWED")
-        _limit_by_ip(environ, route, per_minute)
+        if _requests.add(route, _address(environ)) > per_minute:
+            raise ApiError("RATE_LIMITED", retry_after=_requests.seconds)
         if method != "GET":
             _assert_same_origin(environ)
         try:

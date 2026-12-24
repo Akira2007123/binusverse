@@ -30,7 +30,7 @@ Kolom di luar ERD ada di migrasi kedua (`tambah_sumber_foto_posisi`): sumber dan
 | `DATABASE_SHADOW_URL` | Database bayangan untuk `prisma migrate dev`, bila akunnya tidak boleh membuat database | `.env.local`, opsional |
 | `DATABASE_CA_CERT` | Sertifikat CA, hanya bila penyedia memakai sertifikat buatan sendiri (misalnya Aiven) | Vercel dan `.env.local`, opsional |
 | `NEXT_PUBLIC_BACKEND` | `1` = browser mengirim pilihan Ariya dan hasil simulasi absen | Vercel, setelah database siap |
-| `NEXT_PUBLIC_ACCOUNTS` | `1` = halaman pendaftaran dan akun tampil | Vercel, paling akhir; `.env.local` |
+| `NEXT_PUBLIC_ACCOUNTS` | `1` = pendaftaran dibuka; `tutup` = hanya akun yang sudah ada; kosong = tidak ada halaman akun | Vercel, paling akhir; `.env.local` |
 | `MAIL_USER`, `MAIL_PASSWORD` | Gmail pengirim kode dan sandi aplikasinya | Vercel saja |
 
 File env (`.env.local` dan sejenisnya) tidak pernah ikut ke GitHub, termasuk contohnya; semuanya diabaikan lewat `.gitignore`. Alamat database asli juga tidak boleh ada di file lain yang ikut Git, di chat, atau tangkapan layar, walaupun repo-nya private. Karakter khusus di kata sandi ditulis dengan kode URL, misalnya `@` menjadi `%40`.
@@ -89,7 +89,10 @@ Untuk mematikan pencatatan, hapus `NEXT_PUBLIC_BACKEND` dan `DATABASE_URL` di Ve
 
 ```sql
 DELETE FROM AnonymousSession;
+DELETE FROM VisitorCode;
 ```
+
+Akun yang sudah terdaftar ada di tabel `Visitor`. Tanpa layanan akun, pemiliknya tidak bisa lagi melihat atau menghapus datanya sendiri. Kalau layanannya dimatikan untuk seterusnya, hapus juga dengan `DELETE FROM Visitor;`. Ini tidak bisa dibatalkan. Kalau hanya ingin menutup pendaftaran, isi `NEXT_PUBLIC_ACCOUNTS` dengan `tutup`.
 
 ## Mengubah tabel atau isi
 

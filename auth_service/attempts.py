@@ -9,6 +9,8 @@ from pymysql.err import OperationalError
 
 from .errors import ApiError
 
+PURGE = "DELETE FROM AuthAttempt WHERE created_at < UTC_TIMESTAMP(3) - INTERVAL 1 DAY LIMIT 200"
+
 
 def sha256(text: str) -> str:
     return hashlib.sha256(text.encode()).hexdigest()
@@ -27,9 +29,7 @@ def reserve(cursor: Cursor, scope: str, subject: str, limit: int, minutes: int, 
     attempt, key = str(uuid.uuid4()), _key(scope, subject)
     # Dua penghapusan serentak bisa saling mengunci; dicoba lagi di permintaan berikutnya.
     with contextlib.suppress(OperationalError):
-        cursor.execute(
-            "DELETE FROM AuthAttempt WHERE created_at < UTC_TIMESTAMP(3) - INTERVAL 1 DAY LIMIT 200"
-        )
+        cursor.execute(PURGE)
     cursor.execute(
         "INSERT INTO AuthAttempt (id, attempt_key, created_at, updated_at)"
         " VALUES (%s, %s, UTC_TIMESTAMP(3), UTC_TIMESTAMP(3))",

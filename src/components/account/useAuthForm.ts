@@ -24,8 +24,8 @@ export function useAuthForm(send: (values: Values) => Promise<Problem | null | u
     setBusy(true);
     setProblem(null);
     const failed = await send(values);
+    if (!failed) return; // tetap sibuk: halamannya sedang berpindah
     setBusy(false);
-    if (!failed) return;
     setProblem(failed);
     const field = failed.field ?? (failed.code === "INVALID_CREDENTIALS" ? "password" : null);
     if (field) form.querySelector<HTMLInputElement>(`[name="${field}"]`)?.focus();

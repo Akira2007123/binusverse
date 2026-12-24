@@ -2,27 +2,27 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { EmailField, Field, PasswordField, Submit } from "@/components/account/fields";
+import { CodeActions, CodeField, CodeSentTo } from "@/components/account/CodeStep";
+import {
+  EmailField,
+  Field,
+  FieldProblem,
+  PasswordField,
+  Submit,
+} from "@/components/account/fields";
 import { hint, textLink } from "@/components/account/styles";
 import { useAuthForm, type Values } from "@/components/account/useAuthForm";
 import { ACCOUNT } from "@/content/account";
+import { PRIVACY_VERSION } from "@/content/privacy";
 import { callAuth } from "@/lib/authApi";
+import { forgetPendingCode, setPendingCode, usePendingCode } from "@/lib/pendingCode";
 
 /** Dua langkah: isi data, lalu kode dari email. Akunnya baru dibuat setelah kodenya benar. */
 export function RegisterForm() {
+  const email = usePendingCode("daftar");
   const [values, setValues] = useState<Values | null>(null);
-  const [sent, setSent] = useState(false);
-
-  if (sent && values) return <CodeStep values={values} onEdit={() => setSent(false)} />;
-  return (
-    <DetailsStep
-      values={values}
-      onSent={(next) => {
-        setValues(next);
-        setSent(true);
-      }}
-    />
-  );
+  if (email) return <CodeStep email={email} values={values} />;
+  return <DetailsStep values={values} onSent={setValues} />;
 }
 
 const choice = "mt-0.5 h-5 w-5 shrink-0 accent-orange-500";
@@ -31,7 +31,10 @@ function DetailsStep(props: { values: Values | null; onSent: (values: Values) =>
   const t = ACCOUNT.register;
   const { busy, problem, form } = useAuthForm(async (values) => {
     const result = await callAuth("account/register", "POST", values);
-    if (!result.problem) props.onSent(values);
+    if (!result.problem) {
+      props.onSent(values);
+      setPendingCode("daftar", values.email?.trim() ?? "");
+    }
     return result.problem;
   });
   const old = props.values;
@@ -51,6 +54,7 @@ function DetailsStep(props: { values: Values | null; onSent: (values: Values) =>
         <EmailField
           label={t.email}
           hint={t.emailHint}
+          autoComplete="username"
           defaultValue={old?.email}
           problem={problem}
         />
@@ -87,12 +91,13 @@ function DetailsStep(props: { values: Values | null; onSent: (values: Values) =>
               {t.ages[age]}
             </label>
           ))}
+          <FieldProblem name="age" problem={problem} />
         </fieldset>
         <label className="mt-5 flex gap-3 text-sm leading-relaxed">
           <input
             type="checkbox"
             name="consent"
-            value="yes"
+            value={PRIVACY_VERSION}
             required
             defaultChecked={Boolean(old)}
             className={choice}
@@ -109,6 +114,7 @@ function DetailsStep(props: { values: Values | null; onSent: (values: Values) =>
             .
           </span>
         </label>
+        <FieldProblem name="consent" problem={problem} />
         {/* Isian jebakan: tidak terlihat dan tidak bisa dicapai orang, tapi diisi banyak bot. */}
         <div aria-hidden className="absolute top-0 left-[200%]">
           <label>
@@ -128,58 +134,31 @@ function DetailsStep(props: { values: Values | null; onSent: (values: Values) =>
   );
 }
 
-function CodeStep({ values, onEdit }: { values: Values; onEdit: () => void }) {
+/** `values` hilang bila tab dimuat ulang. Kodenya tetap bisa dipakai, hanya tidak bisa diulang. */
+function CodeStep({ email, values }: { email: string; values: Values | null }) {
   const t = ACCOUNT.code;
-  const [resent, setResent] = useState(false);
-  const [resending, setResending] = useState(false);
   const { busy, problem, setProblem, form } = useAuthForm(async ({ code = "" }) => {
-    const result = await callAuth("account/register", "PUT", { code: code.trim() });
-    if (!result.problem) window.location.replace("/akun");
+    const result = await callAuth("account/register", "PUT", { code });
+    if (!result.problem) {
+      forgetPendingCode("daftar");
+      window.location.replace("/akun");
+    }
     return result.problem;
   });
-
-  async function resend() {
-    setResending(true);
-    const result = await callAuth("account/register", "POST", values);
-    setResending(false);
-    setResent(!result.problem);
-    setProblem(result.problem ?? null);
-  }
-
   return (
     <>
       <h1 className="mt-4 font-heading text-2xl font-semibold">{t.title}</h1>
-      <p className={`mt-2 ${hint}`}>
-        {t.sentTo} <strong className="break-all text-white">{values.email}</strong>. {t.hint}
-      </p>
+      <CodeSentTo email={email} />
       <form {...form} className="mt-2">
         <CodeField problem={problem} />
         <Submit label={t.submit} busyLabel={t.sending} busy={busy} problem={problem} />
       </form>
-      <p role="status" className={`mt-4 empty:hidden ${hint}`}>
-        {resent ? t.resent : null}
-      </p>
-      <div className="mt-4 flex gap-6">
-        <button type="button" onClick={resend} disabled={resending} className={textLink}>
-          {t.resend}
-        </button>
-        <button type="button" onClick={onEdit} className={textLink}>
-          {t.edit}
-        </button>
-      </div>
+      <CodeActions
+        onResend={values ? () => callAuth("account/register", "POST", values) : undefined}
+        onProblem={setProblem}
+        onBack={() => setPendingCode("daftar", null)}
+        backLabel={values ? t.edit : t.refill}
+      />
     </>
   );
 }
-
-export const CodeField = ({ problem }: Pick<Parameters<typeof Field>[0], "problem">) => (
-  <Field
-    name="code"
-    label={ACCOUNT.code.code}
-    inputMode="numeric"
-    autoComplete="one-time-code"
-    pattern="\s*[0-9]{6}\s*"
-    title={ACCOUNT.code.codeFormat}
-    autoFocus
-    problem={problem}
-  />
-);

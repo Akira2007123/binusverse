@@ -5,7 +5,7 @@ import { EmailField, PasswordField, Submit } from "@/components/account/fields";
 import { hint, textLink } from "@/components/account/styles";
 import { useAuthForm } from "@/components/account/useAuthForm";
 import { ACCOUNT } from "@/content/account";
-import { callAuth } from "@/lib/authApi";
+import { callAuth, REGISTRATION_OPEN } from "@/lib/authApi";
 
 export function SignInForm() {
   const t = ACCOUNT.signIn;
@@ -25,12 +25,14 @@ export function SignInForm() {
       <Link href="/lupa-sandi" className={`mt-4 inline-block ${textLink}`}>
         {t.forgot}
       </Link>
-      <p className={`mt-2 ${hint}`}>
-        {t.noAccount}{" "}
-        <Link href="/daftar" className={textLink}>
-          {t.register}
-        </Link>
-      </p>
+      {REGISTRATION_OPEN && (
+        <p className={`mt-2 ${hint}`}>
+          {t.noAccount}{" "}
+          <Link href="/daftar" className={textLink}>
+            {t.register}
+          </Link>
+        </p>
+      )}
     </>
   );
 }

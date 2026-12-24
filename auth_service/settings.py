@@ -1,5 +1,7 @@
 """Angka pengaturan layanan akun, dikumpulkan di sini supaya mudah ditinjau."""
 
+import os
+
 ADMIN_SESSION_HOURS = 8
 VISITOR_SESSION_HOURS = 7 * 24
 
@@ -8,11 +10,20 @@ LOGIN_LIMIT = 10
 LOGIN_WINDOW_MINUTES = 15
 
 # Kode verifikasi lewat email.
+CODE_DIGITS = 8
 CODE_MINUTES = 15
 CODE_TRIES = 5
-MAILS_PER_ADDRESS_PER_HOUR = 5
-# Seluruh situs, di bawah jatah harian akun Gmail biasa.
-MAILS_PER_DAY = 400
+
+# Email yang boleh diminta dari satu jaringan dalam satu jam, dihitung di memori server.
+# Satu WiFi sekolah adalah satu jaringan; naikkan yang pertama untuk acara besar.
+MAILS_PER_NETWORK = 60
+MAILS_PER_NETWORK_AND_ADDRESS = 5
+# Dari semua jaringan, dihitung di database. Lebih longgar, supaya satu orang jahil tidak bisa
+# menghabiskan jatah milik orang lain.
+MAILS_PER_ADDRESS = 15
+# Seluruh situs dalam sehari, bersama-sama di bawah jatah akun Gmail biasa. Dipisah, supaya
+# banjir pendaftaran tidak ikut menutup ganti kata sandi.
+MAILS_PER_DAY = {"umum": 300, "akun": 100}
 
 MAX_BODY_BYTES = 4_096
 
@@ -24,8 +35,13 @@ PASSWORD_MAX = 128
 # Dicatat di VisitorConsent. Ganti setiap kali isi src/content/privacy.ts berubah artinya.
 POLICY_VERSION = "2026-12-24"
 
-MAIL_HOST = "smtp.gmail.com"
 MAIL_PORT = 465
+
+
+def registration_open() -> bool:
+    """Variabel yang sama dengan situsnya (src/lib/authApi.ts), jadi keduanya tidak berselisih."""
+    return os.environ.get("NEXT_PUBLIC_ACCOUNTS") == "1"
+
 
 # Diisi True hanya oleh `npm run admin -- server`. `local`: galat lengkap dan isi email tampil
 # di terminal. `dev_cookies`: tidak semua browser menerima cookie Secure di http://localhost.

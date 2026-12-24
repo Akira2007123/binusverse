@@ -1,12 +1,13 @@
 /**
  * Pemberitahuan privasi (/privasi), yang disetujui saat mendaftar.
  *
- * Kalau artinya berubah (data baru, tujuan baru, pihak baru), ganti `version` di
- * sini dan POLICY_VERSION di auth_service/settings.py. Versinya dicatat bersama
+ * Kalau artinya berubah (data baru, tujuan baru, pihak baru), ganti PRIVACY_VERSION
+ * di sini dan POLICY_VERSION di auth_service/settings.py. Versinya dicatat bersama
  * tiap persetujuan. DRAF: belum ditinjau ari.
  */
+export const PRIVACY_VERSION = "2026-12-24";
+
 export const PRIVACY = {
-  version: "2026-12-24",
   metaTitle: "Pemberitahuan privasi · BINUSVERSE",
   title: "Pemberitahuan privasi",
   versionLabel: "Berlaku sejak 24 Desember 2026",
@@ -25,11 +26,11 @@ export const PRIVACY = {
     },
     {
       title: "Siapa yang bisa melihat",
-      body: "Kamu dan admin BINUSVERSE. Datanya berada di layanan hosting dan database yang dipakai situs ini, dan kode pendaftaran dikirim lewat Gmail.",
+      body: "Kamu dan admin BINUSVERSE. Datanya berada di layanan hosting dan database yang dipakai situs ini, dan kode dikirim lewat Gmail milik pengelola.",
     },
     {
       title: "Berapa lama",
-      body: "Sampai akunnya dihapus. Pendaftaran yang tidak diselesaikan dengan kode tidak menjadi akun, dan datanya dibuang otomatis setelah kodenya kedaluwarsa.",
+      body: "Sampai akunnya dihapus. Pendaftaran yang tidak diselesaikan dengan kode tidak menjadi akun, dan datanya dibuang otomatis, biasanya dalam sehari. Email kode yang sudah terkirim tetap ada di Gmail pengelola; isinya hanya alamatmu dan kodenya.",
     },
     {
       title: "Di bawah 18 tahun",
@@ -41,7 +42,7 @@ export const PRIVACY = {
     },
     {
       title: "Cookie",
-      body: "Saat kamu masuk, satu cookie menyimpan tanda bahwa kamu sudah masuk, paling lama 7 hari. Cookie ini tidak dipakai untuk melacakmu.",
+      body: "Saat kamu masuk, satu cookie menyimpan tanda bahwa kamu sudah masuk, paling lama 7 hari. Selama menunggu kode dari email, satu cookie lain bertahan 15 menit dan alamat emailmu diingat di tab itu. Keduanya tidak dipakai untuk melacakmu.",
     },
   ],
 } as const;

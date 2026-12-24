@@ -31,10 +31,15 @@ class Accounts:
     purge: str
 
 
-def check_password(cursor: Cursor, accounts: Accounts, key: str, password: str) -> tuple[str, str]:
-    """Id akun dan hash-nya bila cocok. Akun yang tidak ada dijawab sama persis."""
+def check_password(
+    cursor: Cursor, accounts: Accounts, key: str, password: str, scope: str | None = None
+) -> tuple[str, str]:
+    """
+    Id akun dan hash-nya bila cocok. Akun yang tidak ada dijawab sama persis. `scope` lain berarti
+    jatah tebakan lain, untuk yang sudah masuk.
+    """
     attempt = attempts.reserve(
-        cursor, accounts.scope, key, LOGIN_LIMIT, LOGIN_WINDOW_MINUTES, "ACCOUNT_LOCKED"
+        cursor, scope or accounts.scope, key, LOGIN_LIMIT, LOGIN_WINDOW_MINUTES, "ACCOUNT_LOCKED"
     )
     cursor.execute(accounts.find, (key,))
     account_id, stored_hash = cursor.fetchone() or (None, None)

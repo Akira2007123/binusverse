@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { after, afterEach, before, test } from "node:test";
-import { PRIVACY } from "@/content/privacy";
+import { PRIVACY_VERSION } from "@/content/privacy";
 import { createPrisma } from "@/server/createPrisma";
 import { admin, closeDatabase, loginUrl, prepareDatabase, webUrl } from "./database";
 import { command, request, startService, stopServices, type Options } from "./pythonService";
@@ -50,7 +50,7 @@ const FORM = {
   school: "SMA Negeri 1 Tangerang",
   password: PASSWORD,
   age: "guardian",
-  consent: "yes",
+  consent: PRIVACY_VERSION as string,
   website: "",
 };
 const register = (changes: Partial<typeof FORM> = {}) =>
@@ -70,7 +70,7 @@ async function mails() {
 }
 async function lastMail() {
   const text = (await mails()).at(-1) ?? "";
-  return { subject: text.split("\n")[0], text, code: /\b\d{6}\b/.exec(text)?.[0] ?? "" };
+  return { subject: text.split("\n")[0], text, code: /\b\d{8}\b/.exec(text)?.[0] ?? "" };
 }
 async function createAccount(changes: Partial<typeof FORM> = {}) {
   const { token, text } = await register(changes);
@@ -79,7 +79,7 @@ async function createAccount(changes: Partial<typeof FORM> = {}) {
   assert.equal(done.status, 200, done.text);
   return done.token;
 }
-const wrongCode = (code: string) => (code === "000000" ? "111111" : "000000");
+const wrongCode = (code: string) => (code === "00000000" ? "11111111" : "00000000");
 
 test("mendaftar: akun baru ada setelah kode dari email dimasukkan, lalu langsung masuk", async () => {
   const sent = await register({ name: "  Budi   Santoso " });
@@ -104,15 +104,18 @@ test("mendaftar: akun baru ada setelah kode dari email dimasukkan, lalu langsung
   assert.match(visitor!.credential!.passwordHash, /^\$argon2id\$v=19\$m=65536,t=3,p=4\$/);
   // Versi yang dicatat harus versi yang tampil di /privasi.
   const [consent] = visitor!.consents;
-  assert.deepEqual([consent!.policyVersion, consent!.ageBasis], [PRIVACY.version, "guardian"]);
+  assert.ok(consent!.agreedAt <= visitor!.createdAt, "waktu formulirnya dikirim, bukan kodenya");
+  assert.deepEqual([consent!.policyVersion, consent!.ageBasis], [PRIVACY_VERSION, "guardian"]);
   assert.equal(await admin.visitorCode.count(), 0);
 
   const mine = (await profile(done.token)).data as Record<string, string>;
   assert.deepEqual(
-    [mine.name, mine.email, mine.phone, mine.school],
-    [FORM.name, FORM.email, "+6281234567890", FORM.school],
+    [mine.name, mine.email, mine.phone, mine.school, mine.age],
+    [FORM.name, FORM.email, "+6281234567890", FORM.school, FORM.age],
   );
-  assert.match(mine.createdAt!, /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/);
+  for (const time of [mine.createdAt!, mine.agreedAt!]) {
+    assert.match(time, /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/);
+  }
 });
 
 test("isian yang tidak sah ditolak dengan nama isiannya", async () => {
@@ -151,7 +154,7 @@ test("isian yang tidak sah ditolak dengan nama isiannya", async () => {
       ],
     ],
     ["age", ["", "17"]],
-    ["consent", ["", "no"]],
+    ["consent", ["", "yes", "2025-01-01"]],
   ];
   for (const [field, values] of cases) {
     for (const value of values) {
@@ -203,8 +206,8 @@ test("satu Gmail satu akun: titik dan huruf besar tidak membuat akun kedua", asy
   assert.deepEqual([again.status, strip(again.text)], [fresh.status, strip(fresh.text)]);
   const [notice] = (await mails()).slice(-2);
   assert.match(notice!, /^Emailmu sudah punya akun/);
-  assert.doesNotMatch(notice!, /\d{6}/);
-  assert.equal((await confirm(again.token, "123456")).code, "INVALID_CODE");
+  assert.doesNotMatch(notice!, /\d{6,}/);
+  assert.equal((await confirm(again.token, "12345678")).code, "INVALID_CODE");
   assert.equal(await admin.visitor.count(), 1);
 });
 
@@ -246,17 +249,131 @@ test("dua pendaftaran email yang sama: yang kedua selesai tidak membuat akun gan
   assert.equal(await admin.visitor.count(), 1);
 });
 
-test("satu email paling banyak 5 kode per jam, seluruh situs 400 per hari", async () => {
-  for (let i = 0; i < 5; i += 1) assert.equal((await register()).status, 202);
+test("nomor HP diterima dalam bentuk yang biasa disalin orang", async () => {
+  const phones = [
+    "+62 812-3456-7890",
+    "62 (0)812 3456 7890",
+    "0812.3456.7890",
+    "\u202a+62\u00a0812\u20113456\u20117890\u202c",
+  ];
+  for (const [i, phone] of phones.entries()) {
+    const result = await register({ phone, email: `nomor${i}x@gmail.com` });
+    assert.equal(result.status, 202, `${JSON.stringify(phone)}: ${result.text}`);
+  }
+  const rows = await admin.visitorCode.findMany();
+  assert.equal(rows.length, phones.length);
+  for (const { payload } of rows) {
+    assert.equal((payload as { phone: string }).phone, "+6281234567890");
+  }
+});
+
+const from = (address: string): Options => ({ headers: { "x-real-ip": address } });
+const ask = (email: string, options?: Options) =>
+  send("account/password", "POST", { email }, options);
+/** Mengisi jatah harian yang baru dipakai satu kali oleh permintaan terakhir. */
+async function fillPool(size: number) {
+  const { attemptKey } = await admin.authAttempt.findFirstOrThrow({
+    orderBy: { createdAt: "desc" },
+  });
+  await admin.authAttempt.createMany({
+    data: Array.from({ length: size - 1 }, (_, i) => ({ id: `isi-${size}-${i}`, attemptKey })),
+  });
+}
+
+test("satu jaringan tidak bisa menghabiskan jatah email orang lain", async () => {
+  for (let i = 0; i < 5; i += 1) assert.equal((await ask(FORM.email, from("jahil"))).status, 202);
+  assert.equal((await ask(FORM.email, from("jahil"))).code, "MAIL_LIMIT");
+  assert.equal((await ask(FORM.email, from("pemilik"))).status, 202);
+  // Lewat pendaftaran, karena lupa kata sandi dibatasi 30 permintaan per menit.
+  const invent = (n: number, address: string) =>
+    send("account/register", "POST", { ...FORM, email: `karangan${n}@gmail.com` }, from(address));
+  const sent = await Promise.all(Array.from({ length: 54 }, (_, n) => invent(n, "jahil")));
+  assert.ok(sent.every((result) => result.status === 202));
+  assert.equal((await invent(98, "jahil")).status, 202);
+  assert.equal((await invent(99, "jahil")).code, "MAIL_LIMIT");
+  assert.equal((await invent(99, "orang lain")).status, 202);
+});
+
+test("satu email paling banyak 15 kode per jam dari semua jaringan", async () => {
+  for (let i = 0; i < 15; i += 1) assert.equal((await register()).status, 202);
   assert.equal((await register({ email: "budisantoso@gmail.com" })).code, "MAIL_LIMIT");
   assert.equal((await register({ email: "orangbaru@gmail.com" })).status, 202);
+  assert.equal((await ask(FORM.email)).status, 202, "ganti kata sandi dihitung terpisah");
+});
 
-  const [sample] = await admin.$queryRaw<{ k: string }[]>`
-    SELECT attempt_key AS k FROM AuthAttempt GROUP BY attempt_key ORDER BY COUNT(*) DESC LIMIT 1`;
-  await admin.authAttempt.createMany({
-    data: Array.from({ length: 400 }, (_, i) => ({ id: `isi-${i}`, attemptKey: sample!.k })),
-  });
+test("jatah harian pendaftaran habis: ganti kata sandi tetap jalan", async () => {
+  await createAccount();
+  await admin.authAttempt.deleteMany();
+  await register({ email: "orangbaru@gmail.com" });
+  await fillPool(300);
   assert.equal((await register({ email: "orangketiga@gmail.com" })).code, "MAIL_LIMIT");
+  assert.equal(await admin.authAttempt.count(), 301, "yang ditolak tidak memotong jatahnya");
+
+  const before = (await mails()).length;
+  const none = await ask("tidakada@gmail.com");
+  mailsSent -= 1; // jawabannya sama, suratnya tidak dikirim
+  const mine = await ask(FORM.email);
+  assert.deepEqual([none.status, mine.status], [202, 202]);
+  assert.equal((await mails()).length, before + 1);
+  assert.match((await lastMail()).subject!, /Kode ganti kata sandi/);
+
+  await fillPool(100);
+  const strip = (text: string) => text.replace(/"requestId": "[^"]+"/, "");
+  const [full, unknown] = [await ask(FORM.email), await ask("tidakada@gmail.com")];
+  assert.equal(full.code, "MAIL_LIMIT");
+  assert.equal(strip(full.text), strip(unknown.text));
+});
+
+test("email gagal dikirim: data pendaftar tidak disimpan dan jatahnya kembali", async () => {
+  const port = PORT + 1;
+  // Tidak ada yang mendengarkan di 127.0.0.1:465.
+  await startService(port, [], {
+    ...{ MAIL_HOST: "127.0.0.1", MAIL_USER: "a@gmail.com", MAIL_PASSWORD: "abcd efgh" },
+  });
+  const result = await send("account/register", "POST", FORM, { port });
+  assert.deepEqual(
+    [result.status, result.code, result.token],
+    [503, "MAIL_UNAVAILABLE", undefined],
+  );
+  assert.equal(await admin.visitorCode.count(), 0);
+  assert.equal(await admin.authAttempt.count(), 0);
+});
+
+test("pendaftaran ditutup: tidak ada akun baru, yang lama tetap bisa masuk dan menghapus", async () => {
+  await createAccount();
+  const port = PORT + 2;
+  await startService(port, [], { NEXT_PUBLIC_ACCOUNTS: "tutup" });
+  const closed = await send("account/register", "POST", FORM, { port });
+  assert.deepEqual([closed.status, closed.code], [403, "REGISTRATION_CLOSED"]);
+  const { email, password } = FORM;
+  const { token } = await send("account/session", "POST", { email, password }, { port });
+  const mine = { ...cookie("bv_account", token), port };
+  assert.equal((await send("account", "GET", undefined, mine)).status, 200);
+  assert.equal((await send("account", "DELETE", { password }, mine)).status, 200);
+});
+
+test("pembersihan harian membuang semua yang kedaluwarsa, dan hanya itu", async () => {
+  const token = await createAccount();
+  await register({ email: "orangbaru@gmail.com" });
+  const { id: visitorId } = await admin.visitor.findFirstOrThrow();
+  const past = new Date(Date.now() - 25 * 60 * 60 * 1000);
+  const old = { createdAt: past, expiresAt: past };
+  const many = <T>(make: (i: number) => T) => Array.from({ length: 450 }, (_, i) => make(i));
+  await admin.visitorCode.createMany({
+    data: many((i) => ({ id: `k${i}`, purpose: "daftar", emailKey: "x", codeHash: "x", ...old })),
+  });
+  await admin.visitorSession.createMany({ data: [{ id: "s", visitorId, ...old }] });
+  await admin.authAttempt.createMany({
+    data: many((i) => ({ id: `p${i}`, attemptKey: "x", createdAt: past })),
+  });
+  const cleaned = await send("account/cleanup", "GET", undefined, {
+    headers: { origin: undefined },
+  });
+  assert.deepEqual([cleaned.status, cleaned.data], [200, { done: true }]);
+  assert.equal(await admin.visitorCode.count(), 1);
+  assert.equal(await admin.visitorSession.count(), 1);
+  assert.equal(await admin.authAttempt.count({ where: { attemptKey: "x" } }), 0);
+  assert.equal((await profile(token)).status, 200);
 });
 
 test("masuk, keluar, dan kuncian setelah 10 tebakan", async () => {
@@ -314,6 +431,9 @@ test("hapus akun sendiri butuh kata sandi dan menghapus semua datanya", async ()
   await send("account/password", "POST", { email: FORM.email });
   const remove = (password: string) =>
     send("account", "DELETE", { password }, cookie("bv_account", token));
+  // Orang lain yang mengunci login akun ini tidak ikut menahan penghapusannya.
+  for (let i = 0; i < 11; i += 1) await signIn(FORM.email, `tebakan ${i}`);
+  assert.equal((await signIn(FORM.email, PASSWORD)).code, "ACCOUNT_LOCKED");
   assert.equal((await remove("salah")).code, "INVALID_CREDENTIALS");
   assert.equal(await admin.visitor.count(), 1);
   assert.equal((await remove(PASSWORD)).status, 200);

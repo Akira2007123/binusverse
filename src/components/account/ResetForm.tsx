@@ -1,23 +1,23 @@
 "use client";
 
-import { useState } from "react";
-import { CodeField } from "@/components/account/RegisterForm";
+import { CodeActions, CodeField, CodeSentTo } from "@/components/account/CodeStep";
 import { EmailField, PasswordField, Submit } from "@/components/account/fields";
 import { hint } from "@/components/account/styles";
 import { useAuthForm } from "@/components/account/useAuthForm";
 import { ACCOUNT } from "@/content/account";
 import { callAuth } from "@/lib/authApi";
+import { forgetPendingCode, setPendingCode, usePendingCode } from "@/lib/pendingCode";
 
 export function ResetForm() {
-  const [email, setEmail] = useState<string | null>(null);
-  return email ? <NewPasswordStep email={email} /> : <EmailStep onSent={setEmail} />;
+  const email = usePendingCode("sandi");
+  return email ? <NewPasswordStep email={email} /> : <EmailStep />;
 }
 
-function EmailStep({ onSent }: { onSent: (email: string) => void }) {
+function EmailStep() {
   const t = ACCOUNT.reset;
-  const { busy, problem, form } = useAuthForm(async (values) => {
-    const result = await callAuth("account/password", "POST", values);
-    if (!result.problem) onSent(values.email ?? "");
+  const { busy, problem, form } = useAuthForm(async ({ email = "" }) => {
+    const result = await callAuth("account/password", "POST", { email });
+    if (!result.problem) setPendingCode("sandi", email.trim());
     return result.problem;
   });
   return (
@@ -31,26 +31,36 @@ function EmailStep({ onSent }: { onSent: (email: string) => void }) {
 
 function NewPasswordStep({ email }: { email: string }) {
   const t = ACCOUNT.reset;
-  const { busy, problem, form } = useAuthForm(async ({ code = "", password = "" }) => {
-    const result = await callAuth("account/password", "PUT", { code: code.trim(), password });
-    if (!result.problem) window.location.replace("/akun");
+  const { busy, problem, setProblem, form } = useAuthForm(async ({ code = "", password = "" }) => {
+    const result = await callAuth("account/password", "PUT", { code, password });
+    if (!result.problem) {
+      forgetPendingCode("sandi");
+      window.location.replace("/akun");
+    }
     return result.problem;
   });
   return (
-    <form {...form} className="mt-2">
-      <p className={hint}>
-        {ACCOUNT.code.sentTo} <strong className="break-all text-white">{email}</strong>.{" "}
-        {ACCOUNT.code.hint}
-      </p>
-      <CodeField problem={problem} />
-      <PasswordField
-        isNew
-        minLength={12}
-        label={t.newPassword}
-        hint={ACCOUNT.register.passwordHint}
-        problem={problem}
+    <>
+      <CodeSentTo email={email} />
+      <form {...form} className="mt-2">
+        {/* Untuk pengelola kata sandi di browser. Tanpa `name`, jadi tidak ikut dikirim. */}
+        <input type="email" autoComplete="username" value={email} readOnly hidden />
+        <CodeField problem={problem} />
+        <PasswordField
+          isNew
+          minLength={12}
+          label={t.newPassword}
+          hint={ACCOUNT.register.passwordHint}
+          problem={problem}
+        />
+        <Submit label={t.submit} busyLabel={t.saving} busy={busy} problem={problem} />
+      </form>
+      <CodeActions
+        onResend={() => callAuth("account/password", "POST", { email })}
+        onProblem={setProblem}
+        onBack={() => setPendingCode("sandi", null)}
+        backLabel={t.edit}
       />
-      <Submit label={t.submit} busyLabel={t.saving} busy={busy} problem={problem} />
-    </form>
+    </>
   );
 }

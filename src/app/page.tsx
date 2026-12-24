@@ -19,7 +19,7 @@ import { ACCOUNT } from "@/content/account";
 import { HERO_STATS, LANDING } from "@/content/landing";
 import { MAYA } from "@/content/phone";
 import { ZONES } from "@/content/zones";
-import { ACCOUNTS_ENABLED } from "@/lib/authApi";
+import { ACCOUNTS_ENABLED, REGISTRATION_OPEN } from "@/lib/authApi";
 import { version } from "../../package.json";
 
 /** Lebar isi halaman: sama di semua bagian supaya tepi kiri-kanan segaris. */
@@ -93,10 +93,10 @@ export default function Home() {
           <div className="flex shrink-0 items-center gap-2 lp-sm:gap-3">
             {ACCOUNTS_ENABLED && (
               <Link
-                href="/daftar"
+                href={REGISTRATION_OPEN ? "/daftar" : "/masuk"}
                 className="hidden px-2 py-2 text-sm font-semibold underline-offset-4 hover:underline lp-sm:block"
               >
-                {ACCOUNT.nav.register}
+                {REGISTRATION_OPEN ? ACCOUNT.nav.register : ACCOUNT.nav.signIn}
               </Link>
             )}
             <div className="hidden lp-sm:block">

@@ -84,9 +84,11 @@ Satu WiFi sekolah berbagi satu alamat IP, jadi 60 cukup untuk sekitar 30 orang y
   sqlmap|nikto|nuclei|wpscan|acunetix|nessus|masscan|zgrab|gobuster|dirbuster|feroxbuster|xsstrike|dalfox
   ```
 
+`Matches expression` tidak membedakan huruf besar dan kecil, jadi `/WP-ADMIN` ikut tertahan.
+
 Slot ketiga dibiarkan kosong untuk keadaan darurat.
 
-**Bot Protection:** di **Firewall** > **Rules** > **Bot Management**, pilih `Log` dulu. Kalau setelah sehari tidak ada pengunjung asli yang ikut tercatat, ganti ke `Challenge`. Setelah itu skrip seperti `npm run security -- https://...` ikut tertahan.
+**Bot Protection:** di **Firewall** > **Rules** > **Bot Management**, pilih `Log` dulu. Kalau setelah sehari tidak ada pengunjung asli yang ikut tercatat, ganti ke `Challenge`. Setelah itu skrip seperti `npm run security -- https://...` ikut tertahan. Cek juga **Settings > Cron Jobs**: kalau pembersihan harian (`/api/account/cleanup`) ikut gagal, kecualikan alamat itu.
 
 Setiap perubahan baru berlaku setelah **Save Rule**, **Review Changes**, dan **Publish**. Untuk mengecek, buka `/.env` di situs: jawabannya harus 403, bukan 404. Kalau situs sedang diserang, nyalakan **Attack Mode** di halaman yang sama.
 

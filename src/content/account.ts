@@ -6,6 +6,9 @@ export const AUTH_UI = {
   hide: "Sembunyikan",
   back: "Kembali ke BINUSVERSE",
   offline: "Tidak bisa menghubungi server. Periksa koneksi lalu coba lagi.",
+  /** Jawaban yang bukan dari layanan akun, misalnya dari firewall Vercel. */
+  crowded: "Terlalu banyak permintaan dari jaringan ini. Tunggu satu menit, lalu coba lagi.",
+  unavailable: "Layanan akun sedang tidak tersedia. Coba lagi nanti.",
   password: "Kata sandi",
 } as const;
 
@@ -13,7 +16,7 @@ export const ACCOUNT = {
   metaTitle: "Akun · BINUSVERSE",
   metaDescription: "Akun BINUSVERSE, proyek independen mahasiswa. Bukan akun resmi BINUS.",
   /** Tautan di navbar dan menu. */
-  nav: { register: "Daftar", account: "Akun saya" },
+  nav: { register: "Daftar", signIn: "Masuk", account: "Akun saya" },
   independent: "BINUSVERSE proyek independen mahasiswa. Ini bukan akun atau pendaftaran BINUS.",
   register: {
     title: "Daftar akun",
@@ -36,18 +39,20 @@ export const ACCOUNT = {
     sending: "Mengirim…",
     haveAccount: "Sudah punya akun?",
     signIn: "Masuk",
+    closed: "Pendaftaran sedang ditutup. Akun yang sudah ada tetap bisa dipakai.",
   },
   code: {
     title: "Masukkan kode",
-    sentTo: "Kode 6 angka dikirim ke",
+    sentTo: "Kode 8 angka dikirim ke",
     hint: "Berlaku 15 menit. Kalau belum ada, cek folder Spam.",
     code: "Kode",
-    codeFormat: "6 angka dari email",
+    codeFormat: "8 angka dari email",
     submit: "Buat akun",
     sending: "Memeriksa…",
     resend: "Kirim kode baru",
     resent: "Kode baru sudah dikirim. Pakai kode dari email terbaru.",
     edit: "Ubah data",
+    refill: "Isi ulang data",
   },
   signIn: {
     title: "Masuk",
@@ -67,6 +72,7 @@ export const ACCOUNT = {
     newPassword: "Kata sandi baru",
     submit: "Ganti kata sandi",
     saving: "Menyimpan…",
+    edit: "Ubah email",
   },
   home: {
     title: "Akun saya",
@@ -75,13 +81,16 @@ export const ACCOUNT = {
     email: "Email",
     phone: "Nomor telepon",
     school: "Asal sekolah",
+    age: "Umur",
+    ages: { adult: "18 tahun ke atas", guardian: "Di bawah 18 tahun, dengan izin wali" },
     since: "Terdaftar",
+    agreed: "Setuju privasi",
     logout: "Keluar",
     loggingOut: "Mengeluarkan…",
     retry: "Coba lagi",
     remove: "Hapus akun",
     removeNote:
-      "Semua datamu langsung dihapus dan tidak bisa dikembalikan. Tulis kata sandimu untuk melanjutkan.",
+      "Akun dan semua datanya langsung dihapus dari database dan tidak bisa dikembalikan. Tulis kata sandimu untuk melanjutkan.",
     removeConfirm: "Hapus akun dan semua datanya",
     removing: "Menghapus…",
     cancel: "Batal",

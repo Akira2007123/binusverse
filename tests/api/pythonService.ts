@@ -11,6 +11,7 @@ const env = (extra: Record<string, string> = {}) => ({
   // Email tidak pernah dikirim saat tes, hanya tampil di log layanan.
   MAIL_USER: "",
   MAIL_PASSWORD: "",
+  NEXT_PUBLIC_ACCOUNTS: "1",
   ...extra,
 });
 
@@ -57,7 +58,7 @@ export type Options = {
 };
 
 let visitor = 0;
-/** Header bernilai `undefined` dihapus. Tiap permintaan memakai alamat IP baru. */
+/** Header bernilai `undefined` dihapus. Tiap permintaan memakai alamat IP baru, bila tidak diisi. */
 export async function request(
   path: string,
   { method = "POST", headers = {}, body, port }: Options & { port: number },

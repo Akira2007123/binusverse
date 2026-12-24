@@ -22,6 +22,7 @@ Status 24 Desember 2026: kodenya lengkap dan sudah dites di komputer, tetapi bel
 | `POST`, `DELETE /api/account/session` | Masuk dan keluar |
 | `GET`, `DELETE /api/account` | Data sendiri; menghapus akun dengan kata sandi |
 | `POST`, `PUT /api/account/password` | Lupa kata sandi: kirim kode, lalu sandi baru |
+| `GET /api/account/cleanup` | Membuang data kedaluwarsa. Dipanggil Vercel sekali sehari (`crons` di `vercel.json`) |
 | `POST`, `DELETE /api/admin/session` | Admin masuk dan keluar |
 | `GET`, `DELETE /api/admin/visitors` | Daftar pengunjung (`?page=`); hapus satu akun |
 
@@ -89,17 +90,20 @@ Setelah langkah di [database.md](database.md) selesai:
 6. Pasang aturan Vercel Firewall di [keamanan.md](keamanan.md).
 7. Tinjau `/privasi` (teksnya di `src/content/privacy.ts`), deploy ulang, lalu daftar dengan Gmail sendiri dan pastikan kodenya sampai.
 
+Setelah deploy, **Settings > Cron Jobs** harus menampilkan `/api/account/cleanup`. Tekan **Run** sekali dan pastikan log-nya 200.
+
 Vercel mengenali file di `api/` sendiri dan memasang paket dari `uv.lock`. Diuji dengan `vercel build` dan runtime Python Vercel di komputer sendiri; belum pernah dijalankan di Vercel sungguhan, dan email belum pernah dikirim lewat Gmail sungguhan.
 
-Untuk menutup pendaftaran sementara, hapus `NEXT_PUBLIC_ACCOUNTS` **dan** `MAIL_USER`, lalu deploy ulang. Yang pertama hanya menyembunyikan halamannya; tanpa yang kedua endpoint-nya masih menerima pendaftaran.
+Untuk menutup pendaftaran, ganti isi `NEXT_PUBLIC_ACCOUNTS` menjadi `tutup`, lalu deploy ulang. Tidak ada akun baru yang bisa dibuat, tetapi yang sudah mendaftar tetap bisa masuk, membaca `/privasi`, dan menghapus akunnya. Mengosongkan variabelnya menghilangkan semua halaman itu, jadi lakukan hanya kalau data pengunjungnya juga sudah dihapus (lihat [database.md](database.md)).
 
 ## Pengamanan
 
 - **Hash:** Argon2id 64 MiB, 3 putaran, 4 jalur, salt acak 16 byte per akun (pilihan kedua RFC 9106, di atas batas minimum OWASP). Hash dengan pengaturan lama diperbarui saat pemiliknya masuk.
 - **Kata sandi:** minimal 12 karakter untuk pengunjung dan 15 untuk admin. Yang umum, berulang, atau berisi nama sendiri ditolak.
-- **Email fiktif:** hanya `@gmail.com` dengan bentuk yang sah, dan akunnya baru ada setelah kode 6 angka dari kotak masuk itu dimasukkan di browser yang sama. Kode berlaku 15 menit dan mati setelah 5 kali salah.
+- **Email fiktif:** hanya `@gmail.com` dengan bentuk yang sah, dan akunnya baru ada setelah kode 8 angka dari kotak masuk itu dimasukkan di browser yang sama. Kode berlaku 15 menit dan mati setelah 5 kali salah.
 - **Satu Gmail satu akun:** titik di alamat Gmail diabaikan dan alias `+` ditolak.
-- **Bot:** isian jebakan yang tidak terlihat orang, paling banyak 5 email per alamat per jam dan 400 email sehari untuk seluruh situs, ditambah aturan di Vercel Firewall. Bot yang punya ribuan Gmail asli tetap bisa mendaftar.
+- **Bot:** isian jebakan yang tidak terlihat orang, dan batas jumlah email di bawah, ditambah aturan di Vercel Firewall. Bot yang punya ribuan Gmail asli tetap bisa mendaftar.
+- **Batas email:** dari satu jaringan paling banyak 5 kode per alamat dan 60 email per jam; dari semua jaringan 15 kode per alamat per jam. Seluruh situs 300 email pendaftaran dan 100 email ganti kata sandi per hari, dihitung terpisah supaya banjir pendaftaran tidak ikut menutup ganti kata sandi. Email yang gagal dikirim tidak dihitung, dan data pendaftarnya langsung dibuang. Satu WiFi sekolah adalah satu jaringan: sebelum acara besar, naikkan `MAILS_PER_NETWORK`.
 - **Batas tebakan:** 10 per akun dalam 15 menit, dihitung di database sehingga berlaku di semua server, termasuk untuk tebakan serentak. Ditambah batas per menit per alamat IP di memori server; IP tidak disimpan.
 - **Tidak membocorkan akun:** pendaftaran, lupa kata sandi, dan login menjawab sama, baik akunnya ada maupun tidak. Penjelasannya hanya dikirim ke email pemiliknya.
 - **Cookie:** `__Host-`, `HttpOnly`, `Secure`, `SameSite=Strict`. Berlaku 8 jam untuk admin dan 7 hari untuk pengunjung. Keluar menghapus sesi di database, jadi cookie yang tersalin ikut mati.
@@ -113,14 +117,18 @@ Angka-angkanya ada di `auth_service/settings.py`, pengaturan Argon2 di `auth_ser
 ## Data pribadi
 
 - Yang disimpan hanya yang diisi di formulir, pilihan umur, dan waktu persetujuan. NIM, alamat IP, dan jenis perangkat tidak disimpan.
-- Isi pendaftaran yang tidak diselesaikan dibuang otomatis setelah kodenya kedaluwarsa.
-- `/privasi` adalah draf dan **harus ditinjau sebelum pendaftaran dibuka**. Kalau artinya berubah, ganti `version` di `src/content/privacy.ts` dan `POLICY_VERSION` di `auth_service/settings.py`; tes menolak kalau keduanya berbeda.
+- Isi pendaftaran yang tidak diselesaikan dibuang saat ada pendaftaran berikutnya, dan paling lambat oleh pembersihan harian.
+- Di tab yang sedang menunggu kode, browser mengingat alamat emailnya selama 15 menit (`sessionStorage`), supaya kodenya tetap bisa dimasukkan kalau tab dimuat ulang. Kata sandi tidak ikut diingat.
+- Kode yang terkirim tersimpan di folder Terkirim Gmail pengirim, beserta alamat penerimanya. Kosongkan sesekali.
+- `/privasi` adalah draf dan **harus ditinjau sebelum pendaftaran dibuka**. Kalau artinya berubah, ganti `PRIVACY_VERSION` di `src/content/privacy.ts` dan `POLICY_VERSION` di `auth_service/settings.py`; kalau keduanya berbeda, pendaftaran ditolak dan tesnya gagal. Yang dicatat adalah versi yang tampil saat formulirnya dikirim.
 - Salinan database (`mysqldump`) berisi data ini juga. Simpan di tempat pribadi dan hapus kalau sudah tidak perlu.
 
 ## Batas yang perlu diketahui
 
 - Admin belum punya faktor kedua (kode dari aplikasi). Pakai kata sandi yang tidak dipakai di tempat lain dan simpan di pengelola kata sandi.
-- Orang yang tahu nama akun atau email bisa sengaja menebak terus supaya akun itu terkunci 15 menit. Sesi yang sudah terbuka tidak terganggu, dan ganti kata sandi lewat email membuka kunciannya.
+- Orang yang tahu nama akun atau email bisa sengaja menebak terus supaya akun itu terkunci 15 menit. Sesi yang sudah terbuka tidak terganggu, termasuk untuk menghapus akun. Ganti kata sandi lewat email membuka kuncian dan langsung memasukkan pemiliknya, tetapi penebaknya bisa mengunci lagi.
+- Orang dengan banyak alamat IP tetap bisa menghabiskan jatah 300 email pendaftaran, sehingga pendaftaran tertutup sampai 24 jam. Kalau itu terjadi, nyalakan **Attack Mode** di Vercel Firewall. Selama jatah itu habis, lamanya jawaban "lupa kata sandi" bisa menunjukkan apakah sebuah email punya akun.
+- Batas per jaringan dihitung di memori tiap server Vercel, jadi bisa lebih longgar kalau server-nya bertambah. Batas per alamat email dan per hari dihitung di database.
 - Lupa kata sandi admin hanya bisa diatasi dengan `npm run admin -- sandi <nama>` oleh orang yang memegang `DATABASE_ADMIN_URL`.
 - Nomor telepon dan asal sekolah tidak diverifikasi, jadi bisa diisi asal.
 

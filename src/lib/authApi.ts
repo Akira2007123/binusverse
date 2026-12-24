@@ -5,8 +5,13 @@ import { AUTH_UI } from "@/content/account";
  * halaman akun pengunjung.
  */
 
-/** Pendaftaran pengunjung. Tanpa ini halamannya tidak ada dan tidak ditautkan. */
-export const ACCOUNTS_ENABLED = process.env.NEXT_PUBLIC_ACCOUNTS === "1";
+/**
+ * NEXT_PUBLIC_ACCOUNTS. "1": pendaftaran dibuka. "tutup": tidak ada akun baru, tapi yang sudah
+ * mendaftar tetap bisa masuk, melihat, dan menghapus datanya. Kosong: halaman akun tidak ada.
+ */
+const accounts = process.env.NEXT_PUBLIC_ACCOUNTS;
+export const REGISTRATION_OPEN = accounts === "1";
+export const ACCOUNTS_ENABLED = REGISTRATION_OPEN || accounts === "tutup";
 
 /** `field`: nama isian yang perlu diperbaiki, bila masalahnya ada di satu isian. */
 export type Problem = { message: string; code?: string; field?: string };
@@ -17,20 +22,25 @@ export async function callAuth<T = unknown>(
   method: "GET" | "POST" | "PUT" | "DELETE",
   body?: Record<string, string>,
 ): Promise<Result<T>> {
-  const offline = { problem: { message: AUTH_UI.offline } };
+  let response: Response;
   try {
-    const response = await fetch(`/api/${path}`, {
+    response = await fetch(`/api/${path}`, {
       method,
       ...(body && {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
       }),
     });
-    const json = (await response.json()) as { data: T; error?: Problem };
-    return response.ok ? { data: json.data } : { problem: json.error ?? offline.problem };
   } catch {
-    return offline;
+    return { problem: { message: AUTH_UI.offline } };
   }
+  const json = (await response.json().catch(() => null)) as Reply<T> | null;
+  if (response.ok && json?.data) return { data: json.data };
+  // Hanya jawaban layanan akun yang punya requestId; yang lain bisa berbahasa Inggris.
+  if (json?.error?.requestId) return { problem: json.error };
+  return { problem: { message: response.status === 429 ? AUTH_UI.crowded : AUTH_UI.unavailable } };
 }
+
+type Reply<T> = { data?: T; error?: Problem & { requestId?: string } };
 
 type AccountPath = "account" | "account/session" | "account/register" | "account/password";

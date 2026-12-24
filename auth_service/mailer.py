@@ -1,5 +1,6 @@
 """
 Email kode lewat akun Gmail pengelola (MAIL_USER dan MAIL_PASSWORD, sandi aplikasi Google).
+Penyedia lain bisa dipakai dengan mengisi MAIL_HOST, asal menerima port 465.
 
 Isi email tidak pernah memuat isian formulir. Kalau nama ikut ditulis, formulir pendaftaran bisa
 dipakai orang untuk mengirim pesan atau tautan penipuan ke email siapa saja.
@@ -16,13 +17,16 @@ from email.utils import formatdate, make_msgid
 import certifi
 
 from . import settings
-from .errors import ApiError
 
 _FOOTER = (
     "BINUSVERSE adalah proyek independen mahasiswa, bukan layanan resmi BINUS University.\n"
     "Balas email ini untuk menghubungi pengelolanya."
 )
 _IGNORE = "Kalau bukan kamu yang meminta, abaikan saja. Jangan berikan kodenya kepada siapa pun."
+
+
+class MailSettingsError(OSError):
+    """MAIL_USER atau MAIL_PASSWORD belum diisi."""
 
 
 @dataclass(frozen=True)
@@ -70,14 +74,30 @@ def not_registered(to: str) -> Mail:
     )
 
 
+def _setting(name: str) -> str:
+    """Spasi dibuang: Google menampilkan sandi aplikasi dengan spasi, dan sering ikut tersalin."""
+    return "".join(os.environ.get(name, "").split())
+
+
+def account() -> tuple[str, str] | None:
+    """
+    Dipanggil juga sebelum data pendaftar disimpan, karena tanpa akun email datanya percuma.
+    None hanya di komputer sendiri: suratnya cukup tampil di terminal.
+    """
+    user, password = _setting("MAIL_USER"), _setting("MAIL_PASSWORD")
+    if user and password:
+        return user, password
+    if settings.local:
+        return None
+    raise MailSettingsError("MAIL_USER dan MAIL_PASSWORD belum diisi")
+
+
 def send(mail: Mail) -> None:
-    user, password = os.environ.get("MAIL_USER"), os.environ.get("MAIL_PASSWORD")
-    if not (user and password):
-        if not settings.local:
-            raise ApiError("MAIL_UNAVAILABLE")
-        # Di komputer sendiri email tidak dikirim, cukup tampil di terminal.
+    sender = account()
+    if not sender:
         print(f"--- {mail.subject}\n{mail.text}---", file=sys.stderr, flush=True)
         return
+    user, password = sender
     message = EmailMessage()
     message["From"] = f"BINUSVERSE <{user}>"
     message["To"] = mail.to
@@ -87,9 +107,7 @@ def send(mail: Mail) -> None:
     message["Auto-Submitted"] = "auto-generated"
     message.set_content(mail.text)
     context = ssl.create_default_context(cafile=certifi.where())
-    with smtplib.SMTP_SSL(
-        settings.MAIL_HOST, settings.MAIL_PORT, timeout=8, context=context
-    ) as server:
-        # Google menampilkan sandi aplikasi dengan spasi, dan spasinya sering ikut tersalin.
-        server.login(user, password.replace(" ", ""))
+    host = _setting("MAIL_HOST") or "smtp.gmail.com"
+    with smtplib.SMTP_SSL(host, settings.MAIL_PORT, timeout=8, context=context) as server:
+        server.login(user, password)
         server.send_message(message)

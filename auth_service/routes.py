@@ -8,15 +8,21 @@ sendiri semuanya dari `npm run admin -- server`.
     /api/account/session   POST masuk, DELETE keluar
     /api/account/register  POST isi formulir (kode dikirim), PUT masukkan kode (akun jadi)
     /api/account/password  POST minta kode, PUT kode dan kata sandi baru
+    /api/account/cleanup   GET buang data kedaluwarsa, dipanggil Vercel tiap hari (vercel.json)
 """
 
 import re
 
-from . import mailer, sessions, visitors
+from . import attempts, mailer, sessions, visitors
 from .admins import ADMINS, USERNAME
 from .errors import ApiError
 from .registration import parse, parse_email
-from .settings import ADMIN_SESSION_HOURS, CODE_MINUTES, VISITOR_SESSION_HOURS
+from .settings import (
+    ADMIN_SESSION_HOURS,
+    CODE_MINUTES,
+    VISITOR_SESSION_HOURS,
+    registration_open,
+)
 from .visitors import VISITORS
 from .web import Reply, Request, database, make_app
 
@@ -102,19 +108,29 @@ def _delete_account(request: Request) -> Reply:
     return Reply(200, {"deleted": True}).drop_cookie(VISITOR_COOKIE)
 
 
-def _code_sent(token: str, mail: mailer.Mail) -> Reply:
+def _send_code(pending: visitors.Pending) -> Reply:
     """Dikirim setelah koneksi database ditutup, karena server email bisa lambat."""
-    mailer.send(mail)
-    return Reply(202, {"sent": True}).set_cookie(CODE_COOKIE, token, CODE_MINUTES * 60)
+    try:
+        if pending.mail:
+            mailer.send(pending.mail)
+    except Exception:
+        with database() as cursor:
+            visitors.cancel(cursor, pending)
+        raise
+    return Reply(202, {"sent": True}).set_cookie(CODE_COOKIE, pending.token, CODE_MINUTES * 60)
 
 
 def _register(request: Request) -> Reply:
+    if not registration_open():
+        raise ApiError("REGISTRATION_CLOSED")
     form = parse(
         request.fields("name", "email", "phone", "school", "password", "age", "consent", "website")
     )
+    request.count_mail(form.email_key)
+    mailer.account()
     with database() as cursor:
-        token, mail = visitors.start_registration(cursor, form)
-    return _code_sent(token, mail)
+        pending = visitors.start_registration(cursor, form)
+    return _send_code(pending)
 
 
 def _confirm_registration(request: Request) -> Reply:
@@ -126,9 +142,11 @@ def _confirm_registration(request: Request) -> Reply:
 
 def _forgot_password(request: Request) -> Reply:
     email, key = parse_email(request.fields("email")["email"])
+    request.count_mail(key)
+    mailer.account()
     with database() as cursor:
-        token, mail = visitors.start_reset(cursor, email, key)
-    return _code_sent(token, mail)
+        pending = visitors.start_reset(cursor, email, key)
+    return _send_code(pending)
 
 
 def _reset_password(request: Request) -> Reply:
@@ -138,6 +156,18 @@ def _reset_password(request: Request) -> Reply:
             cursor, request.cookie(CODE_COOKIE), form["code"], form["password"]
         )
     return _signed_in(token).drop_cookie(CODE_COOKIE)
+
+
+def _clean_up(_request: Request) -> Reply:
+    """
+    Data kedaluwarsa biasanya dibuang saat ada permintaan lain. Ini untuk hari yang sepi, supaya
+    data pendaftaran yang tidak diselesaikan tidak tertinggal. Aman dipanggil siapa saja.
+    """
+    with database() as cursor:
+        for purge in (visitors.PURGE_CODES, VISITORS.purge, ADMINS.purge, attempts.PURGE):
+            while cursor.execute(purge):
+                pass
+    return Reply(200, {"done": True})
 
 
 # Batas pengunjung lebih longgar, karena satu kelas bisa mendaftar dari satu WiFi sekolah.
@@ -159,6 +189,7 @@ account_register = make_app(
 account_password = make_app(
     "account/password", per_minute=30, handlers={"POST": _forgot_password, "PUT": _reset_password}
 )
+account_cleanup = make_app("account/cleanup", per_minute=5, handlers={"GET": _clean_up})
 
 ROUTES = {
     "/api/admin/session": admin_session,
@@ -167,4 +198,5 @@ ROUTES = {
     "/api/account/session": account_session,
     "/api/account/register": account_register,
     "/api/account/password": account_password,
+    "/api/account/cleanup": account_cleanup,
 }

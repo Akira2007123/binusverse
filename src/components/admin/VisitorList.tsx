@@ -17,6 +17,8 @@ type Visitor = {
 };
 type Page = { total: number; pageSize: number; visitors: Visitor[] };
 
+const pageCount = ({ total, pageSize }: Page) => Math.max(1, Math.ceil(total / pageSize));
+
 /** Daftar pengunjung untuk admin. Izinnya diperiksa lagi oleh layanan Python di tiap permintaan. */
 export function VisitorList() {
   const t = ADMIN.visitors;
@@ -32,7 +34,11 @@ export function VisitorList() {
     void callAuth<Page>(`admin/visitors?page=${page}`, "GET").then((result) => {
       if (ignore) return;
       setProblem(result.problem ?? null);
-      if (result.data) setData(result.data);
+      if (!result.data) return;
+      // Yang terakhir di halaman terakhir baru dihapus: mundur ke halaman yang masih ada isinya.
+      const last = pageCount(result.data);
+      if (page > last) setPage(last);
+      else setData(result.data);
     });
     return () => {
       ignore = true;
@@ -46,7 +52,7 @@ export function VisitorList() {
     else setVersion((v) => v + 1);
   }
 
-  const pages = data ? Math.max(1, Math.ceil(data.total / data.pageSize)) : 1;
+  const pages = data ? pageCount(data) : 1;
   return (
     <section data-wide className="mt-8 border-t border-white/10 pt-6">
       <h2 className="font-heading text-xl font-semibold">{t.title}</h2>

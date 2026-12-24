@@ -8,6 +8,7 @@ ERRORS: dict[str, tuple[int, str]] = {
     "CODE_EXPIRED": (400, "Kode ini sudah tidak berlaku. Minta kode baru."),
     "INVALID_CREDENTIALS": (401, "Akun atau kata sandi salah."),
     "SIGNED_OUT": (401, "Sesimu sudah berakhir. Silakan masuk lagi."),
+    "REGISTRATION_CLOSED": (403, "Pendaftaran sedang ditutup."),
     "FORBIDDEN_ORIGIN": (403, "Permintaan harus berasal dari situs BINUSVERSE."),
     "METHOD_NOT_ALLOWED": (405, "Metode tidak dikenal."),
     "PAYLOAD_TOO_LARGE": (413, "Isi permintaan terlalu besar."),

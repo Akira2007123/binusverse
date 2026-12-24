@@ -7,7 +7,7 @@ import { Icon } from "@/components/landing/Icon";
 import { LANDING_FONTS } from "@/components/landing/fonts";
 import { ACCOUNT } from "@/content/account";
 import { LANDING } from "@/content/landing";
-import { ACCOUNTS_ENABLED } from "@/lib/authApi";
+import { ACCOUNTS_ENABLED, REGISTRATION_OPEN } from "@/lib/authApi";
 
 const noop = () => () => {};
 
@@ -88,7 +88,7 @@ export function MobileMenu() {
         aria-modal="true"
         aria-label={f.menu}
         inert={!open}
-        className={`fixed top-0 right-0 z-50 flex h-dvh w-[82%] max-w-sm flex-col bg-[#00336a] px-6 pt-5 pb-8 ring-1 ring-white/10 transition-transform duration-300 ease-out motion-reduce:transition-none ${
+        className={`fixed top-0 right-0 z-50 flex h-dvh w-[82%] max-w-sm flex-col overflow-y-auto overscroll-contain bg-[#00336a] px-6 pt-5 pb-8 ring-1 ring-white/10 transition-transform duration-300 ease-out motion-reduce:transition-none ${
           open ? "translate-x-0 shadow-[-20px_0_60px_rgba(0,0,0,0.45)]" : "translate-x-full"
         }`}
       >
@@ -135,12 +135,14 @@ export function MobileMenu() {
             ))}
           </ul>
         </nav>
-        <div className="mt-auto">
+        <div className="mt-auto pt-6">
           {ACCOUNTS_ENABLED && (
             <div className="mb-5 flex gap-6 text-base font-semibold">
-              <a href="/daftar" className="underline-offset-4 hover:underline">
-                {ACCOUNT.nav.register}
-              </a>
+              {REGISTRATION_OPEN && (
+                <a href="/daftar" className="underline-offset-4 hover:underline">
+                  {ACCOUNT.nav.register}
+                </a>
+              )}
               <a href="/akun" className="underline-offset-4 hover:underline">
                 {ACCOUNT.nav.account}
               </a>

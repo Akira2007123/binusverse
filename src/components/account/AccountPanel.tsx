@@ -8,7 +8,15 @@ import { ACCOUNT } from "@/content/account";
 import { callAuth, type Problem } from "@/lib/authApi";
 import { formatTime } from "@/lib/formatTime";
 
-type Profile = { name: string; email: string; phone: string; school: string; createdAt: string };
+type Profile = {
+  name: string;
+  email: string;
+  phone: string;
+  school: string;
+  age: "adult" | "guardian";
+  agreedAt: string;
+  createdAt: string;
+};
 
 /** Data akun sendiri. Halamannya statis; datanya diambil browser memakai cookie sesi. */
 export function AccountPanel() {
@@ -34,9 +42,9 @@ export function AccountPanel() {
   async function logout() {
     setLeaving(true);
     const result = await callAuth("account/session", "DELETE");
-    if (!result.problem) window.location.replace("/masuk");
+    if (!result.problem) return window.location.replace("/masuk");
     setLeaving(false);
-    setProblem(result.problem ?? null);
+    setProblem(result.problem);
   }
 
   if (!profile) {
@@ -58,7 +66,9 @@ export function AccountPanel() {
     [t.email, profile.email],
     [t.phone, profile.phone],
     [t.school, profile.school],
+    [t.age, t.ages[profile.age]],
     [t.since, formatTime(profile.createdAt)],
+    [t.agreed, formatTime(profile.agreedAt)],
   ];
   return (
     <>

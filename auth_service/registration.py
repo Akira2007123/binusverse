@@ -6,11 +6,11 @@ from dataclasses import dataclass
 
 from .errors import ApiError
 from .passwords import normalize, password_problem
-from .settings import VISITOR_PASSWORD_MIN
+from .settings import POLICY_VERSION, VISITOR_PASSWORD_MIN
 
 # Aturan nama Gmail: 6 sampai 30 huruf atau angka, titik hanya satu-satu di antaranya.
 _GMAIL = re.compile(r"([a-z0-9](?:\.?[a-z0-9]){5,29})@gmail\.com")
-_MOBILE = re.compile(r"(?:\+?62|0)(8[0-9]{8,11})")
+_MOBILE = re.compile(r"(?:\+?62)?0?(8[0-9]{8,11})")
 AGES = ("adult", "guardian")
 
 
@@ -51,7 +51,11 @@ def _clean(field: str, label: str, text: str, longest: int, extra: str) -> str:
 
 
 def parse_phone(text: str) -> str:
-    match = _MOBILE.fullmatch(re.sub(r"[\s().-]", "", text))
+    # Nomor yang disalin dari kontak atau WhatsApp sering membawa tanda hubung khusus dan
+    # karakter yang tidak terlihat.
+    separators = {"Zs", "Pd", "Ps", "Pe", "Cf"}
+    digits = "".join(c for c in text if c != "." and unicodedata.category(c) not in separators)
+    match = _MOBILE.fullmatch(digits.strip())
     if not match:
         raise _invalid("phone", "Pakai nomor HP Indonesia, misalnya 0812 3456 7890.")
     return f"+62{match[1]}"
@@ -74,6 +78,8 @@ def parse(form: dict[str, str]) -> Registration:
     password = parse_password(form["password"], [*name.split(), key, email.split("@")[0]])
     if form["age"] not in AGES:
         raise _invalid("age", "Pilih salah satu.")
-    if form["consent"] != "yes":
+    if not form["consent"]:
         raise _invalid("consent", "Pendaftaran butuh persetujuanmu.")
+    if form["consent"] != POLICY_VERSION:  # halamannya dibuka sebelum isinya diperbarui
+        raise _invalid("consent", "Pemberitahuan privasinya baru berubah. Muat ulang halaman ini.")
     return Registration(name, email, key, phone, school, password, form["age"])

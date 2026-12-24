@@ -156,8 +156,8 @@ with connect(os.environ["LOGIN_URL"]) as connection, connection.cursor() as curs
             rejected(lambda: sessions.require(cursor, accounts, attack), "SIGNED_OUT")
         # Pemeriksaan formulir sengaja dilewati: kalau suatu hari longgar, SQL-nya tetap aman.
         form = Registration(attack[:100], attack[:100], f"kunci{number}", attack[:20], attack[:150], "x", "adult")
-        token, mail = visitors.start_registration(cursor, form)
-        code = re.search(r"[0-9]{6}", mail.text)[0]
+        pending = visitors.start_registration(cursor, form)
+        token, code = pending.token, re.search(r"[0-9]{8}", pending.mail.text)[0]
         rejected(lambda: visitors.finish_registration(cursor, token, attack), "INVALID_CODE")
         rejected(lambda: visitors.finish_registration(cursor, attack, code), "CODE_EXPIRED")
         session = visitors.finish_registration(cursor, token, code)

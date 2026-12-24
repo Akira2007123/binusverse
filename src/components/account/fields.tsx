@@ -15,10 +15,17 @@ type FieldProps = InputHTMLAttributes<HTMLInputElement> & {
   problem?: Problem | null;
 };
 
+/** Selalu ada walau kosong, supaya pembaca layar mengumumkannya begitu terisi. */
+export const FieldProblem = (props: { id?: string; name: string; problem?: Problem | null }) => (
+  <p id={props.id} role="alert" className="mt-1.5 text-sm text-amber-200 empty:hidden">
+    {props.problem?.field === props.name ? props.problem.message : null}
+  </p>
+);
+
 /** Satu isian dengan label, petunjuk, dan pesan bila isinya ditolak server. */
 export function Field({ label, hint, problem, ...input }: FieldProps) {
   const id = useId();
-  const message = problem?.field === input.name ? problem.message : null;
+  const invalid = problem?.field === input.name;
   return (
     <div className="mt-4">
       <label htmlFor={id} className="text-sm font-semibold">
@@ -27,16 +34,14 @@ export function Field({ label, hint, problem, ...input }: FieldProps) {
       <input
         id={id}
         required
-        aria-invalid={message ? true : undefined}
-        aria-describedby={`${id}-h`}
+        aria-invalid={invalid || undefined}
+        aria-describedby={`${id}-p ${id}-h`}
         className={box}
         {...input}
       />
-      <p
-        id={`${id}-h`}
-        className={`mt-1.5 empty:hidden ${message ? "text-sm text-amber-200" : hintStyle}`}
-      >
-        {message ?? hint}
+      <FieldProblem id={`${id}-p`} name={input.name} problem={problem} />
+      <p id={`${id}-h`} className={`mt-1.5 empty:hidden ${hintStyle}`}>
+        {invalid ? null : hint}
       </p>
     </div>
   );

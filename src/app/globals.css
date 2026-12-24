@@ -353,6 +353,9 @@ html.light .landing .hover\:bg-white\/5:hover:not(.keep-dark, .keep-dark *) {
 html.light .landing [class*="ring-white"]:not(.keep-dark, .keep-dark *) {
   --tw-ring-color: rgba(0, 58, 107, 0.16);
 }
+html.light .landing input[aria-invalid="true"]:not(.keep-dark, .keep-dark *) {
+  --tw-ring-color: #b45309;
+}
 html.light .landing [class*="border-white"]:not(.keep-dark, .keep-dark *),
 html.light .landing [class*="divide-white"]:not(.keep-dark, .keep-dark *) > * {
   border-color: rgba(0, 58, 107, 0.12);
