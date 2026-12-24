@@ -30,7 +30,9 @@ class Accounts:
     purge: str
 
 
-def check_password(cursor: Cursor, accounts: Accounts, key: str, password: str) -> tuple[str, str]:
+def check_password(
+    cursor: Cursor, accounts: Accounts, key: str, password: str
+) -> tuple[str | int, str]:
     """Id akun dan hash-nya bila cocok. Akun yang tidak ada dijawab sama persis."""
     attempt = attempts.reserve(
         cursor, accounts.scope, key, LOGIN_LIMIT, LOGIN_WINDOW_MINUTES, "ACCOUNT_LOCKED"
@@ -48,7 +50,7 @@ def check_password(cursor: Cursor, accounts: Accounts, key: str, password: str) 
     return account_id, stored_hash
 
 
-def open_session(cursor: Cursor, accounts: Accounts, account_id: str) -> str:
+def open_session(cursor: Cursor, accounts: Accounts, account_id: str | int) -> str:
     """Token sesi baru untuk cookie. Database hanya menyimpan SHA-256-nya."""
     token = secrets.token_urlsafe(32)
     cursor.execute(accounts.open, (attempts.sha256(token), account_id, accounts.session_hours))
@@ -82,7 +84,7 @@ def log_out(cursor: Cursor, accounts: Accounts, token: str | None) -> None:
         cursor.execute(accounts.close, (attempts.sha256(token),))
 
 
-def require(cursor: Cursor, accounts: Accounts, token: str | None) -> str:
+def require(cursor: Cursor, accounts: Accounts, token: str | None) -> str | int:
     """Id pemilik sesi yang masih berlaku."""
     if token and TOKEN.fullmatch(token):
         cursor.execute(accounts.current, (attempts.sha256(token),))

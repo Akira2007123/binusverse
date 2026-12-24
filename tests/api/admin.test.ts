@@ -244,7 +244,7 @@ test("perintah akun: aturan kata sandi, ganti kata sandi, dan hapus", async () =
       (error: { stderr: string }) => message.test(error.stderr),
     );
   fails(["buat", "editor"], "pendek\npendek\n", /minimal 15/);
-  fails(["buat", "editor"], "ini kata sandi editor\n", /nama atau email akun/);
+  fails(["buat", "editor"], "ini kata sandi editor\n", /nama akun ini/);
   fails(["buat", "editor"], "aaaaaaaaaaaaaaaaaaaa\n", /mudah ditebak/);
   fails(["buat", "editor"], `${PASSWORD}\nlain sekali bunyinya\n`, /tidak sama/);
   fails(["buat", "admin"], `${PASSWORD}\n${PASSWORD}\n`, /sudah ada/);

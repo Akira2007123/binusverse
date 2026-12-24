@@ -253,7 +253,8 @@ model AdminSession {
 
 /// Baris dibuat hanya setelah kode dari emailnya dimasukkan.
 model Visitor {
-  id        String   @id @db.VarChar(64)
+  /// Nomor urut dari 0. Yang akunnya dihapus tidak dipakai lagi.
+  id        Int      @id @default(autoincrement())
   name      String   @db.VarChar(100)
   /// Selalu @gmail.com, seperti yang diketik pendaftarnya.
   email     String   @db.VarChar(100)
@@ -273,7 +274,7 @@ model Visitor {
 }
 
 model VisitorCredential {
-  visitorId    String   @id @map("visitor_id") @db.VarChar(64)
+  visitorId    Int      @id @map("visitor_id")
   /// Argon2id, sama dengan AdminCredential.
   passwordHash String   @map("password_hash") @db.VarChar(255)
   createdAt    DateTime @default(now()) @map("created_at")
@@ -285,7 +286,7 @@ model VisitorCredential {
 /// Bukti persetujuan: versi pemberitahuan privasi yang disetujui dan kapan.
 model VisitorConsent {
   id            String   @id @db.VarChar(64)
-  visitorId     String   @map("visitor_id") @db.VarChar(64)
+  visitorId     Int      @map("visitor_id")
   policyVersion String   @map("policy_version") @db.VarChar(20)
   /// adult: 18 tahun ke atas. guardian: di bawah 18, orang tua atau wali mengizinkan.
   ageBasis      String   @map("age_basis") @db.VarChar(20)
@@ -301,7 +302,7 @@ model VisitorConsent {
 model VisitorSession {
   /// SHA-256 dari token acak di cookie. Token aslinya tidak pernah disimpan.
   id        String   @id @db.VarChar(64)
-  visitorId String   @map("visitor_id") @db.VarChar(64)
+  visitorId Int      @map("visitor_id")
   expiresAt DateTime @map("expires_at")
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @default(now()) @updatedAt @map("updated_at")

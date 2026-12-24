@@ -69,6 +69,7 @@ export function PasswordField({
         label={label}
         type={visible ? "text" : "password"}
         autoComplete={`${isNew ? "new" : "current"}-password`}
+        minLength={isNew ? 8 : undefined}
         maxLength={128}
         {...props}
       />

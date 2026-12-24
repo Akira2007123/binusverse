@@ -32,7 +32,8 @@ export const ACCOUNT = {
     emailHint: "Harus @gmail.com. Kode pendaftaran dikirim ke sini.",
     phone: "Nomor telepon",
     school: "Asal sekolah",
-    passwordHint: "Minimal 12 karakter. Beberapa kata acak lebih mudah diingat.",
+    passwordHint:
+      "Minimal 8 karakter, dengan huruf besar, huruf kecil, angka, dan karakter spesial seperti ! atau @.",
     age: "Umurmu",
     ages: {
       adult: "18 tahun ke atas",
@@ -50,10 +51,10 @@ export const ACCOUNT = {
   },
   code: {
     title: "Masukkan kode",
-    sentTo: "Kode 8 angka dikirim ke",
+    sentTo: "Kode 6 angka dikirim ke",
     hint: "Berlaku 15 menit. Kalau belum ada, cek folder Spam.",
     code: "Kode",
-    codeFormat: "8 angka dari email",
+    codeFormat: "6 angka dari email",
     submit: "Buat akun",
     sending: "Memeriksa…",
     resend: "Kirim kode baru",

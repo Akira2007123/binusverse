@@ -163,14 +163,19 @@ with connect(os.environ["LOGIN_URL"]) as connection, connection.cursor(binary=Tr
         # Pemeriksaan formulir sengaja dilewati: kalau suatu hari longgar, SQL-nya tetap aman.
         form = Registration(attack[:100], attack[:100], f"kunci{number}", attack[:20], attack[:150], "x", "adult")
         pending = visitors.start_registration(cursor, form)
-        token, code = pending.token, re.search(r"[0-9]{8}", pending.mail.text)[0]
+        token, code = pending.token, re.search(r"[0-9]{6}", pending.mail.text)[0]
         rejected(lambda: visitors.finish_registration(cursor, token, attack), "INVALID_CODE")
         rejected(lambda: visitors.finish_registration(cursor, attack, code), "CODE_EXPIRED")
         session = visitors.finish_registration(cursor, token, code)
         visitor_id = sessions.require(cursor, visitors.VISITORS, session)
         saved = visitors.profile(cursor, visitor_id)
         assert (saved["name"], saved["school"]) == (form.name, form.school), saved
-        assert visitors.delete(cursor, attack) is False
+        try:
+            visitors.delete(cursor, attack)
+        except psycopg.errors.InvalidTextRepresentation:
+            pass
+        else:
+            raise AssertionError("bukan nomor, tapi diterima")
     everyone = visitor_list.parse({"page": "1", "search": "", "school": "", "age": "", "since": "", "until": ""})
     assert visitor_list.find(cursor, everyone)["total"] == len(attacks)
     for attack in attacks:

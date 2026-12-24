@@ -5,8 +5,8 @@ import unicodedata
 from dataclasses import dataclass
 
 from .errors import ApiError
-from .passwords import normalize, password_problem
-from .settings import POLICY_VERSION, VISITOR_PASSWORD_MIN
+from .passwords import normalize, visitor_password_problem
+from .settings import POLICY_VERSION
 
 # Aturan nama Gmail: 6 sampai 30 huruf atau angka, titik hanya satu-satu di antaranya.
 _GMAIL = re.compile(r"([a-z0-9](?:\.?[a-z0-9]){5,29})@gmail\.com")
@@ -67,9 +67,9 @@ def parse_phone(text: str) -> str:
     return f"+62{match[1]}"
 
 
-def parse_password(text: str, personal: list[str]) -> str:
+def parse_password(text: str) -> str:
     password = normalize(text)
-    if problem := password_problem(password, VISITOR_PASSWORD_MIN, personal):
+    if problem := visitor_password_problem(password):
         raise _invalid("password", problem)
     return password
 
@@ -81,7 +81,7 @@ def parse(form: dict[str, str]) -> Registration:
     email, key = parse_email(form["email"])
     phone = parse_phone(form["phone"])
     school = _clean("school", "Asal sekolah", form["school"], 150, " .,'\u2019-()&0123456789")
-    password = parse_password(form["password"], [*name.split(), key, email.split("@")[0]])
+    password = parse_password(form["password"])
     if form["age"] not in AGES:
         raise _invalid("age", "Pilih salah satu.")
     if not form["consent"]:

@@ -2,7 +2,7 @@
 
 Backend BINUSVERSE (F-17): PostgreSQL di Supabase lewat Prisma 7, dengan API `/api/v1` di aplikasi Next.js yang sama. Tabelnya mengikuti ERD v1.0. API ini anonim. Akun admin dan pengunjung, beserta data pribadinya, dijelaskan di [akun.md](akun.md).
 
-Status 24 Desember 2026: penyedianya Supabase paket gratis (K-8), dan variabelnya belum diisi di Vercel. Selama itu situs berjalan seperti biasa: API menjawab 503 dan browser pengunjung tidak mengirim apa pun.
+Status 25 Desember 2026: hidup di Supabase paket gratis (K-8). Tanpa variabelnya situs berjalan seperti biasa: API menjawab 503 dan browser pengunjung tidak mengirim apa pun.
 
 Supabase hanya dipakai sebagai database. Login tetap Argon2id di layanan Python, bukan Supabase Auth, dan browser tidak pernah berhubungan langsung dengan Supabase.
 
@@ -102,7 +102,7 @@ Akun yang sudah terdaftar ada di tabel `Visitor`. Tanpa layanan akun, pemiliknya
 
 ## Mengubah tabel atau isi
 
-- **Tabel:** ubah `prisma/schema.prisma`, lalu dengan database di komputer sendiri jalankan `npx prisma migrate dev --create-only --name <nama>`. Bungkus isi `migration.sql` yang baru dengan `BEGIN;` di baris pertama dan `COMMIT;` di baris terakhir, supaya yang terputus di tengah tidak meninggalkan setengah tabel. Pasang dengan `npx prisma migrate dev`, jalankan `npx prisma generate`, dan commit foldernya. Setelah itu kembalikan `.env.local` milik Supabase dan jalankan `npm run db:setup`, **sebelum** kode barunya di-deploy. Migrasi yang sudah dijalankan tidak diubah lagi.
+- **Tabel:** ubah `prisma/schema.prisma`, lalu dengan database di komputer sendiri jalankan `npx prisma migrate dev --create-only --name <nama>`. Bungkus isi `migration.sql` yang baru dengan `BEGIN;` di baris pertama dan `COMMIT;` di baris terakhir, supaya yang terputus di tengah tidak meninggalkan setengah tabel. Pasang dengan `npx prisma migrate dev`, jalankan `npx prisma generate`, dan commit foldernya. Setelah itu kembalikan `.env.local` milik Supabase dan jalankan `npm run db:setup`, **sebelum** kode barunya di-deploy, dan langsung push sesudahnya kalau migrasinya mengubah kolom yang masih dipakai kode lama. Migrasi yang sudah dijalankan tidak diubah lagi.
 - **Tabel baru:** tambahkan juga baris `GRANT`-nya di `prisma/sql/akun-website.sql` (atau `akun-login.sql` untuk tabel akun), lengkap dengan `binusverse.`. `npm run db:setup` memasangnya. Tanpa itu API menjawab 503.
 - **Isi kampus dan Ariya:** ubah `src/content/`, lalu `npm run db:seed`. Perintah ini hanya menambah yang belum ada dan melaporkan yang berbeda. `npm run db:seed -- --perbarui` menimpa yang berbeda dan menyembunyikan yang sudah tidak ada. Seed tidak pernah menghapus baris atau menyentuh data pengunjung.
 

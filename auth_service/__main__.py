@@ -24,7 +24,7 @@ from dotenv import load_dotenv
 
 from . import admins, settings
 from .database import connect
-from .passwords import normalize, password_problem
+from .passwords import admin_password_problem, normalize
 from .routes import ROUTES
 
 # Dipakai rewrites di next.config.ts.
@@ -52,7 +52,7 @@ def _ask_password(username: str) -> str:
         return sys.stdin.readline().rstrip("\r\n")
 
     password = normalize(ask("Kata sandi baru: "))
-    if problem := password_problem(password, settings.ADMIN_PASSWORD_MIN, [username]):
+    if problem := admin_password_problem(password, username):
         sys.exit(problem)
     if normalize(ask("Ulangi kata sandi: ")) != password:
         sys.exit("Kedua kata sandi tidak sama. Tidak ada yang diubah.")

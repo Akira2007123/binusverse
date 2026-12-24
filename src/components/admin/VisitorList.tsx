@@ -8,7 +8,7 @@ import { callAuth, type Problem } from "@/lib/authApi";
 import { formatTime } from "@/lib/formatTime";
 
 type Visitor = {
-  id: string;
+  id: number;
   name: string;
   email: string;
   phone: string;
@@ -29,7 +29,7 @@ export function VisitorList() {
   const [query, setQuery] = useState({ filters: NO_FILTERS, page: 1, wait: 0 });
   const [data, setData] = useState<(Page & { filtered: boolean }) | null>(null);
   const [problem, setProblem] = useState<Problem | null>(null);
-  const [confirming, setConfirming] = useState<string | null>(null);
+  const [confirming, setConfirming] = useState<number | null>(null);
   /** Ditambah setelah menghapus, supaya daftarnya diambil ulang. */
   const [version, setVersion] = useState(0);
 
@@ -53,9 +53,9 @@ export function VisitorList() {
     };
   }, [query, version]);
 
-  async function remove(id: string) {
+  async function remove(id: number) {
     setConfirming(null);
-    const result = await callAuth("admin/visitors", "DELETE", { id });
+    const result = await callAuth("admin/visitors", "DELETE", { id: String(id) });
     if (result.problem) setProblem(result.problem);
     else setVersion((v) => v + 1);
   }
@@ -96,7 +96,7 @@ export function VisitorList() {
           role="region"
           aria-label={t.title}
         >
-          <table className="w-full min-w-[68rem] text-left text-sm">
+          <table className="w-full min-w-[60rem] text-left text-sm">
             <thead>
               <tr className="border-b border-white/20">
                 {t.columns.map((column) => (
@@ -112,9 +112,7 @@ export function VisitorList() {
             <tbody>
               {data.visitors.map((visitor) => (
                 <tr key={visitor.id} className="border-b border-white/10 align-top last:border-0">
-                  <td className="w-40 py-3 pr-4 font-mono text-xs leading-5 select-all">
-                    {visitor.id}
-                  </td>
+                  <td className="py-3 pr-4 tabular-nums">{visitor.id}</td>
                   <th scope="row" className="max-w-48 py-3 pr-4 font-semibold break-words">
                     {visitor.name}
                   </th>

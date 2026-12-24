@@ -77,7 +77,7 @@ function DetailsStep(props: { values: Values | null; onSent: (values: Values) =>
           defaultValue={old?.school}
           problem={problem}
         />
-        <PasswordField isNew minLength={12} hint={t.passwordHint} problem={problem} />
+        <PasswordField isNew hint={t.passwordHint} problem={problem} />
         <fieldset className="mt-5">
           <legend className="text-sm font-semibold">{t.age}</legend>
           {(["adult", "guardian"] as const).map((age) => (
@@ -139,6 +139,7 @@ function DetailsStep(props: { values: Values | null; onSent: (values: Values) =>
 /** `values` hilang bila tab dimuat ulang. Kodenya tetap bisa dipakai, hanya tidak bisa diulang. */
 function CodeStep({ email, values }: { email: string; values: Values | null }) {
   const t = ACCOUNT.code;
+  const [codesSent, setCodesSent] = useState(1);
   const { busy, problem, setProblem, form } = useAuthForm(async ({ code = "" }) => {
     const result = await callAuth("account/register", "PUT", { code });
     if (!result.problem) {
@@ -152,11 +153,12 @@ function CodeStep({ email, values }: { email: string; values: Values | null }) {
       <h1 className="mt-4 font-heading text-2xl font-semibold">{t.title}</h1>
       <CodeSentTo email={email} />
       <form {...form} className="mt-2">
-        <CodeField problem={problem} />
+        <CodeField key={codesSent} problem={problem} />
         <Submit label={t.submit} busyLabel={t.sending} busy={busy} problem={problem} />
       </form>
       <CodeActions
         onResend={values ? () => callAuth("account/register", "POST", values) : undefined}
+        onSent={() => setCodesSent((n) => n + 1)}
         onProblem={setProblem}
         onBack={() => setPendingCode("daftar", null)}
         backLabel={values ? t.edit : t.refill}

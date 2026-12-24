@@ -13,4 +13,8 @@ export const textLink =
 export const inputBox =
   "mt-1.5 h-12 w-full rounded-xl bg-white/10 px-4 text-base text-white ring-1 ring-white/20 focus:bg-white/15 focus:ring-2 focus:ring-orange-300 focus:outline-none aria-invalid:ring-2 aria-invalid:ring-amber-300 scheme-dark *:bg-[#003b78] [html.light_&]:text-[#00203f] [html.light_&]:scheme-light [html.light_&]:*:bg-white";
 
+/** Satu angka kode email. Yang akan diisi ditandai selama isiannya aktif. */
+export const codeBox =
+  "flex h-14 items-center justify-center rounded-xl bg-white/10 font-heading text-2xl font-semibold text-white ring-1 ring-white/20 outline-orange-300 group-focus-within:data-active:outline-2 [html.light_&]:text-[#00203f] [html.light_&]:outline-[#c2410c]";
+
 export const hint = "text-sm leading-relaxed text-slate-300";

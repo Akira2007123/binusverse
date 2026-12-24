@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
-import { Field } from "@/components/account/fields";
-import { hint, textLink } from "@/components/account/styles";
+import { useId, useState, type ClipboardEvent, type SyntheticEvent } from "react";
+import { FieldProblem } from "@/components/account/fields";
+import { codeBox, hint, textLink } from "@/components/account/styles";
 import { ACCOUNT } from "@/content/account";
 import type { Problem } from "@/lib/authApi";
 
@@ -10,28 +10,96 @@ import type { Problem } from "@/lib/authApi";
 
 const t = ACCOUNT.code;
 
+/** Sama dengan CODE_DIGITS di auth_service/settings.py. */
+const DIGITS = 6;
+
+const digitsOnly = (text: string) => text.normalize("NFKC").replace(/\D/g, "").slice(0, DIGITS);
+
 export const CodeSentTo = ({ email }: { email: string }) => (
   <p className={`mt-2 ${hint}`}>
     {t.sentTo} <strong className="break-all text-white">{email}</strong>. {t.hint}
   </p>
 );
 
-export const CodeField = ({ problem }: { problem: Problem | null }) => (
-  <Field
-    name="code"
-    label={t.code}
-    inputMode="numeric"
-    autoComplete="one-time-code"
-    pattern="\s*([0-9]\s*){8}"
-    title={t.codeFormat}
-    autoFocus
-    problem={problem}
-  />
-);
+/**
+ * Satu kotak per angka. Isiannya tetap satu, transparan di atas kotak-kotaknya, supaya tempel,
+ * isi otomatis dari HP, dan pembaca layar bekerja seperti biasa. Beri `key` baru setiap kali kode
+ * baru dikirim, supaya angka yang lama tidak tertinggal.
+ */
+export function CodeField({ problem }: { problem: Problem | null }) {
+  const id = useId();
+  const [code, setCode] = useState("");
+  const [selected, setSelected] = useState([0, 0]);
+  const [shown, setShown] = useState(problem);
+  const invalid = problem?.field === "code";
+  if (problem !== shown) {
+    setShown(problem);
+    // Salah atau kedaluwarsa: langsung bisa diisi kode lain.
+    if (invalid || problem?.code === "CODE_EXPIRED") setCode("");
+  }
+
+  /** Kursornya tidak terlihat, jadi selalu di belakang angka terakhir. */
+  function onSelect({ currentTarget: input }: SyntheticEvent<HTMLInputElement>) {
+    const { selectionStart, selectionEnd } = input;
+    if (selectionStart === selectionEnd) input.setSelectionRange(DIGITS, DIGITS);
+    setSelected([selectionStart ?? 0, selectionEnd ?? 0]);
+  }
+
+  /** Kode yang lengkap menggantikan yang sudah terisi. */
+  function onPaste(event: ClipboardEvent<HTMLInputElement>) {
+    const pasted = digitsOnly(event.clipboardData.getData("text"));
+    if (pasted.length < DIGITS) return;
+    event.preventDefault();
+    setCode(pasted);
+  }
+
+  const [from = 0, to = 0] = selected;
+  /** Kotak yang akan diisi atau, kalau ada yang diblok, yang akan diganti. */
+  const isActive = (box: number) =>
+    from === to ? box === Math.min(code.length, DIGITS - 1) : box >= from && box < to;
+
+  return (
+    <div className="mt-4">
+      <label htmlFor={id} className="text-sm font-semibold">
+        {t.code}
+      </label>
+      <div className="group relative mt-1.5">
+        <div aria-hidden className="grid grid-cols-6 gap-2 lp-sm:gap-3">
+          {Array.from({ length: DIGITS }, (_, i) => (
+            <span key={i} data-active={isActive(i) || undefined} className={codeBox}>
+              {code[i]}
+            </span>
+          ))}
+        </div>
+        <input
+          id={id}
+          name="code"
+          value={code}
+          onChange={(event) => setCode(digitsOnly(event.target.value))}
+          onPaste={onPaste}
+          onSelect={onSelect}
+          onClick={onSelect}
+          inputMode="numeric"
+          autoComplete="one-time-code"
+          pattern={`[0-9]{${DIGITS}}`}
+          title={t.codeFormat}
+          required
+          autoFocus
+          aria-invalid={invalid || undefined}
+          aria-describedby={`${id}-p`}
+          // Bukan opacity-0: Safari di iPhone tidak menawarkan Tempel di isian yang tembus pandang.
+          className="absolute inset-0 h-full w-full bg-transparent text-base text-transparent caret-transparent outline-none! selection:bg-transparent selection:text-transparent autofill:opacity-0"
+        />
+      </div>
+      <FieldProblem id={`${id}-p`} name="code" problem={problem} />
+    </div>
+  );
+}
 
 /** Tanpa `onResend` hanya ada tombol kembali ke formulir. */
 export function CodeActions(props: {
   onResend?: () => Promise<{ problem?: Problem }>;
+  onSent: () => void;
   onProblem: (problem: Problem | null) => void;
   onBack: () => void;
   backLabel: string;
@@ -44,6 +112,7 @@ export function CodeActions(props: {
     setState(problem ? "idle" : "sent");
     // Tanpa `field`: isian yang ditolak tidak ada di langkah ini.
     props.onProblem(problem ? { message: problem.message } : null);
+    if (!problem) props.onSent();
   }
 
   return (

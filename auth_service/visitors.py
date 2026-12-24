@@ -188,18 +188,19 @@ def start_registration(cursor: Cursor, form: Registration) -> Pending:
 def finish_registration(cursor: Cursor, token: str | None, code: str) -> str:
     """Membuat akunnya dan mengembalikan token sesi: yang baru mendaftar langsung masuk."""
     email_key, data, agreed_at = _redeem(cursor, REGISTER, token, code)
-    visitor_id = str(uuid.uuid4())
     with cursor.connection.transaction():
         _use_up(cursor, REGISTER, email_key)
         try:
             cursor.execute(
                 'INSERT INTO binusverse."Visitor"'
-                " (id, name, email, email_key, phone, school, created_at, updated_at) VALUES"
-                " (%s, %s, %s, %s, %s, %s, timezone('UTC', now()), timezone('UTC', now()))",
-                (visitor_id, data["name"], data["email"], email_key, data["phone"], data["school"]),
+                " (name, email, email_key, phone, school, created_at, updated_at) VALUES"
+                " (%s, %s, %s, %s, %s, timezone('UTC', now()), timezone('UTC', now()))"
+                " RETURNING id",
+                (data["name"], data["email"], email_key, data["phone"], data["school"]),
             )
         except IntegrityError:  # dua pendaftaran email yang sama selesai bersamaan
             raise ApiError("CODE_EXPIRED") from None
+        (visitor_id,) = cursor.fetchone()
         cursor.execute(
             'INSERT INTO binusverse."VisitorCredential"'
             " (visitor_id, password_hash, created_at, updated_at)"
@@ -221,9 +222,9 @@ def start_reset(cursor: Cursor, email: str, email_key: str) -> Pending:
     dipindah ke jatah pendaftaran, jadi email karangan tidak menghabiskan jatah pemilik akun.
     """
     own, for_site = _reserve_mail(cursor, RESET, email_key, "akun")
-    cursor.execute('SELECT id, name FROM binusverse."Visitor" WHERE email_key = %s', (email_key,))
+    cursor.execute('SELECT id FROM binusverse."Visitor" WHERE email_key = %s', (email_key,))
     if row := cursor.fetchone():
-        token, code = _open_code(cursor, RESET, email_key, {"id": row[0], "name": row[1]})
+        token, code = _open_code(cursor, RESET, email_key, {"id": row[0]})
         return Pending(token, mailer.reset_code(email, code), (own, for_site))
     attempts.forget(cursor, for_site)
     token, _ = _open_code(cursor, RESET, email_key, None)
@@ -236,9 +237,9 @@ def start_reset(cursor: Cursor, email: str, email_key: str) -> Pending:
 
 def finish_reset(cursor: Cursor, token: str | None, code: str, password: str) -> str:
     """Semua sesi lama dikeluarkan, karena kata sandi lamanya mungkin dipegang orang lain."""
-    parse_password(password, [])  # ditolak sebelum memotong jatah tebakan kode
+    password = parse_password(password)  # ditolak sebelum memotong jatah tebakan kode
     email_key, data, _ = _redeem(cursor, RESET, token, code)
-    password_hash = hash_password(parse_password(password, [*data["name"].split(), email_key]))
+    password_hash = hash_password(password)
     with cursor.connection.transaction():
         _use_up(cursor, RESET, email_key)
         cursor.execute(VISITORS.rehash, (password_hash, data["id"]))
@@ -252,7 +253,7 @@ def finish_reset(cursor: Cursor, token: str | None, code: str, password: str) ->
     return session
 
 
-def profile(cursor: Cursor, visitor_id: str) -> dict:
+def profile(cursor: Cursor, visitor_id: int) -> dict:
     cursor.execute(
         "SELECT name, email, phone, school, age_basis, agreed_at, visitor.created_at"
         ' FROM binusverse."Visitor" AS visitor'
@@ -263,7 +264,7 @@ def profile(cursor: Cursor, visitor_id: str) -> dict:
     return as_json(cursor.fetchone(), names)
 
 
-def delete(cursor: Cursor, visitor_id: str) -> bool:
+def delete(cursor: Cursor, visitor_id: int) -> bool:
     """Kata sandi, persetujuan, dan sesinya ikut terhapus lewat foreign key."""
     cursor.execute(
         'DELETE FROM binusverse."VisitorCode" AS code USING binusverse."Visitor" AS visitor'

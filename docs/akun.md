@@ -5,7 +5,7 @@ Dua macam akun, satu layanan Python (`auth_service/`) dengan kata sandi yang di-
 - **Pengunjung** mendaftar sendiri di `/daftar` dengan nama, Gmail, nomor telepon, asal sekolah, dan kata sandi. Akunnya baru jadi setelah kode dari email dimasukkan. Mereka bisa melihat datanya di `/akun`; yang bisa menghapus akun hanya admin. Selama akun aktif, kampus 3D (`/explore`) hanya bisa dibuka setelah login.
 - **Admin** dibuat lewat perintah di komputer sendiri, masuk di `/admin/login`, lalu mencari, menyaring, dan menghapus data pengunjung. Halamannya bisa dipasang sebagai website tersendiri, lihat [Website khusus admin](#website-khusus-admin). Kata sandi pengunjung tidak bisa dilihat siapa pun, termasuk admin.
 
-Status 24 Desember 2026: kodenya lengkap dan sudah dites di komputer, tetapi belum hidup di website. Yang kurang adalah menyambungkan Supabase ([database.md](database.md)), akun Gmail pengirim, dan tinjauan isi `/privasi`. Selama variabelnya kosong, semua halaman akun menjawab 404, `/explore` terbuka untuk siapa saja, dan situs berjalan seperti biasa.
+Status 25 Desember 2026: hidup di website. Isi `/privasi` masih draf. Kalau variabelnya dikosongkan, semua halaman akun menjawab 404, `/explore` terbuka untuk siapa saja, dan situs berjalan seperti biasa.
 
 ## Cara kerjanya
 
@@ -25,6 +25,8 @@ Status 24 Desember 2026: kodenya lengkap dan sudah dites di komputer, tetapi bel
 | `GET /api/account/cleanup` | Membuang data kedaluwarsa. Dipanggil Vercel sekali sehari (`crons` di `vercel.json`) |
 | `POST`, `DELETE /api/admin/session` | Admin masuk dan keluar |
 | `POST`, `DELETE /api/admin/visitors` | Cari di daftar pengunjung, 50 per halaman; hapus satu akun. Yang dicari dikirim di isi permintaan, karena alamat permintaan bisa tercatat di log |
+
+`Visitor.id` adalah nomor urut dari PostgreSQL: pendaftar pertama 0, berikutnya 1, dan seterusnya. Nomor yang akunnya dihapus tidak dipakai lagi. Kalau server database mati mendadak, nomornya bisa melompat sampai sekitar 32; itu cara kerja PostgreSQL dan bukan berarti ada data yang hilang. Hanya admin yang melihat nomornya, dan mencari nomor yang persis sama menaruh pemiliknya di baris teratas.
 
 Browser mengirim kata sandi langsung ke layanan Python; Next.js tidak pernah menerimanya. Sesi adalah token acak 32 byte di cookie, dan database hanya menyimpan SHA-256-nya.
 
@@ -104,7 +106,7 @@ Setelah langkah di [database.md](database.md) selesai:
 
 Setelah deploy, **Settings > Cron Jobs** harus menampilkan `/api/account/cleanup`. Tekan **Run** sekali dan pastikan log-nya 200.
 
-Vercel mengenali file di `api/` sendiri dan memasang paket dari `uv.lock`. Diuji 24 Desember 2026 dengan `vercel build` dan runtime Python Vercel di komputer sendiri, tersambung ke PostgreSQL lewat tiruan pooler Supabase; belum pernah dijalankan di Vercel sungguhan, dan email belum pernah dikirim lewat Gmail sungguhan.
+Vercel mengenali file di `api/` sendiri dan memasang paket dari `uv.lock`.
 
 Untuk menutup pendaftaran, ganti isi `NEXT_PUBLIC_ACCOUNTS` menjadi `tutup`, lalu deploy ulang. Tidak ada akun baru yang bisa dibuat, tetapi yang sudah mendaftar tetap bisa masuk dan membaca `/privasi`. Mengosongkan variabelnya menghilangkan semua halaman itu, jadi lakukan hanya kalau data pengunjungnya juga sudah dihapus (lihat [database.md](database.md)).
 
@@ -131,8 +133,9 @@ Untuk mencobanya di komputer sendiri, isi `SITE_MODE` di `.env.local`.
 ## Pengamanan
 
 - **Hash:** Argon2id 64 MiB, 3 putaran, 4 jalur, salt acak 16 byte per akun (pilihan kedua RFC 9106, di atas batas minimum OWASP). Hash dengan pengaturan lama diperbarui saat pemiliknya masuk.
-- **Kata sandi:** minimal 12 karakter untuk pengunjung dan 15 untuk admin. Yang umum, berulang, atau berisi nama sendiri ditolak.
-- **Email fiktif:** hanya `@gmail.com` dengan bentuk yang sah, dan akunnya baru ada setelah kode 8 angka dari kotak masuk itu dimasukkan di browser yang sama. Kode berlaku 15 menit dan mati setelah 5 kali salah.
+- **Kata sandi pengunjung:** minimal 8 karakter dengan paling sedikit satu huruf besar, huruf kecil, angka, dan karakter spesial. Isinya bebas, termasuk nama sendiri dan yang mudah ditebak seperti `Password1!`; penahannya adalah batas tebakan di bawah. Akun dengan kata sandi dari aturan sebelumnya tetap bisa masuk.
+- **Kata sandi admin:** minimal 15 karakter. Yang umum, berulang, atau berisi nama akunnya ditolak.
+- **Email fiktif:** hanya `@gmail.com` dengan bentuk yang sah, dan akunnya baru ada setelah kode 6 angka dari kotak masuk itu dimasukkan di browser yang sama. Kode berlaku 15 menit dan mati setelah 5 kali salah.
 - **Satu Gmail satu akun:** titik di alamat Gmail diabaikan dan alias `+` ditolak.
 - **Bot:** isian jebakan yang tidak terlihat orang, dan batas jumlah email di bawah, ditambah aturan di Vercel Firewall. Bot yang punya ribuan Gmail asli tetap bisa mendaftar.
 - **Batas email:** dari satu jaringan paling banyak 5 kode per alamat dan 60 email per jam; dari semua jaringan 15 kode per alamat per jam. Seluruh situs 300 email pendaftaran dan 100 email ganti kata sandi per hari, dihitung terpisah supaya banjir pendaftaran tidak ikut menutup ganti kata sandi. Email yang gagal dikirim tidak dihitung, dan data pendaftarnya langsung dibuang. Satu WiFi sekolah adalah satu jaringan: sebelum acara besar, naikkan `MAILS_PER_NETWORK`.

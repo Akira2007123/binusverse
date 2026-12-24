@@ -31,7 +31,7 @@ ADMIN_COOKIE = "bv_admin"
 VISITOR_COOKIE = "bv_account"
 CODE_COOKIE = "bv_code"
 
-_UUID = re.compile(r"[0-9a-f-]{36}")
+_VISITOR_ID = re.compile(r"0|[1-9][0-9]{0,8}")
 
 
 def _admin_log_in(request: Request) -> Reply:
@@ -69,8 +69,9 @@ def _admin_delete_visitor(request: Request) -> Reply:
     form = request.fields("id")
     with database() as cursor:
         sessions.require(cursor, ADMINS, request.cookie(ADMIN_COOKIE))
-        deleted = _UUID.fullmatch(form["id"]) and visitors.delete(cursor, form["id"])
-    return Reply(200, {"deleted": bool(deleted)})
+        if not _VISITOR_ID.fullmatch(form["id"]):
+            raise ApiError("INVALID_INPUT")
+        return Reply(200, {"deleted": visitors.delete(cursor, int(form["id"]))})
 
 
 def _signed_in(token: str) -> Reply:

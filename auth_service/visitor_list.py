@@ -19,8 +19,7 @@ _DATE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
 _GMAIL = re.compile(r"([a-z0-9.]+)@gmail\.com")
 _LONGEST = 150  # sama dengan nama sekolah terpanjang
 
-# strpos(), bukan LIKE, supaya % dan _ dicari apa adanya. ID hanya dicocokkan dari depan, karena
-# nama pendek seperti "Ade" juga bisa muncul di tengah ID. Tanggalnya menurut WIB.
+# strpos(), bukan LIKE, supaya % dan _ dicari apa adanya. Tanggalnya menurut WIB.
 _MATCHING = """
     FROM binusverse."Visitor" AS visitor
     JOIN binusverse."VisitorConsent" ON visitor_id = visitor.id
@@ -29,7 +28,7 @@ _MATCHING = """
         OR strpos(lower(concat_ws(E'\\n', name, email, school)), lower(%(search)s)) > 0
         OR email_key = %(email_key)s
         OR strpos(phone, %(phone)s) > 0
-        OR starts_with(visitor.id, lower(%(search)s))
+        OR visitor.id::text = %(search)s
     )
     AND (%(school)s = '' OR lower(school) = lower(%(school)s))
     AND (%(age)s = '' OR age_basis = %(age)s)
@@ -86,7 +85,9 @@ def find(cursor: Cursor, query: dict) -> dict:
     cursor.execute(
         "SELECT visitor.id, name, email, phone, school, age_basis, visitor.created_at"
         + _MATCHING
-        + " ORDER BY visitor.created_at DESC, visitor.id LIMIT %(size)s OFFSET %(skip)s",
+        # Angka juga cocok dengan nomor telepon dan sekolah; ID yang persis sama didahulukan.
+        + " ORDER BY visitor.id::text = %(search)s DESC, visitor.id DESC"
+        " LIMIT %(size)s OFFSET %(skip)s",
         query,
     )
     names = ("id", "name", "email", "phone", "school", "age", "createdAt")

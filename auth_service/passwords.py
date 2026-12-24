@@ -10,7 +10,7 @@ from argon2 import PasswordHasher, Type
 from argon2.exceptions import InvalidHashError, VerificationError
 
 from .errors import ApiError
-from .settings import PASSWORD_MAX
+from .settings import ADMIN_PASSWORD_MIN, PASSWORD_MAX, VISITOR_PASSWORD_MIN
 
 # Pilihan kedua RFC 9106 (64 MiB, 3 putaran), di atas batas minimum OWASP (19 MiB, 2 putaran).
 # Ditulis lengkap supaya pembaruan paket tidak mengubahnya diam-diam.
@@ -24,6 +24,7 @@ _SLOT_WAIT_SECONDS = 5
 
 # Potongan yang paling sering muncul di daftar kata sandi bocor.
 _COMMON = ("password", "katasandi", "qwerty", "12345", "abcdef", "binus")
+_TOO_LONG = f"Kata sandi maksimal {PASSWORD_MAX} karakter."
 
 
 def normalize(password: str) -> str:
@@ -64,16 +65,37 @@ def needs_rehash(stored_hash: str) -> bool:
     return _HASHER.check_needs_rehash(stored_hash)
 
 
-def password_problem(password: str, minimum: int, personal: list[str]) -> str | None:
-    """Alasan kata sandi baru ditolak, atau None. `personal`: nama atau email pemiliknya."""
-    if len(password) < minimum:
-        return f"Kata sandi minimal {minimum} karakter. Beberapa kata acak lebih mudah diingat."
+def admin_password_problem(password: str, username: str) -> str | None:
+    """Alasan kata sandi baru ditolak, atau None."""
+    if len(password) < ADMIN_PASSWORD_MIN:
+        return (
+            f"Kata sandi minimal {ADMIN_PASSWORD_MIN} karakter."
+            " Beberapa kata acak lebih mudah diingat."
+        )
     if len(password) > PASSWORD_MAX:
-        return f"Kata sandi maksimal {PASSWORD_MAX} karakter."
+        return _TOO_LONG
     lowered = password.casefold()
-    if any(len(part) > 3 and part.casefold() in lowered for part in personal):
-        return "Kata sandi tidak boleh memuat nama atau email akun ini."
+    if len(username) > 3 and username in lowered:
+        return "Kata sandi tidak boleh memuat nama akun ini."
     joined = "".join(lowered.split())
     if any(word in joined for word in _COMMON) or len(set(joined)) < 6:
         return "Kata sandi ini terlalu mudah ditebak. Coba beberapa kata acak."
     return None
+
+
+def visitor_password_problem(password: str) -> str | None:
+    """Alasan kata sandi baru ditolak, atau None. Isinya bebas, termasuk nama sendiri."""
+    if len(password) > PASSWORD_MAX:
+        return _TOO_LONG
+    required = {
+        f"minimal {VISITOR_PASSWORD_MIN} karakter": len(password) >= VISITOR_PASSWORD_MIN,
+        "huruf besar": any(c.isupper() for c in password),
+        "huruf kecil": any(c.islower() for c in password),
+        "angka": any(c.isdecimal() for c in password),
+        # Tanda baca dan simbol. Spasi boleh dipakai, tapi tidak dihitung.
+        "karakter spesial seperti ! atau @": any(
+            unicodedata.category(c)[0] in "PS" for c in password
+        ),
+    }
+    missing = [rule for rule, met in required.items() if not met]
+    return f"Kata sandinya masih kurang: {', '.join(missing)}." if missing else None

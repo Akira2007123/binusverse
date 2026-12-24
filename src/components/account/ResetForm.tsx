@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { CodeActions, CodeField, CodeSentTo } from "@/components/account/CodeStep";
 import { EmailField, PasswordField, Submit } from "@/components/account/fields";
 import { hint } from "@/components/account/styles";
@@ -32,6 +33,7 @@ function EmailStep() {
 
 function NewPasswordStep({ email }: { email: string }) {
   const t = ACCOUNT.reset;
+  const [codesSent, setCodesSent] = useState(1);
   const { busy, problem, setProblem, form } = useAuthForm(async ({ code = "", password = "" }) => {
     const result = await callAuth("account/password", "PUT", { code, password });
     if (!result.problem) {
@@ -46,10 +48,9 @@ function NewPasswordStep({ email }: { email: string }) {
       <form {...form} className="mt-2">
         {/* Untuk pengelola kata sandi di browser. Tanpa `name`, jadi tidak ikut dikirim. */}
         <input type="email" autoComplete="username" value={email} readOnly hidden />
-        <CodeField problem={problem} />
+        <CodeField key={codesSent} problem={problem} />
         <PasswordField
           isNew
-          minLength={12}
           label={t.newPassword}
           hint={ACCOUNT.register.passwordHint}
           problem={problem}
@@ -58,6 +59,7 @@ function NewPasswordStep({ email }: { email: string }) {
       </form>
       <CodeActions
         onResend={() => callAuth("account/password", "POST", { email })}
+        onSent={() => setCodesSent((n) => n + 1)}
         onProblem={setProblem}
         onBack={() => setPendingCode("sandi", null)}
         backLabel={t.edit}

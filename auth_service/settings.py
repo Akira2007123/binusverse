@@ -10,7 +10,7 @@ LOGIN_LIMIT = 10
 LOGIN_WINDOW_MINUTES = 15
 
 # Kode verifikasi lewat email.
-CODE_DIGITS = 8
+CODE_DIGITS = 6
 CODE_MINUTES = 15
 CODE_TRIES = 5
 
@@ -27,9 +27,10 @@ MAILS_PER_DAY = {"umum": 300, "akun": 100}
 
 MAX_BODY_BYTES = 4_096
 
-# Admin memakai panjang minimum NIST SP 800-63B-4 untuk kata sandi tanpa faktor kedua.
+# Admin memakai panjang minimum NIST SP 800-63B-4 untuk kata sandi tanpa faktor kedua. Kata sandi
+# pengunjung lebih pendek, tapi wajib berisi empat jenis karakter (passwords.py).
 ADMIN_PASSWORD_MIN = 15
-VISITOR_PASSWORD_MIN = 12
+VISITOR_PASSWORD_MIN = 8
 PASSWORD_MAX = 128
 
 # Dicatat di VisitorConsent. Ganti setiap kali isi src/content/privacy.ts berubah artinya.

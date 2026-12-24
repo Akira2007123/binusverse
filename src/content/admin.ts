@@ -34,7 +34,7 @@ export const ADMIN = {
     none: "Belum ada yang mendaftar.",
     total: (n: number) => `${n} akun, yang terbaru di atas`,
     noMatch: "Tidak ada akun yang cocok.",
-    matches: (n: number) => `${n} akun yang cocok, yang terbaru di atas`,
+    matches: (n: number) => `${n} akun yang cocok`,
     columns: ["ID", "Nama", "Email", "Nomor telepon", "Asal sekolah", "Umur", "Terdaftar"],
     ages: { adult: "18+", guardian: "Di bawah 18, izin wali" },
     remove: "Hapus",
