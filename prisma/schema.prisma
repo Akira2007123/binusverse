@@ -5,8 +5,8 @@
 //
 // Data pribadi hanya boleh ada di Visitor dan VisitorCode, dan hanya yang
 // diputuskan pemilik proyek: nama, email, nomor HP, asal sekolah. SupportMessage
-// berisi tulisan bebas, jadi diperlakukan sama. Jangan menambah NIM, alamat IP, atau
-// sidik perangkat di tabel mana pun. Lihat docs/akun.md.
+// dan AssistantQuestion berisi tulisan bebas, jadi diperlakukan sama. Jangan menambah
+// NIM, alamat IP, atau sidik perangkat di tabel mana pun. Lihat docs/akun.md.
 
 generator client {
   provider = "prisma-client"
@@ -360,6 +360,22 @@ model AuthAttempt {
   updatedAt  DateTime @default(now()) @updatedAt @map("updated_at")
 
   @@index([attemptKey, createdAt])
+  @@index([createdAt])
+}
+
+/// Pertanyaan yang diketik ke Ariya, tanpa penanyanya. Situsnya hanya bisa menambah, layanan akun
+/// hanya bisa membaca dan menghapus. Dihapus setelah 90 hari (auth_service/questions.py).
+model AssistantQuestion {
+  id        String   @id @default(uuid(7)) @db.VarChar(64)
+  /// Tanpa email dan nomor panjang (src/server/assistant/record.ts), dan tanpa pemiliknya.
+  question  String   @db.VarChar(300)
+  /// ai, menu (teks menu, tanpa AI), atau none (tidak terjawab).
+  outcome   String   @db.VarChar(10)
+  /// ID jawaban menu yang dipakai, misalnya kampus.apa.
+  sources   String[] @default([]) @db.VarChar(64)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
   @@index([createdAt])
 }
 

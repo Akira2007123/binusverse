@@ -339,6 +339,19 @@ test("salam dan kalimat tentang menyakiti diri dikenali sebelum AI ditanya", () 
     "aku di bully temen",
     "aku di pukul papa",
     "aku dipukulin terus di sekolah",
+    "ayahku suka mukulin aku tiap malam",
+    "papa sering memukul saya",
+    "kakak kelas nendang gue mulu",
+    "dia ngancam aku",
+    "mereka ngebully saya",
+    "temen sering nyakitin aku",
+    "dia sakiti saya",
+    "papa suka pegang pegang badan aku",
+    "guruku megang-megang aku",
+    "aku dipegang-pegang sama om",
+    "capek banget hidup",
+    "udah lelah hidup",
+    "pengen ngilang aja",
   ]) {
     assert.ok(needsHelp(text), text);
   }
@@ -354,6 +367,17 @@ test("salam dan kalimat tentang menyakiti diri dikenali sebelum AI ditanya", () 
     "will i get hit with extra fees",
     "perpustakaan buka di pukul berapa?",
     "tutup di pukul 5 sore?",
+    "jam buka perpustakaan pukul berapa saya bisa datang",
+    "biaya hidup di Alam Sutera berapa",
+    "cara pegang HP di kampus 3D",
+    "tombol hilang di HP saya",
+    "avatar saya mau hilang gimana",
+    "capek hidup di kos, ada asrama?",
+    "cara nyentuh objek di kampus 3D",
+    "siapa yang ngajar saya nanti",
+    "nama saya Endang saya mau tanya jurusan",
+    "kalau sakit saya harus izin ke siapa",
+    "penyakit saya kambuh, bisa ikut kuliah online?",
   ]) {
     assert.ok(!needsHelp(text), text);
   }

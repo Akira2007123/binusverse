@@ -21,6 +21,9 @@ GRANT SELECT, INSERT ON binusverse."TourEvent" TO bv_web;
 GRANT SELECT, INSERT ON binusverse."AttendanceDemo" TO bv_web;
 GRANT SELECT, INSERT ON binusverse."GuideSelection" TO bv_web;
 
+-- Pertanyaan ke Ariya hanya bisa ditambah; yang membacanya akun di akun-login.sql.
+GRANT INSERT ON binusverse."AssistantQuestion" TO bv_web;
+
 -- Memeriksa cookie admin dan pengunjung. Dari tabel pengunjung hanya dua kolom ini: cukup
 -- untuk tahu sesinya masih berlaku, tidak untuk tahu siapa pemiliknya. AdminCredential (hash
 -- kata sandi) dan data pengunjung lainnya hanya untuk akun di akun-login.sql.

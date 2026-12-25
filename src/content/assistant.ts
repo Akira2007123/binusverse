@@ -27,7 +27,7 @@ export const ASSISTANT = {
   signInNote: "Mau bertanya dengan kata-katamu sendiri? Login dulu.",
   privacy: "Pemberitahuan privasi",
   footer:
-    "Pertanyaan yang diketik dijawab AI dan bisa keliru, jadi cek sumbernya. Jangan tulis data pribadi. Ariya bukan layanan resmi BINUS.",
+    "Pertanyaan yang diketik dijawab AI dan bisa keliru, jadi cek sumbernya. Isinya disimpan 90 hari tanpa akunmu, jadi jangan tulis nama atau data pribadi lain. Ariya bukan layanan resmi BINUS.",
   problems: {
     signedOut: "Sesi loginmu sudah berakhir. Login lagi untuk bertanya.",
     crowded: "Pertanyaanmu terlalu cepat atau terlalu banyak. Coba lagi beberapa saat lagi.",

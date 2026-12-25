@@ -51,6 +51,10 @@ export async function callAuth<T = unknown>(
 
 type Reply<T> = { data?: T; error?: Problem & { requestId?: string } };
 
-type AdminPath = "admin/session" | "admin/visitors" | `admin/visitors?id=${number}`;
+export type AdminPath =
+  | "admin/session"
+  | "admin/visitors"
+  | "admin/visitors?view=questions"
+  | `admin/visitors?id=${number}`;
 type AccountPath =
   "account" | "account?view=messages" | "account/session" | "account/register" | "account/password";

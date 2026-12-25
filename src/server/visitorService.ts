@@ -33,7 +33,7 @@ async function findSession(headers: Headers) {
 let size = { bytes: 0, checkedAt: -Infinity };
 
 /** Menolak catatan anonim baru bila databasenya hampir penuh. Ukurannya dicek sekali semenit. */
-async function assertRoom() {
+export async function assertRoom() {
   if (Date.now() - size.checkedAt > LIMITS.windowMs) {
     const [row] = await db().$queryRaw<[{ bytes: bigint }]>`
       SELECT pg_database_size(current_database()) AS bytes`;

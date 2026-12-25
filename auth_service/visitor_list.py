@@ -13,7 +13,7 @@ from .registration import without_separators
 # Semua isian selalu dikirim; yang kosong berarti tanpa filter itu.
 FIELDS = ("page", "search", "school", "since", "until")
 
-_PAGE_SIZE = 50
+PAGE_SIZE = 50
 _PAGE = re.compile(r"[1-9][0-9]{0,4}")
 _DATE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
 _GMAIL = re.compile(r"([a-z0-9.]+)@gmail\.com")
@@ -36,10 +36,7 @@ _MATCHING = """
 
 
 def parse(fields: dict[str, str]) -> dict:
-    page = fields["page"]
-    if not _PAGE.fullmatch(page):
-        raise ApiError("INVALID_INPUT")
-    search = _text(fields["search"])
+    search = text(fields["search"])
     # Nomor tersimpan sebagai +628...; yang dicari boleh ditulis 0812-3456 atau 62 812 3456.
     phone = re.sub(r"^(\+?62)?0?(?=8)", "", without_separators(search))
     # Alamat lengkap juga dicocokkan tanpa titik, seperti Gmail: orang yang meminta datanya
@@ -49,19 +46,25 @@ def parse(fields: dict[str, str]) -> dict:
         "search": search,
         "phone": phone or search,
         "email_key": gmail[1].replace(".", "") if gmail else "",
-        "school": _text(fields["school"]),
+        "school": text(fields["school"]),
         "since": _date(fields["since"]),
         "until": _date(fields["until"]),
-        "size": _PAGE_SIZE,
-        "skip": (int(page) - 1) * _PAGE_SIZE,
+        "size": PAGE_SIZE,
+        "skip": skip(fields["page"]),
     }
 
 
-def _text(value: str) -> str:
-    text = " ".join(unicodedata.normalize("NFC", value).split())
-    if len(text) > _LONGEST or "\0" in text:  # PostgreSQL menolak karakter nol
+def skip(page: str) -> int:
+    if not _PAGE.fullmatch(page):
         raise ApiError("INVALID_INPUT")
-    return text
+    return (int(page) - 1) * PAGE_SIZE
+
+
+def text(value: str) -> str:
+    tidy = " ".join(unicodedata.normalize("NFC", value).split())
+    if len(tidy) > _LONGEST or "\0" in tidy:  # PostgreSQL menolak karakter nol
+        raise ApiError("INVALID_INPUT")
+    return tidy
 
 
 def _date(value: str) -> date | None:
@@ -94,4 +97,4 @@ def find(cursor: Cursor, query: dict) -> dict:
         'SELECT min(school) FROM binusverse."Visitor" GROUP BY lower(school) ORDER BY lower(school)'
     )
     schools = [school for (school,) in cursor.fetchall()]
-    return {"total": total, "pageSize": _PAGE_SIZE, "schools": schools, "visitors": visitors}
+    return {"total": total, "pageSize": PAGE_SIZE, "schools": schools, "visitors": visitors}

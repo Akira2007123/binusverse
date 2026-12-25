@@ -5,10 +5,11 @@ import { useEffect } from "react";
 import { ADMIN } from "@/content/admin";
 import { useInboxStore } from "@/stores/inboxStore";
 
-export type AdminPage = "home" | "messages";
+export type AdminPage = "home" | "messages" | "questions";
 const PAGES = [
   ["home", "/admin"],
   ["messages", "/admin/pesan"],
+  ["questions", "/admin/pertanyaan"],
 ] as const;
 
 /** Menu halaman admin, dengan jumlah pesan yang belum dibaca. */
@@ -22,13 +23,16 @@ export function AdminNav({ page }: { page: AdminPage }) {
     if (page !== "messages") void load();
   }, [page, load]);
   return (
-    <nav aria-label={ADMIN.badge} className="mt-6 flex gap-2 border-b border-white/10">
+    <nav
+      aria-label={ADMIN.badge}
+      className="mt-6 flex flex-wrap gap-x-1 border-b lp-sm:gap-x-2 border-white/10"
+    >
       {PAGES.map(([id, href]) => (
         <Link
           key={id}
           href={href}
           aria-current={id === page ? "page" : undefined}
-          className={`-mb-px flex min-h-11 items-center gap-2 border-b-2 px-3 text-sm font-semibold ${
+          className={`-mb-px flex min-h-11 items-center gap-2 border-b-2 px-2 text-sm font-semibold lp-sm:px-3 ${
             id === page ? "border-orange-400 text-orange-300" : "border-transparent text-slate-300"
           }`}
         >

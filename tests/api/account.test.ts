@@ -409,6 +409,13 @@ test("pembersihan harian membuang semua yang kedaluwarsa, dan hanya itu", async 
   await admin.authAttempt.createMany({
     data: many((i) => ({ id: `p${i}`, attemptKey: "x", createdAt: past })),
   });
+  const daysAgo = (days: number) => new Date(Date.now() - days * 24 * 60 * 60 * 1000);
+  await admin.assistantQuestion.createMany({
+    data: [
+      ...many(() => ({ question: "lama", outcome: "ai", createdAt: daysAgo(91) })),
+      { question: "baru", outcome: "ai", createdAt: daysAgo(89) },
+    ],
+  });
   const cleaned = await send("account/cleanup", "GET", undefined, {
     headers: { origin: undefined },
   });
@@ -416,6 +423,22 @@ test("pembersihan harian membuang semua yang kedaluwarsa, dan hanya itu", async 
   assert.equal(await admin.visitorCode.count(), 1);
   assert.equal(await admin.visitorSession.count(), 1);
   assert.equal(await admin.authAttempt.count({ where: { attemptKey: "x" } }), 0);
+  const left = await admin.assistantQuestion.findMany();
+  assert.deepEqual(
+    left.map(({ question }) => question),
+    ["baru"],
+  );
+  await admin.assistantQuestion.deleteMany();
+
+  // Tabel pertanyaan belum dibuat (db:setup terlewat): yang lain tetap dibersihkan.
+  await admin.visitorSession.createMany({ data: [{ id: "s", visitorId, ...old }] });
+  await admin.$executeRaw`ALTER TABLE binusverse."AssistantQuestion" RENAME TO "Pindah"`;
+  try {
+    assert.equal((await send("account/cleanup", "GET")).status, 503);
+    assert.equal(await admin.visitorSession.count({ where: { id: "s" } }), 0);
+  } finally {
+    await admin.$executeRaw`ALTER TABLE binusverse."Pindah" RENAME TO "AssistantQuestion"`;
+  }
   assert.equal((await profile(token)).status, 200);
 });
 

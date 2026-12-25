@@ -7,7 +7,7 @@ Kode dikelompokkan menurut bagian pengalaman di dokumen requirement MVP. Kode ID
 | `src/app/` | Route Next.js: landing page (`/`) dan halaman Campus Explorer | F-01, F-02 |
 | `src/app/api/v1/` | Endpoint API, lihat [database.md](database.md) | F-17 |
 | `src/app/(akun)/`, `src/app/privasi/` | Daftar, masuk, lupa kata sandi, akun pengunjung, dan pemberitahuan privasi, lihat [akun.md](akun.md) | |
-| `src/app/admin/` | Halaman login, data pengunjung, dan chat Support untuk admin, bisa menjadi website tersendiri, lihat [akun.md](akun.md) | |
+| `src/app/admin/` | Halaman login, data pengunjung, chat Support, dan pertanyaan ke Ariya untuk admin, bisa menjadi website tersendiri, lihat [akun.md](akun.md) | |
 | `src/server/` | Kode yang hanya jalan di server: koneksi database, validasi, batas permintaan, sesi anonim dan admin | F-17 |
 | `api/`, `auth_service/` | Layanan akun dalam Python. `api/` hanya pintu masuk untuk Vercel | |
 | `ai-service/` | Asisten kampus: pengumpul sumber resmi BINUS, dalam Python dan dengan paketnya sendiri, lihat [asisten-kampus.md](asisten-kampus.md) | |

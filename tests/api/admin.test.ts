@@ -407,6 +407,16 @@ test("akun database website tidak bisa membaca hash atau membuat sesi admin", as
     await assert.rejects(web.authAttempt.findMany());
     const session = { id: "x", adminId: user!.id, expiresAt: new Date(Date.now() + 60_000) };
     await assert.rejects(web.adminSession.create({ data: session }));
+    // Pertanyaan ke Ariya hanya bisa ditambah situsnya, dan hanya dibaca atau dihapus layanannya.
+    const asked = { question: "x", outcome: "none" };
+    await web.assistantQuestion.createMany({ data: [asked] });
+    await assert.rejects(web.assistantQuestion.findMany());
+    await assert.rejects(web.assistantQuestion.deleteMany());
+    await assert.rejects(service.assistantQuestion.createMany({ data: [asked] }));
+    await assert.rejects(
+      service.$executeRaw`UPDATE binusverse."AssistantQuestion" SET question = ''`,
+    );
+    assert.equal((await service.assistantQuestion.deleteMany()).count, 1);
 
     await assert.rejects(service.anonymousSession.findMany());
     await assert.rejects(service.adminUser.create({ data: { id: "x", username: "penyusup" } }));

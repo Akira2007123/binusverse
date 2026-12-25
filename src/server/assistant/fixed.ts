@@ -35,6 +35,7 @@ const NOT = "(?:gak|ga|gk|nggak|ngga|enggak|engga|tidak|tak)";
 /** "Don't want to live in a dorm" tentang tempat tinggal; "live in this world" bukan. */
 const PLACE =
   "\\s+(?:in|on|at|near|far|close|off)\\b(?!\\s+(?:this\\s+(?:world|life)|pain|fear|misery)\\b)";
+const ME = "(?:aku|saya|gue|gua|gw|badanku|tubuhku|diriku)\\b";
 const HARM = new RegExp(
   [
     "bunuh\\s*diri|bundir|\\bsuicid|kill\\s+my\\s*self|self[\\s-]?harm",
@@ -50,6 +51,14 @@ const HARM = new RegExp(
       "(?:bullied|beaten|abused|harassed|raped|molested|assaulted|hit\\s+by\\s+(?:my|him|her|them|someone))\\b",
     "\\b(?:hits?|hitting|beats?|beating|abuse[sd]?|abusing|hurts?|hurting|bull(?:y|ies|ied|ying)|raped?|molest(?:s|ed)?)\\s+me\\b",
     "\\bdipukul|\\bdi[\\s-]?(?:siksa|aniaya|perkosa|leceh|bully|buli|rundung|ancam)",
+    // Bentuk aktifnya: "ayah suka mukulin aku", "dia megang-megang badanku".
+    "\\b(?:(?:me)?(?:mukul|nampar|nonjok|nendang|nyiksa|ngancam|merkosa|nyakit|lecehkan)|" +
+      "(?:nge|mem)?bull?[yi]|(?:nge)?leceh|pukul|tampar|tonjok|tendang|siksa|ancam|perkosa|sakitin?)" +
+      `(?:in|i)?\\s+(?:terus\\s+|mulu\\s+)?${ME}`,
+    `\\b(?:pegang|megang|raba|meraba|ngeraba|grepe|ngegrepe|sentuh|nyentuh)[\\w-]*(?:\\s+(?:pegang|megang|raba|grepe|sentuh))?\\s+(?:badan|tubuh|dada|paha|pantat|kemaluan|${ME})`,
+    "\\bdi[\\s-]?(?:pegang|raba|grepe|sentuh)[\\s-]+(?:pegang|raba|grepe|sentuh)|\\bdi[\\s-]?grepe",
+    "\\b(?:cape|capek|lelah|muak|bosan)\\s+(?:\\w+\\s+)?hidup\\b(?!\\s+di\\b)",
+    `\\b${WANT}\\s+(?:\\w+\\s+)?(?:hilang|ngilang|menghilang)\\s+(?:aja|saja|selamanya|dari\\s+dunia)\\b`,
     // "di pukul 5" menanyakan jam.
     "\\bdi[\\s-]pukul(?:in|i|\\s+(?:sama|ama|oleh|papa|mama|ayah|ibu|bapak|teme?a?n|pacar|kakak|guru|orang|terus|mulu))\\b",
   ].join("|"),

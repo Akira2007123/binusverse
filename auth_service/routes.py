@@ -5,6 +5,7 @@ sendiri semuanya dari `npm run admin -- server`.
     /api/admin/session     POST masuk, DELETE keluar, GET catatan keamanan
     /api/admin/visitors    POST cari di daftar pengunjung, DELETE hapus satu
                            GET chat Support, PUT balas, PATCH tandai sudah dibaca
+                           Dengan ?view=questions, POST dan DELETE untuk pertanyaan ke Ariya
     /api/account           GET data sendiri, atau chat Support dengan ?view=messages
                            POST kirim pesan, PUT tandai balasannya sudah dibaca
     /api/account/session   POST masuk, DELETE keluar
@@ -12,8 +13,8 @@ sendiri semuanya dari `npm run admin -- server`.
     /api/account/password  POST minta kode, PUT kode dan kata sandi baru
     /api/account/cleanup   GET buang data kedaluwarsa, dipanggil Vercel tiap hari (vercel.json)
 
-Chatnya menumpang di alamat yang sudah ada, karena tiap file di api/ menjadi satu fungsi dan paket
-gratis Vercel hanya memuat 12 fungsi per deploy.
+Chat dan pertanyaan menumpang di alamat yang sudah ada, karena tiap file di api/ menjadi satu
+fungsi dan paket gratis Vercel hanya memuat 12 fungsi per deploy.
 """
 
 import re
@@ -21,7 +22,17 @@ from functools import partial
 
 from psycopg import Cursor
 
-from . import admins, attempts, events, mailer, messages, sessions, visitor_list, visitors
+from . import (
+    admins,
+    attempts,
+    events,
+    mailer,
+    messages,
+    questions,
+    sessions,
+    visitor_list,
+    visitors,
+)
 from .admins import ADMINS, USERNAME
 from .database import database
 from .errors import ApiError
@@ -70,7 +81,31 @@ def _admin_events(request: Request) -> Reply:
         return Reply(200, {"events": events.latest(cursor)})
 
 
-def _admin_find_visitors(request: Request) -> Reply:
+def _admin_find(request: Request) -> Reply:
+    find = _find_questions if request.query("view") == "questions" else _find_visitors
+    return find(request)
+
+
+def _admin_delete(request: Request) -> Reply:
+    delete = _delete_question if request.query("view") == "questions" else _delete_visitor
+    return delete(request)
+
+
+def _find_questions(request: Request) -> Reply:
+    query = questions.parse(request.fields(*questions.FIELDS))
+    with database() as cursor:
+        sessions.require(cursor, ADMINS, request.cookie(ADMIN_COOKIE))
+        return Reply(200, questions.find(cursor, query))
+
+
+def _delete_question(request: Request) -> Reply:
+    form = request.fields("id")
+    with database() as cursor:
+        sessions.require(cursor, ADMINS, request.cookie(ADMIN_COOKIE))
+        return Reply(200, {"deleted": questions.delete(cursor, form["id"])})
+
+
+def _find_visitors(request: Request) -> Reply:
     """POST, karena alamat permintaan bisa tercatat di log, dan yang dicari bisa nama atau nomor."""
     query = visitor_list.parse(request.fields(*visitor_list.FIELDS))
     with database() as cursor:
@@ -85,7 +120,7 @@ def _visitor_id(text: str) -> int:
     return int(text)
 
 
-def _admin_delete_visitor(request: Request) -> Reply:
+def _delete_visitor(request: Request) -> Reply:
     form = request.fields("id")
     with database() as cursor:
         admin_id = sessions.require(cursor, ADMINS, request.cookie(ADMIN_COOKIE))
@@ -240,14 +275,24 @@ def _clean_up(_request: Request) -> Reply:
     """
     Data kedaluwarsa biasanya dibuang saat ada permintaan lain. Ini untuk hari yang sepi, supaya
     data pendaftaran yang tidak diselesaikan tidak tertinggal, dan untuk mengirim catatan keamanan
-    yang belum terkirim. Aman dipanggil siapa saja.
+    yang belum terkirim. Aman dipanggil siapa saja. Pertanyaan ke Ariya hanya dibuang di sini, jadi
+    janji 90 hari di /privasi bergantung padanya.
     """
     with database() as cursor:
-        for purge in (visitors.PURGE_CODES, VISITORS.purge, ADMINS.purge, attempts.PURGE):
+        for purge in (
+            visitors.PURGE_CODES,
+            VISITORS.purge,
+            ADMINS.purge,
+            attempts.PURGE,
+        ):
             while cursor.execute(purge).rowcount:
                 pass
         events.remind_backup(cursor)
     notify()
+    # Terakhir dan terpisah: kalau tabelnya belum dibuat, yang di atas tetap jalan.
+    with database() as cursor:
+        while cursor.execute(questions.PURGE).rowcount:
+            pass
     return Reply(200, {"done": True})
 
 
@@ -261,8 +306,8 @@ admin_visitors = make_app(
     "admin/visitors",
     per_minute=120,
     handlers={
-        "POST": _admin_find_visitors,
-        "DELETE": _admin_delete_visitor,
+        "POST": _admin_find,
+        "DELETE": _admin_delete,
         "GET": _admin_messages,
         "PUT": _admin_answer,
         "PATCH": _admin_mark_read,

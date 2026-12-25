@@ -17,6 +17,7 @@ Supabase hanya dipakai sebagai database. Login tetap Argon2id di layanan Python,
 | `AdminUser`, `AdminCredential`, `AdminSession` | Akun admin, hash kata sandinya, dan sesi | [Layanan akun](akun.md) |
 | `Visitor`, `VisitorCredential`, `VisitorConsent`, `VisitorSession`, `VisitorCode` | Data pendaftar, hash kata sandi, persetujuan, sesi, dan kode email | [Layanan akun](akun.md) |
 | `SupportMessage` | Chat Support antara pengunjung dan admin, terhapus bersama akunnya | [Layanan akun](akun.md#chat-support) |
+| `AssistantQuestion` | Pertanyaan yang diketik ke Ariya, tanpa penanyanya, dihapus setelah 90 hari | API, lihat [asisten-kampus.md](asisten-kampus.md#pertanyaan-yang-tercatat) |
 | `AuthAttempt` | Percobaan masuk, pengiriman email, dan pesan Support, untuk membatasi jumlahnya | [Layanan akun](akun.md) |
 | `SecurityEvent` | Catatan keamanan di `/admin` dan email pemberitahuannya | [Layanan akun](akun.md) |
 
@@ -95,11 +96,12 @@ Jalankan `npm run db:migrate`, `npm run db:seed`, lalu `npm run dev`. Baris `Dat
 
 Untuk Preview, biarkan `DATABASE_URL` kosong atau pakai database lain, supaya percobaan tidak tercampur dengan data asli.
 
-Untuk mematikan pencatatan, hapus `NEXT_PUBLIC_BACKEND` dan `DATABASE_URL` di Vercel (juga `DATABASE_LOGIN_URL`, `NEXT_PUBLIC_ACCOUNTS`, dan `MAIL_USER`, karena akun ikut mati), lalu deploy ulang. Setelah itu tidak ada lagi sesi baru yang memicu penghapusan otomatis, jadi hapus sendiri catatan pengunjung di **SQL Editor** Supabase. Kejadiannya ikut terhapus:
+Untuk mematikan pencatatan, hapus `NEXT_PUBLIC_BACKEND` dan `DATABASE_URL` di Vercel (juga `DATABASE_LOGIN_URL`, `NEXT_PUBLIC_ACCOUNTS`, dan `MAIL_USER`, karena akun ikut mati), lalu deploy ulang. Setelah itu tidak ada lagi sesi baru yang memicu penghapusan otomatis, dan pembersihan harian yang menghapus pertanyaan ke Ariya juga berhenti, jadi hapus sendiri catatan pengunjung di **SQL Editor** Supabase. Kejadiannya ikut terhapus:
 
 ```sql
 DELETE FROM binusverse."AnonymousSession";
 DELETE FROM binusverse."VisitorCode";
+DELETE FROM binusverse."AssistantQuestion";
 ```
 
 Akun yang sudah terdaftar ada di tabel `Visitor`. Tanpa layanan akun, pemiliknya tidak bisa lagi melihat datanya, dan admin tidak bisa menghapusnya di `/admin`. Kalau layanannya dimatikan untuk seterusnya, hapus juga dengan `DELETE FROM binusverse."Visitor";`. Ini tidak bisa dibatalkan. Kalau hanya ingin menutup pendaftaran, isi `NEXT_PUBLIC_ACCOUNTS` dengan `tutup`.
@@ -127,7 +129,7 @@ Jawaban berhasil: `{ "data": ... }`. Galat: `{ "error": { "code", "message", "re
 | `GET /api/v1/tour/checkpoints` | Titik tur berurutan |
 | `GET /api/v1/ai-guide/options` | Menu Ariya: kategori dan pertanyaan |
 | `POST /api/v1/ai-guide/selections` `{ optionId }` | Mencatat pilihan, mengembalikan jawabannya |
-| `POST /api/v1/assistant` `{ question, previous? }` | Tanya Ariya. Wajib login, tidak disimpan, lihat [asisten-kampus.md](asisten-kampus.md) |
+| `POST /api/v1/assistant` `{ question, previous? }` | Tanya Ariya. Wajib login, pertanyaannya dicatat tanpa penanyanya, lihat [asisten-kampus.md](asisten-kampus.md) |
 | `POST /api/v1/sessions` `{}` | Membuat atau memakai lagi sesi anonim |
 | `POST /api/v1/tour/events` `{ checkpointId, eventType }` | Mencatat kejadian tur |
 | `POST /api/v1/attendance-demo/check-in` `{ status }` | Mencatat simulasi absen, selalu berlabel demo |
@@ -140,8 +142,8 @@ Dari situs, yang sudah dipakai adalah sesi, pilihan Ariya, dan simulasi absen. T
 - Sesi berlaku 24 jam lewat satu cookie `HttpOnly`, `Secure`, `SameSite=Strict`, dan baru dibuat saat kejadian pertama. Nama, NIM, email, alamat IP, jenis perangkat, dan nama kelas tidak disimpan.
 - Sesi beserta kejadiannya dihapus mulai 30 hari setelah berakhir. Penghapusan berjalan saat ada sesi baru, paling banyak 50 sesi setiap kali. Kalau situs lama tidak dipakai, jalankan `DELETE FROM binusverse."AnonymousSession" WHERE expires_at < timezone('UTC', now()) - INTERVAL '30 days';`.
 - Setiap permintaan divalidasi dengan Zod dan dibatasi 2 KB. Permintaan tulis dari situs lain ditolak.
-- Batas per menit: 120 baca, 300 tulis, dan 60 sesi per alamat IP, cukup untuk satu kelas di WiFi yang sama. Hitungan ini ada di memori tiap server dan tidak disimpan. Batas yang berlaku di semua server dihitung dari database: 300 sesi baru per menit dari semua pengunjung, dan per sesi 30 kejadian per menit serta 300 seluruhnya untuk tiap jenis. Kalau databasenya sudah berisi 300 MB, kejadian anonim tidak dicatat lagi supaya pendaftaran dan login tetap punya tempat. Untuk menyalakannya lagi, kosongkan catatan anonim di SQL Editor: `TRUNCATE binusverse."AnonymousSession" CASCADE;`. Yang ikut kosong hanya `TourEvent`, `AttendanceDemo`, dan `GuideSelection`; pendaftar tidak tersentuh. Permintaan yang datang serentak bisa sedikit melewatinya.
-- Akun website hanya bisa membaca isi kampus, menambah sesi dan kejadian, menghapus sesi lama, dan memeriksa masa berlaku sesi admin dan pengunjung. Hash kata sandi dan data pengunjung tidak bisa dibacanya.
+- Batas per menit: 120 baca, 300 tulis, dan 60 sesi per alamat IP, cukup untuk satu kelas di WiFi yang sama. Hitungan ini ada di memori tiap server dan tidak disimpan. Batas yang berlaku di semua server dihitung dari database: 300 sesi baru per menit dari semua pengunjung, dan per sesi 30 kejadian per menit serta 300 seluruhnya untuk tiap jenis. Kalau databasenya sudah berisi 300 MB, kejadian anonim dan pertanyaan ke Ariya tidak dicatat lagi supaya pendaftaran dan login tetap punya tempat. Untuk menyalakannya lagi, kosongkan catatan anonim di SQL Editor: `TRUNCATE binusverse."AnonymousSession" CASCADE;`. Yang ikut kosong hanya `TourEvent`, `AttendanceDemo`, dan `GuideSelection`; pendaftar tidak tersentuh. Permintaan yang datang serentak bisa sedikit melewatinya.
+- Akun website hanya bisa membaca isi kampus, menambah sesi, kejadian, dan pertanyaan ke Ariya, menghapus sesi lama, dan memeriksa masa berlaku sesi admin dan pengunjung. Hash kata sandi dan data pengunjung tidak bisa dibacanya.
 - Data API Supabase dimatikan. Kalaupun menyala, tabelnya tidak ikut terbuka: akun `anon` dan `authenticated` tidak punya hak atas schema `binusverse`, dan `npm run db:setup` berhenti kalau ternyata punya.
 - Orang yang bisa masuk ke dashboard Supabase bisa membaca semua data pendaftar. Pakai verifikasi dua langkah di akun itu, dan jangan membagikannya.
 
@@ -163,7 +165,7 @@ Perintah ini meminta kata sandi untuk filenya (minimal 15 karakter), lalu menuli
 | --- | --- |
 | Pendaftar, hash kata sandinya, persetujuannya, dan chat Support-nya | Isi kampus dan Ariya: disalin lagi dari `src/content/` oleh `npm run db:setup` |
 | Akun admin dan hash kata sandinya | Sesi, kode email, dan hitungan tebakan: semua orang login lagi |
-| Catatan keamanan | Catatan pengunjung anonim, yang memang dihapus setelah 30 hari |
+| Catatan keamanan | Catatan pengunjung anonim dan pertanyaan ke Ariya, yang memang dihapus setelah 30 dan 90 hari |
 
 Memulihkannya:
 

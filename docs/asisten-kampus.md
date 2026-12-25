@@ -21,7 +21,16 @@ Pertanyaan berbahasa Inggris dijawab dalam bahasa Inggris, termasuk teks tetapny
 
 Mengubah jawaban menu di `src/content/guide.ts` otomatis mengubah sumber AI-nya juga.
 
-**Batas:** 300 huruf per pertanyaan, 6 pertanyaan per menit dan 40 per jam untuk satu login. Hitungannya di memori tiap server Vercel, dan login ulang memulainya dari awal, jadi satu orang yang sengaja tetap bisa menghabiskan jatah AI hari itu. Situsnya tidak ikut mati; yang tampil jawaban menu. Pertanyaan dan jawabannya tidak disimpan. Alamat email dan nomor panjang diganti `[email]` dan `[nomor]` sebelum dikirim.
+**Batas:** 300 huruf per pertanyaan, 6 pertanyaan per menit dan 40 per jam untuk satu login. Hitungannya di memori tiap server Vercel, dan login ulang memulainya dari awal, jadi satu orang yang sengaja tetap bisa menghabiskan jatah AI hari itu. Situsnya tidak ikut mati; yang tampil jawaban menu. Alamat email dan nomor panjang diganti `[email]` dan `[nomor]` sebelum dikirim.
+
+### Pertanyaan yang tercatat
+
+Setiap pertanyaan yang diketik dicatat di tabel `AssistantQuestion` di Supabase, dan dibaca di website admin, menu **Pertanyaan** (`/admin/pertanyaan`). Di sana bisa dicari, disaring menurut hasilnya, dan dihapus satu per satu. Yang paling berguna adalah **Tidak terjawab**: itu daftar jawaban yang perlu ditambahkan ke `src/content/guide.ts`.
+
+- **Yang disimpan:** pertanyaannya, waktunya, hasilnya (`ai`, `menu`, atau `none`), dan ID jawaban menu yang dipakai. Email dan nomor panjang sudah diganti `[email]` dan `[nomor]`; nama yang diketik sendiri tetap ikut.
+- **Yang tidak disimpan:** siapa yang bertanya (akun, sesi, atau IP) dan jawabannya. Sapaan juga tidak, begitu pula pertanyaan yang dijawab dengan nomor bantuan karena isinya terlalu pribadi. Kalimat yang samar hanya dikenali AI, jadi selama AI-nya tidak menjawab bisa saja ada yang ikut tercatat. Hapus kalau menemukannya.
+- **Lamanya:** 90 hari, lalu dihapus oleh pembersihan harian (`auth_service/questions.py`). Kalau diubah, ubah juga `src/content/privacy.ts`, `guide.ts`, `assistant.ts`, dan `admin.ts`.
+- Kalau hanya pencatatannya yang gagal (misalnya tabelnya belum dibuat dengan `npm run db:setup`) atau databasenya sudah berisi 300 MB, pertanyaannya tidak tercatat, tetapi Ariya tetap menjawab. Penyebabnya ada di log Vercel, dengan nama `catat pertanyaan Ariya`. Kalau databasenya mati, Ariya ikut tidak bisa menjawab, karena loginnya diperiksa di sana.
 
 ### Memasang AI
 

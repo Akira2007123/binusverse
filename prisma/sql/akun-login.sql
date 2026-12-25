@@ -22,6 +22,9 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON binusverse."VisitorCode" TO bv_login;
 GRANT SELECT, INSERT ON binusverse."SupportMessage" TO bv_login;
 GRANT UPDATE (read_at, updated_at) ON binusverse."SupportMessage" TO bv_login;
 
+-- Pertanyaan ke Ariya ditambah oleh situsnya. Di sini hanya dibaca dan dihapus.
+GRANT SELECT, DELETE ON binusverse."AssistantQuestion" TO bv_login;
+
 GRANT SELECT, INSERT, DELETE ON binusverse."AuthAttempt" TO bv_login;
 
 -- Catatan keamanan hanya bisa ditambah dan ditandai sudah dikirim. Isinya tidak bisa diubah atau

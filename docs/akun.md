@@ -3,7 +3,7 @@
 Dua macam akun, satu layanan Python (`auth_service/`) dengan kata sandi yang di-hash Argon2id:
 
 - **Pengunjung** mendaftar sendiri di `/daftar` dengan nama, Gmail, nomor telepon, asal sekolah, dan kata sandi. Akunnya baru jadi setelah kode dari email dimasukkan. Mereka bisa melihat datanya di `/akun`; yang bisa menghapus akun hanya admin. Selama akun aktif, kampus 3D (`/explore`) hanya bisa dibuka setelah login.
-- **Admin** dibuat lewat perintah di komputer sendiri, masuk di `/admin/login` dengan nama akun dan kata sandi, lalu mencari, menyaring, dan menghapus data pengunjung. Halamannya bisa dipasang sebagai website tersendiri, lihat [Website khusus admin](#website-khusus-admin). Kata sandi pengunjung tidak bisa dilihat siapa pun, termasuk admin.
+- **Admin** dibuat lewat perintah di komputer sendiri, masuk di `/admin/login` dengan nama akun dan kata sandi, lalu mencari, menyaring, dan menghapus data pengunjung. Mereka juga membalas chat Support dan membaca [pertanyaan ke Ariya](asisten-kampus.md#pertanyaan-yang-tercatat). Halamannya bisa dipasang sebagai website tersendiri, lihat [Website khusus admin](#website-khusus-admin). Kata sandi pengunjung tidak bisa dilihat siapa pun, termasuk admin.
 
 Pengunjung yang sudah login juga bisa menulis ke admin lewat [chat Support](#chat-support).
 
@@ -13,9 +13,9 @@ Status 25 Desember 2026: hidup di website. Isi `/privasi` masih draf. Kalau vari
 
 | Bagian | Tugas | Tempat |
 | --- | --- | --- |
-| Layanan Python | Daftar, masuk, keluar, ganti sandi, daftar pengunjung dan menghapusnya, chat Support | `auth_service/`, dijalankan Vercel dari `api/admin/` dan `api/account/` |
+| Layanan Python | Daftar, masuk, keluar, ganti sandi, daftar pengunjung dan menghapusnya, chat Support, daftar pertanyaan ke Ariya | `auth_service/`, dijalankan Vercel dari `api/admin/` dan `api/account/` |
 | Next.js | Halaman dan formulirnya; memeriksa sesi admin sebelum menampilkan `/admin` dan sesi pengunjung sebelum menampilkan `/explore` | `src/app/(akun)/`, `src/app/admin/`, `src/server/requireAdmin.ts`, `src/server/requireVisitor.ts` |
-| PostgreSQL | `Visitor`, `VisitorCredential`, `VisitorConsent`, `VisitorSession`, `VisitorCode`, `SupportMessage`, `AdminUser`, `AdminCredential`, `AdminSession`, `AuthAttempt`, `SecurityEvent` | `prisma/schema.prisma` |
+| PostgreSQL | `Visitor`, `VisitorCredential`, `VisitorConsent`, `VisitorSession`, `VisitorCode`, `SupportMessage`, `AdminUser`, `AdminCredential`, `AdminSession`, `AuthAttempt`, `SecurityEvent`, `AssistantQuestion` | `prisma/schema.prisma` |
 
 | Endpoint | Fungsi |
 | --- | --- |
@@ -32,6 +32,7 @@ Status 25 Desember 2026: hidup di website. Isi `/privasi` masih draf. Kalau vari
 | `GET /api/admin/session` | Catatan keamanan, 50 kejadian terakhir |
 | `POST`, `DELETE /api/admin/visitors` | Cari di daftar pengunjung, 50 per halaman; hapus satu akun. Yang dicari dikirim di isi permintaan, karena alamat permintaan bisa tercatat di log |
 | `GET /api/admin/visitors` | Daftar chat Support, dan isi satu percakapan dengan `?id=<nomor pendaftar>` |
+| `POST`, `DELETE /api/admin/visitors?view=questions` | Cari di [pertanyaan ke Ariya](asisten-kampus.md#pertanyaan-yang-tercatat), 50 per halaman; hapus satu |
 | `PUT`, `PATCH /api/admin/visitors` | Balas `{ id, key, text }`; tandai sudah dibaca `{ id, last }` |
 
 `Visitor.id` adalah nomor urut dari PostgreSQL: pendaftar pertama 0, berikutnya 1, dan seterusnya. Nomor yang akunnya dihapus tidak dipakai lagi. Kalau server database mati mendadak, nomornya bisa melompat sampai sekitar 32; itu cara kerja PostgreSQL dan bukan berarti ada data yang hilang. Hanya admin yang melihat nomornya, dan mencari nomor yang persis sama menaruh pemiliknya di baris teratas.
@@ -182,7 +183,7 @@ Untuk mencobanya di komputer sendiri, isi `SITE_MODE` di `.env.local`.
 - **Tidak membocorkan akun:** pendaftaran, lupa kata sandi, dan login menjawab sama, baik akunnya ada maupun tidak. Penjelasannya hanya dikirim ke email pemiliknya.
 - **Cookie:** `__Host-`, `HttpOnly`, `Secure`, `SameSite=Strict`. Berlaku 8 jam untuk admin dan 7 hari untuk pengunjung. Keluar menghapus sesi di database, jadi cookie yang tersalin ikut mati.
 - **CSRF:** permintaan dari situs lain ditolak lewat header `Origin`, selain `SameSite=Strict`.
-- **Hak database:** `bv_web` (website) tidak bisa membaca data pengunjung atau hash. Dari sesi pengunjung hanya kunci dan masa berlakunya yang terbaca, bukan pemiliknya. `bv_login` (Python) hanya bisa menyentuh tabel akun, tidak bisa membuat admin, dan tidak bisa mengubah data pengunjung atau isi pesan Support.
+- **Hak database:** `bv_web` (website) tidak bisa membaca data pengunjung atau hash. Dari sesi pengunjung hanya kunci dan masa berlakunya yang terbaca, bukan pemiliknya. `bv_login` (Python) hanya bisa menyentuh tabel akun dan pertanyaan ke Ariya, tidak bisa membuat admin, dan tidak bisa mengubah data pengunjung atau isi pesan Support. Pertanyaan ke Ariya hanya bisa ditambah oleh `bv_web`, dan hanya bisa dibaca dan dihapus oleh `bv_login`.
 - **Email:** tidak pernah memuat isian formulir, supaya situs ini tidak bisa dipakai mengirim pesan penipuan.
 - **Log:** percobaan yang gagal tercatat tanpa nama akun, email, kata sandi, atau IP.
 
@@ -190,8 +191,8 @@ Angka-angkanya ada di `auth_service/settings.py`, pengaturan Argon2 di `auth_ser
 
 ## Data pribadi
 
-- Yang disimpan hanya yang diisi di formulir, waktu persetujuan, dan pesan di chat Support. Umur, NIM, alamat IP, dan jenis perangkat tidak disimpan.
-- Pertanyaan yang diketik ke Ariya dan jawabannya tidak disimpan. Pertanyaannya dikirim ke Cloudflare Workers AI tanpa nama, email, atau nomor akun.
+- Yang disimpan tentang pendaftar hanya yang diisi di formulir, waktu persetujuan, dan pesan di chat Support. Umur, NIM, alamat IP, dan jenis perangkat tidak disimpan.
+- Pertanyaan yang diketik ke Ariya dikirim ke Cloudflare Workers AI dan disimpan 90 hari, keduanya tanpa nama, email, atau nomor akun. Jawabannya tidak disimpan. Lihat [asisten-kampus.md](asisten-kampus.md#pertanyaan-yang-tercatat).
 - Pesan Support disimpan sampai akunnya dihapus. Orang bisa menulis apa saja di sana, jadi jangan menyalinnya ke tempat lain.
 - Isi pendaftaran yang tidak diselesaikan dibuang saat ada pendaftaran berikutnya, dan paling lambat oleh pembersihan harian.
 - Di tab yang sedang menunggu kode, browser mengingat alamat emailnya selama 15 menit (`sessionStorage`), supaya kodenya tetap bisa dimasukkan kalau tab dimuat ulang. Kata sandi tidak ikut diingat.

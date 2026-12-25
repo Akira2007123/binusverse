@@ -51,7 +51,10 @@ beforeEach(() => {
   logged.length = 0;
   reply = says("SUMBER: jurusan.jumlah\nAda 23 program studi.");
 });
-afterEach(() => admin.visitor.deleteMany());
+afterEach(async () => {
+  await admin.visitor.deleteMany();
+  await admin.assistantQuestion.deleteMany();
+});
 after(async () => {
   console.error = error;
   provider.close();
@@ -213,6 +216,54 @@ test("data pribadi dan kalimat menyakiti diri tidak sampai ke penyedia AI", asyn
   await ask(next, cookie);
   assert.equal(sent.length, 2);
   assert.ok(!JSON.stringify(sent[1]!.body).includes("pengen mati"));
+});
+
+const recorded = async () =>
+  (await admin.assistantQuestion.findMany({ orderBy: { createdAt: "asc" } })).map(
+    ({ question, outcome, sources }) => [question, outcome, sources],
+  );
+
+test("pertanyaan dicatat dengan hasilnya, tanpa data pribadi", async () => {
+  const cookie = await signIn();
+  await ask({ question: "Aku budi@gmail.com, ada berapa jurusan? WA 081234567890" }, cookie);
+  reply = { status: 500, body: "" };
+  await ask({ question: "ada jurusan apa aja", previous: "Ada berapa jurusan?" }, cookie);
+  await ask({ question: "resep nasi goreng enak" }, cookie);
+  assert.deepEqual(await recorded(), [
+    ["Aku [email], ada berapa jurusan? WA [nomor]", "ai", ["jurusan.jumlah"]],
+    ["ada jurusan apa aja", "menu", ["jurusan.fakultas"]],
+    ["resep nasi goreng enak", "none", []],
+  ]);
+  // Di tabelnya tidak ada kolom untuk penanyanya. Kuncinya juga tidak boleh berasal dari sana.
+  const rows = JSON.stringify(await admin.assistantQuestion.findMany());
+  const visitor = await admin.visitor.findFirstOrThrow({ include: { sessions: true } });
+  for (const secret of [visitor.name, visitor.emailKey, visitor.sessions[0]!.id]) {
+    assert.ok(!rows.includes(secret));
+  }
+});
+
+test("salam, kalimat menyakiti diri, dan yang ditolak tidak dicatat", async () => {
+  const cookie = await signIn();
+  await ask({ question: "Halo Ariya!" }, cookie);
+  await ask({ question: "aku pengen mati aja" }, cookie);
+  await ask({ question: "" }, cookie);
+  await ask({ question: "Ada berapa jurusan?" });
+  assert.deepEqual(await recorded(), []);
+});
+
+test("tabelnya belum ada: Ariya tetap menjawab, dan log tidak memuat pertanyaannya", async () => {
+  const cookie = await signIn();
+  await admin.$executeRaw`ALTER TABLE binusverse."AssistantQuestion" RENAME TO "Pindah"`;
+  try {
+    const { status, data } = await ask({ question: "Ada berapa jurusan?" }, cookie);
+    assert.equal(status, 200);
+    assert.ok(data.kind === "answer" && data.by === "ai");
+  } finally {
+    await admin.$executeRaw`ALTER TABLE binusverse."Pindah" RENAME TO "AssistantQuestion"`;
+  }
+  assert.equal(logged.length, 1);
+  assert.match(logged[0]!, /catat pertanyaan Ariya/);
+  assert.ok(!logged[0]!.includes("jurusan"));
 });
 
 test("satu akun yang bertanya terus dihentikan, akun lain tidak ikut", async () => {

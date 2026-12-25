@@ -59,8 +59,27 @@ export const ADMIN = {
     noMatch: "Tidak ada akun yang cocok.",
     matches: (n: number) => `${n} akun yang cocok`,
     columns: ["ID", "Nama", "Email", "Nomor telepon", "Asal sekolah", "Terdaftar"],
-    remove: "Hapus",
     removeLabel: (name: string) => `Hapus akun ${name}`,
+  },
+  questions: {
+    title: "Pertanyaan ke Ariya",
+    nav: "Pertanyaan",
+    note: "Yang diketik pengunjung di panel Ariya, tanpa nama atau akunnya. Dihapus otomatis setelah 90 hari. Sapaan tidak dicatat, begitu juga pertanyaan yang dijawab dengan nomor bantuan.",
+    loading: "Memuat pertanyaan…",
+    none: "Belum ada pertanyaan.",
+    noMatch: "Tidak ada pertanyaan yang cocok.",
+    searchHint: "Kata di pertanyaannya",
+    outcome: "Hasil",
+    anyOutcome: "Semua hasil",
+    outcomes: { ai: "Dijawab AI", menu: "Dijawab teks menu", none: "Tidak terjawab" },
+    total: (n: number, counts: { ai: number; menu: number; none: number }, filtered: boolean) =>
+      filtered
+        ? `${n} pertanyaan yang cocok`
+        : `${n} pertanyaan, yang terbaru di atas: ${counts.ai} dijawab AI, ${counts.menu} dijawab teks menu, ${counts.none} tidak terjawab`,
+    removeLabel: (question: string) => `Hapus pertanyaan ${question}`,
+  },
+  lists: {
+    remove: "Hapus",
     confirm: "Yakin hapus?",
     cancel: "Batal",
     previous: "Sebelumnya",

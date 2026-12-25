@@ -20,6 +20,7 @@ export const SKIPPED = {
   "catatan anonim yang memang dihapus setelah 30 hari": [
     ...["AnonymousSession", "TourEvent", "AttendanceDemo", "GuideSelection"],
   ],
+  "pertanyaan ke Ariya, yang memang dihapus setelah 90 hari": ["AssistantQuestion"],
   "berlaku sebentar; setelah pemulihan semua orang login lagi": [
     ...["AdminSession", "VisitorSession", "VisitorCode", "AuthAttempt"],
   ],

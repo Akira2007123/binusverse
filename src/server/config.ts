@@ -31,8 +31,8 @@ export const LIMITS = {
   /** Kejadian per sesi selama umurnya, untuk tiap jenis. */
   perSessionTotal: 300,
   /**
-   * Paket gratis Supabase berisi 500 MB. Di atas ukuran ini kejadian anonim tidak dicatat lagi,
-   * supaya sisanya tetap cukup untuk pendaftaran dan login.
+   * Paket gratis Supabase berisi 500 MB. Di atas ukuran ini kejadian anonim dan pertanyaan ke
+   * Ariya tidak dicatat lagi, supaya sisanya tetap cukup untuk pendaftaran dan login.
    */
   databaseBytes: 300_000_000,
 } as const;

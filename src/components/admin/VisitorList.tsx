@@ -1,10 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { hint, textLink } from "@/components/account/styles";
-import { isFiltered, NO_FILTERS, VisitorFilters } from "@/components/admin/VisitorFilters";
+import { ListStatus, Paging, RemoveButton } from "@/components/admin/ListParts";
+import { useAdminList } from "@/components/admin/useAdminList";
+import { NO_FILTERS, VisitorFilters } from "@/components/admin/VisitorFilters";
 import { ADMIN } from "@/content/admin";
-import { callAuth, type Problem } from "@/lib/authApi";
 import { formatTime } from "@/lib/formatTime";
 
 type Visitor = {
@@ -17,76 +16,26 @@ type Visitor = {
 };
 type Page = { total: number; pageSize: number; schools: string[]; visitors: Visitor[] };
 
-/** Jeda sebelum mencari, supaya tidak mengirim permintaan di tiap huruf yang diketik. */
-const TYPING_MS = 350;
-
-const pageCount = ({ total, pageSize }: Page) => Math.max(1, Math.ceil(total / pageSize));
-
-/** Daftar pengunjung untuk admin. Izinnya diperiksa lagi oleh layanan Python di tiap permintaan. */
+/** Daftar pengunjung untuk admin. */
 export function VisitorList() {
   const t = ADMIN.visitors;
-  const [query, setQuery] = useState({ filters: NO_FILTERS, page: 1, wait: 0 });
-  const [data, setData] = useState<(Page & { filtered: boolean }) | null>(null);
-  const [problem, setProblem] = useState<Problem | null>(null);
-  const [confirming, setConfirming] = useState<number | null>(null);
-  /** Ditambah setelah menghapus, supaya daftarnya diambil ulang. */
-  const [version, setVersion] = useState(0);
-
-  useEffect(() => {
-    let ignore = false;
-    const { filters, page, wait } = query;
-    const timer = setTimeout(async () => {
-      const body = { ...filters, page: String(page) };
-      const result = await callAuth<Page>("admin/visitors", "POST", body);
-      if (ignore) return;
-      setProblem(result.problem ?? null);
-      if (!result.data) return;
-      // Yang terakhir di halaman terakhir baru dihapus: mundur ke halaman yang masih ada isinya.
-      const last = pageCount(result.data);
-      if (page > last) setQuery({ filters, page: last, wait: 0 });
-      else setData({ ...result.data, filtered: isFiltered(filters) });
-    }, wait);
-    return () => {
-      ignore = true;
-      clearTimeout(timer);
-    };
-  }, [query, version]);
-
-  async function remove(id: number) {
-    setConfirming(null);
-    const result = await callAuth("admin/visitors", "DELETE", { id: String(id) });
-    if (result.problem) setProblem(result.problem);
-    else setVersion((v) => v + 1);
-  }
+  const list = useAdminList<Page, typeof NO_FILTERS>("admin/visitors", NO_FILTERS);
+  const { data, problem } = list;
 
   function summary() {
-    if (!data) return t.loading;
+    if (!data) return problem ? null : t.loading;
     if (!data.filtered) return data.total ? t.total(data.total) : t.none;
     return data.total ? t.matches(data.total) : t.noMatch;
-  }
-
-  const { page } = query;
-  const pages = data ? pageCount(data) : 1;
-  /** Konfirmasi hapus dibatalkan, supaya tidak masih terbuka saat barisnya muncul lagi. */
-  function change(next: Partial<typeof query>) {
-    setConfirming(null);
-    setQuery({ ...query, ...next });
   }
   return (
     <section aria-label={t.title}>
       <VisitorFilters
-        filters={query.filters}
+        filters={list.filters}
+        filtered={list.filtered}
         schools={data?.schools ?? []}
-        onChange={(filters) => change({ filters, page: 1, wait: TYPING_MS })}
+        onChange={list.setFilters}
       />
-      <p role="alert" className="mt-4 text-sm text-amber-200 empty:hidden">
-        {problem?.message}
-      </p>
-      {!problem || data ? (
-        <p role="status" className={`mt-4 ${hint}`}>
-          {summary()}
-        </p>
-      ) : null}
+      <ListStatus problem={problem?.message} summary={summary()} />
       {data && data.total > 0 && (
         // relative: tanpa ini teks sr-only di tabel lolos dari overflow dan melebarkan halaman di HP.
         <div
@@ -104,7 +53,7 @@ export function VisitorList() {
                   </th>
                 ))}
                 <th scope="col">
-                  <span className="sr-only">{t.remove}</span>
+                  <span className="sr-only">{ADMIN.lists.remove}</span>
                 </th>
               </tr>
             </thead>
@@ -120,33 +69,10 @@ export function VisitorList() {
                   <td className="max-w-56 py-3 pr-4 break-words">{visitor.school}</td>
                   <td className="py-3 pr-4 whitespace-nowrap">{formatTime(visitor.createdAt)}</td>
                   <td className="py-2 text-right whitespace-nowrap">
-                    {confirming === visitor.id ? (
-                      <>
-                        <button
-                          type="button"
-                          onClick={() => void remove(visitor.id)}
-                          className={`mr-4 ${textLink}`}
-                        >
-                          {t.confirm}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setConfirming(null)}
-                          className={textLink}
-                        >
-                          {t.cancel}
-                        </button>
-                      </>
-                    ) : (
-                      <button
-                        type="button"
-                        aria-label={t.removeLabel(visitor.name)}
-                        onClick={() => setConfirming(visitor.id)}
-                        className={textLink}
-                      >
-                        {t.remove}
-                      </button>
-                    )}
+                    <RemoveButton
+                      label={t.removeLabel(visitor.name)}
+                      {...list.removal(visitor.id)}
+                    />
                   </td>
                 </tr>
               ))}
@@ -154,27 +80,7 @@ export function VisitorList() {
           </table>
         </div>
       )}
-      {pages > 1 && (
-        <div className="mt-4 flex items-center gap-6 text-sm">
-          <button
-            type="button"
-            disabled={page === 1}
-            onClick={() => change({ page: page - 1, wait: 0 })}
-            className={`${textLink} disabled:opacity-40`}
-          >
-            {t.previous}
-          </button>
-          <span>{t.page(page, pages)}</span>
-          <button
-            type="button"
-            disabled={page >= pages}
-            onClick={() => change({ page: page + 1, wait: 0 })}
-            className={`${textLink} disabled:opacity-40`}
-          >
-            {t.next}
-          </button>
-        </div>
-      )}
+      <Paging page={list.page} pages={list.pages} onPage={list.setPage} />
     </section>
   );
 }

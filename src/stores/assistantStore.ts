@@ -4,9 +4,9 @@ import type { Problem } from "@/lib/authApi";
 import { useSupportStore } from "@/stores/supportStore";
 
 /**
- * Yang tampil di panel Ariya selain menunya. Percakapan dengan AI hanya di memori tab ini: tidak
- * disimpan di browser atau di database, dan hilang saat halamannya dimuat ulang. Chat dengan
- * pengelola ("agent") disimpan server, lihat supportStore.
+ * Yang tampil di panel Ariya selain menunya. Percakapan dengan AI hanya di memori tab ini dan
+ * hilang saat halamannya dimuat ulang; server hanya mencatat pertanyaannya, tanpa penanyanya.
+ * Chat dengan pengelola ("agent") disimpan server, lihat supportStore.
  */
 type AssistantState = {
   view: "menu" | "talk" | "agent";

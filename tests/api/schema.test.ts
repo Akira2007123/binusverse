@@ -28,13 +28,17 @@ const ERD: Record<string, string[]> = {
   ],
   GuideSelection: ["id", "session_id", "option_id", "selected_at"],
 };
-/** Akun admin dan pengunjung (auth_service/). Di ERD v1.0 baru disebut namanya, tanpa kolom. */
+/**
+ * Akun admin dan pengunjung (auth_service/), dan pertanyaan ke Ariya. Di ERD v1.0 akun baru disebut
+ * namanya, tanpa kolom.
+ */
 const ACCOUNT_TABLES: Record<string, string[]> = {
   AdminUser: ["id", "username"],
   AdminCredential: ["admin_id", "password_hash"],
   AdminSession: ["id", "admin_id", "expires_at"],
   SecurityEvent: ["id", "kind", "detail", "notified_at"],
   AuthAttempt: ["id", "attempt_key"],
+  AssistantQuestion: ["id", "question", "outcome", "sources"],
   Visitor: ["id", "name", "email", "email_key", "phone", "school"],
   VisitorCredential: ["visitor_id", "password_hash"],
   VisitorConsent: ["id", "visitor_id", "policy_version", "agreed_at"],
@@ -49,7 +53,7 @@ const EXTRA: Record<string, string[]> = {
   GuideOption: ["source_name", "source_url", "review_status", "reviewed_at", "content_version"],
 };
 
-test("migrasi di database kosong membuat tepat 10 tabel ERD dan 11 tabel akun (F-17)", async () => {
+test("migrasi di database kosong membuat tepat 10 tabel ERD dan 12 tabel tambahan (F-17)", async () => {
   const rows = await admin.$queryRaw<{ t: string; c: string }[]>`
     SELECT table_name AS t, column_name AS c FROM information_schema.columns
     WHERE table_schema NOT IN ('pg_catalog', 'information_schema')

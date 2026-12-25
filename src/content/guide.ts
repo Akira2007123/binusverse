@@ -55,13 +55,13 @@ const storedDataSource = { source: "Ditulis untuk Ariya dari cara kerja situs", 
  * Jawaban "Data apa yang disimpan?", dengan dan tanpa pencatatan ke database.
  * Harus selalu cocok dengan yang benar-benar dikirim (src/lib/visitorApi.ts),
  * isi formulir pendaftaran (src/content/privacy.ts),
- * dan lama simpannya (SESSION di src/server/config.ts).
+ * dan lama simpannya (SESSION di src/server/config.ts, PURGE di auth_service/questions.py).
  */
 const accountStorage = ACCOUNTS_ENABLED
   ? " Setelah kamu login, browser juga menyimpan tanda login paling lama 7 hari."
   : "";
 const accountData = ACCOUNTS_ENABLED
-  ? "Halaman utama bisa dibuka tanpa akun; kampus 3D perlu akun. Saat kamu mendaftar, BINUSVERSE menyimpan nama, alamat Gmail, nomor telepon, dan asal sekolahmu. Kamu bisa melihatnya di Akun saya. Pesan yang kamu tulis ke pengelola, lewat Live Agent di sini atau menu Support di HP dalam kampus 3D, juga disimpan. Pertanyaan yang kamu ketik ke Ariya dikirim ke layanan AI tanpa nama atau emailmu, dan tidak disimpan. Rinciannya, termasuk cara meminta akunmu dihapus, ada di pemberitahuan privasi saat mendaftar."
+  ? "Halaman utama bisa dibuka tanpa akun; kampus 3D perlu akun. Saat kamu mendaftar, BINUSVERSE menyimpan nama, alamat Gmail, nomor telepon, dan asal sekolahmu. Kamu bisa melihatnya di Akun saya. Pesan yang kamu tulis ke pengelola, lewat Live Agent di sini atau menu Support di HP dalam kampus 3D, juga disimpan. Pertanyaan yang kamu ketik ke Ariya dikirim ke layanan AI tanpa nama atau emailmu, dan disimpan 90 hari tanpa mencatat siapa yang bertanya. Rinciannya, termasuk cara meminta akunmu dihapus, ada di pemberitahuan privasi saat mendaftar."
   : "BINUSVERSE tidak meminta nama, email, nomor HP, atau login.";
 
 export const STORED_DATA: Record<"on" | "off", GuideAnswer> = {
