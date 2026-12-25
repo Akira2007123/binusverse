@@ -4,13 +4,13 @@ import Link from "next/link";
 import type { RefObject } from "react";
 import { Composer } from "@/components/chat/Composer";
 import { Messages } from "@/components/chat/Messages";
-import { ASSISTANT } from "@/content/assistant";
-import { SUPPORT } from "@/content/support";
+import { ASSISTANT, ASSISTANT_EN } from "@/content/assistant";
+import { chatProblemInEnglish, SUPPORT, SUPPORT_EN } from "@/content/support";
+import { useLang, useText } from "@/hooks/useLang";
 import { useSupportChat } from "@/hooks/useSupportChat";
 import { useAssistantStore } from "@/stores/assistantStore";
 import { orangeButton, outlineButton } from "./styles";
 
-const ui = ASSISTANT.agent;
 const NONE = { messages: [], older: false };
 
 /** Tawaran saat AI tidak bisa menjawab. Pertanyaannya ikut disalin. */
@@ -18,7 +18,7 @@ export function AgentOffer({ question, english }: { question: string; english: b
   const callAgent = useAssistantStore((s) => s.callAgent);
   return (
     <button type="button" onClick={() => callAgent(question)} className={outlineButton}>
-      {english ? ASSISTANT.english.offer : ui.offer}
+      {english ? ASSISTANT.english.offer : ASSISTANT.agent.offer}
     </button>
   );
 }
@@ -34,8 +34,12 @@ export function LiveAgent({
   headingRef: RefObject<HTMLHeadingElement | null>;
   visible: boolean;
 }) {
-  const { chat, problem, notice, signedOut, draft, pending, send, setDraft } =
+  const { chat, problem, failed, notice, signedOut, draft, pending, send, setDraft } =
     useSupportChat(visible);
+  const ui = useText(ASSISTANT.agent, ASSISTANT_EN.agent);
+  const support = useText(SUPPORT, SUPPORT_EN);
+  const trouble = failed?.problem ?? problem;
+  const translated = useLang() === "en" && trouble ? chatProblemInEnglish(trouble) : notice;
   return (
     <>
       <h3
@@ -48,18 +52,18 @@ export function LiveAgent({
       <Messages
         thread={chat ?? NONE}
         pending={pending}
-        other={SUPPORT.other}
+        other={support.other}
         className="min-h-0 flex-1 px-5 pb-4 text-[0.9375rem]"
       >
         <p className="rounded-xl bg-white/[0.06] px-3.5 py-3 text-sm leading-6 text-slate-200 ring-1 ring-white/10">
           {ui.notice}{" "}
           <a href="/privasi" target="_blank" className="font-semibold whitespace-nowrap underline">
-            {SUPPORT.privacy}
+            {support.privacy}
           </a>
         </p>
         {!problem && !chat?.messages.length && pending === null && (
           <p role="status" className="mt-4 text-center text-sm text-slate-300">
-            {chat ? ui.empty : SUPPORT.loading}
+            {chat ? ui.empty : support.loading}
           </p>
         )}
       </Messages>
@@ -68,7 +72,7 @@ export function LiveAgent({
           autoFocus={visible}
           value={draft}
           busy={pending !== null}
-          problem={notice}
+          problem={translated}
           problemClass="text-sm leading-6 text-amber-200"
           buttonClass={orangeButton}
           onChange={setDraft}
@@ -76,7 +80,7 @@ export function LiveAgent({
         >
           {signedOut && (
             <Link href="/masuk" target="_blank" className={`mb-2 ${outlineButton}`}>
-              {SUPPORT.signIn}
+              {support.signIn}
             </Link>
           )}
         </Composer>

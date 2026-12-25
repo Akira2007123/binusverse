@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { showCampusNotice } from "@/components/landing/CampusNotice";
 import { Icon } from "@/components/landing/Icon";
-import { LANDING } from "@/content/landing";
+import { useLandingText } from "@/components/landing/LandingText";
 import { useClientEnvironment } from "@/hooks/useClientEnvironment";
 import { ACCOUNTS_ENABLED } from "@/lib/authApi";
 
@@ -30,6 +30,7 @@ type EnterCampusProps = {
 /** Tombol "Masuk Kampus", atau penjelasan kalau browsernya tidak bisa menampilkan 3D. */
 export function EnterCampus({ size = "large" }: EnterCampusProps) {
   const env = useClientEnvironment();
+  const { unsupported } = useLandingText();
 
   if (env && !env.webgl2) {
     if (size === "small") return null;
@@ -37,7 +38,7 @@ export function EnterCampus({ size = "large" }: EnterCampusProps) {
     // tampil di dua tempat, jadi alert membuat pembaca layar menyelanya dua kali.
     return (
       <p className="max-w-xl rounded-xl bg-amber-400/10 p-4 text-sm leading-6 text-amber-200 ring-1 ring-amber-300/30">
-        {LANDING.unsupported}
+        {unsupported}
       </p>
     );
   }
@@ -50,10 +51,11 @@ export function EnterCampus({ size = "large" }: EnterCampusProps) {
  * dikembangkan. Selama akun aktif, tombolnya membuka /explore, yang meminta login dulu.
  */
 export function EnterCampusButton(props: { className: string; onClick?: () => void }) {
+  const { cta } = useLandingText();
   const className = `${PRIMARY_BUTTON} ${props.className}`;
   const label = (
     <>
-      {LANDING.cta}
+      {cta}
       <Icon name="right" className="h-[1.1em] w-[1.1em] shrink-0" />
     </>
   );

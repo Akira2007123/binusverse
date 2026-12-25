@@ -1,5 +1,7 @@
 /** Teks halaman akun pengunjung (/daftar, /masuk, /lupa-sandi, /akun). */
 
+import type { Translated } from "@/lib/locale";
+
 /** Dipakai juga oleh halaman admin. */
 export const AUTH_UI = {
   show: "Tampilkan",
@@ -95,3 +97,15 @@ export const ACCOUNT = {
     retry: "Coba lagi",
   },
 } as const;
+
+/** ACCOUNT.nav di landing berbahasa Inggris. Halaman tujuannya masih berbahasa Indonesia. */
+export const ACCOUNT_NAV_EN: Translated<typeof ACCOUNT.nav> = {
+  register: "Sign up",
+  signIn: "Log in",
+  account: "My account",
+  required:
+    "The 3D campus needs a free account. The account pages and the 3D campus are in Indonesian.",
+  closed:
+    "Sign-up is closed. The 3D campus is for people who already have an account. The login page and the 3D campus are in Indonesian.",
+  ready: "You are logged in. Your account page and the 3D campus are in Indonesian.",
+};

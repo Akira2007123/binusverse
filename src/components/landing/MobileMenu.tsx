@@ -5,7 +5,9 @@ import { createPortal } from "react-dom";
 import { AccountLinks } from "@/components/landing/AccountLinks";
 import { EnterCampusButton } from "@/components/landing/EnterCampus";
 import { LANDING_FONTS } from "@/components/landing/fonts";
-import { LANDING } from "@/content/landing";
+import { useLandingText } from "@/components/landing/LandingText";
+import { LanguageSwitch } from "@/components/landing/LanguageSwitch";
+import { useLang } from "@/hooks/useLang";
 
 const noop = () => () => {};
 
@@ -29,7 +31,8 @@ export function MobileMenu() {
     () => true,
     () => false,
   );
-  const f = LANDING.footer;
+  const { footer: f, home, nav } = useLandingText();
+  const lang = useLang();
 
   useEffect(() => {
     if (!open) return;
@@ -72,7 +75,7 @@ export function MobileMenu() {
   }, [open]);
 
   const drawer = (
-    <div className={`landing ${LANDING_FONTS}`} aria-hidden={!open}>
+    <div lang={lang} className={`landing ${LANDING_FONTS}`} aria-hidden={!open}>
       <div
         onClick={() => setOpen(false)}
         className={`fixed inset-0 z-40 bg-[#001a33]/70 transition-opacity duration-300 ${
@@ -114,7 +117,7 @@ export function MobileMenu() {
         </div>
         <nav aria-label={f.menuNav}>
           <ul className="mt-6 flex flex-col">
-            {[LANDING.home, ...LANDING.nav].map((item, i) => (
+            {[home, ...nav].map((item, i) => (
               <li
                 key={item.href}
                 style={{ transitionDelay: open ? `${120 + i * 50}ms` : "0ms" }}
@@ -134,6 +137,11 @@ export function MobileMenu() {
           </ul>
         </nav>
         <div className="mt-auto pt-6">
+          <LanguageSwitch
+            place="menu"
+            className="mb-4 flex w-fit"
+            onNavigate={() => setOpen(false)}
+          />
           <AccountLinks place="menu" onNavigate={() => setOpen(false)} />
           <EnterCampusButton className="w-full py-3.5" onClick={() => setOpen(false)} />
         </div>

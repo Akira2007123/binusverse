@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { LANDING } from "@/content/landing";
+import { useLandingText } from "@/components/landing/LandingText";
 
 const listeners = new Set<() => void>();
 const subscribe = (cb: () => void) => {
@@ -13,7 +13,7 @@ const isLight = () => document.documentElement.classList.contains("light");
 /** Tombol mode terang/gelap. Pilihan disimpan; awalnya ikut pengaturan sistem. */
 export function ThemeToggle() {
   const light = useSyncExternalStore(subscribe, isLight, () => false);
-  const t = LANDING.theme;
+  const t = useLandingText().theme;
 
   const toggle = () => {
     const next = !isLight();

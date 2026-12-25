@@ -32,4 +32,9 @@ const question = z
   .max(QUESTION_LENGTH)
   .transform((text) => text.replace(/[\p{Cc}\p{Cf}\p{Co}\p{Cs}\p{Zl}\p{Zp}\s]+/gu, " ").trim())
   .pipe(z.string().min(1));
-export const askBody = z.strictObject({ question, previous: question.optional() });
+export const askBody = z.strictObject({
+  question,
+  previous: question.optional(),
+  /** Bahasa halamannya, untuk pertanyaan seperti "Fashion?" yang bahasanya tidak ketahuan. */
+  lang: z.enum(["id", "en"]).optional(),
+});

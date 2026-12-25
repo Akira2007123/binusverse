@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import { HomeLink } from "@/components/HomeLink";
 import { EXPLORER } from "@/content/explorer";
 import { LANDING } from "@/content/landing";
 import { ZONES } from "@/content/zones";
@@ -137,15 +137,12 @@ export function CampusExplorer() {
       {/* HUD atas: tombol keluar, HP, Teleport, judul, zona aktif */}
       <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-3 p-3 sm:p-4">
         <div className="flex items-center gap-2">
-          <Link
-            href="/"
-            className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full bg-[#003a6b]/85 px-4 py-2 text-sm font-semibold shadow-lg ring-1 ring-white/15 backdrop-blur transition hover:bg-[#004a87] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-300"
-          >
+          <HomeLink className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full bg-[#003a6b]/85 px-4 py-2 text-sm font-semibold shadow-lg ring-1 ring-white/15 backdrop-blur transition hover:bg-[#004a87] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-300">
             <span aria-hidden>←</span>
             {EXPLORER.back}
             {/* Nama akses diawali teks yang terlihat (WCAG 2.5.3). */}
             <span className="sr-only"> {EXPLORER.backHint}</span>
-          </Link>
+          </HomeLink>
           {run3d && sceneReady && (
             <button
               type="button"

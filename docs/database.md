@@ -129,7 +129,7 @@ Jawaban berhasil: `{ "data": ... }`. Galat: `{ "error": { "code", "message", "re
 | `GET /api/v1/tour/checkpoints` | Titik tur berurutan |
 | `GET /api/v1/ai-guide/options` | Menu Ariya: kategori dan pertanyaan |
 | `POST /api/v1/ai-guide/selections` `{ optionId }` | Mencatat pilihan, mengembalikan jawabannya |
-| `POST /api/v1/assistant` `{ question, previous? }` | Tanya Ariya. Wajib login, pertanyaannya dicatat tanpa penanyanya, lihat [asisten-kampus.md](asisten-kampus.md) |
+| `POST /api/v1/assistant` `{ question, previous?, lang? }` | Tanya Ariya. `lang` (`id` atau `en`): bahasa halamannya. Wajib login, pertanyaannya dicatat tanpa penanyanya, lihat [asisten-kampus.md](asisten-kampus.md) |
 | `POST /api/v1/sessions` `{}` | Membuat atau memakai lagi sesi anonim |
 | `POST /api/v1/tour/events` `{ checkpointId, eventType }` | Mencatat kejadian tur |
 | `POST /api/v1/attendance-demo/check-in` `{ status }` | Mencatat simulasi absen, selalu berlabel demo |

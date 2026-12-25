@@ -1,6 +1,6 @@
 import { create } from "zustand";
-import { askAriya, type Answer } from "@/lib/assistant";
-import type { Problem } from "@/lib/authApi";
+import { askAriya, type Answer, type AskProblem } from "@/lib/assistant";
+import type { Lang } from "@/lib/locale";
 import { useSupportStore } from "@/stores/supportStore";
 
 /**
@@ -13,11 +13,11 @@ type AssistantState = {
   talk: readonly { question: string; answer: Answer }[];
   /** Pertanyaan yang sedang dijawab. */
   pending: string | null;
-  problem: Problem | null;
+  problem: AskProblem | null;
   draft: string;
   show: (view: AssistantState["view"]) => void;
   setDraft: (draft: string) => void;
-  ask: () => Promise<void>;
+  ask: (lang: Lang) => Promise<void>;
   /** Pindah ke pengelola. Pertanyaannya disalin ke kotak pesan, dan baru terkirim kalau ditekan Kirim. */
   callAgent: (question?: string) => void;
   /** Yang login di browser ini berganti: percakapan sebelumnya bukan miliknya. */
@@ -35,17 +35,18 @@ export const useAssistantStore = create<AssistantState>()((set, get) => ({
   ...EMPTY,
   show: (view) => set({ view }),
   setDraft: (draft) => set({ draft, problem: null }),
-  ask: async () => {
+  ask: async (lang) => {
     const { draft, pending, talk } = get();
     const question = draft.trim();
     if (!question || pending !== null) return;
     const started = round;
     set({ view: "talk", pending: question, draft: "", problem: null });
-    const { data, problem } = await askAriya(question, talk.at(-1)?.question);
+    const result = await askAriya(question, talk.at(-1)?.question, lang);
     if (started !== round) return;
-    if (data) set((s) => ({ pending: null, talk: [...s.talk, { question, answer: data }] }));
+    if ("data" in result)
+      set((s) => ({ pending: null, talk: [...s.talk, { question, answer: result.data }] }));
     // Teksnya kembali ke kotaknya, kecuali pengunjung sudah mengetik yang baru.
-    else set((s) => ({ pending: null, problem, draft: s.draft || question }));
+    else set((s) => ({ pending: null, problem: result.problem, draft: s.draft || question }));
   },
   callAgent: (question = "") => {
     const support = useSupportStore.getState();

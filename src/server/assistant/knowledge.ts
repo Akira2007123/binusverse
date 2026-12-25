@@ -1,13 +1,10 @@
 import "server-only";
-import { GUIDE, type GuideAnswer } from "@/content/guide";
+import { GUIDE } from "@/content/guide";
+import { answerText } from "@/lib/answerText";
 import { guideOptionId } from "@/lib/guideOptionId";
 
 /** Satu teks yang boleh dipakai menjawab. */
 export type Source = { id: string; title: string; text: string; href: string };
-
-function plain({ paragraphs, list = [] }: GuideAnswer): string {
-  return [...paragraphs, ...list.map((item) => `- ${item}`)].join("\n");
-}
 
 /**
  * Jawaban menu Ariya yang sudah terbit di situs. Yang masih draf tidak pernah ikut, jadi tidak bisa
@@ -19,7 +16,7 @@ export const SOURCES: readonly Source[] = GUIDE.flatMap((category) =>
     .map(({ id, title, answer }) => ({
       id: guideOptionId(category.id, id),
       title,
-      text: plain(answer),
+      text: answerText(answer),
       href: answer.link?.href ?? "",
     })),
 );

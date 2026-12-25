@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { HomeLink } from "@/components/HomeLink";
 import { EXPLORER } from "@/content/explorer";
 
 /**
@@ -32,12 +32,9 @@ export function RotateDeviceNotice() {
         </p>
         <p className="text-xs leading-5 text-slate-300">{r.hint}</p>
       </div>
-      <Link
-        href="/"
-        className="rounded-full px-5 py-2 text-sm font-semibold text-slate-200 ring-1 ring-white/30 transition hover:bg-white/10"
-      >
+      <HomeLink className="rounded-full px-5 py-2 text-sm font-semibold text-slate-200 ring-1 ring-white/30 transition hover:bg-white/10">
         ← {EXPLORER.back}
-      </Link>
+      </HomeLink>
     </div>
   );
 }

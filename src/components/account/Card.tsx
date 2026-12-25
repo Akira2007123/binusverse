@@ -1,5 +1,5 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
+import { HomeLink } from "@/components/HomeLink";
 import { textLink } from "@/components/account/styles";
 import { LANDING_FONTS } from "@/components/landing/fonts";
 import { AUTH_UI } from "@/content/account";
@@ -13,9 +13,7 @@ export function Card({ children }: { children: ReactNode }) {
       <div className="lp-surface w-full max-w-md rounded-xl bg-[var(--lp-card)] p-6 ring-1 ring-white/10 lp-sm:p-8">
         <p className="font-brand text-sm font-semibold tracking-[0.18em]">BINUSVERSE</p>
         {children}
-        <Link href="/" className={`mt-6 inline-block ${textLink}`}>
-          {AUTH_UI.back}
-        </Link>
+        <HomeLink className={`mt-6 inline-block ${textLink}`}>{AUTH_UI.back}</HomeLink>
       </div>
     </main>
   );

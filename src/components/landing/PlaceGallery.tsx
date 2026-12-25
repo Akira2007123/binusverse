@@ -3,6 +3,8 @@
 import Image from "next/image";
 import { useId, useRef, useState, type KeyboardEvent } from "react";
 import { Icon, type IconName } from "@/components/landing/Icon";
+import { GALLERY, GALLERY_EN } from "@/content/gallery";
+import { useText } from "@/hooks/useLang";
 
 export type GalleryPhoto = { src: string; alt: string; caption: string };
 
@@ -131,6 +133,7 @@ function Stage({ place, unavailable }: { place: Place; unavailable: string }) {
   const [failed, setFailed] = useState<Record<string, true>>({});
   const photos = place.photos;
   const count = photos.length;
+  const label = useText(GALLERY, GALLERY_EN);
 
   const smooth = () =>
     window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
@@ -173,7 +176,7 @@ function Stage({ place, unavailable }: { place: Place; unavailable: string }) {
       <div
         role="group"
         aria-roledescription="carousel"
-        aria-label={`Foto ${place.title}`}
+        aria-label={label.photos(place.title)}
         className="keep-dark lp-surface relative aspect-[3/2] overflow-hidden rounded-2xl bg-[#00203f]"
       >
         <div
@@ -181,7 +184,7 @@ function Stage({ place, unavailable }: { place: Place; unavailable: string }) {
           onScroll={onScroll}
           onKeyDown={onKey}
           tabIndex={0}
-          aria-label={`Foto ${place.title}, geser atau tekan panah kiri/kanan untuk foto lain`}
+          aria-label={label.stage(place.title)}
           className="absolute inset-0 flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-orange-300 [&::-webkit-scrollbar]:hidden"
         >
           {photos.map((photo, i) => (
@@ -189,7 +192,7 @@ function Stage({ place, unavailable }: { place: Place; unavailable: string }) {
               key={photo.src}
               role="group"
               aria-roledescription="slide"
-              aria-label={`${i + 1} dari ${count}: ${photo.caption}`}
+              aria-label={label.position(i + 1, count, photo.caption)}
               className="relative h-full w-full shrink-0 snap-center snap-always"
             >
               {failed[photo.src] ? (
@@ -222,7 +225,7 @@ function Stage({ place, unavailable }: { place: Place; unavailable: string }) {
             <button
               type="button"
               onClick={() => show(index - 1)}
-              aria-label={`Foto ${place.title} sebelumnya`}
+              aria-label={label.previous(place.title)}
               className={arrow}
             >
               <Icon name="right" className="h-4 w-4 rotate-180" />
@@ -230,7 +233,7 @@ function Stage({ place, unavailable }: { place: Place; unavailable: string }) {
             <button
               type="button"
               onClick={() => show(index + 1)}
-              aria-label={`Foto ${place.title} berikutnya`}
+              aria-label={label.next(place.title)}
               className={arrow}
             >
               <Icon name="right" className="h-4 w-4" />
@@ -249,7 +252,7 @@ function Stage({ place, unavailable }: { place: Place; unavailable: string }) {
               key={photo.src}
               type="button"
               onClick={() => show(i)}
-              aria-label={`Lihat foto ${i + 1}: ${photo.caption}`}
+              aria-label={label.open(i + 1, photo.caption)}
               aria-current={i === index ? "true" : undefined}
               className={`keep-dark relative h-14 w-20 shrink-0 overflow-hidden rounded-md bg-[#00203f] ring-2 transition lp-sm:h-16 lp-sm:w-24 ${
                 i === index

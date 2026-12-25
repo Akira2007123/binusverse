@@ -1,3 +1,5 @@
+import type { Lang } from "./locale";
+
 const words = (text: string) => new Set(text.split(" "));
 
 /**
@@ -18,14 +20,18 @@ const INDONESIAN = words(
     "kapan mana dimana dmn kenapa aku saya gue gw kamu kak ka min dong sih ya aja saja gak ga nggak enggak tidak bukan " +
     "bisa boleh mau pengen ingin banget suka cocok kalau kalo buat harus punya cari jurusan prodi studi kampus kuliah " +
     "kelas biaya beasiswa syarat jadwal jam hari buka lokasi masuk lulusan kerja magang jumlah sebutkan jelaskan tentang " +
-    "tolong kasih sama juga sudah udah belum daftar akun jalan perpustakaan perpus fakultas absensi gratis resmi ruangan",
+    "tolong kasih sama juga sudah udah belum daftar akun jalan perpustakaan perpus fakultas absensi gratis resmi ruangan " +
+    // Supaya nomor bantuannya tampil dalam bahasa penulisnya, juga di /en (server/assistant/fixed.ts).
+    "bunuh bundir diri diriku mati hidup badan badanku tubuh tubuhku gua dipukul dipukuli dipukulin dibully dibullyin " +
+    "dibuli dirundung diancam disiksa dianiaya dilecehkan dilecehin diperkosa disakiti diraba digrepe dipegang pegang " +
+    "makasih terima selamat pagi siang malam",
 );
 
 /**
- * Pertanyaannya berbahasa Inggris? Yang seimbang dianggap Indonesia, sama dengan bahasa situsnya.
+ * Pertanyaannya berbahasa Inggris? Yang seimbang mengikuti bahasa halamannya (`page`).
  * Lanjutan yang hanya berisi nama, misalnya "Engineering?", mengikuti pertanyaan sebelumnya.
  */
-export function isEnglish(text: string, previous?: string): boolean {
+export function isEnglish(text: string, previous?: string, page: Lang = "id"): boolean {
   const all =
     text
       .toLowerCase()
@@ -35,6 +41,6 @@ export function isEnglish(text: string, previous?: string): boolean {
   const indonesian = all.filter(
     (word) => INDONESIAN.has(word) || (word.length > 5 && word.endsWith("nya")),
   ).length;
-  if (previous && english === 0 && indonesian === 0) return isEnglish(previous);
-  return english > indonesian;
+  if (previous && english === 0 && indonesian === 0) return isEnglish(previous, undefined, page);
+  return english > indonesian || (page === "en" && english === indonesian);
 }

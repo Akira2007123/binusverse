@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
-import { CHAT } from "@/content/support";
+import { CHAT, CHAT_EN } from "@/content/support";
+import { useLang, useText } from "@/hooks/useLang";
 import type { Thread } from "@/lib/chat";
 import { formatTime } from "@/lib/formatTime";
 
@@ -24,6 +25,8 @@ type Props = {
  */
 export function Messages({ thread, pending, admin = false, other, className, children }: Props) {
   const box = useRef<HTMLDivElement>(null);
+  const chat = useText(CHAT, CHAT_EN);
+  const lang = useLang();
   useEffect(() => {
     if (pending !== null) box.current?.scrollTo({ top: 0 });
   }, [pending]);
@@ -31,24 +34,24 @@ export function Messages({ thread, pending, admin = false, other, className, chi
     <div
       ref={box}
       role="log"
-      aria-label={CHAT.label}
+      aria-label={chat.label}
       tabIndex={0}
       className={`flex flex-col-reverse overflow-y-auto overscroll-contain ${className}`}
     >
       <div className="mb-auto">
         {children}
-        {thread.older && <p className="py-2 text-center text-[0.85em] opacity-75">{CHAT.older}</p>}
+        {thread.older && <p className="py-2 text-center text-[0.85em] opacity-75">{chat.older}</p>}
         <ol>
           {thread.messages.map(({ id, fromAdmin, text, createdAt }) => (
             <Bubble
               key={id}
               own={fromAdmin === admin}
-              name={fromAdmin === admin ? CHAT.you : other}
+              name={fromAdmin === admin ? chat.you : other}
               text={text}
-              note={formatTime(createdAt)}
+              note={formatTime(createdAt, lang)}
             />
           ))}
-          {pending !== null && <Bubble own name={CHAT.you} text={pending} note={CHAT.sending} />}
+          {pending !== null && <Bubble own name={chat.you} text={pending} note={chat.sending} />}
         </ol>
       </div>
     </div>

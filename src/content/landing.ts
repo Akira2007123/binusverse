@@ -1,5 +1,6 @@
 import { TELEPORT } from "@/content/teleport";
 import { ACCOUNTS_ENABLED, REGISTRATION_OPEN } from "@/lib/authApi";
+import type { Translated } from "@/lib/locale";
 
 /**
  * Nama tiap bagian landing. Dipakai untuk judul kecil di atas bagian itu DAN
@@ -15,7 +16,7 @@ const SECTION = {
 } as const;
 
 /** Jumlah tempat di menu Teleport /explore, supaya angka di landing selalu sesuai isi kampus 3D. */
-const SPOT_COUNT = TELEPORT.groups.reduce((n, g) => n + g.spots.length, 0);
+export const SPOT_COUNT = TELEPORT.groups.reduce((n, g) => n + g.spots.length, 0);
 
 /** Cara masuk kampus 3D di langkah pertama How It Works, sesuai keadaan akun. */
 const ENTRY_STEP = REGISTRATION_OPEN
@@ -24,7 +25,10 @@ const ENTRY_STEP = REGISTRATION_OPEN
     ? "lalu login dengan akunmu."
     : "tanpa daftar akun.";
 
-/** Teks landing page (F-01). Semua teks UI dikumpulkan di src/content/. */
+/**
+ * Teks landing page (F-01). Semua teks UI dikumpulkan di src/content/.
+ * Yang diubah di sini diubah juga di landing.en.ts, versi bahasa Inggrisnya.
+ */
 export const LANDING = {
   /** Urutan sama dengan urutan bagian di halaman. */
   nav: [
@@ -37,6 +41,10 @@ export const LANDING = {
   /** Bagian pertama (hero), untuk sidebar kanan. */
   home: { href: "#beranda", label: "Beranda" },
   logoAlt: "Logo BINUS University",
+  /** Nama tautan logo di header, untuk pembaca layar. */
+  toTop: "BINUSVERSE, ke atas halaman",
+  /** Nama kelompok tombol bendera, untuk pembaca layar. */
+  languages: "Pilih bahasa",
   eyebrow: "Untuk calon mahasiswa BINUS",
   title: "Rasakan kampus masa depanmu,",
   titleAccent: "sebelum hari pertama kuliah.",
@@ -80,6 +88,7 @@ export const LANDING = {
     /** Zona n (bukan "checkpoint": tur berpemandu belum ada di /explore). */
     stopLabel: "Zona",
     totalLabel: "Total sekitar 10 menit",
+    minuteLabel: "menit",
     /** Status pengembangan: kampus 3D masih dikerjakan (ari, 14-15 Des 2026), jadi landing tidak boleh terkesan sudah selesai. */
     devNote:
       "Status: kampus 3D masih dalam pengembangan. Foto di atas adalah kampus asli; bentuk gedung di versi 3D belum sama persis, dan ruangan di dalamnya belum dipasang.",
@@ -149,6 +158,7 @@ export const LANDING = {
     mockBadge: "SIMULASI",
     /** Data contoh untuk mockup layar kelas (bukan data asli). Label mengikuti aplikasi di /explore. */
     mock: {
+      clock: "07.25",
       classCode: "XX01 - LEC",
       course: "Contoh Mata Kuliah",
       sessionTitle: "Pertemuan 1: Pengenalan",
@@ -375,6 +385,7 @@ export const LANDING = {
     body: "23 program studi di kampus Alam Sutera. Cari nama jurusan atau fakultas, atau pilih fakultas di bawah.",
     searchLabel: "Cari program studi",
     searchPlaceholder: "Cari jurusan atau fakultas, misalnya Design",
+    filterLabel: "Filter fakultas",
     all: "Semua",
     empty: "Tidak ada program studi yang ditemukan untuk",
     /** Disambung ke `empty` saat filter fakultas aktif: "... untuk "x" di fakultas Design." */
@@ -384,11 +395,12 @@ export const LANDING = {
     reset: "Tampilkan semua jurusan",
     /** Tombol kecil di samping jumlah hasil saat ada kata kunci atau filter. */
     clear: "Hapus pencarian & filter",
-    perSchool: "prodi",
+    /** Untuk satu, dan untuk lebih dari satu. */
+    perSchool: ["prodi", "prodi"],
     /** Jenjang semua program di daftar ini (daftar S1 kampus Alam Sutera). */
     degree: "S1",
     newTab: "(buka di tab baru)",
-    count: "program studi",
+    count: ["program studi", "program studi"],
     schools: [
       {
         name: "School of Computer Science",
@@ -549,6 +561,8 @@ export const LANDING = {
     closeMenu: "Tutup menu",
     /** Nama daftar tautan di dalam panel menu. */
     menuNav: "Bagian halaman",
+    /** Titik-titik di tepi kanan, untuk pembaca layar. */
+    sidebarNav: "Navigasi samping",
     year: "2026",
     /** Versi dari package.json, ditambah status pengembangan. */
     status: "tahap pengembangan, kampus 3D versi awal",
@@ -560,6 +574,8 @@ export const LANDING = {
   disclaimer:
     "Proyek independen mahasiswa BINUS Computer Science, tidak berafiliasi resmi dengan BINUS. Model 3D masih dalam pengembangan dan bersifat konseptual, bukan denah resmi.",
 } as const;
+
+export type LandingText = Translated<typeof LANDING>;
 
 /**
  * Angka di hero, dihitung dari isi halaman: hanya fitur yang sudah selesai

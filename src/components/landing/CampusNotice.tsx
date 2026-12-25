@@ -2,7 +2,7 @@
 
 import { create } from "zustand";
 import { Icon } from "@/components/landing/Icon";
-import { LANDING } from "@/content/landing";
+import { useLandingText } from "@/components/landing/LandingText";
 
 /** Lama notif tampil sebelum hilang sendiri. */
 const SHOW_MS = 6000;
@@ -50,6 +50,7 @@ function holdNotice(el: HTMLElement, next: EventTarget | null) {
  */
 export function CampusNotice() {
   const { open, count } = useNotice();
+  const { ctaNotice, ctaNoticeClose } = useLandingText();
 
   return (
     <div
@@ -67,12 +68,12 @@ export function CampusNotice() {
           className="pointer-events-auto flex w-full max-w-lg items-start lp-sm:w-auto gap-3 rounded-xl bg-[#00203f] py-3.5 pr-2.5 pl-4 text-slate-100 shadow-[0_16px_40px_-12px_rgba(0,8,24,0.7)] ring-1 ring-amber-300/40 transition duration-300 ease-out motion-reduce:transition-none starting:translate-y-3 starting:opacity-0"
         >
           <Icon name="info" className="mt-0.5 h-5 w-5 shrink-0 text-amber-300" />
-          <p className="flex-1 text-sm leading-6 font-medium text-pretty">{LANDING.ctaNotice}</p>
+          <p className="flex-1 text-sm leading-6 font-medium text-pretty">{ctaNotice}</p>
           <button
             type="button"
             onClick={hideCampusNotice}
-            aria-label={LANDING.ctaNoticeClose}
-            title={LANDING.ctaNoticeClose}
+            aria-label={ctaNoticeClose}
+            title={ctaNoticeClose}
             className="-my-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-slate-300 transition hover:bg-white/10 hover:text-white"
           >
             <svg

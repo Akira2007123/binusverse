@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type MouseEvent } from "react";
 import { Icon } from "@/components/landing/Icon";
-import { LANDING } from "@/content/landing";
+import { useLandingText } from "@/components/landing/LandingText";
 
 /**
  * Tombol bulat di pojok kanan bawah untuk kembali ke atas halaman. Muncul
@@ -11,6 +11,7 @@ import { LANDING } from "@/content/landing";
  */
 export function BackToTop() {
   const [shown, setShown] = useState(false);
+  const { backToTop } = useLandingText().footer;
 
   useEffect(() => {
     let frame = 0;
@@ -46,8 +47,8 @@ export function BackToTop() {
     <button
       type="button"
       onClick={toTop}
-      aria-label={LANDING.footer.backToTop}
-      title={LANDING.footer.backToTop}
+      aria-label={backToTop}
+      title={backToTop}
       tabIndex={shown ? 0 : -1}
       aria-hidden={!shown}
       className={`fixed right-4 bottom-5 z-30 flex h-12 w-12 items-center justify-center rounded-full bg-orange-500 text-[#00203f] shadow-[0_8px_20px_-6px_rgba(0,10,30,0.5)] transition duration-300 ease-out hover:bg-orange-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-300 motion-reduce:transition-none lp-sm:right-6 lp-sm:bottom-6 ${

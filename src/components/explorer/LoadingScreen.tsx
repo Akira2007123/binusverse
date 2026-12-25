@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { HomeLink } from "@/components/HomeLink";
 import { useEffect, useRef, useState } from "react";
 import { LOADING } from "@/config/experience";
 import { EXPLORER } from "@/content/explorer";
@@ -188,13 +188,10 @@ export function LoadingScreen({ touch }: LoadingScreenProps) {
           dan versi 2D bila koneksi lambat. */}
       <div className="absolute inset-x-0 bottom-6 flex flex-col items-center gap-4 px-6 short:bottom-3 short:gap-2">
         {slow && <TwoDOptions />}
-        <Link
-          href="/"
-          className="rounded-full px-4 py-2 text-sm font-semibold text-slate-200 ring-1 ring-white/25 transition hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-300"
-        >
+        <HomeLink className="rounded-full px-4 py-2 text-sm font-semibold text-slate-200 ring-1 ring-white/25 transition hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-300">
           <span aria-hidden>← </span>
           {EXPLORER.loading.exit}
-        </Link>
+        </HomeLink>
       </div>
     </div>
   );

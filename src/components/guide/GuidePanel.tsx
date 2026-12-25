@@ -4,10 +4,12 @@ import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from "re
 import { Icon } from "@/components/landing/Icon";
 import { NewReplies } from "@/components/phone/NewReplies";
 import type { GuideCategory, GuideOption } from "@/content/guide";
-import { ASSISTANT } from "@/content/assistant";
-import { GUIDE_UI as ui } from "@/content/guideUi";
-import { SUPPORT } from "@/content/support";
+import { ASSISTANT, ASSISTANT_EN } from "@/content/assistant";
+import { GUIDE_UI, GUIDE_UI_EN } from "@/content/guideUi";
+import { SUPPORT, SUPPORT_EN } from "@/content/support";
+import { useLang, useText } from "@/hooks/useLang";
 import { ACCOUNTS_ENABLED } from "@/lib/authApi";
+import type { Lang } from "@/lib/locale";
 import { useAccountMark, useSignedIn } from "@/lib/signedIn";
 import { recordGuideSelection } from "@/lib/visitorApi";
 import { ownedBy, useAssistantStore } from "@/stores/assistantStore";
@@ -17,20 +19,30 @@ import { AskBox, Talk } from "./AskAriya";
 import { LiveAgent } from "./LiveAgent";
 import { toolButton } from "./styles";
 
-type GuideModule = typeof import("@/content/guide");
+type Menu = readonly GuideCategory[];
+
+const MENUS: Record<Lang, () => Promise<Menu>> = {
+  id: () => import("@/content/guide").then(({ GUIDE }) => GUIDE),
+  en: () => import("@/content/guide.en").then(({ GUIDE_EN }) => GUIDE_EN),
+};
 
 /**
  * Isi menu dimuat saat panel pertama kali dibuka (bagian terpisah dari kode
  * halaman). Gagal = boleh dicoba lagi; janji yang gagal tidak disimpan.
  */
-let loading: Promise<GuideModule> | null = null;
-function loadGuide(): Promise<GuideModule> {
-  loading ??= import("@/content/guide").catch((error: unknown) => {
-    loading = null;
+const loading: Partial<Record<Lang, Promise<Menu>>> = {};
+function loadMenu(lang: Lang): Promise<Menu> {
+  loading[lang] ??= MENUS[lang]().catch((error: unknown) => {
+    delete loading[lang];
     throw error;
   });
-  return loading;
+  return loading[lang];
 }
+
+const usePanelText = () => ({
+  ui: useText(GUIDE_UI, GUIDE_UI_EN),
+  assistant: useText(ASSISTANT, ASSISTANT_EN),
+});
 
 const row =
   "group flex w-full items-center gap-3 rounded-xl bg-white/[0.06] px-4 py-3.5 text-left ring-1 ring-white/10 transition hover:bg-white/[0.11] hover:ring-orange-300/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-300 active:scale-[0.99] motion-reduce:active:scale-100 short:py-2.5";
@@ -40,6 +52,8 @@ export function GuideButton({ variant }: { variant: "header" | "hud" }) {
   const open = useGuideStore((s) => s.open);
   const setOpen = useGuideStore((s) => s.setOpen);
   const unread = useSupportStore((s) => s.chat?.unread ?? 0);
+  const { ui } = usePanelText();
+  const support = useText<Pick<typeof SUPPORT_EN, "unread">>(SUPPORT, SUPPORT_EN);
   const label = `${ui.name}, ${ui.buttonHint}`;
   if (variant === "hud") {
     return (
@@ -59,7 +73,7 @@ export function GuideButton({ variant }: { variant: "header" | "hud" }) {
   return (
     <button
       type="button"
-      aria-label={unread > 0 ? `${label}, ${SUPPORT.unread(unread)}` : label}
+      aria-label={unread > 0 ? `${label}, ${support.unread(unread)}` : label}
       aria-expanded={open}
       aria-haspopup="dialog"
       onClick={() => setOpen(true)}
@@ -91,7 +105,9 @@ export function GuidePanel({ inGame = false }: { inGame?: boolean }) {
   const inMenu = view === "menu";
   const talked = useAssistantStore((s) => s.talk.length > 0 || s.pending !== null);
   const show = useAssistantStore((s) => s.show);
-  const [guide, setGuide] = useState<GuideModule | null>(null);
+  const { ui, assistant } = usePanelText();
+  const lang = useLang();
+  const [menu, setMenu] = useState<Menu | null>(null);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const dialog = useRef<HTMLDivElement>(null);
@@ -102,16 +118,16 @@ export function GuidePanel({ inGame = false }: { inGame?: boolean }) {
 
   // Muat isi menu saat panel dibuka pertama kali (atau saat Coba lagi).
   useEffect(() => {
-    if (!open || guide || failed) return;
+    if (!open || menu || failed) return;
     let live = true;
-    loadGuide().then(
-      (mod) => live && setGuide(mod),
+    loadMenu(lang).then(
+      (loaded) => live && setMenu(loaded),
       () => live && setFailed(true),
     );
     return () => {
       live = false;
     };
-  }, [open, guide, failed, attempt]);
+  }, [open, menu, failed, attempt, lang]);
 
   const account = useAccountMark();
   useEffect(() => ownedBy(account), [account]);
@@ -188,7 +204,7 @@ export function GuidePanel({ inGame = false }: { inGame?: boolean }) {
   // Setiap pindah tampilan: gulir ke atas dan fokus ke judulnya, supaya
   // pembaca layar membacakan judul baru dan Tab mulai dari atas.
   // Percakapan mengatur gulirannya sendiri, dan yang sedang mengetik tidak dipindahkan.
-  const menuKey = `${guide ? "ok" : failed ? "err" : "wait"}|${categoryId}|${optionId}`;
+  const menuKey = `${menu ? "ok" : failed ? "err" : "wait"}|${categoryId}|${optionId}`;
   const viewKey = inMenu ? menuKey : view;
   useEffect(() => {
     if (!open) return;
@@ -200,7 +216,7 @@ export function GuidePanel({ inGame = false }: { inGame?: boolean }) {
     return () => cancelAnimationFrame(frame);
   }, [open, inMenu, viewKey]);
 
-  const category = (inMenu && guide?.GUIDE.find((c) => c.id === categoryId)) || null;
+  const category = (inMenu && menu?.find((c) => c.id === categoryId)) || null;
   const option = category?.options.find((o) => o.id === optionId) ?? null;
 
   return (
@@ -224,8 +240,8 @@ export function GuidePanel({ inGame = false }: { inGame?: boolean }) {
         aria-modal="true"
         aria-labelledby="ariya-judul"
         tabIndex={-1}
-        className={`absolute inset-y-0 right-0 flex w-full max-w-[25rem] flex-col bg-[#00336a] shadow-[-24px_0_60px_rgba(0,10,30,0.45)] ring-1 ring-white/10 outline-none transition-transform duration-300 ease-out motion-reduce:transition-none ${
-          open ? "translate-x-0" : "translate-x-full"
+        className={`absolute inset-y-0 right-0 flex w-full max-w-[25rem] flex-col bg-[#00336a] ring-1 ring-white/10 outline-none transition-transform duration-300 ease-out motion-reduce:transition-none ${
+          open ? "translate-x-0 shadow-[-24px_0_60px_rgba(0,10,30,0.45)]" : "translate-x-full"
         }`}
       >
         <header className="flex items-center gap-3 border-b border-white/10 px-5 py-4 short:py-2.5">
@@ -282,7 +298,7 @@ export function GuidePanel({ inGame = false }: { inGame?: boolean }) {
               )}
               {inMenu && talked && (
                 <button type="button" onClick={() => show("talk")} className={toolButton}>
-                  {ASSISTANT.title}
+                  {assistant.title}
                 </button>
               )}
             </div>
@@ -317,8 +333,8 @@ export function GuidePanel({ inGame = false }: { inGame?: boolean }) {
               ref={body}
               className="flex-1 overflow-y-auto overscroll-contain px-5 py-5 short:py-3"
             >
-              {view === "talk" && <Talk headingRef={heading} />}
-              {inMenu && !guide && !failed && (
+              {view === "talk" && <Talk headingRef={heading} menu={menu ?? []} />}
+              {inMenu && !menu && !failed && (
                 <div role="status" aria-busy="true" className="flex flex-col gap-3">
                   <p className="text-sm text-slate-200">{ui.loading}</p>
                   {[0, 1, 2, 3].map((i) => (
@@ -330,7 +346,7 @@ export function GuidePanel({ inGame = false }: { inGame?: boolean }) {
                   ))}
                 </div>
               )}
-              {inMenu && !guide && failed && (
+              {inMenu && !menu && failed && (
                 <div role="status" className="flex flex-col items-start gap-4">
                   <p className="text-sm leading-6 text-amber-200">
                     {attempt > 0 ? ui.failedAgain : ui.failed}
@@ -351,13 +367,9 @@ export function GuidePanel({ inGame = false }: { inGame?: boolean }) {
                   </button>
                 </div>
               )}
-              {inMenu && guide && !category && (
-                <HomeView headingRef={heading} categories={guide.GUIDE} />
-              )}
-              {guide && category && !option && (
-                <CategoryView headingRef={heading} category={category} />
-              )}
-              {guide && category && option && (
+              {inMenu && menu && !category && <HomeView headingRef={heading} categories={menu} />}
+              {category && !option && <CategoryView headingRef={heading} category={category} />}
+              {category && option && (
                 <AnswerView
                   headingRef={heading}
                   category={category}
@@ -373,7 +385,7 @@ export function GuidePanel({ inGame = false }: { inGame?: boolean }) {
                 {ui.footer}{" "}
                 {ACCOUNTS_ENABLED && (
                   <a href="/privasi" target="_blank" className="font-semibold underline">
-                    {ASSISTANT.privacy}
+                    {assistant.privacy}
                   </a>
                 )}
               </p>
@@ -387,16 +399,11 @@ export function GuidePanel({ inGame = false }: { inGame?: boolean }) {
 
 type HeadingRef = RefObject<HTMLHeadingElement | null>;
 
-function HomeView({
-  headingRef,
-  categories,
-}: {
-  headingRef: HeadingRef;
-  categories: readonly GuideCategory[];
-}) {
+function HomeView({ headingRef, categories }: { headingRef: HeadingRef; categories: Menu }) {
   const openCategory = useGuideStore((s) => s.openCategory);
   const chatted = useSupportStore((s) => !!s.chat?.messages.length);
   const callAgent = useAssistantStore((s) => s.callAgent);
+  const { ui, assistant } = usePanelText();
   return (
     <div className="flex flex-col gap-4">
       <h3 ref={headingRef} tabIndex={-1} className="font-heading text-xl font-bold outline-none">
@@ -409,8 +416,8 @@ function HomeView({
           <li>
             <button type="button" onClick={() => callAgent()} className={`relative ${row}`}>
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <span className="font-semibold">{ASSISTANT.agent.name}</span>
-                <span className="text-xs leading-5 text-slate-300">{ASSISTANT.agent.hint}</span>
+                <span className="font-semibold">{assistant.agent.name}</span>
+                <span className="text-xs leading-5 text-slate-300">{assistant.agent.hint}</span>
               </span>
               <NewReplies className="top-2 right-3" />
               <Icon name="chevron" className="h-5 w-5 shrink-0 text-orange-300" />
@@ -493,6 +500,7 @@ function AnswerView({
   onInternalLink: () => void;
 }) {
   const a = option.answer;
+  const { ui } = usePanelText();
   const internal = a.link?.href.startsWith("/") ?? false;
   return (
     <div className="flex flex-col gap-6">

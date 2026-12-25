@@ -23,6 +23,8 @@ import { BACKEND_ENABLED } from "@/lib/visitorApi";
  * kategori = GuideCategory, pertanyaan = GuideOption (category_id),
  * jawaban = GuideOption.response_text, urutan array = display_order. Jawaban
  * `draft` ikut disalin tetapi tidak terbit.
+ *
+ * Yang diubah di sini diubah juga di guide.en.ts, menu untuk landing berbahasa Inggris.
  */
 export type GuideAnswer = {
   paragraphs: readonly string[];
@@ -69,14 +71,14 @@ export const STORED_DATA: Record<"on" | "off", GuideAnswer> = {
     paragraphs: [
       accountData,
       "Saat kamu memilih pertanyaan di Ariya atau mencoba simulasi absen, server mencatat pilihan dan waktunya dengan kode sesi acak. Kode itu disimpan di satu cookie selama 24 jam. Nama kelas, alamat IP, dan jenis perangkatmu tidak ikut disimpan di database, dan catatannya dihapus mulai 30 hari setelah sesinya berakhir.",
-      `Browser kamu juga menyimpan pilihan tema terang/gelap dan kualitas grafis kampus 3D, supaya tidak perlu diatur ulang di kunjungan berikutnya.${accountStorage}`,
+      `Browser kamu juga menyimpan pilihan bahasa, tema terang/gelap, dan kualitas grafis kampus 3D, supaya tidak perlu diatur ulang di kunjungan berikutnya.${accountStorage}`,
     ],
     ...storedDataSource,
   },
   off: {
     paragraphs: [
       `${accountData} Tidak ada alat pelacak pengunjung.`,
-      `Browser kamu ${ACCOUNTS_ENABLED ? "" : "hanya "}menyimpan pilihan tema terang/gelap dan kualitas grafis kampus 3D, supaya tidak perlu diatur ulang di kunjungan berikutnya.${accountStorage} Absen di simulasi hilang saat halaman ditutup.`,
+      `Browser kamu ${ACCOUNTS_ENABLED ? "" : "hanya "}menyimpan pilihan bahasa, tema terang/gelap, dan kualitas grafis kampus 3D, supaya tidak perlu diatur ulang di kunjungan berikutnya.${accountStorage} Absen di simulasi hilang saat halaman ditutup.`,
     ],
     ...storedDataSource,
   },

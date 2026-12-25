@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { ACCOUNT } from "@/content/account";
+import { ACCOUNT, ACCOUNT_NAV_EN } from "@/content/account";
+import { useText } from "@/hooks/useLang";
 import { ACCOUNTS_ENABLED, REGISTRATION_OPEN } from "@/lib/authApi";
 import { useSignedIn } from "@/lib/signedIn";
 
@@ -20,8 +21,8 @@ const STYLES = {
  */
 export function AccountLinks(props: { place: keyof typeof STYLES; onNavigate?: () => void }) {
   const signedIn = useSignedIn();
+  const { register, signIn, account } = useText(ACCOUNT.nav, ACCOUNT_NAV_EN);
   if (!ACCOUNTS_ENABLED) return null;
-  const { register, signIn, account } = ACCOUNT.nav;
   const links = signedIn
     ? [["/akun", account]]
     : [...(REGISTRATION_OPEN ? [["/daftar", register]] : []), ["/masuk", signIn]];
@@ -40,8 +41,8 @@ export function AccountLinks(props: { place: keyof typeof STYLES; onNavigate?: (
 /** Di bawah tombol utama hero: kampus 3D perlu akun, dan cara mendapatkannya. */
 export function AccountNote() {
   const signedIn = useSignedIn();
+  const { ready, required, closed } = useText(ACCOUNT.nav, ACCOUNT_NAV_EN);
   if (!ACCOUNTS_ENABLED) return null;
-  const { ready, required, closed } = ACCOUNT.nav;
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-3 text-sm leading-6 text-slate-200">
       <p>{signedIn ? ready : REGISTRATION_OPEN ? required : closed}</p>

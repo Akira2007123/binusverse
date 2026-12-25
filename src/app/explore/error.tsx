@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { HomeLink } from "@/components/HomeLink";
 import { primaryButton, textLink } from "@/components/account/styles";
 import { EXPLORER } from "@/content/explorer";
 
@@ -15,9 +15,7 @@ export default function ExploreError({ retry }: { retry: () => void }) {
         <button type="button" onClick={() => retry()} className={primaryButton}>
           {t.retry}
         </button>
-        <Link href="/" className={`mt-4 inline-block ${textLink}`}>
-          {EXPLORER.loading.exit}
-        </Link>
+        <HomeLink className={`mt-4 inline-block ${textLink}`}>{EXPLORER.loading.exit}</HomeLink>
       </div>
     </main>
   );

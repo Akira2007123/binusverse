@@ -17,7 +17,7 @@ Urutan menjawabnya (`src/server/assistant/answer.ts`):
 4. **Tanpa AI.** Kalau AI mati, jatahnya habis, atau dua kali tidak menjawab dalam 8 detik, yang tampil adalah jawaban menu yang paling cocok, dengan label yang berbeda.
 5. **Live Agent.** Kalau tidak ada jawabannya, Ariya mengaku tidak tahu dan menawarkan Live Agent. Itu chat Support yang sama dengan di HP dalam kampus 3D, dan dibalas dari `/admin/pesan`. Pertanyaannya disalin ke kolom pesan, tetapi baru terkirim kalau pengunjungnya menekan Kirim.
 
-Pertanyaan berbahasa Inggris dijawab dalam bahasa Inggris, termasuk teks tetapnya. Jawaban menu dan tampilan panelnya tetap berbahasa Indonesia, jadi tanpa AI yang tampil teks Indonesia dengan keterangannya.
+Pertanyaan berbahasa Inggris dijawab dalam bahasa Inggris, termasuk teks tetapnya. Di `/en` jawaban menu dan tampilan panelnya juga berbahasa Inggris (`src/content/guide.en.ts`). Di halaman lain keduanya tetap berbahasa Indonesia, jadi tanpa AI yang tampil teks Indonesia dengan keterangannya.
 
 Mengubah jawaban menu di `src/content/guide.ts` otomatis mengubah sumber AI-nya juga.
 

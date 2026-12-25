@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useLayoutEffect, useState } from "react";
 
 /**
  * true saat pengguna di dekat atas halaman atau sedang scroll ke atas,
@@ -9,7 +9,9 @@ import { useEffect, useState } from "react";
 export function useShowOnScrollUp(topOffset = 80, threshold = 8) {
   const [visible, setVisible] = useState(true);
 
-  useEffect(() => {
+  // Sebelum digambar: saat berganti bahasa, posisinya disesuaikan setelah halaman lama berhenti
+  // mendengarkan, jadi penyesuaian itu tidak dikira pengguna sedang scroll.
+  useLayoutEffect(() => {
     let last = window.scrollY;
     let frame = 0;
     const onScroll = () => {

@@ -4,7 +4,7 @@ Kode dikelompokkan menurut bagian pengalaman di dokumen requirement MVP. Kode ID
 
 | Folder | Isi | Requirement |
 | --- | --- | --- |
-| `src/app/` | Route Next.js: landing page (`/`) dan halaman Campus Explorer | F-01, F-02 |
+| `src/app/` | Route Next.js: landing page (`/`, dan `/en` dalam bahasa Inggris) dan halaman Campus Explorer | F-01, F-02 |
 | `src/app/api/v1/` | Endpoint API, lihat [database.md](database.md) | F-17 |
 | `src/app/(akun)/`, `src/app/privasi/` | Daftar, masuk, lupa kata sandi, akun pengunjung, dan pemberitahuan privasi, lihat [akun.md](akun.md) | |
 | `src/app/admin/` | Halaman login, data pengunjung, chat Support, dan pertanyaan ke Ariya untuk admin, bisa menjadi website tersendiri, lihat [akun.md](akun.md) | |
@@ -19,7 +19,7 @@ Kode dikelompokkan menurut bagian pengalaman di dokumen requirement MVP. Kode ID
 | `src/scene/player/` | Kamera first-person, gerak WASD/joystick, point-to-move, collision | F-03 sampai F-05 |
 | `src/scene/interactions/` | Hotspot info, checkpoint tur, trigger zona WiFi | F-06 sampai F-08 |
 | `src/stores/` | State Zustand: posisi dan zona pemain, progres tur, status absen, pengaturan | F-06, F-08, F-10 |
-| `src/content/` | Semua teks yang tampil ke pengguna (nama zona, narasi tur, info fasilitas), dalam satu tempat supaya mudah diubah atau diterjemahkan | F-06, F-07, F-14 |
+| `src/content/` | Semua teks yang tampil ke pengguna (nama zona, narasi tur, info fasilitas), dalam satu tempat supaya mudah diubah atau diterjemahkan. Teks bahasa Inggris untuk `/en` ada di `landing.en.ts`, `guide.en.ts`, dan yang namanya diakhiri `_EN` | F-06, F-07, F-14 |
 | `src/config/` | Angka pengalaman: tinggi mata, FOV, kecepatan jalan, radius checkpoint | F-03, F-04, F-06 |
 | `src/hooks/` | React hooks bersama, misalnya deteksi perangkat | F-01, F-15 |
 | `src/lib/` | Utilitas tanpa React, misalnya cek WebGL2 | F-01, N-10 |

@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useId, useRef, type KeyboardEvent, type ReactNode } from "react";
-import { CHAT, MESSAGE_LENGTH } from "@/content/support";
+import { CHAT, CHAT_EN, MESSAGE_LENGTH } from "@/content/support";
+import { useText } from "@/hooks/useLang";
 
 type Props = {
   value: string;
@@ -31,7 +32,8 @@ const hasKeyboard = () => window.matchMedia("(pointer: fine)").matches;
  */
 export function Composer(props: Props) {
   const { value, busy, problem, problemClass, autoFocus, onChange, onSend, children } = props;
-  const { label = CHAT.input, maxLength = MESSAGE_LENGTH } = props;
+  const chat = useText(CHAT, CHAT_EN);
+  const { label = chat.input, maxLength = MESSAGE_LENGTH } = props;
   const { buttonClass = "bg-[#0b5fa8] text-white hover:bg-[#094f8c]" } = props;
   const id = useId();
   const box = useRef<HTMLTextAreaElement>(null);
@@ -81,12 +83,12 @@ export function Composer(props: Props) {
           aria-disabled={busy || !value.trim()}
           className={`keep-dark min-h-11 shrink-0 rounded-full px-4 text-sm font-semibold transition aria-disabled:opacity-50 ${buttonClass}`}
         >
-          {CHAT.send}
+          {chat.send}
         </button>
       </div>
       {value.length > maxLength - ALMOST && (
         <p className="pt-1 text-right text-[0.85em] tabular-nums">
-          {CHAT.length(value.length, maxLength)}
+          {chat.length(value.length, maxLength)}
         </p>
       )}
     </form>

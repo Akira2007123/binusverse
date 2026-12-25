@@ -1,7 +1,12 @@
-const time = new Intl.DateTimeFormat("id-ID", {
-  dateStyle: "medium",
-  timeStyle: "short",
-  timeZone: "Asia/Jakarta",
-});
+import type { Lang } from "./locale";
 
-export const formatTime = (value: string | Date) => `${time.format(new Date(value))} WIB`;
+const format = (locale: string) =>
+  new Intl.DateTimeFormat(locale, {
+    dateStyle: "medium",
+    timeStyle: "short",
+    timeZone: "Asia/Jakarta",
+  });
+const time: Record<Lang, Intl.DateTimeFormat> = { id: format("id-ID"), en: format("en-GB") };
+
+export const formatTime = (value: string | Date, lang: Lang = "id") =>
+  `${time[lang].format(new Date(value))} WIB`;

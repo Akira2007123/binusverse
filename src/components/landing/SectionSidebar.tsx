@@ -1,11 +1,8 @@
 "use client";
 
-import { LANDING } from "@/content/landing";
-import { useActiveSection } from "@/hooks/useActiveSection";
+import { useLandingText } from "@/components/landing/LandingText";
+import { useSections } from "@/components/landing/useSections";
 import { useShowOnScrollUp } from "@/hooks/useShowOnScrollUp";
-
-const ITEMS = [LANDING.home, ...LANDING.nav];
-const IDS = ITEMS.map((n) => n.href.slice(1));
 
 /**
  * Sidebar kanan di semua perangkat: titik per bagian halaman dengan garis
@@ -13,13 +10,13 @@ const IDS = ITEMS.map((n) => n.href.slice(1));
  * tablet bentuknya ringkas, label hanya muncul sebentar untuk bagian aktif.
  */
 export function SectionSidebar() {
-  const active = useActiveSection(IDS);
-  const index = Math.max(0, IDS.indexOf(active));
+  const { items, active } = useSections();
+  const { sidebarNav } = useLandingText().footer;
   const visible = useShowOnScrollUp();
 
   return (
     <nav
-      aria-label="Navigasi samping"
+      aria-label={sidebarNav}
       className="fixed top-1/2 right-1 z-20 opacity-80 lp-sm:opacity-100 -translate-y-1/2 lp-sm:right-3 lp-xl:right-6"
     >
       <div
@@ -37,10 +34,10 @@ export function SectionSidebar() {
           <span
             aria-hidden
             className="absolute top-7 right-[0.68rem] w-px lp-sm:right-[1.05rem] bg-orange-400 transition-all duration-500"
-            style={{ height: `calc((100% - 3.5rem) * ${index / (IDS.length - 1)})` }}
+            style={{ height: `calc((100% - 3.5rem) * ${active / (items.length - 1)})` }}
           />
-          {ITEMS.map((item) => {
-            const on = active === item.href.slice(1) || (!active && item.href === "#beranda");
+          {items.map((item, i) => {
+            const on = i === active;
             return (
               <a
                 key={item.href}

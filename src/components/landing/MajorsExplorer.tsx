@@ -2,7 +2,11 @@
 
 import { useId, useMemo, useState, type ReactNode } from "react";
 import { Icon } from "@/components/landing/Icon";
-import { LANDING } from "@/content/landing";
+import { useLandingText } from "@/components/landing/LandingText";
+
+/** "1 program", "2 programs". */
+const counted = (n: number, [one, many]: readonly [string, string]) =>
+  `${n} ${n === 1 ? one : many}`;
 
 /** Panjang kata kunci terbanyak; nama jurusan terpanjang jauh di bawah ini. */
 const MAX_QUERY = 80;
@@ -24,7 +28,7 @@ const MAX_QUERY = 80;
  * membuka satu per satu.
  */
 export function MajorsExplorer({ intro, aside }: { intro: ReactNode; aside?: ReactNode }) {
-  const m = LANDING.majors;
+  const m = useLandingText().majors;
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<string>("");
   /** Pilihan pengguna per fakultas (true = buka, false = tutup); kosong = ikut bawaan. */
@@ -105,7 +109,7 @@ export function MajorsExplorer({ intro, aside }: { intro: ReactNode; aside?: Rea
         </div>
         <div
           role="group"
-          aria-label="Filter fakultas"
+          aria-label={m.filterLabel}
           className="-mx-6 flex snap-x scroll-px-6 gap-2 overflow-x-auto px-6 pb-1 [scrollbar-width:none] lp-sm:mx-0 lp-sm:flex-wrap lp-sm:overflow-visible lp-sm:px-0 [&::-webkit-scrollbar]:hidden"
         >
           <button
@@ -131,7 +135,7 @@ export function MajorsExplorer({ intro, aside }: { intro: ReactNode; aside?: Rea
         </div>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
           <p aria-live="polite" className="font-label text-[0.8125rem] font-medium text-slate-300">
-            {total} {m.count}
+            {counted(total, m.count)}
           </p>
           {(q !== "" || filter !== "") && results.length > 0 && (
             <button
@@ -210,7 +214,7 @@ export function MajorsExplorer({ intro, aside }: { intro: ReactNode; aside?: Rea
                     </span>
                     <span className="flex shrink-0 items-center gap-3">
                       <span className="font-label text-[0.8125rem] font-medium whitespace-nowrap text-slate-300">
-                        {s.hits.length} {m.perSchool}
+                        {counted(s.hits.length, m.perSchool)}
                       </span>
                       <svg
                         aria-hidden

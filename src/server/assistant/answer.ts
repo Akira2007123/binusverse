@@ -1,6 +1,7 @@
 import "server-only";
 import type { Answer } from "@/lib/assistant";
 import { isEnglish } from "@/lib/language";
+import type { Lang } from "@/lib/locale";
 import { ASSISTANT_LIMITS as limits } from "../config";
 import { isGreeting, isThanks, needsHelp, withoutPersonalData } from "./fixed";
 import { closest, SOURCES, type Source } from "./knowledge";
@@ -47,10 +48,10 @@ const examples = (english: boolean): ChatMessage[] => [
 ];
 
 /** Yang dikirim ke AI. Dipakai juga oleh `npm run ai:setup` untuk mencobanya. */
-export function prompt(question: string, previous?: string): ChatMessage[] {
+export function prompt(question: string, previous?: string, lang?: Lang): ChatMessage[] {
   const sources = SOURCES.map(({ id, title, text }) => `[${id}] ${title}\n${text}`).join("\n\n");
   const context = previous ? `Pertanyaan sebelumnya: ${withoutPersonalData(previous)}\n` : "";
-  const english = isEnglish(question, previous);
+  const english = isEnglish(question, previous, lang);
   return [
     { role: "system", content: `${RULES}\n\nSUMBER:\n\n${sources}\n\n${FORMAT}` },
     ...examples(english),
@@ -157,10 +158,10 @@ export function decide(question: string, reply: string | null): Answer {
   return result.kind === "none" && isThanks(question) ? { kind: "greeting" } : result;
 }
 
-export async function answer(question: string, previous?: string): Promise<Answer> {
+export async function answer(question: string, previous?: string, lang?: Lang): Promise<Answer> {
   if (needsHelp(question)) return { kind: "help" };
   if (isGreeting(question)) return { kind: "greeting" };
   // Yang tadi dijawab dengan teks tetap juga tidak ikut terkirim sebagai pertanyaan sebelumnya.
   const context = previous && !needsHelp(previous) && !isGreeting(previous) ? previous : undefined;
-  return decide(question, await askModel(prompt(question, context)));
+  return decide(question, await askModel(prompt(question, context, lang)));
 }

@@ -11,13 +11,13 @@ import { isSignedIn, VISITOR_COOKIE } from "@/server/visitorSession";
 
 /** Tanya Ariya. Hanya untuk yang sudah login. Pertanyaannya dicatat tanpa pemiliknya. */
 export const POST = apiRoute("POST /assistant", "ask", async (request) => {
-  const { question, previous } = await parseBody(request, askBody);
+  const { question, previous, lang } = await parseBody(request, askBody);
   const token = readCookie(request.headers, VISITOR_COOKIE);
   if (!(await isSignedIn(token))) throw new ApiError("SESSION_REQUIRED");
   const visitor = sessionKey(token);
   limit(`ask-minute:${visitor}`, limits.perMinute, 60_000);
   limit(`ask-hour:${visitor}`, limits.perHour, 3_600_000);
-  const data = await answer(question, previous);
+  const data = await answer(question, previous, lang);
   await recordQuestion(question, data);
   return { data };
 });

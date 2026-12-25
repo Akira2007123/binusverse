@@ -1,5 +1,6 @@
 import { ACCOUNTS_ENABLED } from "@/lib/authApi";
-import { ASSISTANT } from "./assistant";
+import type { Translated } from "@/lib/locale";
+import { ASSISTANT, ASSISTANT_EN } from "./assistant";
 
 /**
  * Teks antarmuka panel Ariya. Terpisah dari isi menu (content/guide.ts) karena
@@ -33,3 +34,30 @@ export const GUIDE_UI = {
     ? ASSISTANT.footer
     : "Jawaban disiapkan dari isi situs ini. Ariya bukan layanan resmi BINUS.",
 } as const;
+
+/** Panel yang sama di landing berbahasa Inggris (/en). */
+export const GUIDE_UI_EN: Translated<typeof GUIDE_UI> = {
+  name: "Ariya",
+  buttonHint: "campus guide",
+  role: "BINUSVERSE guide",
+  intro: ACCOUNTS_ENABLED
+    ? "Pick a topic, then pick a question. If nothing fits, write your own question below, in English or Indonesian."
+    : "Pick a topic, then pick a question. Ariya shows answers prepared from the content of BINUSVERSE.",
+  home: "Main menu",
+  back: "Back",
+  close: "Close",
+  breadcrumb: "Position in the Ariya menu",
+  questions: (n) => `${n} ${n === 1 ? "question" : "questions"}`,
+  more: (category) => `More questions: ${category}`,
+  source: "Source",
+  draft: "Draft, not reviewed yet",
+  external: "(opens in a new tab)",
+  loading: "Loading the Ariya menu…",
+  failed: "The Ariya menu could not be loaded. Check your internet connection, then try again.",
+  failedAgain: "It still failed. Reload the page to try one more time.",
+  retry: "Try again",
+  reload: "Reload the page",
+  footer: ACCOUNTS_ENABLED
+    ? ASSISTANT_EN.footer
+    : "Answers are prepared from the content of this site. Ariya is not an official BINUS service.",
+};

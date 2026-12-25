@@ -1,7 +1,7 @@
 "use client";
 
 import { Component, type ReactNode } from "react";
-import Link from "next/link";
+import { HomeLink } from "@/components/HomeLink";
 import { EXPLORER } from "@/content/explorer";
 import { TwoDOptions } from "./ExplorerFallback";
 
@@ -49,12 +49,9 @@ export class SceneErrorBoundary extends Component<Props, State> {
           {EXPLORER.loading.retry}
         </button>
         <TwoDOptions />
-        <Link
-          href="/"
-          className="text-sm font-semibold text-slate-200 underline-offset-4 hover:text-white hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-300"
-        >
+        <HomeLink className="text-sm font-semibold text-slate-200 underline-offset-4 hover:text-white hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-300">
           {EXPLORER.loading.exit}
-        </Link>
+        </HomeLink>
       </div>
     );
   }
