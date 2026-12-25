@@ -1,11 +1,12 @@
 import "server-only";
 import type { Answer } from "@/lib/assistant";
+import { isEnglish } from "@/lib/language";
 import { ASSISTANT_LIMITS as limits } from "../config";
 import { isGreeting, isThanks, needsHelp, withoutPersonalData } from "./fixed";
 import { closest, SOURCES, type Source } from "./knowledge";
 import { askModel, type ChatMessage } from "./model";
 
-const RULES = `Kamu Ariya, panduan website BINUSVERSE untuk calon mahasiswa. BINUSVERSE proyek mahasiswa, bukan layanan resmi BINUS.
+const RULES = `Kamu Ariya, panduan website BINUSVERSE untuk calon mahasiswa. BINUSVERSE adalah website ini: proyek mahasiswa, bukan layanan resmi BINUS. BINUS @Alam Sutera (alsut) adalah kampus aslinya. Jangan tertukar: yang bertanya tentang kampusnya dijawab tentang kampusnya, bukan tentang BINUSVERSE.
 
 Aturan:
 1. Jawab hanya dengan fakta yang tertulis di SUMBER. Jangan menambah fakta, angka, nama, harga, tanggal, atau tautan dari ingatanmu. Jangan menyebut jumlah yang tidak tertulis di sana.
@@ -21,14 +22,27 @@ const FORMAT = `Bentuk balasanmu, pilih satu:
 
 /** Ditaruh paling akhir, karena model kecil sering melupakan bentuk yang disebut jauh di atas. */
 const REMINDER = 'Baris pertama balasanmu harus "SUMBER: <id>", "TIDAK ADA", atau "BANTUAN".';
-const asked = (question: string) => `PERTANYAAN: ${question}\n\n${REMINDER}`;
+/** Sumbernya berbahasa Indonesia, jadi tanpa ini pertanyaan Inggris dijawab dengan salinannya. */
+const REMINDER_ENGLISH =
+  'Write your answer in English: translate what you use from SUMBER, but keep names of programs and buttons. The first line of your reply must be "SUMBER: <id>", "TIDAK ADA", or "BANTUAN".';
+const asked = (question: string, english: boolean) =>
+  `PERTANYAAN: ${question}\n\n${english ? REMINDER_ENGLISH : REMINDER}`;
 
-/** Contoh bentuk balasan. Isinya dari sumbernya sendiri, jadi ikut berubah kalau menunya diubah. */
-const EXAMPLE = SOURCES.find(({ id }) => id === "absensi.apa") ?? SOURCES[0]!;
-const EXAMPLES: ChatMessage[] = [
-  { role: "user", content: asked(EXAMPLE.title) },
-  { role: "assistant", content: `SUMBER: ${EXAMPLE.id}\n${EXAMPLE.text}` },
-  { role: "user", content: asked("ada kantin?") },
+/** Contoh bentuk balasan, dalam bahasa pertanyaannya. */
+export const EXAMPLE = SOURCES.find(({ id }) => id === "absensi.apa")!;
+/** Terjemahan teks EXAMPLE. Ikut diubah kalau teks menunya berubah; tesnya mengingatkan. */
+const EXAMPLE_ENGLISH =
+  "Try a demonstration of how student attendance works.\nIn BINUS classes, attendance is recorded through an app while you are connected to the campus WiFi. In BINUSVERSE you can try the steps with the in-game phone.";
+const examples = (english: boolean): ChatMessage[] => [
+  {
+    role: "user",
+    content: asked(english ? "What is the attendance demo?" : EXAMPLE.title, english),
+  },
+  {
+    role: "assistant",
+    content: `SUMBER: ${EXAMPLE.id}\n${english ? EXAMPLE_ENGLISH : EXAMPLE.text}`,
+  },
+  { role: "user", content: asked(english ? "is there a canteen?" : "ada kantin?", english) },
   { role: "assistant", content: "TIDAK ADA" },
 ];
 
@@ -36,16 +50,17 @@ const EXAMPLES: ChatMessage[] = [
 export function prompt(question: string, previous?: string): ChatMessage[] {
   const sources = SOURCES.map(({ id, title, text }) => `[${id}] ${title}\n${text}`).join("\n\n");
   const context = previous ? `Pertanyaan sebelumnya: ${withoutPersonalData(previous)}\n` : "";
+  const english = isEnglish(question, previous);
   return [
     { role: "system", content: `${RULES}\n\nSUMBER:\n\n${sources}\n\n${FORMAT}` },
-    ...EXAMPLES,
-    { role: "user", content: context + asked(withoutPersonalData(question)) },
+    ...examples(english),
+    { role: "user", content: context + asked(withoutPersonalData(question), english) },
   ];
 }
 
 /** Angka seperti 7, 07.00, atau 18.410, tanpa pemisahnya. */
 const numbers = (text: string) =>
-  (text.replace(/\b(?:3D|S1)\b/gi, "").match(/\d+(?:[.,:]\d+)*/g) ?? []).map((number) =>
+  (text.replace(/\b(?:3D|S1|m2)\b/gi, "").match(/\d+(?:[.,:]\d+)*/g) ?? []).map((number) =>
     number.replace(/[.,:]/g, ""),
   );
 const WORDS = "nol satu dua tiga empat lima enam tujuh delapan sembilan sepuluh".split(" ");
@@ -61,7 +76,11 @@ const known = ({ title, text, href }: Source) => [
 const LINK =
   /\S*@(?![Aa]lam\b)\w\S*|\b(?:https?:\/\/|www\.)\S+|\b[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}\b(?:\/\S*)?/g;
 /** Tidak ada sumber yang memuat harga, jadi "23 juta" selalu karangan walaupun angkanya ada. */
-const MONEY = /\b(?:rp|rupiah|ribu|juta|miliar|jt|rb)\b|\brp\d/i;
+const MONEY =
+  /\b(?:rp|rupiah|(?:ribu|juta|miliar)(?:an)?|jt|rb|idr|usd|euros?|(?:dollar|hundred|thousand|million|billion)s?)\b|\b(?:rp|idr|usd)\d|[$€£]/i;
+
+/** Nomor urut, dan "100% gratis". */
+const NOT_FACTS = /^\s*\d+[.)] |\b(?:step|langkah) \d+\b|\b100% (?=free\b|gratis\b)/gim;
 
 /** Ada angka, tautan, atau harga yang tidak tertulis di sumbernya. */
 function invented(answer: string, used: readonly Source[]): boolean {
@@ -69,7 +88,7 @@ function invented(answer: string, used: readonly Source[]): boolean {
   const written = used.map(({ text, href }) => `${text}\n${href}`).join("\n");
   const links = (answer.match(LINK) ?? []).map((link) => link.replace(/[.,;:!?)]+$/, ""));
   return (
-    numbers(answer.replace(/^\s*\d+[.)] /gm, "")).some((number) => !allowed.has(number)) ||
+    numbers(answer.replace(NOT_FACTS, "")).some((number) => !allowed.has(number)) ||
     links.some((link) => !written.includes(link)) ||
     (MONEY.test(answer) && !MONEY.test(written))
   );

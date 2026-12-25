@@ -1,6 +1,7 @@
 import { copyFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { parseEnv } from "node:util";
 import "./env";
+import { isEnglish } from "@/lib/language";
 import { decide, prompt } from "@/server/assistant/answer";
 import { ModelError, requestModel } from "@/server/assistant/model";
 import { envLines, withValues } from "../../prisma/setup/address";
@@ -125,8 +126,11 @@ async function main() {
     // Sama dengan yang tampil di situs.
     const result = decide(question, reply);
     const sources = result.kind === "answer" ? result.sources.map(idOf) : [];
+    const foreign =
+      result.kind === "answer" && isEnglish(question, previous) !== isEnglish(result.text);
     const good =
       result.kind === kind &&
+      !foreign &&
       (result.kind !== "answer" ||
         (result.by === "ai" && from!.some((id) => sources.includes(id))));
     if (good) passed += 1;
@@ -137,6 +141,7 @@ async function main() {
       const by = result.by === "ai" ? "AI" : "Teks menu";
       console.log(`      ${by} [${sources.join(", ")}]: ${indent(result.text)}`);
     } else console.log(`      ${MEANING[result.kind]}`);
+    if (foreign) console.log("      (Bahasa jawabannya berbeda dari pertanyaannya)");
     if (late) console.log("      (AI-nya terlalu lama menjawab, sudah dicoba dua kali)");
     else if (!good) console.log(`      Tulisan asli AI: ${indent((reply ?? "").slice(0, 400))}`);
   }

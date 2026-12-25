@@ -12,7 +12,7 @@ export const GUIDE_UI = {
   buttonHint: "panduan kampus",
   role: "Panduan BINUSVERSE",
   intro: ACCOUNTS_ENABLED
-    ? "Pilih topik, lalu pilih pertanyaan. Kalau tidak ada yang cocok, tulis pertanyaanmu di bawah."
+    ? "Pilih topik, lalu pilih pertanyaan. Kalau tidak ada yang cocok, tulis pertanyaanmu di bawah, dalam bahasa Indonesia atau Inggris."
     : "Pilih topik, lalu pilih pertanyaan. Ariya menampilkan jawaban yang sudah disiapkan dari isi BINUSVERSE.",
   home: "Menu utama",
   back: "Kembali",

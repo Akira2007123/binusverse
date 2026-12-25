@@ -17,6 +17,8 @@ Urutan menjawabnya (`src/server/assistant/answer.ts`):
 4. **Tanpa AI.** Kalau AI mati, jatahnya habis, atau dua kali tidak menjawab dalam 8 detik, yang tampil adalah jawaban menu yang paling cocok, dengan label yang berbeda.
 5. **Live Agent.** Kalau tidak ada jawabannya, Ariya mengaku tidak tahu dan menawarkan Live Agent. Itu chat Support yang sama dengan di HP dalam kampus 3D, dan dibalas dari `/admin/pesan`. Pertanyaannya disalin ke kolom pesan, tetapi baru terkirim kalau pengunjungnya menekan Kirim.
 
+Pertanyaan berbahasa Inggris dijawab dalam bahasa Inggris, termasuk teks tetapnya. Jawaban menu dan tampilan panelnya tetap berbahasa Indonesia, jadi tanpa AI yang tampil teks Indonesia dengan keterangannya.
+
 Mengubah jawaban menu di `src/content/guide.ts` otomatis mengubah sumber AI-nya juga.
 
 **Batas:** 300 huruf per pertanyaan, 6 pertanyaan per menit dan 40 per jam untuk satu login. Hitungannya di memori tiap server Vercel, dan login ulang memulainya dari awal, jadi satu orang yang sengaja tetap bisa menghabiskan jatah AI hari itu. Situsnya tidak ikut mati; yang tampil jawaban menu. Pertanyaan dan jawabannya tidak disimpan. Alamat email dan nomor panjang diganti `[email]` dan `[nomor]` sebelum dikirim.
@@ -32,7 +34,7 @@ Memakai Cloudflare Workers AI paket gratis: 10.000 neuron per hari, pulih jam 07
    npm run ai:setup
    ```
 
-   Perintah ini meminta Account ID dan token, mencoba 15 pertanyaan, lalu menyimpannya ke `.env.local` dan `.env.vercel-ai`. Baca jawabannya: baris `CEK` berarti tidak sesuai harapan.
+   Perintah ini meminta Account ID dan token, mencoba 26 pertanyaan (Indonesia dan Inggris), lalu menyimpannya ke `.env.local` dan `.env.vercel-ai`. Baca jawabannya: baris `CEK` berarti tidak sesuai harapan.
 3. Di Vercel, proyek website umum, **Settings > Environment Variables**, lingkungan **Production** saja: impor `.env.vercel-ai`. Biarkan tipenya Secret, lalu deploy ulang. Proyek website admin tidak membutuhkannya.
 
 | Variabel | Isi |

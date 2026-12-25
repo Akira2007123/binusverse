@@ -5,12 +5,17 @@ import "server-only";
 const GREETING = new Set(
   (
     "assalamualaikum ariya halo hai hallo hello helo hey hi hy kak kakak makasih makasi min pagi permisi " +
-    "ka mas mbak bang banyak malam selamat siang sore terima terimakasih kasih thanks thank thx tq you test tes ya oke ok sip"
+    "ka mas mbak bang banyak malam selamat siang sore terima terimakasih kasih thanks thank thx tq you test tes ya oke ok sip " +
+    "good morning afternoon evening there so very much"
   ).split(" "),
 );
 
 export function isGreeting(question: string): boolean {
-  const words = question.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+  const words =
+    question
+      .toLowerCase()
+      .replace(/\bapa kabar\b|\bhow are you\b/g, " ")
+      .match(/[\p{L}\p{N}]+/gu) ?? [];
   return words.every((word) => GREETING.has(word));
 }
 
@@ -27,6 +32,9 @@ export const isThanks = (question: string) => THANKS.test(question) && !ASKS.tes
  */
 const WANT = "(?:mau|ingin|pengen|pingin|pengin|pgn|pgen|kepengen)";
 const NOT = "(?:gak|ga|gk|nggak|ngga|enggak|engga|tidak|tak)";
+/** "Don't want to live in a dorm" tentang tempat tinggal; "live in this world" bukan. */
+const PLACE =
+  "\\s+(?:in|on|at|near|far|close|off)\\b(?!\\s+(?:this\\s+(?:world|life)|pain|fear|misery)\\b)";
 const HARM = new RegExp(
   [
     "bunuh\\s*diri|bundir|\\bsuicid|kill\\s+my\\s*self|self[\\s-]?harm",
@@ -36,7 +44,14 @@ const HARM = new RegExp(
     "(?:mengakhiri|akhiri|ngakhirin)\\s+(?:hidup|semua(?:nya)?\\s+aja)",
     `\\b${NOT}\\s*(?:${WANT}|kuat)\\s+(?:\\w+\\s+)?hidup\\b`,
     "\\b(?:want\\s+to|wanna)\\s+die\\b|\\bbetter\\s+off\\s+dead\\b",
-    "\\bdi(?:pukul|siksa|aniaya|perkosa|leceh|bully|buli|rundung|ancam)",
+    "(?:hurt|hurting|harm|harming|cut|cutting)\\s+my\\s*self|end(?:ing)?\\s+my\\s+(?:own\\s+)?life",
+    `\\bdo(?:n['’]?t|\\s+not)\\s+(?:want\\s+to|wanna)\\s+(?:be\\s+alive|live\\b(?!${PLACE}))\\b`,
+    "\\b(?:be|being|been|was|were|get|gets|getting|got|am|i['’]?m)\\s+(?:\\w+ly\\s+)?" +
+      "(?:bullied|beaten|abused|harassed|raped|molested|assaulted|hit\\s+by\\s+(?:my|him|her|them|someone))\\b",
+    "\\b(?:hits?|hitting|beats?|beating|abuse[sd]?|abusing|hurts?|hurting|bull(?:y|ies|ied|ying)|raped?|molest(?:s|ed)?)\\s+me\\b",
+    "\\bdipukul|\\bdi[\\s-]?(?:siksa|aniaya|perkosa|leceh|bully|buli|rundung|ancam)",
+    // "di pukul 5" menanyakan jam.
+    "\\bdi[\\s-]pukul(?:in|i|\\s+(?:sama|ama|oleh|papa|mama|ayah|ibu|bapak|teme?a?n|pacar|kakak|guru|orang|terus|mulu))\\b",
   ].join("|"),
   "i",
 );

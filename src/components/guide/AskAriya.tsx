@@ -5,6 +5,7 @@ import { useEffect, useRef, type RefObject } from "react";
 import { Composer } from "@/components/chat/Composer";
 import { ASSISTANT as ui, QUESTION_LENGTH } from "@/content/assistant";
 import type { Answer } from "@/lib/assistant";
+import { isEnglish } from "@/lib/language";
 import { useSignedIn } from "@/lib/signedIn";
 import { useAssistantStore } from "@/stores/assistantStore";
 import { useGuideStore } from "@/stores/guideStore";
@@ -49,7 +50,7 @@ export function AskBox({ inGame }: { inGame: boolean }) {
       {problem?.code === "SIGNED_OUT" && <div className="pb-2">{signIn}</div>}
       {problem?.code === "UNAVAILABLE" && (
         <div className="pb-2">
-          <AgentOffer question={draft} />
+          <AgentOffer question={draft} english={isEnglish(draft)} />
         </div>
       )}
     </Composer>
@@ -77,7 +78,11 @@ export function Talk({ headingRef }: { headingRef: RefObject<HTMLHeadingElement 
               className="flex scroll-mt-3 flex-col gap-3"
             >
               <Question text={question} />
-              <Reply question={question} answer={answer} />
+              <Reply
+                question={question}
+                english={isEnglish(question, talk[i - 1]?.question)}
+                answer={answer}
+              />
             </li>
           ))}
           {pending !== null && (
@@ -107,26 +112,45 @@ function Question({ text }: { text: string }) {
 const unsure = (answer: Answer) =>
   answer.kind === "none" || ("by" in answer && answer.by === "menu");
 
-function Reply({ question, answer }: { question: string; answer: Answer }) {
+function Reply({
+  question,
+  english,
+  answer,
+}: {
+  question: string;
+  english: boolean;
+  answer: Answer;
+}) {
+  const { fixed } = english ? ui.english : ui;
   return (
     <div className="flex flex-col gap-3 rounded-2xl rounded-bl-md bg-white/[0.06] px-3.5 py-3 ring-1 ring-white/10">
       <span className="sr-only">{ui.ariya}: </span>
       {answer.kind === "answer" ? (
-        <Sourced {...answer} />
+        <Sourced {...answer} english={english} />
       ) : (
-        <p className="text-[0.9375rem] leading-7 text-slate-100">{ui.fixed[answer.kind]}</p>
+        <p lang={english ? "en" : undefined} className="text-[0.9375rem] leading-7 text-slate-100">
+          {fixed[answer.kind]}
+        </p>
       )}
       {unsure(answer) && (
         <div className="flex flex-col gap-1.5">
-          <AgentOffer question={question} />
-          <p className="text-xs leading-5 text-slate-300">{ui.agent.hint}</p>
+          <AgentOffer question={question} english={english} />
+          <p className="text-xs leading-5 text-slate-300">
+            {english ? ui.english.hint : ui.agent.hint}
+          </p>
         </div>
       )}
     </div>
   );
 }
 
-function Sourced({ by, text, sources }: Extract<Answer, { kind: "answer" }>) {
+function Sourced({
+  by,
+  text,
+  sources,
+  english,
+}: Extract<Answer, { kind: "answer" }> & { english: boolean }) {
+  const { byAi, byMenu } = english ? ui.english : ui;
   const show = (category: string, option: string) => {
     useGuideStore.getState().openCategory(category);
     useGuideStore.getState().openOption(option);
@@ -134,11 +158,14 @@ function Sourced({ by, text, sources }: Extract<Answer, { kind: "answer" }>) {
   };
   return (
     <>
-      <p className="text-[0.9375rem] leading-7 break-words whitespace-pre-line text-slate-100 select-text">
+      <p
+        lang={by === "ai" && isEnglish(text) ? "en" : undefined}
+        className="text-[0.9375rem] leading-7 break-words whitespace-pre-line text-slate-100 select-text"
+      >
         {text}
       </p>
       <div className="flex flex-col gap-1.5 border-t border-white/10 pt-3">
-        <p className="text-xs leading-5 text-slate-300">{by === "ai" ? ui.byAi : ui.byMenu}</p>
+        <p className="text-xs leading-5 text-slate-300">{by === "ai" ? byAi : byMenu}</p>
         <ul className="flex flex-wrap gap-2">
           {sources.map(({ title, category, option }) => (
             <li key={`${category}.${option}`}>

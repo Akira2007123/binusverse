@@ -14,11 +14,11 @@ const ui = ASSISTANT.agent;
 const NONE = { messages: [], older: false };
 
 /** Tawaran saat AI tidak bisa menjawab. Pertanyaannya ikut disalin. */
-export function AgentOffer({ question }: { question: string }) {
+export function AgentOffer({ question, english }: { question: string; english: boolean }) {
   const callAgent = useAssistantStore((s) => s.callAgent);
   return (
     <button type="button" onClick={() => callAgent(question)} className={outlineButton}>
-      {ui.offer}
+      {english ? ASSISTANT.english.offer : ui.offer}
     </button>
   );
 }

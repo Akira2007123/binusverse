@@ -13,7 +13,9 @@ import { BACKEND_ENABLED } from "@/lib/visitorApi";
  *
  * Aturan isi (F-19): jawaban DIAMBIL dari teks situs yang sudah tampil di
  * landing dan /explore (konstanta yang sama, jadi selalu sesuai dan tidak ada
- * info kampus baru). `source` menyebut bagian asalnya. Kalimat yang ditulis
+ * info kampus baru), kecuali kategori "kampus": permintaan ari 25 Desember
+ * 2026, isinya fakta dari halaman resmi BINUS yang ditulis di `source`, dengan
+ * kalimat sendiri. `source` menyebut bagian asalnya. Kalimat yang ditulis
  * baru untuk Ariya diberi `draft: true` dan tampil berlabel "Draf" sampai
  * ditinjau ari.
  *
@@ -43,6 +45,7 @@ export type GuideCategory = {
 };
 
 const { tour, simulation, studentLife, majors, howItWorks } = LANDING;
+const programCount = majors.schools.flatMap((school) => school.majors).length;
 // "Gratis" dan keterangannya dari angka di hero.
 const free = HERO_STATS[2]!;
 
@@ -107,6 +110,47 @@ export const GUIDE: readonly GuideCategory[] = [
         id: "data",
         title: "Data apa yang disimpan?",
         answer: BACKEND_ENABLED ? STORED_DATA.on : STORED_DATA.off,
+      },
+    ],
+  },
+  {
+    id: "kampus",
+    title: "BINUS @Alam Sutera",
+    description: "Kenalan dengan kampus aslinya, dan alamatnya",
+    options: [
+      {
+        id: "apa",
+        title: "Apa itu BINUS @Alam Sutera?",
+        answer: {
+          paragraphs: [
+            "BINUS @Alam Sutera adalah kampus BINUS University di Alam Sutera, Tangerang. Kampus ini mulai beroperasi pada September 2014, untuk mahasiswa dari Tangerang dan sekitarnya.",
+            `Kompleks gedungnya seluas 18.410 m² dan bisa menampung sedikitnya 5.600 mahasiswa. Ada ${programCount} program studi S1 yang bisa kamu pilih di sini.`,
+            "Fasilitasnya antara lain lobi dan atrium, perpustakaan, ruang kelas, ruang diskusi, auditorium, dan lab komputer.",
+          ],
+          link: {
+            label: "Buka situs resmi BINUS @Alam Sutera",
+            href: "https://binus.ac.id/alsut/",
+          },
+          // https://curriculum.binus.ac.id/reguler/2/, dibaca 25 Desember 2026.
+          source:
+            "BINUS Curriculum Center (diperbarui 29 Juli 2026), serta Student Life dan Explore Majors di halaman utama",
+        },
+      },
+      {
+        id: "alamat",
+        title: "Di mana alamat kampusnya?",
+        answer: {
+          paragraphs: [
+            "Kampus Alam Sutera ada di Jl. Jalur Sutera Barat Kav. 21, Alam Sutera, Serpong, Tangerang.",
+            "Ada juga Kampus Mall Alam Sutera, di Mall @ Alam Sutera sisi East Side, Jl. Jalur Sutera Barat Kav. 16.",
+          ],
+          link: {
+            label: "Lihat alamat resminya di BINUS Support",
+            href: "https://support.binus.ac.id/919-1911607/",
+          },
+          // Dibaca 25 Desember 2026.
+          source: "BINUS Support, Kampus Universitas Bina Nusantara (diperbarui 27 November 2026)",
+        },
       },
     ],
   },

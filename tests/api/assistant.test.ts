@@ -88,6 +88,19 @@ test("yang login mendapat jawaban AI dengan sumbernya", async () => {
   assert.ok(!JSON.stringify(call!.body).includes("Data apa yang disimpan"), "draf ikut terkirim");
 });
 
+test("pertanyaan Inggris diminta dijawab dalam bahasa Inggris, dan yang Indonesia tidak", async () => {
+  const cookie = await signIn();
+  reply = says("SUMBER: jurusan.jumlah\nThere are 23 study programs.");
+  const { data } = await ask({ question: "How many majors are there?" }, cookie);
+  assert.ok(data.kind === "answer" && data.by === "ai");
+  assert.equal(data.text, "There are 23 study programs.");
+  await ask({ question: "Ada berapa jurusan?" }, cookie);
+  assert.deepEqual(
+    sent.map(({ body }) => body.messages.at(-1)!.content.includes("in English")),
+    [true, false],
+  );
+});
+
 test("tanpa login, sesi habis, atau dari situs lain: ditolak sebelum AI ditanya", async () => {
   const body = { question: "Ada berapa jurusan?" };
   const cookie = await signIn();
