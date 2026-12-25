@@ -23,11 +23,11 @@ export const SIGN_IN_FOR_CAMPUS = `/masuk${CAMPUS_QUERY}`;
 
 /** `field`: nama isian yang perlu diperbaiki, bila masalahnya ada di satu isian. */
 export type Problem = { message: string; code?: string; field?: string };
-type Result<T> = { data: T; problem?: undefined } | { data?: undefined; problem: Problem };
+export type Result<T> = { data: T; problem?: undefined } | { data?: undefined; problem: Problem };
 
 export async function callAuth<T = unknown>(
-  path: "admin/session" | "admin/visitors" | AccountPath,
-  method: "GET" | "POST" | "PUT" | "DELETE",
+  path: AdminPath | AccountPath,
+  method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE",
   body?: Record<string, string>,
 ): Promise<Result<T>> {
   let response: Response;
@@ -51,4 +51,6 @@ export async function callAuth<T = unknown>(
 
 type Reply<T> = { data?: T; error?: Problem & { requestId?: string } };
 
-type AccountPath = "account" | "account/session" | "account/register" | "account/password";
+type AdminPath = "admin/session" | "admin/visitors" | `admin/visitors?id=${number}`;
+type AccountPath =
+  "account" | "account?view=messages" | "account/session" | "account/register" | "account/password";

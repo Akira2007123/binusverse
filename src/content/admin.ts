@@ -12,10 +12,29 @@ export const ADMIN = {
   home: {
     checking: "Memeriksa sesi…",
     title: "Data pengunjung",
+    nav: "Pengunjung",
     session: (name: string, until: string) => `Masuk sebagai ${name}. Sesi berakhir ${until}.`,
     logout: "Keluar",
     loggingOut: "Mengeluarkan…",
     logoutFailed: "Belum berhasil keluar. Coba lagi.",
+  },
+  messages: {
+    title: "Pesan Support",
+    nav: "Pesan",
+    note: "Pesan dari menu Support di HP dalam kampus 3D. Balasanmu tampil di chat yang sama saat orangnya membuka kampus lagi; tidak ada email ke mereka.",
+    loading: "Memuat pesan…",
+    none: "Belum ada pesan.",
+    choose: "Pilih percakapan di sebelah kiri.",
+    older:
+      "Hanya 100 percakapan yang ditampilkan. Yang belum dibaca atau belum dibalas didahulukan.",
+    back: "Semua percakapan",
+    who: (id: number, school: string) => `ID ${id} · ${school}`,
+    you: "Kamu",
+    unread: (n: number) => `${n} belum dibaca`,
+    unsent: (names: string) =>
+      `Balasan untuk ${names} belum terkirim. Buka percakapannya untuk mencoba lagi.`,
+    signIn: "Login lagi di tab baru",
+    gone: "Akun ini sudah dihapus, jadi percakapannya ikut terhapus.",
   },
   log: {
     title: "Catatan keamanan",

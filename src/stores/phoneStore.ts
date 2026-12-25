@@ -16,7 +16,6 @@ export type MayaSheet =
       early?: number;
     }
   | { kind: "examPass" }
-  | { kind: "support" }
   | { kind: "filter" }
   | { kind: "lms" }
   | { kind: "library" }
@@ -38,6 +37,8 @@ type PhoneState = {
   tab: MayaTab;
   /** Halaman Classroom yang sedang dibuka (kode mata kuliah), menutupi tab. */
   classroom: string | null;
+  /** Chat Support sedang dibuka, menutupi tab. */
+  support: boolean;
   sheet: MayaSheet | null;
   toast: { text: string; seq: number } | null;
   /** Kelas yang sudah diabsen di sesi ini: kunci kelas -> waktu absen (ms). */
@@ -51,6 +52,7 @@ type PhoneState = {
   goHome: () => void;
   setTab: (tab: MayaTab) => void;
   openClassroom: (code: string | null) => void;
+  openSupport: (support: boolean) => void;
   openSheet: (sheet: MayaSheet | null) => void;
   showToast: (text: string) => void;
   markAttended: (key: string) => void;
@@ -58,11 +60,15 @@ type PhoneState = {
   setShownTypes: (types: Record<ClassType, boolean>) => void;
 };
 
+/** Tidak ada halaman atau lembar yang menutupi tab. */
+const NO_PAGE = { classroom: null, support: false, sheet: null };
+
 export const usePhoneStore = create<PhoneState>()((set, get) => ({
   open: false,
   screen: "home",
   tab: "home",
   classroom: null,
+  support: false,
   sheet: null,
   toast: null,
   attended: {},
@@ -71,9 +77,10 @@ export const usePhoneStore = create<PhoneState>()((set, get) => ({
   setOpen: (open) => set({ open }),
   toggle: () => set({ open: !get().open }),
   openApp: () => set({ screen: "maya" }),
-  goHome: () => set({ screen: "home", tab: "home", classroom: null, sheet: null, toast: null }),
-  setTab: (tab) => set({ tab, classroom: null, sheet: null }),
-  openClassroom: (classroom) => set({ classroom, sheet: null }),
+  goHome: () => set({ screen: "home", tab: "home", ...NO_PAGE, toast: null }),
+  setTab: (tab) => set({ tab, ...NO_PAGE }),
+  openClassroom: (classroom) => set({ ...NO_PAGE, classroom }),
+  openSupport: (support) => set({ ...NO_PAGE, support }),
   openSheet: (sheet) => set({ sheet }),
   showToast: (text) => set({ toast: { text, seq: (get().toast?.seq ?? 0) + 1 } }),
   markAttended: (key) => set({ attended: { ...get().attended, [key]: Date.now() } }),

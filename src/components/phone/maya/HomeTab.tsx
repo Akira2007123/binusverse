@@ -2,6 +2,7 @@
 
 import { COURSES, MAILS, MAYA, PHONE, STUDENT } from "@/content/phone";
 import { usePhoneStore } from "@/stores/phoneStore";
+import { NewReplies } from "../NewReplies";
 import { AppGlyph, ClipboardIcon, ClockIcon, InfoIcon, PhoneCallIcon, PinIcon } from "../icons";
 import { tryAttendance } from "./attendance";
 import {
@@ -114,12 +115,13 @@ function AttendanceSummary() {
 export function HomeTab({ now }: { now: Date }) {
   const showToast = usePhoneStore((s) => s.showToast);
   const openSheet = usePhoneStore((s) => s.openSheet);
+  const openSupport = usePhoneStore((s) => s.openSupport);
   const assessments = upcomingAssessments(now);
 
   const onApp = (id: string) => {
     if (id === "lms") openSheet({ kind: "lms" });
     else if (id === "library") openSheet({ kind: "library" });
-    else if (id === "support") openSheet({ kind: "support" });
+    else if (id === "support") openSupport(true);
     else showToast(MAYA.notInSim);
   };
 
@@ -145,6 +147,7 @@ export function HomeTab({ now }: { now: Date }) {
               </span>
             )}
             <span className="text-[10px] leading-tight text-slate-800">{a.label}</span>
+            {a.id === "support" && <NewReplies className="top-0 left-[calc(50%+1.05rem)]" />}
           </button>
         ))}
       </Card>
@@ -200,7 +203,7 @@ export function HomeTab({ now }: { now: Date }) {
           <div className="px-3 pb-3">
             <button
               type="button"
-              onClick={() => openSheet({ kind: "support" })}
+              onClick={() => openSupport(true)}
               className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-orange-400 py-1.5 text-[12px] font-semibold text-white"
             >
               <PhoneCallIcon className="h-3.5 w-3.5" />

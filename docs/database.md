@@ -16,7 +16,8 @@ Supabase hanya dipakai sebagai database. Login tetap Argon2id di layanan Python,
 | `TourEvent`, `AttendanceDemo`, `GuideSelection` | Titik tur, simulasi absen, dan pertanyaan Ariya yang dipilih, beserta waktunya | API |
 | `AdminUser`, `AdminCredential`, `AdminSession` | Akun admin, hash kata sandinya, dan sesi | [Layanan akun](akun.md) |
 | `Visitor`, `VisitorCredential`, `VisitorConsent`, `VisitorSession`, `VisitorCode` | Data pendaftar, hash kata sandi, persetujuan, sesi, dan kode email | [Layanan akun](akun.md) |
-| `AuthAttempt` | Percobaan masuk dan pengiriman email, untuk membatasi jumlahnya | [Layanan akun](akun.md) |
+| `SupportMessage` | Chat Support antara pengunjung dan admin, terhapus bersama akunnya | [Layanan akun](akun.md#chat-support) |
+| `AuthAttempt` | Percobaan masuk, pengiriman email, dan pesan Support, untuk membatasi jumlahnya | [Layanan akun](akun.md) |
 | `SecurityEvent` | Catatan keamanan di `/admin` dan email pemberitahuannya | [Layanan akun](akun.md) |
 
 Kolom di luar ERD ada di migrasi kedua (`tambah_sumber_foto_posisi`): sumber dan status tinjauan jawaban Ariya, foto hotspot, serta posisi dan radius titik tur. Semuanya boleh kosong atau punya nilai bawaan.
@@ -158,7 +159,7 @@ Perintah ini meminta kata sandi untuk filenya (minimal 15 karakter), lalu menuli
 
 | Ikut disimpan | Tidak ikut |
 | --- | --- |
-| Pendaftar, hash kata sandinya, dan persetujuannya | Isi kampus dan Ariya: disalin lagi dari `src/content/` oleh `npm run db:setup` |
+| Pendaftar, hash kata sandinya, persetujuannya, dan chat Support-nya | Isi kampus dan Ariya: disalin lagi dari `src/content/` oleh `npm run db:setup` |
 | Akun admin dan hash kata sandinya | Sesi, kode email, dan hitungan tebakan: semua orang login lagi |
 | Catatan keamanan | Catatan pengunjung anonim, yang memang dihapus setelah 30 hari |
 
@@ -171,13 +172,14 @@ npm run db:restore
 Yang dipakai file terbaru di folder itu; untuk file lain tulis alamatnya: `npm run db:restore -- ..\binusverse-cadangan\<nama file>`. Sebelum mengubah apa pun, perintah ini menampilkan yang akan dikembalikan dan menunggu jawaban `ya`.
 
 - Hanya yang hilang yang dikembalikan, dengan nomor ID yang sama. Yang masih ada di database tidak diubah.
+- Chat Support kembali bersama akun yang hilang. Kalau akunnya masih ada, pesannya yang hilang tidak dikembalikan.
 - Pendaftar yang dihapus admin setelah cadangannya dibuat ditanyakan terpisah, selama databasenya masih yang sama, karena bisa jadi pemiliknya yang meminta. Admin yang dihapus dengan `npm run admin -- hapus` tidak dikembalikan.
 - Pendaftar yang nomor atau emailnya sudah dipakai orang baru dilewati dan disebutkan nomornya.
 - Semuanya masuk, atau tidak sama sekali.
 
 Kalau databasenya hilang seluruhnya: buat proyek Supabase baru, pindahkan `.env.local` ke tempat lain, jalankan `npm run db:setup` dengan alamat proyek baru, lalu `npm run db:restore`, **sebelum** pendaftaran dibuka lagi. Catatan penghapusan sesudah cadangan itu ikut hilang, jadi pendaftar yang sudah dihapus kembali tanpa ditanyakan: cari email "Pendaftar dihapus: ID ..." yang lebih baru dari cadangannya, lalu hapus lagi ID itu di `/admin`. Setelah itu ganti isi Vercel dari `.env.vercel`, juga di proyek website admin, dan deploy ulang.
 
-Cadangan lama tetap bisa dipulihkan setelah ada tabel atau kolom baru, selama kolom lamanya masih ada. Cadangan dari sebelum kode HP admin dan umur pendaftar dihilangkan juga tetap bisa dipulihkan; kunci dan umurnya diabaikan. Diuji otomatis di PostgreSQL 17 (`tests/api/backup.test.ts`), belum dicoba di proyek Supabase sungguhan.
+Cadangan lama tetap bisa dipulihkan setelah ada tabel atau kolom baru, selama kolom lamanya masih ada. Cadangan dari sebelum kode HP admin dan umur pendaftar dihilangkan juga tetap bisa dipulihkan; kunci dan umurnya diabaikan. Yang dibuat sebelum ada chat Support tidak memuat pesan. Diuji otomatis di PostgreSQL 17 (`tests/api/backup.test.ts`), belum dicoba di proyek Supabase sungguhan.
 
 ## Tes
 

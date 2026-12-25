@@ -29,6 +29,7 @@ export function SettingsTab() {
   const setTab = usePhoneStore((s) => s.setTab);
   const showToast = usePhoneStore((s) => s.showToast);
   const goHome = usePhoneStore((s) => s.goHome);
+  const openSupport = usePhoneStore((s) => s.openSupport);
   return (
     <div className="flex min-h-full flex-col bg-white pb-4 text-slate-900">
       <div className="flex items-center gap-2 px-3 pt-9 pb-3 short:pt-8">
@@ -69,7 +70,7 @@ export function SettingsTab() {
             <li key={m.id}>
               <button
                 type="button"
-                onClick={() => showToast(MAYA.notInSim)}
+                onClick={() => (m.id === "help" ? openSupport(true) : showToast(MAYA.notInSim))}
                 className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-[14px]"
               >
                 <Icon className="h-6 w-6 text-slate-400" />

@@ -4,16 +4,24 @@ sendiri semuanya dari `npm run admin -- server`.
 
     /api/admin/session     POST masuk, DELETE keluar, GET catatan keamanan
     /api/admin/visitors    POST cari di daftar pengunjung, DELETE hapus satu
-    /api/account           GET data sendiri
+                           GET chat Support, PUT balas, PATCH tandai sudah dibaca
+    /api/account           GET data sendiri, atau chat Support dengan ?view=messages
+                           POST kirim pesan, PUT tandai balasannya sudah dibaca
     /api/account/session   POST masuk, DELETE keluar
     /api/account/register  POST isi formulir (kode dikirim), PUT masukkan kode (akun jadi)
     /api/account/password  POST minta kode, PUT kode dan kata sandi baru
     /api/account/cleanup   GET buang data kedaluwarsa, dipanggil Vercel tiap hari (vercel.json)
+
+Chatnya menumpang di alamat yang sudah ada, karena tiap file di api/ menjadi satu fungsi dan paket
+gratis Vercel hanya memuat 12 fungsi per deploy.
 """
 
 import re
+from functools import partial
 
-from . import admins, attempts, events, mailer, sessions, visitor_list, visitors
+from psycopg import Cursor
+
+from . import admins, attempts, events, mailer, messages, sessions, visitor_list, visitors
 from .admins import ADMINS, USERNAME
 from .database import database
 from .errors import ApiError
@@ -71,18 +79,55 @@ def _admin_find_visitors(request: Request) -> Reply:
         return Reply(200, visitor_list.find(cursor, query))
 
 
+def _visitor_id(text: str) -> int:
+    if not _VISITOR_ID.fullmatch(text):
+        raise ApiError("INVALID_INPUT")
+    return int(text)
+
+
 def _admin_delete_visitor(request: Request) -> Reply:
     form = request.fields("id")
     with database() as cursor:
         admin_id = sessions.require(cursor, ADMINS, request.cookie(ADMIN_COOKIE))
-        if not _VISITOR_ID.fullmatch(form["id"]):
-            raise ApiError("INVALID_INPUT")
+        visitor_id = _visitor_id(form["id"])
         with cursor.connection.transaction():
-            deleted = visitors.delete(cursor, int(form["id"]))
+            deleted = visitors.delete(cursor, visitor_id)
             if deleted:
                 name = admins.username_of(cursor, admin_id)
-                events.record(cursor, "visitor_deleted", f"ID {form['id']} oleh {name}")
+                events.record(cursor, "visitor_deleted", f"ID {visitor_id} oleh {name}")
         return Reply(200, {"deleted": deleted})
+
+
+def _inbox(cursor: Cursor, visitor_id: int | None) -> Reply:
+    """Semua percakapan, dan isi satu di antaranya bila dibuka."""
+    chat = None if visitor_id is None else messages.thread(cursor, visitor_id)
+    return Reply(200, {**messages.conversations(cursor, visitor_id), "thread": chat})
+
+
+def _admin_messages(request: Request) -> Reply:
+    opened = request.query("id")
+    visitor_id = _visitor_id(opened) if opened else None
+    with database() as cursor:
+        sessions.require(cursor, ADMINS, request.cookie(ADMIN_COOKIE))
+        return _inbox(cursor, visitor_id)
+
+
+def _admin_answer(request: Request) -> Reply:
+    form = request.fields("id", "key", "text")
+    visitor_id, text = _visitor_id(form["id"]), messages.parse(form["text"])
+    with database() as cursor:
+        sessions.require(cursor, ADMINS, request.cookie(ADMIN_COOKIE))
+        messages.add(cursor, visitor_id, form["key"], text, from_admin=True)
+        return _inbox(cursor, visitor_id)
+
+
+def _admin_mark_read(request: Request) -> Reply:
+    form = request.fields("id", "last")
+    visitor_id = _visitor_id(form["id"])
+    with database() as cursor:
+        sessions.require(cursor, ADMINS, request.cookie(ADMIN_COOKIE))
+        messages.mark_read(cursor, visitor_id, form["last"], from_admin=False)
+        return _inbox(cursor, visitor_id)
 
 
 def _signed_in(token: str) -> Reply:
@@ -106,10 +151,39 @@ def _log_out(request: Request) -> Reply:
     return Reply(200, {"signedIn": False}).drop_cookie(VISITOR_COOKIE)
 
 
-def _profile(request: Request) -> Reply:
+def _chatting(cursor: Cursor, request: Request) -> int:
+    """Pemilik sesinya. Tiap jawaban chat memuat seluruh percakapan, jadi jumlahnya dibatasi."""
+    visitor_id = sessions.require(cursor, VISITORS, request.cookie(VISITOR_COOKIE))
+    request.count_chat(visitor_id)
+    return visitor_id
+
+
+def _profile_or_messages(request: Request) -> Reply:
     with database() as cursor:
+        if request.query("view") == "messages":
+            return Reply(200, messages.replies(cursor, _chatting(cursor, request)))
         visitor_id = sessions.require(cursor, VISITORS, request.cookie(VISITOR_COOKIE))
         return Reply(200, visitors.profile(cursor, visitor_id))
+
+
+def _send_message(request: Request) -> Reply:
+    form = request.fields("key", "text")
+    text = messages.parse(form["text"])
+    with database() as cursor:
+        visitor_id = _chatting(cursor, request)
+        messages.limit(cursor, visitor_id)
+        messages.add(cursor, visitor_id, form["key"], text, from_admin=False)
+        chat = messages.replies(cursor, visitor_id)
+    notify(partial(messages.announce, visitor_id))
+    return Reply(200, chat)
+
+
+def _mark_read(request: Request) -> Reply:
+    form = request.fields("last")
+    with database() as cursor:
+        visitor_id = _chatting(cursor, request)
+        messages.mark_read(cursor, visitor_id, form["last"], from_admin=True)
+        return Reply(200, messages.replies(cursor, visitor_id))
 
 
 def _send_code(pending: visitors.Pending) -> Reply:
@@ -185,10 +259,21 @@ admin_session = make_app(
 )
 admin_visitors = make_app(
     "admin/visitors",
-    per_minute=60,
-    handlers={"POST": _admin_find_visitors, "DELETE": _admin_delete_visitor},
+    per_minute=120,
+    handlers={
+        "POST": _admin_find_visitors,
+        "DELETE": _admin_delete_visitor,
+        "GET": _admin_messages,
+        "PUT": _admin_answer,
+        "PATCH": _admin_mark_read,
+    },
 )
-account = make_app("account", per_minute=60, handlers={"GET": _profile})
+# Chat yang terbuka memeriksa balasan 6 kali per menit; satu kelas bisa memakai satu WiFi.
+account = make_app(
+    "account",
+    per_minute=300,
+    handlers={"GET": _profile_or_messages, "POST": _send_message, "PUT": _mark_read},
+)
 account_session = make_app(
     "account/session", per_minute=60, handlers={"POST": _log_in, "DELETE": _log_out}
 )

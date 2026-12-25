@@ -5,15 +5,17 @@ Dua macam akun, satu layanan Python (`auth_service/`) dengan kata sandi yang di-
 - **Pengunjung** mendaftar sendiri di `/daftar` dengan nama, Gmail, nomor telepon, asal sekolah, dan kata sandi. Akunnya baru jadi setelah kode dari email dimasukkan. Mereka bisa melihat datanya di `/akun`; yang bisa menghapus akun hanya admin. Selama akun aktif, kampus 3D (`/explore`) hanya bisa dibuka setelah login.
 - **Admin** dibuat lewat perintah di komputer sendiri, masuk di `/admin/login` dengan nama akun dan kata sandi, lalu mencari, menyaring, dan menghapus data pengunjung. Halamannya bisa dipasang sebagai website tersendiri, lihat [Website khusus admin](#website-khusus-admin). Kata sandi pengunjung tidak bisa dilihat siapa pun, termasuk admin.
 
+Pengunjung yang sudah login juga bisa menulis ke admin lewat [chat Support](#chat-support).
+
 Status 25 Desember 2026: hidup di website. Isi `/privasi` masih draf. Kalau variabelnya dikosongkan, semua halaman akun menjawab 404, `/explore` terbuka untuk siapa saja, dan situs berjalan seperti biasa.
 
 ## Cara kerjanya
 
 | Bagian | Tugas | Tempat |
 | --- | --- | --- |
-| Layanan Python | Daftar, masuk, keluar, ganti sandi, daftar pengunjung dan menghapusnya | `auth_service/`, dijalankan Vercel dari `api/admin/` dan `api/account/` |
+| Layanan Python | Daftar, masuk, keluar, ganti sandi, daftar pengunjung dan menghapusnya, chat Support | `auth_service/`, dijalankan Vercel dari `api/admin/` dan `api/account/` |
 | Next.js | Halaman dan formulirnya; memeriksa sesi admin sebelum menampilkan `/admin` dan sesi pengunjung sebelum menampilkan `/explore` | `src/app/(akun)/`, `src/app/admin/`, `src/server/requireAdmin.ts`, `src/server/requireVisitor.ts` |
-| PostgreSQL | `Visitor`, `VisitorCredential`, `VisitorConsent`, `VisitorSession`, `VisitorCode`, `AdminUser`, `AdminCredential`, `AdminSession`, `AuthAttempt`, `SecurityEvent` | `prisma/schema.prisma` |
+| PostgreSQL | `Visitor`, `VisitorCredential`, `VisitorConsent`, `VisitorSession`, `VisitorCode`, `SupportMessage`, `AdminUser`, `AdminCredential`, `AdminSession`, `AuthAttempt`, `SecurityEvent` | `prisma/schema.prisma` |
 
 | Endpoint | Fungsi |
 | --- | --- |
@@ -21,12 +23,16 @@ Status 25 Desember 2026: hidup di website. Isi `/privasi` masih draf. Kalau vari
 | `PUT /api/account/register` `{ code }` | Kode benar: akun dibuat dan langsung masuk |
 | `POST`, `DELETE /api/account/session` | Masuk dan keluar |
 | `GET /api/account` | Data sendiri |
+| `GET /api/account?view=messages` | Chat Support sendiri, paling banyak 100 pesan atau sekitar 40 KB terakhir |
+| `POST`, `PUT /api/account` | Kirim pesan `{ key, text }`; tandai balasannya sudah dibaca sampai pesan `{ last }` |
 | `POST`, `PUT /api/account/password` | Lupa kata sandi: kirim kode, lalu sandi baru |
 | `GET /api/account/cleanup` | Membuang data kedaluwarsa. Dipanggil Vercel sekali sehari (`crons` di `vercel.json`) |
 | `POST /api/admin/session` `{ username, password }` | Admin masuk |
 | `DELETE /api/admin/session` | Admin keluar |
 | `GET /api/admin/session` | Catatan keamanan, 50 kejadian terakhir |
 | `POST`, `DELETE /api/admin/visitors` | Cari di daftar pengunjung, 50 per halaman; hapus satu akun. Yang dicari dikirim di isi permintaan, karena alamat permintaan bisa tercatat di log |
+| `GET /api/admin/visitors` | Daftar chat Support, dan isi satu percakapan dengan `?id=<nomor pendaftar>` |
+| `PUT`, `PATCH /api/admin/visitors` | Balas `{ id, key, text }`; tandai sudah dibaca `{ id, last }` |
 
 `Visitor.id` adalah nomor urut dari PostgreSQL: pendaftar pertama 0, berikutnya 1, dan seterusnya. Nomor yang akunnya dihapus tidak dipakai lagi. Kalau server database mati mendadak, nomornya bisa melompat sampai sekitar 32; itu cara kerja PostgreSQL dan bukan berarti ada data yang hilang. Hanya admin yang melihat nomornya, dan mencari nomor yang persis sama menaruh pemiliknya di baris teratas.
 
@@ -49,6 +55,17 @@ Halaman, Server Action, atau Route Handler admin yang baru **wajib** memanggil `
 Cookie sesi tidak ikut terkirim dari tautan di situs lain (`SameSite=Strict`), jadi `/masuk?lanjut=explore` memeriksa sesinya sekali lagi dan langsung kembali ke kampus kalau masih berlaku.
 
 Landing halaman statis dan tidak bisa membaca cookie sesi, jadi tombol **Akun saya** tampil dari catatan `bv-login` di `localStorage`. Catatan itu hanya untuk tampilan dan tidak membuka apa pun.
+
+### Chat Support
+
+Di HP dalam game (tombol HP atau P), aplikasi BinusMaya, menu **Support**, tombol **Get Support**, dan **Help and support** di Settings membuka chat dengan admin. Hanya bagian itu yang sungguhan; sisanya tetap simulasi.
+
+- **Membalas:** buka `/admin/pesan` di website admin. Percakapan yang dibuka langsung ditandai sudah dibaca. Balasannya tampil di chat pengunjung, dengan angka merah di tombol HP saat ia membuka kampus lagi. Tidak ada email ke pengunjung.
+- **Pesan baru dikabarkan lewat email** ke alamat yang sama dengan catatan keamanan: paling banyak satu per jam untuk tiap pengunjung dan 50 per hari, hanya berisi nomor ID-nya.
+- **Pembaruan:** chat yang terbuka memeriksa pesan baru tiap 10 detik, dan tiap 30 detik setelah 5 menit sepi. Tab yang tidak terlihat tidak memeriksa. Satu akun paling banyak 40 permintaan chat per menit, karena paket gratis Supabase dijatah 5 GB data keluar per bulan.
+- **Kirim ulang:** `key` dibuat browser dan menjadi ID pesannya. Kalau koneksi putus setelah pesannya tersimpan, mengirim ulang tidak membuat pesan ganda.
+- **Batas:** 1.000 karakter per pesan, 20 pesan per 10 menit dan 100 per hari untuk satu akun. Hanya teks; gambar dan file tidak bisa dikirim.
+- Endpoint-nya menumpang di alamat yang sudah ada, bukan file baru di `api/`: tiap file di sana menjadi satu fungsi, dan paket Hobby hanya memuat 12 fungsi per deploy. Dengan 7 file sekarang, hasil `vercel build` sudah 10 fungsi.
 
 ### Catatan keamanan dan pemberitahuan
 
@@ -165,7 +182,7 @@ Untuk mencobanya di komputer sendiri, isi `SITE_MODE` di `.env.local`.
 - **Tidak membocorkan akun:** pendaftaran, lupa kata sandi, dan login menjawab sama, baik akunnya ada maupun tidak. Penjelasannya hanya dikirim ke email pemiliknya.
 - **Cookie:** `__Host-`, `HttpOnly`, `Secure`, `SameSite=Strict`. Berlaku 8 jam untuk admin dan 7 hari untuk pengunjung. Keluar menghapus sesi di database, jadi cookie yang tersalin ikut mati.
 - **CSRF:** permintaan dari situs lain ditolak lewat header `Origin`, selain `SameSite=Strict`.
-- **Hak database:** `bv_web` (website) tidak bisa membaca data pengunjung atau hash. Dari sesi pengunjung hanya kunci dan masa berlakunya yang terbaca, bukan pemiliknya. `bv_login` (Python) hanya bisa menyentuh tabel akun, tidak bisa membuat admin, dan tidak bisa mengubah data pengunjung.
+- **Hak database:** `bv_web` (website) tidak bisa membaca data pengunjung atau hash. Dari sesi pengunjung hanya kunci dan masa berlakunya yang terbaca, bukan pemiliknya. `bv_login` (Python) hanya bisa menyentuh tabel akun, tidak bisa membuat admin, dan tidak bisa mengubah data pengunjung atau isi pesan Support.
 - **Email:** tidak pernah memuat isian formulir, supaya situs ini tidak bisa dipakai mengirim pesan penipuan.
 - **Log:** percobaan yang gagal tercatat tanpa nama akun, email, kata sandi, atau IP.
 
@@ -173,12 +190,13 @@ Angka-angkanya ada di `auth_service/settings.py`, pengaturan Argon2 di `auth_ser
 
 ## Data pribadi
 
-- Yang disimpan hanya yang diisi di formulir dan waktu persetujuan. Umur, NIM, alamat IP, dan jenis perangkat tidak disimpan.
+- Yang disimpan hanya yang diisi di formulir, waktu persetujuan, dan pesan di chat Support. Umur, NIM, alamat IP, dan jenis perangkat tidak disimpan.
+- Pesan Support disimpan sampai akunnya dihapus. Orang bisa menulis apa saja di sana, jadi jangan menyalinnya ke tempat lain.
 - Isi pendaftaran yang tidak diselesaikan dibuang saat ada pendaftaran berikutnya, dan paling lambat oleh pembersihan harian.
 - Di tab yang sedang menunggu kode, browser mengingat alamat emailnya selama 15 menit (`sessionStorage`), supaya kodenya tetap bisa dimasukkan kalau tab dimuat ulang. Kata sandi tidak ikut diingat.
 - Kode yang terkirim tersimpan di folder Terkirim Gmail pengirim, beserta alamat penerimanya. Kosongkan sesekali.
 - `/privasi` adalah draf dan **harus ditinjau sebelum pendaftaran dibuka**. Kalau artinya berubah, ganti `PRIVACY_VERSION` di `src/content/privacy.ts` dan `POLICY_VERSION` di `auth_service/settings.py`; kalau keduanya berbeda, pendaftaran ditolak dan tesnya gagal. Yang dicatat adalah versi yang tampil saat formulirnya dikirim.
-- Pengunjung tidak bisa menghapus akunnya sendiri. `/privasi` menjanjikan mereka boleh memintanya dengan membalas email kode, jadi baca balasan di Gmail pengirim (`MAIL_USER`), pastikan alamat pengirimnya sama dengan akunnya, lalu hapus di `/admin`.
+- Pengunjung tidak bisa menghapus akunnya sendiri. `/privasi` menjanjikan mereka boleh memintanya lewat chat Support atau dengan membalas email kode. Yang lewat chat ditulis orang yang sudah login di akun itu. Untuk balasan di Gmail pengirim (`MAIL_USER`), pastikan dulu alamat pengirimnya sama dengan akunnya. Lalu hapus di `/admin`.
 - File cadangan (`npm run db:backup`) berisi data ini juga, tetapi terkunci kata sandi. Hapus yang lebih lama dari 30 hari, karena isinya masih memuat akun yang sudah dihapus. Yang dibuat sebelum umur dihilangkan (25 Desember 2026) masih memuat umur, jadi hapus juga setelah ada yang baru.
 
 ## Batas yang perlu diketahui

@@ -10,7 +10,7 @@ import uuid
 from collections.abc import Callable, Iterable
 from http import HTTPStatus
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 import psycopg
 
@@ -46,6 +46,7 @@ class _Counter:
 
 
 _requests = _Counter(60)
+_chats = _Counter(60)
 _mails = _Counter(3600)
 _reports = _Counter(3600)
 
@@ -74,6 +75,10 @@ class Request:
         ):
             raise ApiError("MAIL_LIMIT", retry_after=_mails.seconds)
 
+    def count_chat(self, visitor_id: int) -> None:
+        if _chats.add(str(visitor_id)) > settings.CHATS_PER_MINUTE:
+            raise ApiError("RATE_LIMITED", retry_after=_chats.seconds)
+
     def fields(self, *names: str) -> dict[str, str]:
         """Isi JSON. Harus tepat memuat `names`, semuanya teks."""
         media_type = str(self._environ.get("CONTENT_TYPE", "")).split(";")[0].strip().lower()
@@ -100,6 +105,14 @@ class Request:
         except UnicodeEncodeError:
             raise ApiError("INVALID_INPUT") from None
         return body
+
+    def query(self, name: str) -> str:
+        """Isian di alamat, atau kosong. Alamat bisa tercatat di log: jangan untuk data pribadi."""
+        try:
+            values = parse_qs(str(self._environ.get("QUERY_STRING", "")), max_num_fields=10)
+        except ValueError:
+            raise ApiError("INVALID_INPUT") from None
+        return values.get(name, [""])[0]
 
     def cookie(self, name: str) -> str | None:
         """SimpleCookie tidak dipakai: satu cookie lain yang aneh membuatnya membuang semuanya."""
@@ -194,13 +207,13 @@ _WATCHED = {
 }
 
 
-def notify() -> None:
+def notify(deliver: Callable[[], None] = events.deliver) -> None:
     """
     Email pemberitahuan ke pengelola. Kalau gagal, permintaan yang sedang dilayani tidak ikut
-    gagal; pembersihan harian mencobanya lagi.
+    gagal. Catatan keamanan dicoba lagi oleh pembersihan harian.
     """
     try:
-        events.deliver()
+        deliver()
     except mailer.MailSettingsError:
         pass  # website admin boleh tanpa akun email: dikirim oleh pembersihan harian situs publik
     except Exception as cause:

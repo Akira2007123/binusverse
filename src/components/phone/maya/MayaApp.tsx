@@ -9,6 +9,7 @@ import { NotificationsTab } from "./NotificationsTab";
 import { ScheduleTab } from "./ScheduleTab";
 import { SettingsTab } from "./SettingsTab";
 import { Sheets } from "./Sheets";
+import { SupportChat } from "./SupportChat";
 import { Avatar, Toast, TopBar } from "./ui";
 
 /** Latar tiap tab seperti aplikasi aslinya: biru-ungu, oranye-marun, hijau-biru. */
@@ -30,15 +31,17 @@ const TABS: { id: MayaTab; label: string }[] = [
  * Aplikasi BinusMaya simulasi di HP game. Tata letak mengikuti aplikasi
  * aslinya (Home, Schedule, Notifications, Settings, Classroom), semua data
  * contoh. Take Attendance hanya berhasil bila pemain berada di ruang kelasnya
- * di kampus 3D.
+ * di kampus 3D. Hanya chat Support yang sungguhan.
  */
 export function MayaApp({ now }: { now: Date }) {
   const tab = usePhoneStore((s) => s.tab);
   const setTab = usePhoneStore((s) => s.setTab);
   const classroom = usePhoneStore((s) => s.classroom);
+  const support = usePhoneStore((s) => s.support);
   const openSheet = usePhoneStore((s) => s.openSheet);
   const unread = usePhoneStore((s) => !s.notificationsRead);
 
+  if (support) return <SupportChat />;
   return (
     <div className="relative flex h-full flex-col bg-white text-slate-900 short:flex-row">
       <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">

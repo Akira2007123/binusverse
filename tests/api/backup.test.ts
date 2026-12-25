@@ -15,6 +15,9 @@ const register = (emailKey: string, school = "SMA Negeri 8 Jakarta") =>
       consents: {
         create: { id: emailKey, policyVersion: "x", agreedAt: at(1) },
       },
+      messages: {
+        create: { id: emailKey, fromAdmin: false, body: "Halo\nkak 😀", readAt: at(2) },
+      },
     },
   });
 const saved = async () => parseBackup(JSON.stringify(await readBackup(admin)));
@@ -69,18 +72,21 @@ test("database kosong terisi lagi persis sama, dan nomor pendaftar berlanjut", a
   await empty();
   await admin.$executeRaw`ALTER SEQUENCE binusverse."Visitor_id_seq" RESTART`;
 
-  // Cadangan lama masih memuat kunci kode HP admin dan umur pendaftar. Itu diabaikan.
+  // Cadangan lama masih memuat kunci kode HP admin dan umur pendaftar. Itu diabaikan. Yang lebih
+  // lama dari chat Support tidak memuat pesan, seperti milik budi di sini.
   const twoFactor = { adminId: "a1", secret: "ABC", confirmedAt: at(3), lastStep: 59_000_000 };
   const old = {
     ...backup,
     admins: backup.admins.map((row) => ({ ...row, twoFactor })),
     visitors: backup.visitors.map((row) => ({
       ...row,
+      messages: row.id === 1 ? undefined : row.messages,
       consents: row.consents.map((consent) => ({ ...consent, ageBasis: "adult" })),
     })),
   };
   await bringBack(parseBackup(JSON.stringify(old)));
   const now = await saved();
+  backup.visitors[1]!.messages = [];
   assert.deepEqual(contents(now), contents(backup));
   assert.equal(now.events.length, 2, "pemulihannya ikut tercatat");
   assert.equal((await register("dewi")).id, 3, "nomor 2 pernah dipakai citra");
@@ -91,8 +97,8 @@ test("database kosong terisi lagi persis sama, dan nomor pendaftar berlanjut", a
     WHERE table_schema = 'binusverse' GROUP BY 1`;
   const { admins, visitors, events } = backup;
   const { credential: adminKey, ...user } = admins[0]!;
-  const { credential, consents, ...visitor } = visitors[0]!;
-  const rows = [user, adminKey, events[0], visitor, credential, consents[0]];
+  const { credential, consents, messages, ...visitor } = visitors[0]!;
+  const rows = [user, adminKey, events[0], visitor, credential, consents[0], messages[0]];
   SAVED.forEach((table, i) =>
     assert.equal(
       Object.keys(rows[i]!).length,
@@ -173,11 +179,14 @@ test("cadangan dari database yang lebih baru ditolak", async () => {
 });
 
 test("ribuan pendaftar tetap bisa dicadangkan dan dipulihkan", async () => {
-  const [{ credential, consents, ...one }] = (await saved()).visitors as [Backup["visitors"][0]];
+  const [{ credential, consents, messages, ...one }] = (await saved()).visitors as [
+    Backup["visitors"][0],
+  ];
   const visitors = Array.from({ length: 33_000 }, (_, id) => ({
     ...{ ...one, id, emailKey: `v${id}` },
     credential: { ...credential!, visitorId: id },
     consents: [{ ...consents[0]!, id: `c${id}`, visitorId: id }],
+    messages: [{ ...messages[0]!, id: `m${id}`, visitorId: id }],
   }));
   const backup = { ...(await saved()), visitors, nextVisitorId: 33_000 };
   await empty();

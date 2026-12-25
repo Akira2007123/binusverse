@@ -50,8 +50,8 @@ Diuji 24 Desember 2026 dengan sqlmap (level 3, risk 2) di komputer sendiri, tanp
 
 XSS (cross-site scripting) terjadi bila isian seseorang tampil di layar orang lain sebagai HTML atau skrip, misalnya nama berisi `<script>` yang jalan di halaman admin. Penahannya:
 
-1. **Isian disaring.** Nama dan asal sekolah hanya boleh huruf dan tanda baca biasa, jadi `<` dan `>` ditolak di server. Isian yang ditolak tidak ikut dikembalikan dalam jawaban.
-2. **Tampil sebagai teks.** Semua isian ditampilkan lewat React, yang tidak pernah membacanya sebagai HTML. Dites dengan menaruh isian jahat langsung di database: di `/akun` dan `/admin` tetap tampil sebagai tulisan.
+1. **Isian disaring.** Nama dan asal sekolah hanya boleh huruf dan tanda baca biasa, jadi `<` dan `>` ditolak di server. Pesan Support boleh berisi apa saja, tetapi karakter yang tidak terlihat atau membalik arah tulisan dibuang (`auth_service/messages.py`). Isian yang ditolak tidak ikut dikembalikan dalam jawaban.
+2. **Tampil sebagai teks.** Semua isian ditampilkan lewat React, yang tidak pernah membacanya sebagai HTML. Dites dengan menaruh isian jahat langsung di database: di `/akun`, `/admin`, dan chat Support tetap tampil sebagai tulisan. Alamat situs di dalam pesan tidak dijadikan tautan.
 3. **Browser ikut menolak.** CSP memblokir skrip dari situs lain dan atribut seperti `onerror`. API selalu menjawab JSON dengan `nosniff`, jadi tidak bisa dibuka sebagai halaman.
 4. **Cookie tidak terbaca.** Cookie sesi `HttpOnly`, jadi skrip apa pun tidak bisa mencurinya.
 5. **Penjaga otomatis.** ESLint menolak `dangerouslySetInnerHTML`, `innerHTML`, `document.write`, `eval`, dan tautan `javascript:`. Pengecualiannya hanya dua skrip tetap di `src/app/layout.tsx`. `tests/api/account.test.ts` mengirim isian XSS ke setiap kolom pendaftaran.
@@ -94,10 +94,10 @@ Buka project di Vercel, lalu **Firewall** > **Configure** > **+ New Rule**.
 
 **Aturan 1, `Batas akun`** (percobaan login dan pendaftaran berulang):
 
-- If `Request Path` `Matches expression` `^/api/(account|admin)(/|$)` AND `Method` `Not equals` `GET`
+- If `Request Path` `Matches expression` `^/api/(account/(session|register|password)|admin/session)([./]|$)` AND `Method` `Not equals` `GET`
 - Then `Rate Limit`: Fixed Window, 60 detik, 60 permintaan, kunci `IP`, lalu `Too Many Requests (429)`
 
-Satu WiFi sekolah berbagi satu alamat IP, jadi 60 cukup untuk sekitar 30 orang yang mendaftar dalam menit yang sama. Batas per akun (10 tebakan) tetap dijaga layanan akun.
+Satu WiFi sekolah berbagi satu alamat IP, jadi 60 cukup untuk sekitar 30 orang yang mendaftar dalam menit yang sama. Batas per akun (10 tebakan) tetap dijaga layanan akun. Titik di pola itu perlu, karena Vercel juga melayani alamat yang sama dengan akhiran `.py`. Chat Support sengaja tidak ikut dihitung, supaya satu kelas yang sedang chat tidak menghalangi login; batasnya per akun, lihat [akun.md](akun.md#chat-support).
 
 **Aturan 2, `Tolak pemindai`**, tiga kondisi yang digabung dengan OR, Then `Deny`:
 
@@ -133,7 +133,7 @@ Pola di atas sudah dicocokkan dengan semua alamat situs ini dan tidak menahan sa
 
 - Di Vercel semua kode dalam satu proyek melihat variabel yang sama, jadi website Next.js secara teknis juga menerima `DATABASE_LOGIN_URL` dan `MAIL_PASSWORD` walaupun tidak pernah memakainya. Memisahkannya butuh proyek Vercel ketiga.
 - Pemeriksaan sebelum commit bisa dilewati dengan `git commit --no-verify`. Pakai itu hanya kalau kamu yakin yang dilaporkan bukan rahasia.
-- CSP masih memakai `'unsafe-inline'` untuk skrip. Next.js menaruh data halaman statis sebagai skrip inline, dan cara menghapusnya (nonce) mewajibkan setiap halaman dirender di server per kunjungan, jadi lebih lambat dan tidak bisa disimpan di CDN. Selama isian selalu ditampilkan lewat React, risikonya kecil. Tinjau lagi sebelum menambah isian bebas seperti komentar. Trusted Types sudah dicoba dan belum bisa dipakai: Next.js 16.5 sendiri melanggarnya.
+- CSP masih memakai `'unsafe-inline'` untuk skrip. Next.js menaruh data halaman statis sebagai skrip inline, dan cara menghapusnya (nonce) mewajibkan setiap halaman dirender di server per kunjungan, jadi lebih lambat dan tidak bisa disimpan di CDN. Selama isian selalu ditampilkan lewat React, risikonya kecil. Ditinjau lagi saat chat Support dibuat (25 Desember 2026): isi pesannya hanya datang sebagai JSON lalu ditampilkan React, tidak pernah ditulis ke dalam HTML halaman, jadi celah ini tidak terjangkau dari sana. Tinjau lagi sebelum menampilkan isian orang di halaman yang dirender server. Trusted Types sudah dicoba dan belum bisa dipakai: Next.js 16.5 sendiri melanggarnya.
 - Domain luar (analytics, penyimpanan model, video) akan ditolak browser sampai ditambahkan ke `CSP` di `next.config.ts` dan ke daftar yang sama di `scripts/cek-keamanan.mjs`. Toolbar komentar Vercel di alamat preview ikut ditolak.
 - Semua berkas di `public/` bisa diunduh siapa saja. Header di atas tidak menyembunyikannya.
 - Cek rahasia hanya membaca isi file sekarang, bukan riwayat Git. Kunci yang pernah ter-commit harus dicabut dan diganti, bukan sekadar dihapus.

@@ -678,8 +678,8 @@ test("admin bisa mencari dan menyaring pengunjung menurut sekolah dan tanggal da
     assert.equal((await listVisitors(wrong, asAdmin)).code, "INVALID_INPUT", JSON.stringify(wrong));
   }
   assert.equal((await listVisitors({ search: "ade" })).code, "SIGNED_OUT");
-  const old = await send("admin/visitors?page=1", "GET", undefined, asAdmin);
-  assert.equal(old.code, "METHOD_NOT_ALLOWED", "yang dicari tidak pernah lewat alamat");
+  const old = await send("admin/visitors?page=1&search=ade", "GET", undefined, asAdmin);
+  assert.doesNotMatch(old.text, /"visitors"|ade/i, "yang dicari tidak pernah lewat alamat");
 });
 
 test("/explore: hanya cookie dari login yang masih berlaku yang diterima", async () => {

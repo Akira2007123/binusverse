@@ -4,8 +4,9 @@
 // attendance, dan lainnya sengaja belum.
 //
 // Data pribadi hanya boleh ada di Visitor dan VisitorCode, dan hanya yang
-// diputuskan pemilik proyek: nama, email, nomor HP, asal sekolah. Jangan menambah
-// NIM, alamat IP, atau sidik perangkat di tabel mana pun. Lihat docs/akun.md.
+// diputuskan pemilik proyek: nama, email, nomor HP, asal sekolah. SupportMessage
+// berisi tulisan bebas, jadi diperlakukan sama. Jangan menambah NIM, alamat IP, atau
+// sidik perangkat di tabel mana pun. Lihat docs/akun.md.
 
 generator client {
   provider = "prisma-client"
@@ -269,6 +270,7 @@ model Visitor {
   credential VisitorCredential?
   consents   VisitorConsent[]
   sessions   VisitorSession[]
+  messages   SupportMessage[]
 
   @@index([createdAt])
 }
@@ -331,7 +333,25 @@ model VisitorCode {
   @@index([expiresAt])
 }
 
-/// Tebakan kata sandi dan pengiriman kode, untuk dibatasi. Dibuang setelah sehari.
+/// Chat menu Support di HP dalam game. Satu pengunjung punya satu percakapan dengan admin.
+model SupportMessage {
+  id        String    @id @db.VarChar(64)
+  visitorId Int       @map("visitor_id")
+  /// true: balasan admin.
+  fromAdmin Boolean   @map("from_admin")
+  /// Teks biasa, sudah dirapikan auth_service/messages.py.
+  body      String    @db.VarChar(1000)
+  /// Kapan dibuka penerimanya. Kosong berarti belum.
+  readAt    DateTime? @map("read_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @default(now()) @updatedAt @map("updated_at")
+
+  visitor Visitor @relation(fields: [visitorId], references: [id], onDelete: Cascade)
+
+  @@index([visitorId, createdAt])
+}
+
+/// Tebakan kata sandi, pengiriman kode, dan pesan Support, untuk dibatasi. Dibuang setelah sehari.
 model AuthAttempt {
   id         String   @id @db.VarChar(64)
   /// SHA-256 dari jenis percobaan dan nama akun atau emailnya, tidak pernah mentah.

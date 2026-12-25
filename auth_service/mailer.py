@@ -89,6 +89,17 @@ def security_notice(lines: list[str]) -> Mail:
     )
 
 
+def new_message(visitor_id: int) -> Mail:
+    """Untuk pengelola. Isi pesannya tidak ikut, sama seperti isian formulir lain."""
+    return Mail(
+        _setting("NOTIFY_EMAIL") or _setting("MAIL_USER"),
+        "Pesan baru di Support BINUSVERSE",
+        f"Pendaftar dengan ID {visitor_id} mengirim pesan lewat menu Support. Baca dan balas di"
+        " website admin, bagian Pesan.\n\nPesan berikutnya dari orang yang sama dalam satu jam"
+        " ini tidak dikabarkan lagi.\n",
+    )
+
+
 def _setting(name: str) -> str:
     """Spasi dibuang: Google menampilkan sandi aplikasi dengan spasi, dan sering ikut tersalin."""
     return "".join(os.environ.get(name, "").split())

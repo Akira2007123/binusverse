@@ -44,7 +44,7 @@ _INVISIBLE = re.compile("[\u034f\u115f\u1160\u3164\uffa0]")
 _MOST_MARKS = 6
 
 
-def _is_readable(value: str) -> bool:
+def is_readable(value: str) -> bool:
     marks = "".join("m" if unicodedata.category(c)[0] == "M" else " " for c in value)
     return not _INVISIBLE.search(value) and "m" * (_MOST_MARKS + 1) not in marks
 
@@ -55,7 +55,7 @@ def _clean(field: str, label: str, text: str, longest: int, extra: str) -> str:
     allowed = all(c.isalpha() or c in extra or unicodedata.category(c)[0] == "M" for c in value)
     if (
         not allowed
-        or not _is_readable(value)
+        or not is_readable(value)
         or sum(c.isalpha() for c in value) < 2
         or len(value) > longest
     ):

@@ -7,12 +7,13 @@ Kode dikelompokkan menurut bagian pengalaman di dokumen requirement MVP. Kode ID
 | `src/app/` | Route Next.js: landing page (`/`) dan halaman Campus Explorer | F-01, F-02 |
 | `src/app/api/v1/` | Endpoint API, lihat [database.md](database.md) | F-17 |
 | `src/app/(akun)/`, `src/app/privasi/` | Daftar, masuk, lupa kata sandi, akun pengunjung, dan pemberitahuan privasi, lihat [akun.md](akun.md) | |
-| `src/app/admin/` | Halaman login dan data pengunjung untuk admin, bisa menjadi website tersendiri, lihat [akun.md](akun.md) | |
+| `src/app/admin/` | Halaman login, data pengunjung, dan chat Support untuk admin, bisa menjadi website tersendiri, lihat [akun.md](akun.md) | |
 | `src/server/` | Kode yang hanya jalan di server: koneksi database, validasi, batas permintaan, sesi anonim dan admin | F-17 |
 | `api/`, `auth_service/` | Layanan akun dalam Python. `api/` hanya pintu masuk untuk Vercel | |
 | `ai-service/` | Asisten kampus: pengumpul sumber resmi BINUS, dalam Python dan dengan paketnya sendiri, lihat [asisten-kampus.md](asisten-kampus.md) | |
 | `src/components/landing/` | Bagian-bagian landing page | F-01 |
 | `src/components/ui/` | UI 2D di atas scene: HUD nama zona, minimap, panel info, layar absen, menu pengaturan, ringkasan tur | F-07 sampai F-11 |
+| `src/components/chat/` | Isi percakapan dan kotak tulis chat Support, dipakai di HP dalam game dan di `/admin/pesan`, lihat [akun.md](akun.md#chat-support) | |
 | `src/components/controls/` | UI kontrol: joystick mobile, area geser kamera, tips kontrol | F-02, F-03 |
 | `src/scene/campus/` | Isi kampus 3D: model gedung dari file Blender, denah area jalan, kotak tabrakan, titik Teleport | Week 2 |
 | `src/scene/player/` | Kamera first-person, gerak WASD/joystick, point-to-move, collision | F-03 sampai F-05 |

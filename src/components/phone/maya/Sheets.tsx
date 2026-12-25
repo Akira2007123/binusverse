@@ -296,17 +296,6 @@ export function Sheets({ now }: { now: Date }) {
           </div>
         </Sheet>
       );
-    case "support":
-      return (
-        <Sheet title={MAYA.support.title}>
-          <p className="text-[12px] leading-snug text-slate-600">{MAYA.supportBody}</p>
-          <div className="mt-3">
-            <PrimaryButton onClick={() => showToast(MAYA.notInSim)}>
-              {MAYA.support.button}
-            </PrimaryButton>
-          </div>
-        </Sheet>
-      );
     case "library":
       return (
         <Sheet title="Library">

@@ -9,6 +9,7 @@ export const SAVED = [
   "Visitor",
   "VisitorCredential",
   "VisitorConsent",
+  "SupportMessage",
 ] as const;
 
 /** Yang sengaja tidak disimpan, dan alasannya. Tes memastikan tidak ada tabel yang terlewat. */
@@ -46,7 +47,7 @@ export const readBackup = (prisma: PrismaClient) =>
         orderBy: { id: "asc" },
       }),
       visitors: await tx.visitor.findMany({
-        include: { credential: true, consents: true },
+        include: { credential: true, consents: true, messages: true },
         orderBy: { id: "asc" },
       }),
       events: await tx.securityEvent.findMany({ orderBy: { id: "asc" } }),
@@ -144,6 +145,10 @@ export async function restore(
           ...{ id, visitorId, policyVersion, agreedAt, createdAt, updatedAt },
         })),
       ),
+    });
+    // Cadangan dari sebelum ada chat Support tidak memuat pesan.
+    await tx.supportMessage.createMany({
+      data: visitors.flatMap(({ messages = [] }) => messages),
     });
     await tx.securityEvent.createMany({ data: events });
     await tx.$queryRaw`

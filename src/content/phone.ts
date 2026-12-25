@@ -23,7 +23,7 @@ export const PHONE = {
     badge: "Simulasi",
     openLabel: "Buka aplikasi BinusMaya (simulasi)",
     disclaimer:
-      "Aplikasi tiruan untuk tur virtual BinusVerse. Semua nama dan data hanya contoh dan tidak terhubung ke BinusMaya resmi. WiFi kampus tidak diperiksa sungguhan.",
+      "Aplikasi tiruan untuk tur virtual BinusVerse, tidak terhubung ke BinusMaya resmi. Semua nama dan data hanya contoh, kecuali chat Support, yang dibaca pengelola BinusVerse. WiFi kampus tidak diperiksa sungguhan.",
   },
 } as const;
 
@@ -324,7 +324,6 @@ export const MAYA = {
   },
   examPassBody: "Kartu ujian contoh. Di aplikasi aslinya, kartu ini ditunjukkan ke pengawas ujian.",
   examPassNote: "SIMULASI · bukan kartu ujian resmi",
-  supportBody: "Di aplikasi aslinya, menu ini menghubungkan kamu ke layanan bantuan mahasiswa.",
   libraryBody:
     "Perpustakaan belum ada di kampus 3D ini. Fotonya bisa dilihat di halaman utama, bagian Student Life.",
   lmsTitle: "Pilih kelas",

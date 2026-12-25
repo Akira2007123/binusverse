@@ -18,6 +18,10 @@ GRANT SELECT, INSERT ON binusverse."VisitorConsent" TO bv_login;
 GRANT SELECT, INSERT, DELETE ON binusverse."VisitorSession" TO bv_login;
 GRANT SELECT, INSERT, UPDATE, DELETE ON binusverse."VisitorCode" TO bv_login;
 
+-- Pesan hanya bisa ditambah dan ditandai sudah dibaca. Ikut terhapus bersama akunnya.
+GRANT SELECT, INSERT ON binusverse."SupportMessage" TO bv_login;
+GRANT UPDATE (read_at, updated_at) ON binusverse."SupportMessage" TO bv_login;
+
 GRANT SELECT, INSERT, DELETE ON binusverse."AuthAttempt" TO bv_login;
 
 -- Catatan keamanan hanya bisa ditambah dan ditandai sudah dikirim. Isinya tidak bisa diubah atau

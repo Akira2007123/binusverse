@@ -5,7 +5,7 @@
  * di sini dan POLICY_VERSION di auth_service/settings.py. Versinya dicatat bersama
  * tiap persetujuan. DRAF: belum ditinjau ari.
  */
-export const PRIVACY_VERSION = "2026-12-25.2";
+export const PRIVACY_VERSION = "2026-12-25.3";
 
 export const PRIVACY = {
   metaTitle: "Pemberitahuan privasi · BINUSVERSE",
@@ -18,19 +18,19 @@ export const PRIVACY = {
     },
     {
       title: "Data yang disimpan",
-      body: "Saat mendaftar: nama, alamat Gmail, nomor telepon, asal sekolah, dan waktu kamu menyetujui halaman ini. Kata sandimu tidak disimpan, hanya hasil acaknya (Argon2id) yang tidak bisa dibaca balik. Alamat IP tidak disimpan.",
+      body: "Saat mendaftar: nama, alamat Gmail, nomor telepon, asal sekolah, dan waktu kamu menyetujui halaman ini. Kata sandimu tidak disimpan, hanya hasil acaknya (Argon2id) yang tidak bisa dibaca balik. Kalau kamu memakai chat Support di HP dalam kampus 3D: isi pesanmu, balasannya, waktunya, dan kapan balasannya kamu buka. Alamat IP tidak disimpan.",
     },
     {
       title: "Untuk apa",
-      body: "Untuk membuat akunmu, yang diperlukan untuk membuka kampus 3D, dan supaya pengelola tahu siapa saja yang memakai BINUSVERSE dan dari sekolah mana. Datamu tidak dijual dan tidak dipakai untuk iklan.",
+      body: "Untuk membuat akunmu, yang diperlukan untuk membuka kampus 3D, dan supaya pengelola tahu siapa saja yang memakai BINUSVERSE dan dari sekolah mana. Pesan Support dipakai untuk membantumu. Datamu tidak dijual dan tidak dipakai untuk iklan.",
     },
     {
       title: "Siapa yang bisa melihat",
-      body: "Kamu dan admin BINUSVERSE. Datanya disimpan di database Supabase di Singapura, situsnya berjalan di Vercel, dan kode dikirim lewat Gmail milik pengelola.",
+      body: "Kamu dan admin BINUSVERSE. Datanya disimpan di database Supabase di Singapura, situsnya berjalan di Vercel, dan email kode serta pemberitahuan untuk pengelola dikirim lewat Gmail milik pengelola.",
     },
     {
       title: "Berapa lama",
-      body: "Sampai akunnya dihapus. Pendaftaran yang tidak diselesaikan dengan kode tidak menjadi akun, dan datanya dibuang otomatis, biasanya dalam sehari. Email kode yang sudah terkirim tetap ada di Gmail pengelola; isinya hanya alamatmu dan kodenya. Salinan cadangan yang dibuat sebelum akunmu dihapus masih memuat datamu sampai salinannya diganti.",
+      body: "Sampai akunnya dihapus, termasuk pesan Support. Pendaftaran yang tidak diselesaikan dengan kode tidak menjadi akun, dan datanya dibuang otomatis, biasanya dalam sehari. Email kode yang sudah terkirim tetap ada di Gmail pengelola; isinya hanya alamatmu dan kodenya. Pemberitahuan bahwa ada pesan Support juga tetap di sana; isinya hanya nomor akunmu. Salinan cadangan yang dibuat sebelum akunmu dihapus masih memuat datamu sampai salinannya diganti.",
     },
     {
       title: "Di bawah 18 tahun",
@@ -38,7 +38,7 @@ export const PRIVACY = {
     },
     {
       title: "Hakmu",
-      body: "Lihat datamu di Akun saya. Kamu boleh meminta datamu diperbaiki atau akunmu dihapus, atau bertanya, kapan saja: balas email kode dari BINUSVERSE.",
+      body: "Lihat datamu di Akun saya, dan pesanmu di chat Support. Chatnya menampilkan pesan terbaru; yang lebih lama boleh kamu minta. Kamu boleh meminta datamu diperbaiki atau akunmu dihapus, atau bertanya, kapan saja: tulis di chat Support, atau balas email kode dari BINUSVERSE.",
     },
     {
       title: "Cookie",

@@ -25,6 +25,7 @@ ERRORS: dict[str, tuple[int, str]] = {
     "RATE_LIMITED": (429, "Terlalu banyak permintaan. Coba lagi sebentar lagi."),
     "MAIL_LIMIT": (429, "Terlalu banyak kode diminta. Coba lagi nanti."),
     "MAIL_QUOTA": (429, "Terlalu banyak kode diminta. Coba lagi nanti."),  # jatah seluruh situs
+    "MESSAGE_LIMIT": (429, "Pesanmu sudah banyak. Coba kirim lagi nanti."),
     "INTERNAL": (500, "Terjadi kesalahan di server."),
     "DATABASE_UNAVAILABLE": (503, "Layanan akun sedang tidak tersedia."),
     "MAIL_UNAVAILABLE": (503, "Email kode belum bisa dikirim. Coba lagi nanti."),

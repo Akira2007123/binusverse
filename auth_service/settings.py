@@ -30,6 +30,17 @@ MAILS_PER_ADDRESS_PER_DAY = 20
 # banjir pendaftaran tidak ikut menutup ganti kata sandi.
 MAILS_PER_DAY = {"umum": 300, "akun": 100}
 
+# Chat menu Support: panjang satu pesan, dan (jumlah pesan, menit) untuk satu akun. Kolom `body`
+# di tabelnya dan MESSAGE_LENGTH di src/content/support.ts sama panjangnya.
+MESSAGE_LENGTH = 1_000
+MESSAGE_LIMITS = ((20, 10), (100, 24 * 60))
+# Permintaan chat dari satu akun, di memori server. Chat yang terbuka memeriksa 6 kali per menit.
+CHATS_PER_MINUTE = 40
+# Email "ada pesan baru" ke pengelola, sekian per hari dari semua pengunjung, supaya chat yang
+# ramai tidak menghabiskan jatah email kode. Dari satu pengunjung paling banyak satu per jam.
+MESSAGE_MAILS_PER_DAY = 50
+
+# Cukup untuk satu pesan yang semuanya emoji (4 byte).
 MAX_BODY_BYTES = 4_096
 
 # Admin diingatkan lewat email bila selama ini tidak ada cadangan database baru.
@@ -42,7 +53,7 @@ VISITOR_PASSWORD_MIN = 8
 PASSWORD_MAX = 128
 
 # Dicatat di VisitorConsent. Ganti setiap kali isi src/content/privacy.ts berubah artinya.
-POLICY_VERSION = "2026-12-25.2"
+POLICY_VERSION = "2026-12-25.3"
 
 MAIL_PORT = 465
 

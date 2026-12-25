@@ -2,11 +2,14 @@
 
 import { useEffect, useRef, useState } from "react";
 import { PHONE } from "@/content/phone";
+import { SUPPORT } from "@/content/support";
 import { useExplorerStore } from "@/stores/explorerStore";
 import { useGuideStore } from "@/stores/guideStore";
 import { usePhoneStore } from "@/stores/phoneStore";
+import { useSupportStore } from "@/stores/supportStore";
 import { MayaApp } from "./maya/MayaApp";
 import { MayaAppIcon, StatusIcons } from "./icons";
+import { NewReplies } from "./NewReplies";
 
 /** Jam sekarang, diperbarui tiap 20 detik selama HP terbuka. */
 function useNow(active: boolean) {
@@ -25,6 +28,7 @@ const time = (d: Date) => d.toLocaleTimeString("id-ID", { hour: "2-digit", minut
 
 function HomeScreen({ now }: { now: Date }) {
   const openApp = usePhoneStore((s) => s.openApp);
+  const unread = useSupportStore((s) => s.chat?.unread ?? 0);
   return (
     <div className="phone-wallpaper flex h-full flex-col items-center px-5 pt-14 pb-8 text-white short:pt-10">
       <p className="text-5xl font-extralight tracking-tight tabular-nums short:text-4xl">
@@ -38,11 +42,12 @@ function HomeScreen({ now }: { now: Date }) {
         <button
           type="button"
           onClick={openApp}
-          aria-label={PHONE.app.openLabel}
+          aria-label={PHONE.app.openLabel + (unread ? `, ${SUPPORT.unread(unread)}` : "")}
           className="group flex flex-col items-center gap-1.5 focus-visible:outline-none"
         >
-          <span className="rounded-[1.15rem] shadow-lg ring-white/70 transition group-hover:scale-105 group-focus-visible:ring-2 group-active:scale-95">
+          <span className="relative rounded-[1.15rem] shadow-lg ring-white/70 transition group-hover:scale-105 group-focus-visible:ring-2 group-active:scale-95">
             <MayaAppIcon className="h-14 w-14" />
+            <NewReplies className="-top-1.5 -right-1.5" />
           </span>
           <span className="text-[11px] font-semibold drop-shadow">{PHONE.app.name}</span>
         </button>
@@ -64,9 +69,10 @@ export function InGamePhone({ touch }: { touch: boolean }) {
   const screen = usePhoneStore((s) => s.screen);
   // Status bar gelap di atas layar putih (Settings), dan di HP miring di atas menu kiri.
   const darkStatus = usePhoneStore(
-    (s) => s.screen === "maya" && !s.classroom && s.tab === "settings",
+    (s) => s.screen === "maya" && !s.classroom && !s.support && s.tab === "settings",
   );
-  const railStatus = usePhoneStore((s) => s.screen === "maya" && !s.classroom);
+  const chatting = usePhoneStore((s) => s.screen === "maya" && s.support);
+  const railStatus = usePhoneStore((s) => s.screen === "maya" && !s.classroom && !s.support);
   const setOpen = usePhoneStore((s) => s.setOpen);
   const goHome = usePhoneStore((s) => s.goHome);
   const now = useNow(open);
@@ -79,7 +85,10 @@ export function InGamePhone({ touch }: { touch: boolean }) {
     if (open) {
       wasLocked.current = document.pointerLockElement instanceof HTMLCanvasElement;
       if (document.pointerLockElement) document.exitPointerLock();
-      dialog.current?.focus({ preventScroll: true });
+      // Kotak chat Support sudah mengambil fokusnya sendiri.
+      if (!dialog.current?.contains(document.activeElement)) {
+        dialog.current?.focus({ preventScroll: true });
+      }
       return;
     }
     if (
@@ -96,12 +105,20 @@ export function InGamePhone({ touch }: { touch: boolean }) {
     }
   }, [open]);
 
+  // Balasan Support dicek saat kampus dibuka dan setiap kali HP dibuka atau ditutup.
+  const loadSupport = useSupportStore((s) => s.load);
+  const resetSupport = useSupportStore((s) => s.reset);
+  useEffect(() => void loadSupport(), [open, loadSupport]);
+  useEffect(() => resetSupport, [resetSupport]);
+
   // P membuka/menutup HP, Esc menutup.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
       const state = usePhoneStore.getState();
       if (e.code === "KeyP") {
+        // Di chat Support huruf P bagian dari tulisan, juga kalau kotaknya sedang tidak aktif.
+        if (state.open && state.screen === "maya" && state.support) return;
         if (!state.open && !useExplorerStore.getState().sceneReady) return;
         if (useGuideStore.getState().open) return;
         e.preventDefault();
@@ -197,7 +214,11 @@ export function InGamePhone({ touch }: { touch: boolean }) {
           <span aria-hidden>✕</span>
           {PHONE.close}
         </button>
-        {!touch && <span className="text-xs text-slate-200 drop-shadow">{PHONE.closeHint}</span>}
+        {!touch && (
+          <span className="text-xs text-slate-200 drop-shadow">
+            {chatting ? SUPPORT.closeHint : PHONE.closeHint}
+          </span>
+        )}
       </div>
     </div>
   );

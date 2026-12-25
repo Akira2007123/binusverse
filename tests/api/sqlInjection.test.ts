@@ -125,8 +125,9 @@ test("tanpa validasi pun isian hanya dicari sebagai teks biasa", async () => {
 test("layanan Python: isian SQL juga hanya teks biasa, perintah kedua ditolak", () => {
   const script = `
 import json, os, re, sys
+from uuid import uuid4
 import psycopg
-from auth_service import admins, sessions, visitor_list, visitors
+from auth_service import admins, messages, sessions, visitor_list, visitors
 from auth_service.database import connect
 from auth_service.errors import ApiError
 from auth_service.registration import Registration
@@ -170,6 +171,20 @@ with connect(os.environ["LOGIN_URL"]) as connection, connection.cursor(binary=Tr
         visitor_id = sessions.require(cursor, visitors.VISITORS, session)
         saved = visitors.profile(cursor, visitor_id)
         assert (saved["name"], saved["school"]) == (form.name, form.school), saved
+        for action in (
+            lambda: messages.add(cursor, attack, str(uuid4()), "x", from_admin=True),
+            lambda: messages.replies(cursor, attack),
+        ):
+            try:
+                action()
+            except psycopg.errors.InvalidTextRepresentation:
+                pass
+            else:
+                raise AssertionError("bukan nomor, tapi diterima")
+        messages.add(cursor, visitor_id, str(uuid4()), attack, from_admin=False)
+        rejected(lambda: messages.add(cursor, visitor_id, attack, "x", False), "INVALID_INPUT")
+        rejected(lambda: messages.mark_read(cursor, visitor_id, attack, False), "INVALID_INPUT")
+        assert [m["text"] for m in messages.thread(cursor, visitor_id)["messages"]] == [attack]
         try:
             visitors.delete(cursor, attack)
         except psycopg.errors.InvalidTextRepresentation:

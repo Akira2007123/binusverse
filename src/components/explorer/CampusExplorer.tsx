@@ -18,6 +18,7 @@ import { DesktopControlsHint } from "@/components/controls/DesktopControlsHint";
 import { TouchControls } from "@/components/controls/TouchControls";
 import { InGamePhone } from "@/components/phone/InGamePhone";
 import { PhoneIcon } from "@/components/phone/icons";
+import { NewReplies } from "@/components/phone/NewReplies";
 import { PHONE } from "@/content/phone";
 import { usePhoneStore } from "@/stores/phoneStore";
 import { TeleportButton, TeleportMenu } from "./TeleportMenu";
@@ -153,11 +154,12 @@ export function CampusExplorer() {
                 setPhoneOpen(true);
                 e.currentTarget.blur();
               }}
-              className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full bg-[#003a6b]/85 py-2 pr-2.5 pl-3 text-sm font-semibold shadow-lg ring-1 ring-white/15 backdrop-blur transition hover:bg-[#004a87] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-300"
+              className="pointer-events-auto relative inline-flex items-center gap-1.5 rounded-full bg-[#003a6b]/85 py-2 pr-2.5 pl-3 text-sm font-semibold shadow-lg ring-1 ring-white/15 backdrop-blur transition hover:bg-[#004a87] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-300"
             >
               <PhoneIcon className="h-4 w-4 text-orange-300" />
               {PHONE.button}
               <span className="sr-only">, {PHONE.open}</span>
+              <NewReplies className="-top-1.5 -right-1" />
               {!env?.touch && (
                 <kbd
                   aria-hidden

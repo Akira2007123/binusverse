@@ -40,6 +40,7 @@ const ACCOUNT_TABLES: Record<string, string[]> = {
   VisitorConsent: ["id", "visitor_id", "policy_version", "agreed_at"],
   VisitorSession: ["id", "visitor_id", "expires_at"],
   VisitorCode: ["id", "purpose", "email_key", "code_hash", "payload", "tries", "expires_at"],
+  SupportMessage: ["id", "visitor_id", "from_admin", "body", "read_at"],
 };
 /** Tambahan di luar ERD v1.0 (K-12). */
 const EXTRA: Record<string, string[]> = {
@@ -83,6 +84,7 @@ test("semua relasi punya foreign key", async () => {
     "GuideSelection.option_id -> GuideOption",
     "GuideSelection.session_id -> AnonymousSession",
     "Hotspot.zone_id -> CampusZone",
+    "SupportMessage.visitor_id -> Visitor",
     "TourCheckpoint.zone_id -> CampusZone",
     "TourEvent.checkpoint_id -> TourCheckpoint",
     "TourEvent.session_id -> AnonymousSession",
