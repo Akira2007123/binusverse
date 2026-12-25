@@ -152,6 +152,26 @@ test("setelah kuota AI habis, penyedianya tidak ditanya lagi selama jeda", async
   assert.equal(sent.length, 1);
 });
 
+test("yang terlalu lama diulang sekali, lalu memakai teks menu", async (t) => {
+  // Batas waktu yang sebenarnya 8 detik; di sini dibuat langsung habis.
+  const realTimeout = AbortSignal.timeout.bind(AbortSignal);
+  let left = 1;
+  t.mock.method(AbortSignal, "timeout", (ms: number) =>
+    left-- > 0 ? AbortSignal.abort(new DOMException("", "TimeoutError")) : realTimeout(ms),
+  );
+  const question = { question: "ada jurusan apa aja" };
+  const again = (await ask(question, await signIn())).data;
+  assert.ok(again.kind === "answer" && again.by === "ai");
+  assert.equal(sent.length, 1);
+
+  left = 2;
+  const late = (await ask(question, await signIn())).data;
+  assert.ok(late.kind === "answer" && late.by === "menu");
+  // Tidak dijeda: pertanyaan berikutnya tetap dicoba.
+  const next = (await ask(question, await signIn())).data;
+  assert.ok(next.kind === "answer" && next.by === "ai");
+});
+
 test("alamat penyedia tanpa https tidak pernah dipakai", async () => {
   process.env.ASSISTANT_API_URL = "http://example.com/v1";
   const { data } = await ask({ question: "ada jurusan apa aja" }, await signIn());

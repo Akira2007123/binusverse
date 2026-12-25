@@ -2,7 +2,7 @@ import "server-only";
 import { ASSISTANT_LIMITS as limits } from "../config";
 import { logError } from "../log";
 
-export type ChatMessage = { role: "system" | "user"; content: string };
+export type ChatMessage = { role: "system" | "user" | "assistant"; content: string };
 
 /**
  * Penyedia AI, lewat alamat yang bentuknya sama dengan OpenAI (/chat/completions), jadi bisa diganti
@@ -25,8 +25,20 @@ export class ModelError extends Error {
   }
 }
 
-/** Satu permintaan ke penyedianya. Melempar galat, jadi situsnya memakai askModel(). */
+/**
+ * Satu pertanyaan ke penyedianya. Melempar galat, jadi situsnya memakai askModel(). Biasanya selesai
+ * dalam 1-4 detik, tetapi kadang ada yang tersangkut, jadi yang terlalu lama diulang sekali.
+ */
 export async function requestModel(messages: ChatMessage[]): Promise<string | null> {
+  try {
+    return await send(messages);
+  } catch (error) {
+    if (!(error instanceof Error && error.name === "TimeoutError")) throw error;
+    return send(messages);
+  }
+}
+
+async function send(messages: ChatMessage[]): Promise<string | null> {
   const config = settings();
   if (!config) return null;
   const { protocol, hostname } = new URL(config.url);

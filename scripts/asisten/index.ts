@@ -1,7 +1,7 @@
 import { copyFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { parseEnv } from "node:util";
 import "./env";
-import { prompt, readReply } from "@/server/assistant/answer";
+import { decide, prompt } from "@/server/assistant/answer";
 import { ModelError, requestModel } from "@/server/assistant/model";
 import { envLines, withValues } from "../../prisma/setup/address";
 import { ask, askHidden, assertTerminal } from "../../prisma/setup/ask";
@@ -28,13 +28,11 @@ async function settings(): Promise<Record<string, string>> {
   if (url && key && !REPLACE) {
     return { ASSISTANT_API_URL: url, ASSISTANT_API_KEY: key, ASSISTANT_MODEL: model || MODEL };
   }
-  console.log(
-    "Buka https://dash.cloudflare.com/?to=/:account/ai/workers-ai lalu tekan Use REST API.",
-  );
+  console.log("Buka https://dash.cloudflare.com/?to=/:account/ai/workers-ai lalu tekan REST API.");
   console.log("(di menu kiri: AI > Workers AI). Di sana:");
   console.log("  1. Create a Workers AI API Token > Create API Token > Copy API Token.");
   console.log("     Tokennya hanya tampil sekali, jadi biarkan halamannya terbuka.");
-  console.log("  2. Get Account ID, salin nilainya.\n");
+  console.log("  2. Get Account ID, salin nilainya. Alamat halamannya juga boleh ditempel.\n");
   let account: string | undefined;
   while (!account) {
     account = accountId(await ask("Tempel Account ID: "));
@@ -93,6 +91,7 @@ const isTimeout = (error: unknown) =>
   error instanceof ModelError
     ? error.status === 408
     : error instanceof Error && error.name === "TimeoutError";
+const indent = (text: string) => text.trim().replace(/\n+/g, "\n      ");
 const idOf = ({ category, option }: { category: string; option: string }) =>
   `${category}.${option}`;
 
@@ -123,23 +122,23 @@ async function main() {
     }
     keep();
 
-    const result = reply === null ? null : readReply(reply);
-    const sources = result?.kind === "answer" ? result.sources.map(idOf) : [];
+    // Sama dengan yang tampil di situs.
+    const result = decide(question, reply);
+    const sources = result.kind === "answer" ? result.sources.map(idOf) : [];
     const good =
-      result?.kind === kind &&
+      result.kind === kind &&
       (result.kind !== "answer" ||
         (result.by === "ai" && from!.some((id) => sources.includes(id))));
     if (good) passed += 1;
     console.log(
       `${good ? "OK   " : "CEK  "} ${question}  (${((Date.now() - started) / 1000).toFixed(1)} dtk)`,
     );
-    if (late) console.log("      Terlalu lama. Di situs, jawaban menu yang dipakai.");
-    else if (result?.kind === "answer") {
-      const by = result.by === "ai" ? "AI" : "Teks menu, karena jawaban AI-nya tidak sesuai sumber";
-      console.log(`      ${by} [${sources.join(", ")}]: ${result.text.replace(/\n/g, "\n      ")}`);
-    } else if (result) console.log(`      ${MEANING[result.kind]}`);
-    else
-      console.log(`      Bentuk jawabannya tidak dikenal: ${(reply ?? "(kosong)").slice(0, 200)}`);
+    if (result.kind === "answer") {
+      const by = result.by === "ai" ? "AI" : "Teks menu";
+      console.log(`      ${by} [${sources.join(", ")}]: ${indent(result.text)}`);
+    } else console.log(`      ${MEANING[result.kind]}`);
+    if (late) console.log("      (AI-nya terlalu lama menjawab, sudah dicoba dua kali)");
+    else if (!good) console.log(`      Tulisan asli AI: ${indent((reply ?? "").slice(0, 400))}`);
   }
 
   console.log(

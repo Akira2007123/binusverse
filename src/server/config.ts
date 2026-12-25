@@ -45,8 +45,8 @@ export const ASSISTANT_LIMITS = {
    */
   perMinute: 6,
   perHour: 40,
-  /** Lebih lama dari ini, jawabannya diambil dari teks yang sudah disiapkan. */
-  timeoutMs: 15_000,
+  /** Satu percobaan ke penyedia AI. Setelah dua kali, dipakai teks yang sudah disiapkan. */
+  timeoutMs: 8_000,
   /** Setelah ditolak penyedia AI (kuota habis, kunci salah, layanan mati), jeda sebelum mencoba lagi. */
   pauseMs: 60_000,
   /** Termasuk pikiran model sebelum menjawab, kalau ada. */

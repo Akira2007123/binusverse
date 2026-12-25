@@ -14,6 +14,13 @@ export function isGreeting(question: string): boolean {
   return words.every((word) => GREETING.has(word));
 }
 
+/** Ucapan terima kasih dengan kata lain di belakangnya, tanpa pertanyaan. */
+const THANKS =
+  /^\W*(?:ok(?:e|ay)?\W+|wah\W+|sip\W+)?(?:makasih?|terima\s?kasih|thanks|thank\s?you|thx|tq)\b/i;
+const ASKS =
+  /\?|\b(?:apa|apakah|ada|berapa|siapa|kapan|mana|kenapa|mengapa|gimana|bagaimana|bisa|cara|how|what|who|when|where|why|can|is|are)\b/i;
+export const isThanks = (question: string) => THANKS.test(question) && !ASKS.test(question);
+
 /**
  * Kalimat yang jelas tentang menyakiti diri atau disakiti orang. Yang lebih samar dikenali AI (kind
  * "help" di answer.ts). Salah kenal hanya menampilkan nomor bantuan, jadi polanya boleh agak luas.

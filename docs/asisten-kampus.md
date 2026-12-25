@@ -14,7 +14,7 @@ Urutan menjawabnya (`src/server/assistant/answer.ts`):
 1. **Teks tetap.** Salam dijawab dengan sapaan, dan kalimat yang jelas tentang menyakiti diri atau disakiti orang dijawab dengan nomor bantuan. Keduanya tidak dikirim ke AI. Yang lebih samar dikenali AI-nya.
 2. **AI.** Semua jawaban menu yang bukan draf dikirim bersama pertanyaannya. AI harus menyebut sumber yang dipakainya, atau mengaku tidak tahu.
 3. **Diperiksa.** Jawaban AI yang tidak menyebut sumber yang ada, atau memuat angka, harga, email, atau tautan yang tidak tertulis di sumber itu, tidak ditampilkan. Penggantinya teks sumbernya sendiri. Kalimat yang salah tanpa semua itu tetap bisa lolos, jadi tiap jawaban AI diberi label dan tautan ke sumbernya.
-4. **Tanpa AI.** Kalau AI mati, jatahnya habis, atau lebih lama dari 15 detik, yang tampil adalah jawaban menu yang paling cocok, dengan label yang berbeda.
+4. **Tanpa AI.** Kalau AI mati, jatahnya habis, atau dua kali tidak menjawab dalam 8 detik, yang tampil adalah jawaban menu yang paling cocok, dengan label yang berbeda.
 5. **Live Agent.** Kalau tidak ada jawabannya, Ariya mengaku tidak tahu dan menawarkan Live Agent. Itu chat Support yang sama dengan di HP dalam kampus 3D, dan dibalas dari `/admin/pesan`. Pertanyaannya disalin ke kolom pesan, tetapi baru terkirim kalau pengunjungnya menekan Kirim.
 
 Mengubah jawaban menu di `src/content/guide.ts` otomatis mengubah sumber AI-nya juga.

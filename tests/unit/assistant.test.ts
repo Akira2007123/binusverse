@@ -4,8 +4,8 @@ import { accountId, apiUrl, isToken } from "../../scripts/asisten/cloudflare";
 import { CHECKS } from "../../scripts/asisten/questions";
 import { ASSISTANT, QUESTION_LENGTH } from "@/content/assistant";
 import { GUIDE } from "@/content/guide";
-import { readReply } from "@/server/assistant/answer";
-import { isGreeting, needsHelp, withoutPersonalData } from "@/server/assistant/fixed";
+import { decide, prompt, readReply } from "@/server/assistant/answer";
+import { isGreeting, isThanks, needsHelp, withoutPersonalData } from "@/server/assistant/fixed";
 import { closest, SOURCES } from "@/server/assistant/knowledge";
 import { ASSISTANT_LIMITS, MAX_BODY_BYTES } from "@/server/config";
 import { limit } from "@/server/rateLimit";
@@ -38,6 +38,49 @@ test("jawaban AI yang menyebut sumbernya dipakai, tanpa tanda Markdown", () => {
   assert.ok(two?.kind === "answer" && two.by === "ai");
   // Yang disebut AI pertama kali tetap yang pertama.
   assert.deepEqual(two.sources, [cited("kampus-3d.hp"), cited("kampus-3d.laptop")]);
+});
+
+test("sumber yang tidak di baris pertama tetap terbaca", () => {
+  // Model sungguhan pernah menyapa dulu, dan jawabannya ikut terbuang (25 Desember 2026).
+  for (const reply of [
+    "SAPA\nSUMBER: jurusan.jumlah\nAda 23 program studi.",
+    "Halo!\n\nSUMBER: jurusan.jumlah\nAda 23 program studi.",
+    "Ada 23 program studi.\nSumber: jurusan.jumlah",
+    "SUMBER: jurusan.jumlah\nAda 23 program studi.\nSUMBER: jurusan.jumlah",
+  ]) {
+    const read = readReply(reply);
+    assert.ok(read?.kind === "answer" && read.by === "ai", reply);
+    assert.match(read.text, /Ada 23 program studi\.$/);
+    assert.deepEqual(read.sources, [cited("jurusan.jumlah")]);
+  }
+  assert.deepEqual(readReply("SUMBER: jurusan.jumlah\nBANTUAN"), { kind: "help" });
+});
+
+test("instruksinya: bentuk balasan ada di akhir, dan contohnya bukan dari pertanyaan uji", () => {
+  const messages = prompt("ada kolam renang?", "ada jurusan apa?");
+  assert.deepEqual(
+    messages.map(({ role }) => role),
+    ["system", "user", "assistant", "user", "assistant", "user"],
+  );
+  assert.match(messages.at(-1)!.content, /ada kolam renang\?[^]*Baris pertama balasanmu/);
+  for (const { role, content } of messages) {
+    if (role === "assistant") assert.ok(readReply(content), content);
+    if (role === "user") {
+      for (const { question } of CHECKS) assert.ok(!content.includes(question), question);
+    }
+  }
+});
+
+test("yang tampil kalau AI diam, salah bentuk, atau hanya diberi ucapan terima kasih", () => {
+  assert.deepEqual(decide("ada berapa jurusan?", null).kind, "answer");
+  assert.deepEqual(decide("ada berapa jurusan?", "Halo! Mau tanya apa?").kind, "answer");
+  assert.deepEqual(decide("siapa rektor binus", null), { kind: "none" });
+  for (const thanks of ["makasih banyak kak ariya, membantu banget", "Oke, terima kasih infonya"]) {
+    assert.ok(isThanks(thanks), thanks);
+    assert.deepEqual(decide(thanks, "TIDAK ADA"), { kind: "greeting" });
+  }
+  assert.deepEqual(decide("makasih, ada kantin?", "TIDAK ADA"), { kind: "none" });
+  assert.deepEqual(decide("makasih, siapa rektornya", null), { kind: "none" });
 });
 
 test("jawaban AI tanpa sumber yang sah tidak dipakai", () => {
@@ -92,7 +135,6 @@ test("angka dan tautan yang tidak ada di sumbernya diganti teks sumbernya", () =
 
 test("yang tidak dijawab memakai teks tetap, bukan kalimat AI", () => {
   assert.deepEqual(readReply("TIDAK ADA\nMungkin 15 juta."), { kind: "none" });
-  assert.deepEqual(readReply("SAPA"), { kind: "greeting" });
   assert.deepEqual(readReply(" BANTUAN. "), { kind: "help" });
   assert.deepEqual(readReply("SUMBER: BANTUAN"), { kind: "help" });
   assert.deepEqual(readReply("SUMBER: jurusan.jumlah\nTIDAK ADA"), { kind: "none" });
