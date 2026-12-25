@@ -21,7 +21,7 @@ export const ADMIN = {
   messages: {
     title: "Pesan Support",
     nav: "Pesan",
-    note: "Pesan dari menu Support di HP dalam kampus 3D. Balasanmu tampil di chat yang sama saat orangnya membuka kampus lagi; tidak ada email ke mereka.",
+    note: "Pesan dari Live Agent di panel Ariya dan menu Support di HP dalam kampus 3D. Balasanmu tampil di chat yang sama saat orangnya membuka situs ini lagi; tidak ada email ke mereka.",
     loading: "Memuat pesan…",
     none: "Belum ada pesan.",
     choose: "Pilih percakapan di sebelah kiri.",

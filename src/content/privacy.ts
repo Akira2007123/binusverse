@@ -5,7 +5,7 @@
  * di sini dan POLICY_VERSION di auth_service/settings.py. Versinya dicatat bersama
  * tiap persetujuan. DRAF: belum ditinjau ari.
  */
-export const PRIVACY_VERSION = "2026-12-25.3";
+export const PRIVACY_VERSION = "2026-12-25.4";
 
 export const PRIVACY = {
   metaTitle: "Pemberitahuan privasi · BINUSVERSE",
@@ -18,7 +18,11 @@ export const PRIVACY = {
     },
     {
       title: "Data yang disimpan",
-      body: "Saat mendaftar: nama, alamat Gmail, nomor telepon, asal sekolah, dan waktu kamu menyetujui halaman ini. Kata sandimu tidak disimpan, hanya hasil acaknya (Argon2id) yang tidak bisa dibaca balik. Kalau kamu memakai chat Support di HP dalam kampus 3D: isi pesanmu, balasannya, waktunya, dan kapan balasannya kamu buka. Alamat IP tidak disimpan.",
+      body: "Saat mendaftar: nama, alamat Gmail, nomor telepon, asal sekolah, dan waktu kamu menyetujui halaman ini. Kata sandimu tidak disimpan, hanya hasil acaknya (Argon2id) yang tidak bisa dibaca balik. Kalau kamu menulis ke pengelola, lewat Live Agent di panel Ariya atau menu Support di HP dalam kampus 3D (keduanya satu chat Support): isi pesanmu, balasannya, waktunya, dan kapan balasannya kamu buka. Alamat IP tidak disimpan.",
+    },
+    {
+      title: "Pertanyaan ke Ariya",
+      body: "Pertanyaan yang kamu ketik di panel Ariya dijawab AI, dan jawabannya bisa keliru. Yang dikirim ke AI-nya, yang dijalankan Cloudflare, hanya pertanyaan itu dan satu pertanyaanmu sebelumnya, tanpa nama, email, atau nomor akunmu. Alamat email dan nomor panjang yang ikut terketik dibuang dulu, tetapi nama yang kamu ketik sendiri tetap ikut, jadi jangan menuliskan data pribadi. BINUSVERSE tidak menyimpan pertanyaan dan jawabannya, dan menurut ketentuan Cloudflare isinya tidak dipakai untuk melatih AI.",
     },
     {
       title: "Untuk apa",
@@ -26,7 +30,7 @@ export const PRIVACY = {
     },
     {
       title: "Siapa yang bisa melihat",
-      body: "Kamu dan admin BINUSVERSE. Datanya disimpan di database Supabase di Singapura, situsnya berjalan di Vercel, dan email kode serta pemberitahuan untuk pengelola dikirim lewat Gmail milik pengelola.",
+      body: "Kamu dan admin BINUSVERSE. Pertanyaan ke Ariya tidak ikut disimpan, jadi admin tidak bisa membacanya. Datanya disimpan di database Supabase di Singapura, situsnya berjalan di Vercel, dan email kode serta pemberitahuan untuk pengelola dikirim lewat Gmail milik pengelola.",
     },
     {
       title: "Berapa lama",

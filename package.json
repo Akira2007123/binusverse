@@ -16,6 +16,7 @@
     "db:backup": "tsx prisma/backup/index.ts",
     "db:restore": "tsx prisma/backup/index.ts pulihkan",
     "admin": "uv run python -m auth_service",
+    "ai:setup": "node --conditions=react-server --import tsx scripts/asisten/index.ts",
     "ai:ingest": "uv run --directory ai-service python -m scripts.ingest",
     "ai:validate": "uv run --directory ai-service python -m scripts.validate",
     "ai:test": "uv run --directory ai-service pytest",

@@ -37,6 +37,7 @@ const SECRETS = [
   ["kunci AWS", /\b(AKIA|ASIA)[0-9A-Z]{16}\b/],
   ["kunci Google", /\bAIza[0-9A-Za-z_-]{35}/],
   ["kunci API", /\bsk[-_](live|test|proj|ant|or)[-_][A-Za-z0-9_-]{16,}|\bsk-[A-Za-z0-9]{40,}/],
+  ["kunci Cloudflare", /\bcf(k|ut|at)_[A-Za-z0-9_-]{30,}/],
   ["kunci Supabase", /\bsb_secret_[A-Za-z0-9_-]{16,}|\bsbp_[a-f0-9]{32,}/],
   ["token JWT", /\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/],
   ["kunci verifikasi dua langkah", /\botpauth:\/\/\S*[?&]secret=[A-Z2-7]{16,}/i],
@@ -50,11 +51,11 @@ const SECRETS = [
   ["token layanan", /\b(vercel_blob_rw_|npm_|hf_)[A-Za-z0-9_]{24,}|\bxox[abpr]-[A-Za-z0-9-]{10,}/],
   [
     "kata sandi atau token tertulis langsung",
-    /(password|passwd|secret|token)["']?\s*[:=]\s*(["'`])(?<value>[^"'`\s]{8,})\2/i,
+    /(password|passwd|secret|token|api_?key)["']?\s*[:=]\s*(["'`])(?<value>[^"'`\s]{8,})\2/i,
   ],
   [
     "kata sandi atau token tertulis langsung",
-    /^\s*(export\s+)?[A-Z0-9_]*(PASSWORD|SECRET|TOKEN)[A-Z0-9_]*\s*[:=]\s*(?<value>[^\s"'`]{8,})\s*$/,
+    /^\s*(export\s+)?[A-Z0-9_]*(PASSWORD|SECRET|TOKEN|API_KEY)[A-Z0-9_]*\s*[:=]\s*(?<value>[^\s"'`]{8,})\s*$/,
   ],
 ];
 const PUBLIC_SECRET =

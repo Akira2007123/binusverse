@@ -1,6 +1,7 @@
 """
-Chat menu Support: pengunjung menulis dari HP dalam game, admin membalas di /admin/pesan. Isinya
-teks biasa; `<` dan sejenisnya boleh, karena kedua halamannya menampilkannya lewat React.
+Chat Support: pengunjung menulis dari HP dalam game atau dari Live Agent di panel Ariya, admin
+membalas di /admin/pesan. Isinya teks biasa; `<` dan sejenisnya boleh, karena semua halamannya
+menampilkannya lewat React.
 """
 
 import re

@@ -58,9 +58,9 @@ Landing halaman statis dan tidak bisa membaca cookie sesi, jadi tombol **Akun sa
 
 ### Chat Support
 
-Di HP dalam game (tombol HP atau P), aplikasi BinusMaya, menu **Support**, tombol **Get Support**, dan **Help and support** di Settings membuka chat dengan admin. Hanya bagian itu yang sungguhan; sisanya tetap simulasi.
+Di HP dalam game (tombol HP atau P), aplikasi BinusMaya, menu **Support**, tombol **Get Support**, dan **Help and support** di Settings membuka chat dengan admin. Hanya bagian itu yang sungguhan; sisanya tetap simulasi. Chat yang sama terbuka lewat **Live Agent** di [panel Ariya](asisten-kampus.md#tanya-ariya-di-website), di halaman utama dan di kampus 3D.
 
-- **Membalas:** buka `/admin/pesan` di website admin. Percakapan yang dibuka langsung ditandai sudah dibaca. Balasannya tampil di chat pengunjung, dengan angka merah di tombol HP saat ia membuka kampus lagi. Tidak ada email ke pengunjung.
+- **Membalas:** buka `/admin/pesan` di website admin. Percakapan yang dibuka langsung ditandai sudah dibaca. Balasannya tampil di chat pengunjung, dengan angka merah di tombol HP dan tombol Ariya saat ia membuka situsnya lagi. Tidak ada email ke pengunjung.
 - **Pesan baru dikabarkan lewat email** ke alamat yang sama dengan catatan keamanan: paling banyak satu per jam untuk tiap pengunjung dan 50 per hari, hanya berisi nomor ID-nya.
 - **Pembaruan:** chat yang terbuka memeriksa pesan baru tiap 10 detik, dan tiap 30 detik setelah 5 menit sepi. Tab yang tidak terlihat tidak memeriksa. Satu akun paling banyak 40 permintaan chat per menit, karena paket gratis Supabase dijatah 5 GB data keluar per bulan.
 - **Kirim ulang:** `key` dibuat browser dan menjadi ID pesannya. Kalau koneksi putus setelah pesannya tersimpan, mengirim ulang tidak membuat pesan ganda.
@@ -191,6 +191,7 @@ Angka-angkanya ada di `auth_service/settings.py`, pengaturan Argon2 di `auth_ser
 ## Data pribadi
 
 - Yang disimpan hanya yang diisi di formulir, waktu persetujuan, dan pesan di chat Support. Umur, NIM, alamat IP, dan jenis perangkat tidak disimpan.
+- Pertanyaan yang diketik ke Ariya dan jawabannya tidak disimpan. Pertanyaannya dikirim ke Cloudflare Workers AI tanpa nama, email, atau nomor akun.
 - Pesan Support disimpan sampai akunnya dihapus. Orang bisa menulis apa saja di sana, jadi jangan menyalinnya ke tempat lain.
 - Isi pendaftaran yang tidak diselesaikan dibuang saat ada pendaftaran berikutnya, dan paling lambat oleh pembersihan harian.
 - Di tab yang sedang menunggu kode, browser mengingat alamat emailnya selama 15 menit (`sessionStorage`), supaya kodenya tetap bisa dimasukkan kalau tab dimuat ulang. Kata sandi tidak ikut diingat.

@@ -27,6 +27,7 @@ Kondisi per 25 Desember 2026. API dan database ([database.md](database.md)) sert
 | Validasi input | Parameter URL `/explore` (`pos`, `cam`, `denah`), isi localStorage, dan kotak pencarian jurusan | `src/lib/validate.ts` dan pemakainya |
 | API | Validasi Zod, batas ukuran dan jumlah permintaan, tolak permintaan tulis dari situs lain, galat tanpa rincian | `src/server/` |
 | Akun admin dan pengunjung | Argon2id, cookie `__Host-`, batas tebakan, kode email, akun database terpisah | `auth_service/`, `src/server/requireAdmin.ts` |
+| Tanya Ariya | Wajib login, batas per login, kunci AI hanya di server, jawaban AI diperiksa terhadap sumbernya dan ditampilkan sebagai teks | `src/server/assistant/` |
 | Kampus 3D wajib login | Selama akun aktif, sesi diperiksa di server setiap kali `/explore` dibuka | `src/server/requireVisitor.ts` |
 | Cek otomatis | File rahasia, salinan data, kunci, dan `NEXT_PUBLIC_*` yang berisi rahasia; header dan source map pada hasil build; celah di paket npm dan Python | `scripts/cek-keamanan.mjs`, `.github/workflows/ci.yml` |
 | Cek sebelum commit | Pemeriksaan rahasia yang sama, di komputer sendiri. Dipasang oleh `npm install` | `scripts/pasang-hook.mjs` |

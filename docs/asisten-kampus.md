@@ -1,10 +1,59 @@
 # Asisten kampus
 
-Asisten yang menjawab pertanyaan tentang BINUS @Alam Sutera dari halaman resmi BINUS, dengan tautan ke sumbernya. Status 25 Desember 2026: baru bagian pertama, yaitu program yang mengumpulkan sumbernya. Belum ada apa pun di website atau di database.
+Ariya menjawab pertanyaan yang diketik pengunjung di panelnya, dengan sumbernya. Status 25 Desember 2026:
+
+- **Di website:** kolom ketik di panel Ariya, jawaban AI dari isi menu Ariya yang sudah terbit, dan pilihan Live Agent. AI-nya menyala setelah kuncinya [dipasang](#memasang-ai).
+- **Belum di website:** isi halaman resmi BINUS. Programnya sudah mengumpulkan drafnya di komputermu, tetapi AI belum memakainya. Itu menunggu penyimpanan di database dan halaman persetujuan di website admin.
+
+## Tanya Ariya di website
+
+Panelnya ada di halaman utama dan di kampus 3D. Kolom ketik hanya untuk yang sudah login, jadi hanya tampil kalau akun aktif (`NEXT_PUBLIC_ACCOUNTS`).
+
+Urutan menjawabnya (`src/server/assistant/answer.ts`):
+
+1. **Teks tetap.** Salam dijawab dengan sapaan, dan kalimat yang jelas tentang menyakiti diri atau disakiti orang dijawab dengan nomor bantuan. Keduanya tidak dikirim ke AI. Yang lebih samar dikenali AI-nya.
+2. **AI.** Semua jawaban menu yang bukan draf dikirim bersama pertanyaannya. AI harus menyebut sumber yang dipakainya, atau mengaku tidak tahu.
+3. **Diperiksa.** Jawaban AI yang tidak menyebut sumber yang ada, atau memuat angka, harga, email, atau tautan yang tidak tertulis di sumber itu, tidak ditampilkan. Penggantinya teks sumbernya sendiri. Kalimat yang salah tanpa semua itu tetap bisa lolos, jadi tiap jawaban AI diberi label dan tautan ke sumbernya.
+4. **Tanpa AI.** Kalau AI mati, jatahnya habis, atau lebih lama dari 15 detik, yang tampil adalah jawaban menu yang paling cocok, dengan label yang berbeda.
+5. **Live Agent.** Kalau tidak ada jawabannya, Ariya mengaku tidak tahu dan menawarkan Live Agent. Itu chat Support yang sama dengan di HP dalam kampus 3D, dan dibalas dari `/admin/pesan`. Pertanyaannya disalin ke kolom pesan, tetapi baru terkirim kalau pengunjungnya menekan Kirim.
+
+Mengubah jawaban menu di `src/content/guide.ts` otomatis mengubah sumber AI-nya juga.
+
+**Batas:** 300 huruf per pertanyaan, 6 pertanyaan per menit dan 40 per jam untuk satu login. Hitungannya di memori tiap server Vercel, dan login ulang memulainya dari awal, jadi satu orang yang sengaja tetap bisa menghabiskan jatah AI hari itu. Situsnya tidak ikut mati; yang tampil jawaban menu. Pertanyaan dan jawabannya tidak disimpan. Alamat email dan nomor panjang diganti `[email]` dan `[nomor]` sebelum dikirim.
+
+### Memasang AI
+
+Memakai Cloudflare Workers AI paket gratis: 10.000 neuron per hari, pulih jam 07.00 WIB. Dengan model yang dipakai itu sekitar 300 pertanyaan sehari (perkiraan dari daftar harganya). Kalau habis, permintaannya ditolak dan tidak ditagih, lalu Ariya memakai jawaban menu.
+
+1. Buat akun di https://dash.cloudflare.com/sign-up, dengan verifikasi dua langkah.
+2. Di CMD, dalam folder repo:
+
+   ```bash
+   npm run ai:setup
+   ```
+
+   Perintah ini meminta Account ID dan token, mencoba 15 pertanyaan, lalu menyimpannya ke `.env.local` dan `.env.vercel-ai`. Baca jawabannya: baris `CEK` berarti tidak sesuai harapan.
+3. Di Vercel, proyek website umum, **Settings > Environment Variables**, lingkungan **Production** saja: impor `.env.vercel-ai`. Biarkan tipenya Secret, lalu deploy ulang. Proyek website admin tidak membutuhkannya.
+
+| Variabel | Isi |
+| --- | --- |
+| `ASSISTANT_API_URL` | Alamat API yang bentuknya sama dengan OpenAI, tanpa `/chat/completions`. Harus `https` |
+| `ASSISTANT_API_KEY` | Tokennya. Rahasia, hanya di server |
+| `ASSISTANT_MODEL` | Nama modelnya |
+
+Mematikan AI: hapus `ASSISTANT_API_KEY` di Vercel, lalu deploy ulang. Kolom ketiknya tetap ada dan menjawab dari teks menu.
+
+Kalau kuncinya bocor: hapus tokennya di Cloudflare (**My Profile > API Tokens**), jalankan `npm run ai:setup -- --ganti-kunci`, lalu ganti isi Vercel dan deploy ulang.
+
+Cloudflare kadang memensiunkan model. Gantinya cukup lewat `ASSISTANT_MODEL`; coba dulu dengan `npm run ai:setup` setelah mengubahnya di `.env.local`.
+
+**Sebelum mengganti penyedia:** pengunjung situs ini siswa SMA, dan sebagian penyedia melarang situs yang dipakai orang di bawah 18 tahun (Gemini API, saat diperiksa 25 Desember 2026). Baca ketentuannya dulu, dan ubah nama penyedianya di `src/content/privacy.ts`. Ketentuan Cloudflare sendiri berganti pada 15 Januari 2027, jadi periksa lagi setelah tanggal itu.
+
+## Pengumpul sumber BINUS
 
 Kodenya di `ai-service/`, terpisah dari website. Paketnya dikunci di `ai-service/uv.lock` sendiri, dan folder ini tidak ikut ke fungsi login di Vercel (`vercel.json`).
 
-## Dari halaman BINUS menjadi draf
+### Dari halaman BINUS menjadi draf
 
 1. **Terdaftar.** Hanya alamat di `ai-service/manifests/official_sources.yaml` yang dibuka. Tautan di dalam halaman tidak pernah diikuti.
 2. **Diambil.** `robots.txt` dibaca dulu setiap kali, lalu halamannya diambil satu per satu dengan jeda paling sedikit 5 detik.
@@ -14,7 +63,7 @@ Kodenya di `ai-service/`, terpisah dari website. Paketnya dikunci di `ai-service
 
 Draf bukan persetujuan. Program ini tidak pernah menyetujui dokumen; itu dilakukan orang di website admin pada tahap berikutnya.
 
-## Menjalankan
+### Menjalankan
 
 Butuh [uv](https://docs.astral.sh/uv/), sama dengan `npm run admin`. Di Windows:
 
@@ -43,13 +92,13 @@ Tiap sumber berakhir dengan salah satu hasil ini:
 
 Laporan lengkapnya di `ai-service/datasets/reports/`. Folder `datasets/` tidak ikut ke GitHub, karena berisi salinan halaman BINUS untuk mencocokkan.
 
-## Memeriksa ringkasan
+### Memeriksa ringkasan
 
 Ringkasan yang ada sekarang ditulis AI (`drafted_by: ai`) dan belum diperiksa orang. Untuk tiap ringkasan, buka halaman aslinya, cocokkan setiap faktanya, perbaiki yang salah, lalu ganti `checked_on` dengan tanggal hari itu (tahun-bulan-tanggal, misalnya `2026-12-25`) dan `drafted_by` menjadi `human`.
 
 Kalau halamannya diperbarui BINUS setelah tanggal `checked_on`, drafnya ditolak sampai ringkasannya dicocokkan lagi.
 
-## Menambah sumber
+### Menambah sumber
 
 Tambahkan entri di manifest, lalu buat `ai-service/summaries/<id>.md` dengan bentuk yang sama seperti yang sudah ada.
 
@@ -69,13 +118,13 @@ Tambahkan entri di manifest, lalu buat `ai-service/summaries/<id>.md` dengan ben
 
 Domain baru juga harus masuk `allowed_domains`. Domain resmi tidak berarti isinya boleh dipakai ulang, jadi periksa dulu ketentuan halamannya.
 
-## Bentuk dokumen
+### Bentuk dokumen
 
 Satu draf berisi `document_id`, `title`, `category`, `campus`, `language`, `content`, `access_level` (selalu `PUBLIC`), `status`, `version`, `content_hash`, dan `review_due_on`. Di dalam `source` ada `url`, `domain`, `retrieved_at`, `checked_on`, `last_modified`, `page_hash`, `permission`, dan `verified`.
 
 Statusnya `discovered` → `draft` → `review` → `approved` → `archived`, atau `rejected`. Program ini hanya memakai `discovered`, `draft`, dan `rejected`. Versinya naik hanya kalau teks atau halaman aslinya berubah. Definisi lengkapnya di `ai-service/app/schemas/document.py`.
 
-## Setelan
+### Setelan
 
 Semuanya boleh dikosongkan, dan tidak ada yang rahasia.
 
@@ -87,7 +136,7 @@ Semuanya boleh dikosongkan, dan tidak ada yang rahasia.
 | `INGEST_USER_AGENT` | `campus-knowledge-fetcher/0.1` | Nama program ini di log situs yang dibuka |
 | `INGEST_DATA_DIR` | `datasets` | Tempat menyimpan hasilnya, dihitung dari folder `ai-service/` |
 
-## Pengamanannya
+### Pengamanannya
 
 | Risiko | Pencegahan |
 | --- | --- |

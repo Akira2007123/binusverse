@@ -18,19 +18,23 @@ function clientIp(headers: Headers): string {
   );
 }
 
-/** Menolak dengan RATE_LIMITED bila alamat ini melewati jatah per menitnya. */
-export function limitByIp(headers: Headers, kind: keyof typeof LIMITS.perIp, now = Date.now()) {
+/** Menolak dengan RATE_LIMITED bila kunci ini melewati jatahnya. */
+export function limit(key: string, max: number, windowMs: number, now = Date.now()) {
   if (buckets.size >= MAX_BUCKETS) {
-    for (const [key, bucket] of buckets) if (bucket.resetAt <= now) buckets.delete(key);
+    for (const [old, { resetAt }] of buckets) if (resetAt <= now) buckets.delete(old);
     // Masih penuh = sedang dibanjiri dari banyak alamat: mulai dari awal lagi.
     if (buckets.size >= MAX_BUCKETS) buckets.clear();
   }
-  const key = `${kind}:${clientIp(headers)}`;
   const bucket = buckets.get(key);
   if (!bucket || bucket.resetAt <= now) {
-    buckets.set(key, { count: 1, resetAt: now + LIMITS.windowMs });
+    buckets.set(key, { count: 1, resetAt: now + windowMs });
     return;
   }
   bucket.count += 1;
-  if (bucket.count > LIMITS.perIp[kind]) throw new ApiError("RATE_LIMITED");
+  if (bucket.count > max) throw new ApiError("RATE_LIMITED");
+}
+
+/** Jatah satu alamat per menit. */
+export function limitByIp(headers: Headers, kind: keyof typeof LIMITS.perIp, now = Date.now()) {
+  limit(`${kind}:${clientIp(headers)}`, LIMITS.perIp[kind], LIMITS.windowMs, now);
 }

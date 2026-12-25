@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { QUESTION_LENGTH } from "@/content/assistant";
 
 /**
  * Bentuk masukan API. Semua `strictObject`: field yang tidak dikenal ditolak,
@@ -24,3 +25,11 @@ export const ATTENDANCE_STATUSES = ["present", "early"] as const;
 export const checkInBody = z.strictObject({ status: z.enum(ATTENDANCE_STATUSES) });
 
 export const guideSelectionBody = z.strictObject({ optionId: id });
+
+/** Tanpa karakter yang tidak terlihat atau membalik arah tulisan, sama seperti pesan Support. */
+const question = z
+  .string()
+  .max(QUESTION_LENGTH)
+  .transform((text) => text.replace(/[\p{Cc}\p{Cf}\p{Co}\p{Cs}\p{Zl}\p{Zp}\s]+/gu, " ").trim())
+  .pipe(z.string().min(1));
+export const askBody = z.strictObject({ question, previous: question.optional() });

@@ -39,6 +39,7 @@ Semua tabel ada di schema `binusverse`, bukan `public`, supaya tidak ikut terbuk
 | `NEXT_PUBLIC_ACCOUNTS` | `1` = pendaftaran dibuka; `tutup` = hanya akun yang sudah ada; kosong = tidak ada halaman akun | Vercel, paling akhir; `.env.local` |
 | `MAIL_USER`, `MAIL_PASSWORD` | Gmail pengirim kode dan sandi aplikasinya | Vercel saja |
 | `NOTIFY_EMAIL` | Tujuan pemberitahuan keamanan, kalau bukan `MAIL_USER` | Vercel, opsional |
+| `ASSISTANT_API_URL`, `ASSISTANT_API_KEY`, `ASSISTANT_MODEL` | AI yang menjawab di panel Ariya, dari `npm run ai:setup`. Lihat [asisten-kampus.md](asisten-kampus.md) | Vercel dan `.env.local`, opsional |
 | `SITE_MODE` | `admin` atau `publik`, kalau website admin dipisah ([akun.md](akun.md#website-khusus-admin)) | Vercel, berbeda di tiap proyek |
 
 Empat yang pertama diisi oleh `npm run db:setup`. File env (`.env.local` dan sejenisnya) tidak pernah ikut ke GitHub, termasuk contohnya; semuanya diabaikan lewat `.gitignore`. Alamat database asli juga tidak boleh ada di file lain yang ikut Git, di chat, atau tangkapan layar, walaupun repo-nya private. Karakter khusus di kata sandi ditulis dengan kode URL, misalnya `@` menjadi `%40`.
@@ -126,6 +127,7 @@ Jawaban berhasil: `{ "data": ... }`. Galat: `{ "error": { "code", "message", "re
 | `GET /api/v1/tour/checkpoints` | Titik tur berurutan |
 | `GET /api/v1/ai-guide/options` | Menu Ariya: kategori dan pertanyaan |
 | `POST /api/v1/ai-guide/selections` `{ optionId }` | Mencatat pilihan, mengembalikan jawabannya |
+| `POST /api/v1/assistant` `{ question, previous? }` | Tanya Ariya. Wajib login, tidak disimpan, lihat [asisten-kampus.md](asisten-kampus.md) |
 | `POST /api/v1/sessions` `{}` | Membuat atau memakai lagi sesi anonim |
 | `POST /api/v1/tour/events` `{ checkpointId, eventType }` | Mencatat kejadian tur |
 | `POST /api/v1/attendance-demo/check-in` `{ status }` | Mencatat simulasi absen, selalu berlabel demo |

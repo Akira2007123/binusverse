@@ -1,14 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect } from "react";
 import { Composer } from "@/components/chat/Composer";
 import { Messages } from "@/components/chat/Messages";
 import { SUPPORT } from "@/content/support";
-import { usePolling } from "@/hooks/usePolling";
+import { useSupportChat } from "@/hooks/useSupportChat";
 import { ACCOUNTS_ENABLED, SIGN_IN_FOR_CAMPUS } from "@/lib/authApi";
 import { usePhoneStore } from "@/stores/phoneStore";
-import { useSupportStore } from "@/stores/supportStore";
 import { ChevronLeftIcon, InfoIcon } from "../icons";
 
 const NONE = { messages: [], older: false };
@@ -17,16 +15,8 @@ const NONE = { messages: [], older: false };
 export function SupportChat() {
   const phoneOpen = usePhoneStore((s) => s.open);
   const openSupport = usePhoneStore((s) => s.openSupport);
-  const { chat, problem, failed, draft, pending } = useSupportStore();
-  const { load, send, markRead, setDraft } = useSupportStore();
-  const signedOut = [problem, failed?.problem].some((p) => p?.code === "SIGNED_OUT");
-  usePolling(load, { active: phoneOpen && ACCOUNTS_ENABLED, signedOut });
-
-  const unread = chat?.unread ?? 0;
-  useEffect(() => {
-    if (phoneOpen && unread > 0) void markRead();
-    // `chat`: pesan yang datang selagi ditandai membuat angkanya tetap sama.
-  }, [phoneOpen, chat, unread, markRead]);
+  const { chat, problem, notice, signedOut, draft, pending, send, setDraft } =
+    useSupportChat(phoneOpen);
 
   return (
     <div className="flex h-full flex-col bg-white text-[13px] text-slate-900">
@@ -74,7 +64,7 @@ export function SupportChat() {
             autoFocus={phoneOpen}
             value={draft}
             busy={pending !== null}
-            problem={(failed?.problem ?? problem)?.message}
+            problem={notice}
             problemClass="text-red-700"
             onChange={setDraft}
             onSend={() => void send()}

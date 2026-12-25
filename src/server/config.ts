@@ -23,7 +23,7 @@ export const SESSION = {
  */
 export const LIMITS = {
   windowMs: 60_000,
-  perIp: { read: 120, write: 300, session: 60 },
+  perIp: { read: 120, write: 300, session: 60, ask: 60 },
   /** Sesi baru dari semua pengunjung digabung. */
   newSessions: 300,
   /** Kejadian per sesi, untuk tiap jenis (tur, absen, Ariya). */
@@ -35,4 +35,22 @@ export const LIMITS = {
    * supaya sisanya tetap cukup untuk pendaftaran dan login.
    */
   databaseBytes: 300_000_000,
+} as const;
+
+/** Tanya Ariya (POST /api/v1/assistant). */
+export const ASSISTANT_LIMITS = {
+  /**
+   * Pertanyaan per login (sesi), dihitung di memori server seperti `perIp`. Jatah hariannya
+   * dijaga penyedia AI sendiri; kalau habis, Ariya menjawab dari teks yang sudah disiapkan.
+   */
+  perMinute: 6,
+  perHour: 40,
+  /** Lebih lama dari ini, jawabannya diambil dari teks yang sudah disiapkan. */
+  timeoutMs: 15_000,
+  /** Setelah ditolak penyedia AI (kuota habis, kunci salah, layanan mati), jeda sebelum mencoba lagi. */
+  pauseMs: 60_000,
+  /** Termasuk pikiran model sebelum menjawab, kalau ada. */
+  answerTokens: 1_000,
+  /** Huruf. Jawaban yang lebih panjang tidak dipakai. */
+  answerLength: 1_500,
 } as const;

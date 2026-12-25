@@ -94,7 +94,7 @@ def new_message(visitor_id: int) -> Mail:
     return Mail(
         _setting("NOTIFY_EMAIL") or _setting("MAIL_USER"),
         "Pesan baru di Support BINUSVERSE",
-        f"Pendaftar dengan ID {visitor_id} mengirim pesan lewat menu Support. Baca dan balas di"
+        f"Pendaftar dengan ID {visitor_id} mengirim pesan lewat chat Support. Baca dan balas di"
         " website admin, bagian Pesan.\n\nPesan berikutnya dari orang yang sama dalam satu jam"
         " ini tidak dikabarkan lagi.\n",
     )

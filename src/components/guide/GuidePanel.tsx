@@ -1,11 +1,21 @@
 "use client";
 
-import { type RefObject, useEffect, useRef, useState } from "react";
+import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Icon } from "@/components/landing/Icon";
+import { NewReplies } from "@/components/phone/NewReplies";
 import type { GuideCategory, GuideOption } from "@/content/guide";
+import { ASSISTANT } from "@/content/assistant";
 import { GUIDE_UI as ui } from "@/content/guideUi";
+import { SUPPORT } from "@/content/support";
+import { ACCOUNTS_ENABLED } from "@/lib/authApi";
+import { useAccountMark, useSignedIn } from "@/lib/signedIn";
 import { recordGuideSelection } from "@/lib/visitorApi";
+import { ownedBy, useAssistantStore } from "@/stores/assistantStore";
 import { useGuideStore } from "@/stores/guideStore";
+import { useSupportStore } from "@/stores/supportStore";
+import { AskBox, Talk } from "./AskAriya";
+import { LiveAgent } from "./LiveAgent";
+import { toolButton } from "./styles";
 
 type GuideModule = typeof import("@/content/guide");
 
@@ -24,13 +34,12 @@ function loadGuide(): Promise<GuideModule> {
 
 const row =
   "group flex w-full items-center gap-3 rounded-xl bg-white/[0.06] px-4 py-3.5 text-left ring-1 ring-white/10 transition hover:bg-white/[0.11] hover:ring-orange-300/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-300 active:scale-[0.99] motion-reduce:active:scale-100 short:py-2.5";
-const toolButton =
-  "inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 text-sm font-semibold ring-1 ring-white/20 transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-300 disabled:opacity-40";
 
 /** Tombol pembuka panduan Ariya. Nama aksesnya diawali teks yang terlihat (WCAG 2.5.3). */
 export function GuideButton({ variant }: { variant: "header" | "hud" }) {
   const open = useGuideStore((s) => s.open);
   const setOpen = useGuideStore((s) => s.setOpen);
+  const unread = useSupportStore((s) => s.chat?.unread ?? 0);
   const label = `${ui.name}, ${ui.buttonHint}`;
   if (variant === "hud") {
     return (
@@ -50,23 +59,24 @@ export function GuideButton({ variant }: { variant: "header" | "hud" }) {
   return (
     <button
       type="button"
-      aria-label={label}
+      aria-label={unread > 0 ? `${label}, ${SUPPORT.unread(unread)}` : label}
       aria-expanded={open}
       aria-haspopup="dialog"
       onClick={() => setOpen(true)}
-      className="flex h-10 items-center gap-2 rounded-full px-2.5 text-sm font-semibold ring-1 ring-white/25 transition hover:bg-white/10 active:scale-95 lp-sm:px-3.5"
+      className="relative flex h-10 items-center gap-2 rounded-full px-2.5 text-sm font-semibold ring-1 ring-white/25 transition hover:bg-white/10 active:scale-95 lp-sm:px-3.5"
     >
       <Icon name="guide" className="h-5 w-5 shrink-0" />
       <span className="hidden lp-sm:inline">{ui.name}</span>
+      <NewReplies className="-top-1.5 -right-1" />
     </button>
   );
 }
 
 /**
  * Panduan Ariya (F-18): panel samping dengan menu bertingkat
- * Kategori -> Pertanyaan -> Jawaban, plus tombol Kembali dan Menu utama.
- * Sengaja tidak berbentuk obrolan (tanpa gelembung chat dan kolom ketik):
- * semua jawaban sudah disiapkan, tidak ada AI.
+ * Kategori -> Pertanyaan -> Jawaban yang sudah disiapkan, plus tombol Kembali
+ * dan Menu utama. Di bawahnya ada kotak tanya (AskAriya.tsx): yang diketik
+ * dijawab AI dari jawaban-jawaban yang sama, dan tampil sebagai percakapan.
  *
  * `inGame`: di /explore mouse dilepas saat panel dibuka dan dikunci lagi
  * setelah ditutup (seperti menu Teleport). Di landing, halaman di belakangnya
@@ -77,6 +87,10 @@ export function GuidePanel({ inGame = false }: { inGame?: boolean }) {
   const setOpen = useGuideStore((s) => s.setOpen);
   const categoryId = useGuideStore((s) => s.category);
   const optionId = useGuideStore((s) => s.option);
+  const view = useAssistantStore((s) => s.view);
+  const inMenu = view === "menu";
+  const talked = useAssistantStore((s) => s.talk.length > 0 || s.pending !== null);
+  const show = useAssistantStore((s) => s.show);
   const [guide, setGuide] = useState<GuideModule | null>(null);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -99,10 +113,26 @@ export function GuidePanel({ inGame = false }: { inGame?: boolean }) {
     };
   }, [open, guide, failed, attempt]);
 
-  // Buka/tutup: simpan dan kembalikan fokus, lepas/kunci mouse, kunci gulir.
+  const account = useAccountMark();
+  useEffect(() => ownedBy(account), [account]);
+
+  // Balasan Live Agent dicek saat halaman dan panelnya dibuka. Di /explore HP-nya juga mengecek,
+  // tetapi HP itu tidak ada kalau kampus 3D-nya tidak bisa jalan.
+  const signedIn = useSignedIn();
+  const loadReplies = useSupportStore((s) => s.load);
   useEffect(() => {
+    if (inGame ? open : signedIn) void loadReplies();
+  }, [account, signedIn, inGame, open, loadReplies]);
+
+  // Sebelum isi panelnya mengambil fokus, supaya yang dicatat memang tombol pembukanya.
+  useLayoutEffect(() => {
     if (!open) return;
     opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  }, [open]);
+
+  // Buka/tutup: kembalikan fokus, lepas/kunci mouse, kunci gulir.
+  useEffect(() => {
+    if (!open) return;
     if (inGame) {
       wasLocked.current = document.pointerLockElement instanceof HTMLCanvasElement;
       if (document.pointerLockElement) document.exitPointerLock();
@@ -119,7 +149,9 @@ export function GuidePanel({ inGame = false }: { inGame?: boolean }) {
       // Jebakan fokus: Tab berputar di dalam panel.
       if (e.key !== "Tab" || !el) return;
       const items = Array.from(
-        el.querySelectorAll<HTMLElement>("a[href], button:not([disabled]), [tabindex='0']"),
+        el.querySelectorAll<HTMLElement>(
+          "a[href], button:not([disabled]), textarea, [tabindex='0']",
+        ),
       );
       const first = items[0];
       const last = items[items.length - 1];
@@ -155,17 +187,20 @@ export function GuidePanel({ inGame = false }: { inGame?: boolean }) {
 
   // Setiap pindah tampilan: gulir ke atas dan fokus ke judulnya, supaya
   // pembaca layar membacakan judul baru dan Tab mulai dari atas.
-  const viewKey = `${guide ? "ok" : failed ? "err" : "wait"}|${categoryId}|${optionId}`;
+  // Percakapan mengatur gulirannya sendiri, dan yang sedang mengetik tidak dipindahkan.
+  const menuKey = `${guide ? "ok" : failed ? "err" : "wait"}|${categoryId}|${optionId}`;
+  const viewKey = inMenu ? menuKey : view;
   useEffect(() => {
     if (!open) return;
     const frame = requestAnimationFrame(() => {
-      body.current?.scrollTo({ top: 0 });
+      if (inMenu) body.current?.scrollTo({ top: 0 });
+      if (document.activeElement instanceof HTMLTextAreaElement) return;
       (heading.current ?? dialog.current)?.focus({ preventScroll: true });
     });
     return () => cancelAnimationFrame(frame);
-  }, [open, viewKey]);
+  }, [open, inMenu, viewKey]);
 
-  const category = guide?.GUIDE.find((c) => c.id === categoryId) ?? null;
+  const category = (inMenu && guide?.GUIDE.find((c) => c.id === categoryId)) || null;
   const option = category?.options.find((o) => o.id === optionId) ?? null;
 
   return (
@@ -212,98 +247,139 @@ export function GuidePanel({ inGame = false }: { inGame?: boolean }) {
           </button>
         </header>
 
-        {guide && category && (
+        {(category || talked || !inMenu) && (
           <nav
             aria-label={ui.breadcrumb}
             className="flex flex-col gap-2 border-b border-white/10 px-5 py-3 short:py-2"
           >
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => useGuideStore.getState().back()}
-                className={toolButton}
-              >
-                <Icon name="back" className="h-4 w-4" />
-                {ui.back}
-              </button>
-              <button
-                type="button"
-                onClick={() => useGuideStore.getState().home()}
-                className={toolButton}
-              >
-                <Icon name="home" className="h-4 w-4" />
-                {ui.home}
-              </button>
-            </div>
-            <ol className="flex flex-wrap items-center gap-x-1.5 text-xs leading-5 text-slate-300 short:hidden">
-              <li>{ui.home}</li>
-              <li aria-hidden>/</li>
-              <li aria-current={option ? undefined : "page"} className={option ? "" : "text-white"}>
-                {category.title}
-              </li>
-              {option && (
+            <div className="flex flex-wrap items-center gap-2">
+              {(category || !inMenu) && (
                 <>
-                  <li aria-hidden>/</li>
-                  <li aria-current="page" className="text-white">
-                    {option.title}
-                  </li>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (view === "agent" && talked) show("talk");
+                      else if (!inMenu) show("menu");
+                      else useGuideStore.getState().back();
+                    }}
+                    className={toolButton}
+                  >
+                    <Icon name="back" className="h-4 w-4" />
+                    {ui.back}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      show("menu");
+                      useGuideStore.getState().home();
+                    }}
+                    className={toolButton}
+                  >
+                    <Icon name="home" className="h-4 w-4" />
+                    {ui.home}
+                  </button>
                 </>
               )}
-            </ol>
+              {inMenu && talked && (
+                <button type="button" onClick={() => show("talk")} className={toolButton}>
+                  {ASSISTANT.title}
+                </button>
+              )}
+            </div>
+            {category && (
+              <ol className="flex flex-wrap items-center gap-x-1.5 text-xs leading-5 text-slate-300 short:hidden">
+                <li>{ui.home}</li>
+                <li aria-hidden>/</li>
+                <li
+                  aria-current={option ? undefined : "page"}
+                  className={option ? "" : "text-white"}
+                >
+                  {category.title}
+                </li>
+                {option && (
+                  <>
+                    <li aria-hidden>/</li>
+                    <li aria-current="page" className="text-white">
+                      {option.title}
+                    </li>
+                  </>
+                )}
+              </ol>
+            )}
           </nav>
         )}
 
-        <div ref={body} className="flex-1 overflow-y-auto overscroll-contain px-5 py-5 short:py-3">
-          {!guide && !failed && (
-            <div role="status" aria-busy="true" className="flex flex-col gap-3">
-              <p className="text-sm text-slate-200">{ui.loading}</p>
-              {[0, 1, 2, 3].map((i) => (
-                <span
-                  key={i}
-                  aria-hidden
-                  className="h-16 animate-pulse rounded-xl bg-white/[0.06] motion-reduce:animate-none"
+        {view === "agent" ? (
+          <LiveAgent headingRef={heading} visible={open} />
+        ) : (
+          <>
+            <div
+              ref={body}
+              className="flex-1 overflow-y-auto overscroll-contain px-5 py-5 short:py-3"
+            >
+              {view === "talk" && <Talk headingRef={heading} />}
+              {inMenu && !guide && !failed && (
+                <div role="status" aria-busy="true" className="flex flex-col gap-3">
+                  <p className="text-sm text-slate-200">{ui.loading}</p>
+                  {[0, 1, 2, 3].map((i) => (
+                    <span
+                      key={i}
+                      aria-hidden
+                      className="h-16 animate-pulse rounded-xl bg-white/[0.06] motion-reduce:animate-none"
+                    />
+                  ))}
+                </div>
+              )}
+              {inMenu && !guide && failed && (
+                <div role="status" className="flex flex-col items-start gap-4">
+                  <p className="text-sm leading-6 text-amber-200">
+                    {attempt > 0 ? ui.failedAgain : ui.failed}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (attempt > 0) {
+                        window.location.reload();
+                        return;
+                      }
+                      setFailed(false);
+                      setAttempt((n) => n + 1);
+                    }}
+                    className="rounded-full bg-orange-500 px-5 py-2.5 text-sm font-bold text-[#00203f] transition hover:bg-orange-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-300"
+                  >
+                    {attempt > 0 ? ui.reload : ui.retry}
+                  </button>
+                </div>
+              )}
+              {inMenu && guide && !category && (
+                <HomeView headingRef={heading} categories={guide.GUIDE} />
+              )}
+              {guide && category && !option && (
+                <CategoryView headingRef={heading} category={category} />
+              )}
+              {guide && category && option && (
+                <AnswerView
+                  headingRef={heading}
+                  category={category}
+                  option={option}
+                  onInternalLink={() => setOpen(false)}
                 />
-              ))}
+              )}
             </div>
-          )}
-          {!guide && failed && (
-            <div role="status" className="flex flex-col items-start gap-4">
-              <p className="text-sm leading-6 text-amber-200">
-                {attempt > 0 ? ui.failedAgain : ui.failed}
-              </p>
-              <button
-                type="button"
-                onClick={() => {
-                  if (attempt > 0) {
-                    window.location.reload();
-                    return;
-                  }
-                  setFailed(false);
-                  setAttempt((n) => n + 1);
-                }}
-                className="rounded-full bg-orange-500 px-5 py-2.5 text-sm font-bold text-[#00203f] transition hover:bg-orange-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-300"
-              >
-                {attempt > 0 ? ui.reload : ui.retry}
-              </button>
-            </div>
-          )}
-          {guide && !category && <HomeView headingRef={heading} categories={guide.GUIDE} />}
-          {guide && category && !option && (
-            <CategoryView headingRef={heading} category={category} />
-          )}
-          {guide && category && option && (
-            <AnswerView
-              headingRef={heading}
-              category={category}
-              option={option}
-              onInternalLink={() => setOpen(false)}
-            />
-          )}
-        </div>
 
-        <p className="border-t border-white/10 px-5 py-3 text-xs leading-5 text-slate-300 short:py-2">
-          {ui.footer}
-        </p>
+            <div className="flex flex-col gap-2 border-t border-white/10 px-5 py-3 short:py-2">
+              {ACCOUNTS_ENABLED && <AskBox inGame={inGame} />}
+              <p className={`text-xs leading-5 text-slate-300 ${inMenu ? "" : "short:hidden"}`}>
+                {ui.footer}{" "}
+                {ACCOUNTS_ENABLED && (
+                  <a href="/privasi" target="_blank" className="font-semibold underline">
+                    {ASSISTANT.privacy}
+                  </a>
+                )}
+              </p>
+            </div>
+          </>
+        )}
       </div>
     </div>
   );
@@ -319,6 +395,8 @@ function HomeView({
   categories: readonly GuideCategory[];
 }) {
   const openCategory = useGuideStore((s) => s.openCategory);
+  const chatted = useSupportStore((s) => !!s.chat?.messages.length);
+  const callAgent = useAssistantStore((s) => s.callAgent);
   return (
     <div className="flex flex-col gap-4">
       <h3 ref={headingRef} tabIndex={-1} className="font-heading text-xl font-bold outline-none">
@@ -326,6 +404,19 @@ function HomeView({
       </h3>
       <p className="text-sm leading-6 text-slate-200">{ui.intro}</p>
       <ul className="flex flex-col gap-2">
+        {/* Setelah pernah menulis ke pengelola, supaya balasannya langsung terlihat. */}
+        {chatted && (
+          <li>
+            <button type="button" onClick={() => callAgent()} className={`relative ${row}`}>
+              <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                <span className="font-semibold">{ASSISTANT.agent.name}</span>
+                <span className="text-xs leading-5 text-slate-300">{ASSISTANT.agent.hint}</span>
+              </span>
+              <NewReplies className="top-2 right-3" />
+              <Icon name="chevron" className="h-5 w-5 shrink-0 text-orange-300" />
+            </button>
+          </li>
+        )}
         {categories.map((c) => (
           <li key={c.id}>
             <button type="button" onClick={() => openCategory(c.id)} className={row}>

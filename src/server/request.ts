@@ -15,6 +15,12 @@ export function assertSameOrigin(headers: Headers) {
   }
 }
 
+export function readCookie(headers: Headers, name: string): string | undefined {
+  const start = `${name}=`;
+  const parts = (headers.get("cookie") ?? "").split(";").map((part) => part.trim());
+  return parts.find((part) => part.startsWith(start))?.slice(start.length);
+}
+
 /** Membaca isi permintaan dan berhenti begitu melewati batas, berapa pun Content-Length-nya. */
 async function readText(request: Request): Promise<string> {
   if (Number(request.headers.get("content-length") ?? 0) > MAX_BODY_BYTES) {

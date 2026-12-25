@@ -28,5 +28,5 @@ export const CHAT = {
   input: "Tulis pesan",
   send: "Kirim",
   sending: "Mengirim…",
-  length: (n: number) => `${n}/${MESSAGE_LENGTH}`,
+  length: (n: number, max: number) => `${n}/${max}`,
 } as const;

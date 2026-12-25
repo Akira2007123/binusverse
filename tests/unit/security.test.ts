@@ -48,6 +48,8 @@ test("rahasia yang ikut ke Git ketahuan, dan isinya tidak dicetak", () => {
     `MAIL_PASS${"WORD"}="${["abcd", "efgh", "ijkl", "mnop"].join(" ")}"`,
     `Sandi aplikasi: ${["abcd", "efgh", "ijkl", "mnop"].join("\u00a0")}`,
     ["sb", "secret", "a1B2c3D4e5F6g7H8i9"].join("_"),
+    ["cfut", "a1B2c3D4".repeat(5)].join("_"),
+    `ASSISTANT_API_${"KEY"}=${"a1B2c3D4".repeat(5)}`,
     ["eyJhbGciOiJIUzI1NiJ9", "eyJyb2xlIjoieCJ9abc", "c2lnbmF0dXJlMTIz"].join("."),
     `otpauth://totp/x?${"secret"}=${"ABCDEFGH".repeat(4)}`,
     // Contoh di depan tidak boleh menyembunyikan yang sungguhan di belakangnya.

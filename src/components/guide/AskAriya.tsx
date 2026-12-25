@@ -1,0 +1,158 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useRef, type RefObject } from "react";
+import { Composer } from "@/components/chat/Composer";
+import { ASSISTANT as ui, QUESTION_LENGTH } from "@/content/assistant";
+import type { Answer } from "@/lib/assistant";
+import { useSignedIn } from "@/lib/signedIn";
+import { useAssistantStore } from "@/stores/assistantStore";
+import { useGuideStore } from "@/stores/guideStore";
+import { AgentOffer } from "./LiveAgent";
+import { orangeButton, outlineButton } from "./styles";
+
+/** Kotak tanya di bawah panel Ariya, tampil di semua tampilannya. `inGame`: /explore wajib login. */
+export function AskBox({ inGame }: { inGame: boolean }) {
+  const signedIn = useSignedIn() || inGame;
+  const { draft, pending, problem, setDraft, ask } = useAssistantStore();
+  const signIn = (
+    <Link
+      href="/masuk"
+      className={outlineButton}
+      {...(inGame
+        ? { target: "_blank" }
+        : { onClick: () => useGuideStore.getState().setOpen(false) })}
+    >
+      {ui.signIn}
+    </Link>
+  );
+  if (!signedIn) {
+    return (
+      <div className="flex flex-col gap-2">
+        <p className="text-sm leading-6 text-slate-200">{ui.signInNote}</p>
+        {signIn}
+      </div>
+    );
+  }
+  return (
+    <Composer
+      label={ui.input}
+      maxLength={QUESTION_LENGTH}
+      value={draft}
+      busy={pending !== null}
+      problem={problem?.message}
+      problemClass="text-sm leading-6 text-amber-200"
+      buttonClass={orangeButton}
+      onChange={setDraft}
+      onSend={() => void ask()}
+    >
+      {problem?.code === "SIGNED_OUT" && <div className="pb-2">{signIn}</div>}
+      {problem?.code === "UNAVAILABLE" && (
+        <div className="pb-2">
+          <AgentOffer question={draft} />
+        </div>
+      )}
+    </Composer>
+  );
+}
+
+/** Isi percakapan. Setelah menjawab, pertanyaan terakhir digulir ke atas supaya jawabannya terbaca dari awal. */
+export function Talk({ headingRef }: { headingRef: RefObject<HTMLHeadingElement | null> }) {
+  const { talk, pending } = useAssistantStore();
+  const last = useRef<HTMLLIElement>(null);
+  useEffect(() => {
+    last.current?.scrollIntoView({ block: "start" });
+  }, [talk.length, pending]);
+  return (
+    <div className="flex flex-col gap-4">
+      <h3 ref={headingRef} tabIndex={-1} className="font-heading text-xl font-bold outline-none">
+        {ui.title}
+      </h3>
+      <div role="log" aria-label={ui.log}>
+        <ol className="flex flex-col gap-6">
+          {talk.map(({ question, answer }, i) => (
+            <li
+              key={i}
+              ref={pending === null && i === talk.length - 1 ? last : undefined}
+              className="flex scroll-mt-3 flex-col gap-3"
+            >
+              <Question text={question} />
+              <Reply question={question} answer={answer} />
+            </li>
+          ))}
+          {pending !== null && (
+            <li ref={last} className="flex scroll-mt-3 flex-col gap-3">
+              <Question text={pending} />
+              <p className="animate-pulse text-sm leading-6 text-slate-200 motion-reduce:animate-none">
+                {ui.waiting}
+              </p>
+            </li>
+          )}
+        </ol>
+      </div>
+    </div>
+  );
+}
+
+function Question({ text }: { text: string }) {
+  return (
+    <p className="max-w-[85%] self-end rounded-2xl rounded-br-md bg-[#0b5fa8] px-3.5 py-2.5 text-[0.9375rem] leading-6 break-words whitespace-pre-wrap select-text">
+      <span className="sr-only">{ui.you}: </span>
+      {text}
+    </p>
+  );
+}
+
+/** AI tidak menemukan jawabannya, atau yang tampil hanya teks menu yang paling mirip. */
+const unsure = (answer: Answer) =>
+  answer.kind === "none" || ("by" in answer && answer.by === "menu");
+
+function Reply({ question, answer }: { question: string; answer: Answer }) {
+  return (
+    <div className="flex flex-col gap-3 rounded-2xl rounded-bl-md bg-white/[0.06] px-3.5 py-3 ring-1 ring-white/10">
+      <span className="sr-only">{ui.ariya}: </span>
+      {answer.kind === "answer" ? (
+        <Sourced {...answer} />
+      ) : (
+        <p className="text-[0.9375rem] leading-7 text-slate-100">{ui.fixed[answer.kind]}</p>
+      )}
+      {unsure(answer) && (
+        <div className="flex flex-col gap-1.5">
+          <AgentOffer question={question} />
+          <p className="text-xs leading-5 text-slate-300">{ui.agent.hint}</p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Sourced({ by, text, sources }: Extract<Answer, { kind: "answer" }>) {
+  const show = (category: string, option: string) => {
+    useGuideStore.getState().openCategory(category);
+    useGuideStore.getState().openOption(option);
+    useAssistantStore.getState().show("menu");
+  };
+  return (
+    <>
+      <p className="text-[0.9375rem] leading-7 break-words whitespace-pre-line text-slate-100 select-text">
+        {text}
+      </p>
+      <div className="flex flex-col gap-1.5 border-t border-white/10 pt-3">
+        <p className="text-xs leading-5 text-slate-300">{by === "ai" ? ui.byAi : ui.byMenu}</p>
+        <ul className="flex flex-wrap gap-2">
+          {sources.map(({ title, category, option }) => (
+            <li key={`${category}.${option}`}>
+              <button
+                type="button"
+                onClick={() => show(category, option)}
+                className="min-h-9 rounded-full px-3 py-1.5 text-left text-xs leading-5 font-semibold ring-1 ring-white/25 transition hover:bg-white/10 hover:ring-orange-300/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-300"
+              >
+                {title}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </>
+  );
+}

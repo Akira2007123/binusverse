@@ -35,6 +35,16 @@ function subscribe(listener: () => void) {
 
 export const useSignedIn = () => useSyncExternalStore(subscribe, signedInHere, () => false);
 
+/** Berganti setiap kali ada yang login atau keluar di browser ini, juga dari tab lain. */
+const mark = () => {
+  try {
+    return localStorage.getItem(KEY);
+  } catch {
+    return null;
+  }
+};
+export const useAccountMark = () => useSyncExternalStore(subscribe, mark, () => null);
+
 /** Datang dari /explore (SIGN_IN_FOR_CAMPUS)? Penandanya dibawa sampai login selesai. */
 const wantsCampus = () => new URLSearchParams(window.location.search).get("lanjut") === "explore";
 

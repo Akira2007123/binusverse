@@ -7,8 +7,9 @@ import { BACKEND_ENABLED } from "@/lib/visitorApi";
 
 /**
  * Isi panduan Ariya (F-18, spec v3): menu bertingkat
- * Kategori -> Pertanyaan -> Jawaban yang sudah disiapkan. Tanpa ketik bebas,
- * tanpa AI/LLM, tanpa riwayat percakapan.
+ * Kategori -> Pertanyaan -> Jawaban yang sudah disiapkan. Jawaban yang bukan
+ * draf juga menjadi sumber AI untuk pertanyaan yang diketik
+ * (src/server/assistant/knowledge.ts).
  *
  * Aturan isi (F-19): jawaban DIAMBIL dari teks situs yang sudah tampil di
  * landing dan /explore (konstanta yang sama, jadi selalu sesuai dan tidak ada
@@ -57,7 +58,7 @@ const accountStorage = ACCOUNTS_ENABLED
   ? " Setelah kamu login, browser juga menyimpan tanda login paling lama 7 hari."
   : "";
 const accountData = ACCOUNTS_ENABLED
-  ? "Halaman utama bisa dibuka tanpa akun; kampus 3D perlu akun. Saat kamu mendaftar, BINUSVERSE menyimpan nama, alamat Gmail, nomor telepon, dan asal sekolahmu. Kamu bisa melihatnya di Akun saya. Pesan yang kamu tulis di chat Support, di HP dalam kampus 3D, juga disimpan. Rinciannya, termasuk cara meminta akunmu dihapus, ada di pemberitahuan privasi saat mendaftar."
+  ? "Halaman utama bisa dibuka tanpa akun; kampus 3D perlu akun. Saat kamu mendaftar, BINUSVERSE menyimpan nama, alamat Gmail, nomor telepon, dan asal sekolahmu. Kamu bisa melihatnya di Akun saya. Pesan yang kamu tulis ke pengelola, lewat Live Agent di sini atau menu Support di HP dalam kampus 3D, juga disimpan. Pertanyaan yang kamu ketik ke Ariya dikirim ke layanan AI tanpa nama atau emailmu, dan tidak disimpan. Rinciannya, termasuk cara meminta akunmu dihapus, ada di pemberitahuan privasi saat mendaftar."
   : "BINUSVERSE tidak meminta nama, email, nomor HP, atau login.";
 
 export const STORED_DATA: Record<"on" | "off", GuideAnswer> = {

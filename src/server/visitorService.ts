@@ -6,7 +6,9 @@ import { openGuideOption } from "./contentService";
 import { db } from "./db";
 import { ApiError } from "./errors";
 import { logError } from "./log";
+import { readCookie } from "./request";
 import type { checkInBody, guideSelectionBody, tourEventBody } from "./schemas";
+import { sessionKey } from "./sessionToken";
 
 /**
  * Sesi pengunjung anonim dan kejadiannya. Kepemilikan sesi dibuktikan dengan
@@ -22,20 +24,10 @@ export const SESSION_COOKIE = SECURE ? "__Host-bv_sesi" : "bv_sesi";
 
 const sessionId = (token: string) => createHash("sha256").update(token).digest("hex");
 
-function readToken(headers: Headers): string | null {
-  for (const part of (headers.get("cookie") ?? "").split(";")) {
-    const [name, value] = part.trim().split("=");
-    if (name === SESSION_COOKIE && value && /^[A-Za-z0-9_-]{43}$/.test(value)) return value;
-  }
-  return null;
-}
-
 async function findSession(headers: Headers) {
-  const token = readToken(headers);
-  if (!token) return null;
-  return db().anonymousSession.findFirst({
-    where: { id: sessionId(token), expiresAt: { gt: new Date() } },
-  });
+  const id = sessionKey(readCookie(headers, SESSION_COOKIE));
+  if (!id) return null;
+  return db().anonymousSession.findFirst({ where: { id, expiresAt: { gt: new Date() } } });
 }
 
 let size = { bytes: 0, checkedAt: -Infinity };
