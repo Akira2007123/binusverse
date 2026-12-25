@@ -177,11 +177,7 @@ export type ScheduleItem = {
   place: Place;
 };
 
-/**
- * Jadwal mingguan contoh (nama mata kuliah realistis, nama orang fiktif).
- * Sebagian besar di R. 0512 supaya di jam kuliah sering ada kelas yang bisa
- * diabsen di kampus 3D.
- */
+/** Jadwal mingguan contoh (nama mata kuliah realistis, nama orang fiktif). */
 export const SCHEDULE: ScheduleItem[] = [
   { day: 1, start: "11:20", end: "13:00", code: "COMP6799001", kind: "onsite", place: "r0512" },
   { day: 1, start: "13:20", end: "15:00", code: "COMP6049001", kind: "onsite", place: "r0512" },

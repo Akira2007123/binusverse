@@ -1,5 +1,5 @@
 import { EXPLORER } from "@/content/explorer";
-import { HERO_STATS, LANDING } from "@/content/landing";
+import { FREE, LANDING, PROGRAM_COUNT } from "@/content/landing";
 import { TELEPORT } from "@/content/teleport";
 import { ZONES } from "@/content/zones";
 import { ACCOUNTS_ENABLED } from "@/lib/authApi";
@@ -47,9 +47,6 @@ export type GuideCategory = {
 };
 
 const { tour, simulation, studentLife, majors, howItWorks } = LANDING;
-const programCount = majors.schools.flatMap((school) => school.majors).length;
-// "Gratis" dan keterangannya dari angka di hero.
-const free = HERO_STATS[2]!;
 
 const storedDataSource = { source: "Ditulis untuk Ariya dari cara kerja situs", draft: true };
 
@@ -104,7 +101,7 @@ export const GUIDE: readonly GuideCategory[] = [
         id: "akun",
         title: "Perlu daftar akun atau bayar?",
         answer: {
-          paragraphs: [`${free.value}, ${free.label}.`, howItWorks.steps[0].body],
+          paragraphs: [`${FREE.value}, ${FREE.label}.`, howItWorks.steps[0].body],
           source: "Halaman utama, Beranda dan How It Works",
         },
       },
@@ -126,7 +123,7 @@ export const GUIDE: readonly GuideCategory[] = [
         answer: {
           paragraphs: [
             "BINUS @Alam Sutera adalah kampus BINUS University di Alam Sutera, Tangerang. Kampus ini mulai beroperasi pada September 2014, untuk mahasiswa dari Tangerang dan sekitarnya.",
-            `Kompleks gedungnya seluas 18.410 m² dan bisa menampung sedikitnya 5.600 mahasiswa. Ada ${programCount} program studi S1 yang bisa kamu pilih di sini.`,
+            `Kompleks gedungnya seluas 18.410 m² dan bisa menampung sedikitnya 5.600 mahasiswa. Ada ${PROGRAM_COUNT} program studi S1 yang bisa kamu pilih di sini.`,
             "Fasilitasnya antara lain lobi dan atrium, perpustakaan, ruang kelas, ruang diskusi, auditorium, dan lab komputer.",
           ],
           link: {
@@ -249,7 +246,7 @@ export const GUIDE: readonly GuideCategory[] = [
     title: "Fasilitas kampus",
     description: "Tempat yang akan jadi keseharianmu di Alam Sutera",
     options: studentLife.items.map((item) => ({
-      id: item.title.toLowerCase().replace(/[^a-z]+/g, "-"),
+      id: item.id,
       title: item.title,
       answer: {
         paragraphs: [item.body],

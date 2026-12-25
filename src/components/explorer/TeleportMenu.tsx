@@ -45,8 +45,8 @@ export function TeleportButton({ touch }: { touch: boolean }) {
 }
 
 /**
- * Menu Teleport (tombol Teleport atau T): daftar ruangan kampus, sekali klik
- * pemain pindah ke ruangan itu. Selama menu terbuka pemain diam dan mouse
+ * Menu Teleport (tombol Teleport atau T): daftar tempat di kampus, sekali klik
+ * pemain pindah ke sana. Selama menu terbuka pemain diam dan mouse
  * dilepas; setelah memilih, mouse dikunci lagi bila tadinya terkunci.
  */
 export function TeleportMenu({ touch }: { touch: boolean }) {

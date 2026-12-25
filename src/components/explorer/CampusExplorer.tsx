@@ -4,7 +4,6 @@ import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { HomeLink } from "@/components/HomeLink";
 import { EXPLORER } from "@/content/explorer";
-import { LANDING } from "@/content/landing";
 import { ZONES } from "@/content/zones";
 import { holdDeviceKind, useClientEnvironment } from "@/hooks/useClientEnvironment";
 import { storedQualityChoice, useExplorerStore } from "@/stores/explorerStore";
@@ -121,7 +120,10 @@ export function CampusExplorer() {
             }}
           />
         ) : (
-          <ExplorerFallback title={EXPLORER.fallback.unsupportedTitle} body={LANDING.unsupported} />
+          <ExplorerFallback
+            title={EXPLORER.fallback.unsupportedTitle}
+            body={EXPLORER.fallback.unsupportedBody}
+          />
         )}
       </div>
 

@@ -86,6 +86,3 @@ export function NotificationsTab({ now }: { now: Date }) {
     </div>
   );
 }
-
-/** Ada notifikasi belum dibaca (titik merah di ikon lonceng). */
-export const hasUnread = () => !usePhoneStore.getState().notificationsRead;

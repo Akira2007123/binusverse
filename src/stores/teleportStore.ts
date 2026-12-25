@@ -3,7 +3,7 @@ import type { TeleportSpotId } from "@/scene/campus/layout";
 
 /**
  * Menu Teleport (tombol Teleport di HUD atau tombol T). Selama menu terbuka
- * pemain diam. Memilih ruangan membuat permintaan pindah baru (seq naik),
+ * pemain diam. Memilih tempat membuat permintaan pindah baru (seq naik),
  * lalu PlayerController memindahkan kamera ke titik itu.
  */
 type TeleportState = {

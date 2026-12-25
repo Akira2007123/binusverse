@@ -5,8 +5,8 @@ import type { QualityLevel } from "@/config/experience";
  *
  * Banyak laptop pelajar memakai grafis bawaan prosesor (Intel UHD/Iris, AMD
  * Radeon Graphics) yang patah-patah di High: efek ambient occlusion penuh,
- * resolusi layar 1,25-1,5x, dan lightmap 4096 px (ratusan MB memori GPU yang
- * dipinjam dari RAM). Nama GPU dibaca dari WebGL; kalau tidak terbaca,
+ * resolusi layar sampai 1,5x, dan peta bayangan 4096 px (QUALITY di
+ * config/experience.ts). Nama GPU dibaca dari WebGL; kalau tidak terbaca,
  * dipilih Medium supaya aman. Sisanya diatur saat berjalan oleh pengatur FPS
  * di CampusScene (resolusi dan efek turun bertahap bila FPS rendah).
  */

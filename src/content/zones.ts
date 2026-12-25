@@ -1,6 +1,6 @@
 /**
  * Lima zona MVP, diurutkan sesuai urutan guided tour (asumsi A-03).
- * `id` sama dengan nama file model di public/models/ (lihat panduan Blender).
+ * `id` dipakai di WALKABLE (scene/campus/layout.ts), API, dan database.
  */
 export const ZONES = [
   { id: "lobby", name: "Entrance & Lobby" },

@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { COURSES, FORUM_POSTS, MAYA, PLACES, STUDENT } from "@/content/phone";
-import { usePhoneStore, type ClassType, type MayaSheet } from "@/stores/phoneStore";
+import { COURSES, FORUM_POSTS, MAYA, PLACES, STUDENT, type ClassKind } from "@/content/phone";
+import { usePhoneStore, type MayaSheet } from "@/stores/phoneStore";
 import {
   BuildingIcon,
   CheckIcon,
@@ -15,7 +15,15 @@ import {
   WifiIcon,
 } from "../icons";
 import { teleportTo } from "./attendance";
-import { courseOf, gmt, hhmm, latestMeeting, shortDate, upcomingAssessments } from "./data";
+import {
+  attendanceStatus,
+  courseOf,
+  gmt,
+  hhmm,
+  latestMeeting,
+  shortDate,
+  upcomingAssessments,
+} from "./data";
 import { PrimaryButton, Sheet } from "./ui";
 
 function AttendanceSheet({ s }: { s: Extract<MayaSheet, { kind: "attendance" }> }) {
@@ -167,7 +175,7 @@ function FilterSheet() {
     label: string;
     tone: string;
     Icon: typeof WifiIcon;
-    type?: ClassType;
+    type?: ClassKind;
   }[] = [
     { id: "onsiteExam", label: "Onsite Exam", tone: "ring-red-600", Icon: BuildingIcon },
     { id: "onlineExam", label: "Online Exam", tone: "ring-red-600", Icon: WifiIcon },
@@ -379,16 +387,17 @@ export function Sheets({ now }: { now: Date }) {
     case "courseAttendance": {
       const c = courseOf(sheet.code);
       const last = latestMeeting(sheet.code, now);
+      const status = attendanceStatus(c.attendance);
       return (
         <Sheet title={`${MAYA.classActions.attendance} · ${c.name}`}>
           <p className="text-3xl font-bold text-slate-900">{c.attendance}%</p>
           <p className="text-[12px] text-slate-600">
             {last ? `${MAYA.session} ${last.session} · ` : ""}
-            {c.attendance >= 90 ? MAYA.good : c.attendance >= 75 ? MAYA.attention : MAYA.exceeded}
+            {MAYA[status]}
           </p>
           <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100">
             <div
-              className={`h-full ${c.attendance >= 90 ? "bg-green-500" : "bg-amber-500"}`}
+              className={`h-full ${status === "good" ? "bg-green-500" : "bg-amber-500"}`}
               style={{ width: `${c.attendance}%` }}
             />
           </div>

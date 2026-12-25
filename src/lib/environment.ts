@@ -30,8 +30,8 @@ export function touchDeviceKind(): DeviceKind {
 }
 
 /**
- * Layar sentuh dengan pointer kasar = HP atau tablet (F-01, F-15). Tablet
- * memakai kontrol dan kualitas grafis yang sama dengan HP.
+ * Layar sentuh dengan pointer kasar = HP atau tablet (F-01, F-15). Kontrolnya
+ * sama, tetapi kualitas grafis bawaannya Low di HP dan Medium di tablet.
  *
  * Mode "situs desktop" di Chrome HP bisa melaporkan pointer utama halus. Layar
  * sentuh tanpa mouse atau trackpad sama sekali (any-pointer: fine) tetap

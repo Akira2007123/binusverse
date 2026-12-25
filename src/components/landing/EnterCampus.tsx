@@ -8,12 +8,12 @@ import { useClientEnvironment } from "@/hooks/useClientEnvironment";
 import { ACCOUNTS_ENABLED } from "@/lib/authApi";
 
 /**
- * Gaya tombol utama, dipakai juga oleh tombol lain di landing: oranye BINUS
- * dengan teks biru gelap. Kontrasnya sekitar 5,7:1 (lulus WCAG AA), sedangkan teks
- * putih di oranye hanya 2,8:1 (oranye 500) atau 3,6:1 (oranye 600).
+ * Gaya tombol Masuk Kampus: oranye BINUS dengan teks biru gelap. Kontrasnya
+ * sekitar 5,7:1 (lulus WCAG AA), sedangkan teks putih di oranye hanya 2,9:1
+ * (oranye 500) atau 3,6:1 (oranye 600).
  * Tanpa cahaya/bayangan berpendar: warna tombol sudah cukup menonjol.
  */
-export const PRIMARY_BUTTON =
+const PRIMARY_BUTTON =
   "inline-flex items-center justify-center gap-2 rounded-full bg-orange-500 font-heading font-semibold text-[#00203f] transition hover:bg-orange-400 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-300 active:scale-[0.98]";
 
 const SIZES = {

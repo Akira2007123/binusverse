@@ -58,6 +58,8 @@ export const EXPLORER = {
       "Di Chrome atau Edge, nyalakan akselerasi grafis di pengaturan Sistem, lalu buka ulang browser.",
     force: "Tetap buka kampus 3D",
     unsupportedTitle: "Kampus 3D tidak bisa dibuka di browser ini",
+    unsupportedBody:
+      "Browser ini belum mendukung WebGL2, jadi kampus 3D tidak bisa dibuka. Coba Chrome, Edge, atau Safari versi terbaru.",
   },
   /** Selama akun aktif, /explore memeriksa login dulu (src/server/requireVisitor.ts). */
   gate: {

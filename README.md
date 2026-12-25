@@ -1,5 +1,5 @@
 # binusverse
-A 3D virtual tour of BINUS Alam Sutera campus for prospective students. Explore in first person, join a guided tour, and try a simulated WiFi attendance check-in. Built with Next.js, React Three Fiber, and Blender.
+A 3D virtual tour of BINUS Alam Sutera campus for prospective students. Explore in first person, teleport between campus spots, and try a simulated WiFi attendance check-in. Built with Next.js, React Three Fiber, and Blender.
 
 > Proyek independen mahasiswa BINUS Computer Science, tidak berafiliasi resmi dengan BINUS. Model 3D bersifat konseptual, bukan denah resmi.
 
@@ -39,4 +39,4 @@ Lihat [docs/struktur-folder.md](docs/struktur-folder.md). Pengamanan situs: [doc
 
 ## Stack
 
-Next.js 16 (App Router), React 19, TypeScript strict, Tailwind CSS 4, PostgreSQL (Supabase) dengan Prisma 7, Python 3.13 dengan Argon2id untuk login admin. Three.js, React Three Fiber, Drei, dan Zustand menyusul sesuai Development Checklist.
+Next.js 16 (App Router), React 19, TypeScript strict, Tailwind CSS 4, PostgreSQL (Supabase) dengan Prisma 7, Python 3.13 dengan Argon2id untuk kata sandi admin dan pengunjung. Kampus 3D: Three.js, React Three Fiber, dan Drei. State di browser: Zustand.

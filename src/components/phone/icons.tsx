@@ -31,43 +31,6 @@ export function JumpIcon({ className }: IconProps) {
   );
 }
 
-export function HomeIcon({ className }: IconProps) {
-  return (
-    <svg viewBox="0 0 24 24" className={className} {...base}>
-      <path d="M3.5 11 12 4l8.5 7" />
-      <path d="M5.5 9.5V20h13V9.5" />
-      <path d="M10 20v-5h4v5" />
-    </svg>
-  );
-}
-
-export function CalendarIcon({ className }: IconProps) {
-  return (
-    <svg viewBox="0 0 24 24" className={className} {...base}>
-      <rect x="3.5" y="5" width="17" height="15.5" rx="2.5" />
-      <path d="M3.5 10h17M8 3v4M16 3v4" />
-    </svg>
-  );
-}
-
-export function BookIcon({ className }: IconProps) {
-  return (
-    <svg viewBox="0 0 24 24" className={className} {...base}>
-      <path d="M12 6.5C10 5 7 4.5 3.5 5v13.5c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5Z" />
-      <path d="M12 6.5V20" />
-    </svg>
-  );
-}
-
-export function UserIcon({ className }: IconProps) {
-  return (
-    <svg viewBox="0 0 24 24" className={className} {...base}>
-      <circle cx="12" cy="8" r="4" />
-      <path d="M4.5 20.5c1.2-3.8 4-5.5 7.5-5.5s6.3 1.7 7.5 5.5" />
-    </svg>
-  );
-}
-
 export function PinIcon({ className }: IconProps) {
   return (
     <svg viewBox="0 0 24 24" className={className} {...base}>
@@ -90,15 +53,6 @@ export function ChevronIcon({ className }: IconProps) {
   return (
     <svg viewBox="0 0 24 24" className={className} {...base}>
       <path d="m9 6 6 6-6 6" />
-    </svg>
-  );
-}
-
-export function TaskIcon({ className }: IconProps) {
-  return (
-    <svg viewBox="0 0 24 24" className={className} {...base}>
-      <rect x="5" y="4" width="14" height="17" rx="2" />
-      <path d="M9 4V2.8h6V4M8.5 11l2 2 4-4M8.5 17h7" />
     </svg>
   );
 }
@@ -280,7 +234,7 @@ export const GridIcon = (p: IconProps) => (
     <rect x="13" y="13" width="8" height="8" rx="1.5" />
   </svg>
 );
-export const DotsGridIcon = (p: IconProps) => (
+const DotsGridIcon = (p: IconProps) => (
   <svg viewBox="0 0 24 24" className={p.className} aria-hidden fill="currentColor">
     {[5, 12, 19].flatMap((x) =>
       [7, 12, 17].map((y) => (
@@ -360,12 +314,6 @@ export const HelpIcon = (p: IconProps) => (
   <Line {...p}>
     <circle cx="12" cy="12" r="9" />
     <path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.2v.1" />
-  </Line>
-);
-export const MailIcon = (p: IconProps) => (
-  <Line {...p}>
-    <rect x="3" y="5" width="18" height="14" rx="2" />
-    <path d="m4 7 8 6 8-6" />
   </Line>
 );
 

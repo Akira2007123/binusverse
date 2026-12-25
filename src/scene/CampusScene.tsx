@@ -122,9 +122,9 @@ export default function CampusScene({ quality, adaptive, touch, onContextLost }:
     const t = setTimeout(() => setMeasuring(true), PERFORMANCE.startAfterMs);
     return () => clearTimeout(t);
   }, [sceneReady]);
-  // Next.js menyimpan halaman yang ditinggalkan (scene tidak dibuat ulang) saat
-  // pengguna keluar lalu masuk lagi. Kanvas punya renderer React sendiri, jadi
-  // penanda di dalamnya tidak jalan ulang: laporkan siap dari sini.
+  // Saat pengguna keluar lalu masuk lagi, Next.js memakai lagi halaman yang disimpannya dan layar
+  // loading menunggu laporan siap. Isi kanvas tidak dibuat ulang, tetapi efeknya dijalankan lagi,
+  // jadi SceneReadySignal melapor sendiri. Laporan dari sini hanya cadangan.
   useEffect(() => {
     if (!sceneBuilt.current) return;
     const store = useExplorerStore.getState();

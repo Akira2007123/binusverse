@@ -320,12 +320,8 @@ html.light .landing .text-slate-300:not(.keep-dark, .keep-dark *) {
   color: #3d5a80;
 }
 html.light .landing .text-orange-400:not(.keep-dark, .keep-dark *),
-html.light .landing .text-orange-300:not(.keep-dark, .keep-dark *),
-html.light .landing .text-orange-200:not(.keep-dark, .keep-dark *) {
+html.light .landing .text-orange-300:not(.keep-dark, .keep-dark *) {
   color: #c2410c;
-}
-html.light .landing .text-emerald-300:not(.keep-dark, .keep-dark *) {
-  color: #047857;
 }
 html.light .landing .text-amber-200:not(.keep-dark, .keep-dark *) {
   color: #92400e;
@@ -361,38 +357,17 @@ html.light .landing [class*="border-white"]:not(.keep-dark, .keep-dark *),
 html.light .landing [class*="divide-white"]:not(.keep-dark, .keep-dark *) > * {
   border-color: rgba(0, 58, 107, 0.12);
 }
-html.light .landing .bg-slate-900\/50:not(.keep-dark, .keep-dark *),
-html.light .landing .bg-slate-900\/60:not(.keep-dark, .keep-dark *),
-html.light .landing .bg-slate-900\/70:not(.keep-dark, .keep-dark *),
-html.light .landing .bg-slate-900\/80:not(.keep-dark, .keep-dark *),
-html.light .landing .hover\:bg-slate-900\/80:hover:not(.keep-dark, .keep-dark *) {
-  background-color: rgba(255, 255, 255, 0.85);
-}
-html.light .landing .bg-\[\#003a6b\]\/80:not(.keep-dark, .keep-dark *) {
-  background-color: rgba(255, 255, 255, 0.85);
-}
 /* Header kaca: tembus pandang tipis + blur, putih di tema terang. */
 html.light .landing .bg-\[\#00336a\]\/85:not(.keep-dark, .keep-dark *) {
   background-color: rgba(255, 255, 255, 0.82);
 }
-html.light .landing .bg-\[\#00213f\]\/80:not(.keep-dark, .keep-dark *) {
-  background-color: rgba(255, 255, 255, 0.7);
-}
 html.light .landing .bg-\[\#00264d\]\/60:not(.keep-dark, .keep-dark *),
-html.light .landing .bg-\[\#00264d\]\/80:not(.keep-dark, .keep-dark *),
 html.light .landing .bg-\[\#00264d\]:not(.keep-dark, .keep-dark *),
-html.light .landing .bg-\[\#00336a\]:not(.keep-dark, .keep-dark *),
-html.light .landing .bg-\[\#00336a\]\/95:not(.keep-dark, .keep-dark *) {
+html.light .landing .bg-\[\#00336a\]:not(.keep-dark, .keep-dark *) {
   background-color: #ffffff;
 }
 html.light .landing .placeholder\:text-slate-300::placeholder {
   color: #5b7390;
-}
-html.light .landing .from-orange-300:not(.keep-dark, .keep-dark *) {
-  --tw-gradient-from: #f97316;
-}
-html.light .landing .to-orange-500:not(.keep-dark, .keep-dark *) {
-  --tw-gradient-to: #c2410c;
 }
 html.light .landing button[aria-pressed="true"],
 html.light .landing button[aria-selected="true"] {
@@ -488,7 +463,7 @@ html.light .landing .keep-dark {
     linear-gradient(170deg, #0b5fa8 0%, #003a6b 55%, #001f3f 100%);
 }
 
-/* Teleport (/explore): layar gelap sesaat lalu memudar, nama ruangan ikut memudar. */
+/* Teleport (/explore): layar gelap sesaat lalu memudar, nama tempat ikut memudar. */
 .teleport-flash {
   opacity: 0;
   animation: teleport-flash 1.3s ease-out both;

@@ -1,6 +1,6 @@
 # Pengamanan website
 
-Kondisi per 25 Desember 2026. API dan database ([database.md](database.md)) serta akun admin dan pengunjung ([akun.md](akun.md)) baru aktif setelah variabelnya diisi di Vercel. Sebelum itu tidak ada yang dikirim ke server, dan yang tersimpan hanya pilihan tampilan (tema, kualitas grafis) di browser pengunjung sendiri.
+Kondisi per 25 Desember 2026. API dan database ([database.md](database.md)) serta akun admin dan pengunjung ([akun.md](akun.md)) baru aktif setelah variabelnya diisi di Vercel. Sebelum itu tidak ada yang dikirim ke server, dan yang tersimpan hanya pilihan tampilan (tema, bahasa, kualitas grafis) di browser pengunjung sendiri.
 
 ## Sepuluh poin keamanan
 
@@ -55,7 +55,7 @@ XSS (cross-site scripting) terjadi bila isian seseorang tampil di layar orang la
 2. **Tampil sebagai teks.** Semua isian ditampilkan lewat React, yang tidak pernah membacanya sebagai HTML. Dites dengan menaruh isian jahat langsung di database: di `/akun`, `/admin`, dan chat Support tetap tampil sebagai tulisan. Alamat situs di dalam pesan tidak dijadikan tautan.
 3. **Browser ikut menolak.** CSP memblokir skrip dari situs lain dan atribut seperti `onerror`. API selalu menjawab JSON dengan `nosniff`, jadi tidak bisa dibuka sebagai halaman.
 4. **Cookie tidak terbaca.** Cookie sesi `HttpOnly`, jadi skrip apa pun tidak bisa mencurinya.
-5. **Penjaga otomatis.** ESLint menolak `dangerouslySetInnerHTML`, `innerHTML`, `document.write`, `eval`, dan tautan `javascript:`. Pengecualiannya hanya dua skrip tetap di `src/app/layout.tsx`. `tests/api/account.test.ts` mengirim isian XSS ke setiap kolom pendaftaran.
+5. **Penjaga otomatis.** ESLint menolak `dangerouslySetInnerHTML`, `innerHTML`, `document.write`, `eval`, dan tautan `javascript:`. Pengecualiannya hanya tiga skrip tetap di `src/app/layout.tsx` (tema, mode desktop, dan bahasa). `tests/api/account.test.ts` mengirim isian XSS ke setiap kolom pendaftaran.
 
 ## Update library
 

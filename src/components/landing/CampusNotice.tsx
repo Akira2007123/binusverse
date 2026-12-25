@@ -16,14 +16,14 @@ type NoticeState = {
 const useNotice = create<NoticeState>(() => ({ open: false, count: 0 }));
 let timer: ReturnType<typeof setTimeout> | undefined;
 
-export function hideCampusNotice() {
+function hideCampusNotice() {
   clearTimeout(timer);
   useNotice.setState({ open: false });
 }
 
 /**
- * Dipanggil semua tombol "Masuk Kampus". Kampus 3D sedang dikembangkan dan
- * dioptimalkan (ari, 15 Des 2026), jadi tombol tidak membuka /explore dan
+ * Dipanggil semua tombol "Masuk Kampus" selama akun tidak aktif (EnterCampus.tsx).
+ * Kampus 3D sedang dikembangkan dan dioptimalkan (ari, 15 Des 2026), jadi tombol
  * hanya menampilkan notif ini. Halaman /explore sendiri tetap ada.
  */
 export function showCampusNotice() {

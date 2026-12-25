@@ -1,4 +1,11 @@
-import { HERO_STATS, LANDING, SPOT_COUNT, type LandingText } from "@/content/landing";
+import {
+  FREE,
+  HERO_STATS,
+  LANDING,
+  PROGRAM_COUNT,
+  SPOT_COUNT,
+  type LandingText,
+} from "@/content/landing";
 import { ZONES } from "@/content/zones";
 import { ACCOUNTS_ENABLED, REGISTRATION_OPEN } from "@/lib/authApi";
 import type { Translated } from "@/lib/locale";
@@ -163,6 +170,7 @@ export const LANDING_EN: LandingText = {
     photosLabel: "photos",
     items: [
       {
+        id: "entrance-lobby",
         icon: "door",
         title: "Entrance & Lobby",
         body: "You'll pass through here every morning. While you wait for your friends, you can sit on the lobby sofas, then walk to class together.",
@@ -226,6 +234,7 @@ export const LANDING_EN: LandingText = {
         ],
       },
       {
+        id: "perpustakaan",
         icon: "book",
         title: "Library",
         body: "Need a quiet place to study on your own? There's a calm reading room. Doing group work? Use the learning space. If you want to borrow a book, just go to the circulation desk.",
@@ -264,6 +273,7 @@ export const LANDING_EN: LandingText = {
         ],
       },
       {
+        id: "ruang-kelas",
         icon: "class",
         title: "Classrooms",
         body: "This is where you'll sit most often: regular classrooms for studying, discussion rooms for group work, and even the auditorium. Attendance is taken through an app, as long as your phone is connected to the campus WiFi.",
@@ -307,6 +317,7 @@ export const LANDING_EN: LandingText = {
         ],
       },
       {
+        id: "lab-ruang-khusus",
         icon: "lab",
         title: "Labs & Special Rooms",
         body: "A place for hands-on practice in your major. You can code in the computer lab or the Mac lab, and there are kitchen and chemistry labs for doing research.",
@@ -345,7 +356,7 @@ export const LANDING_EN: LandingText = {
   majors: {
     eyebrow: SECTION.majors,
     title: "Majors at BINUS @Alam Sutera",
-    body: "23 study programs at the Alam Sutera campus. Search for a major or a faculty, or pick a faculty below.",
+    body: `${PROGRAM_COUNT} study programs at the Alam Sutera campus. Search for a major or a faculty, or pick a faculty below.`,
     searchLabel: "Search study programs",
     searchPlaceholder: "Search majors or faculties, e.g. Design",
     filterLabel: "Filter by faculty",
@@ -437,13 +448,15 @@ export const LANDING_EN: LandingText = {
     "An independent project by a BINUS Computer Science student, not officially affiliated with BINUS. The 3D model is still in development and is conceptual, not an official floor plan.",
 };
 
+export const FREE_EN: Translated<typeof FREE> = {
+  value: "Free",
+  label: ACCOUNTS_ENABLED ? "nothing to install" : "no account, nothing to install",
+};
+
 export const HERO_STATS_EN: Translated<typeof HERO_STATS> = [
   { value: HERO_STATS[0]!.value, label: "study programs" },
   { value: HERO_STATS[1]!.value, label: "real campus photos" },
-  {
-    value: "Free",
-    label: ACCOUNTS_ENABLED ? "nothing to install" : "no account, nothing to install",
-  },
+  FREE_EN,
 ];
 
 const ZONE_NAMES = {

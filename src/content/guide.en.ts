@@ -1,5 +1,6 @@
-import { GUIDE, type GuideAnswer, type GuideCategory } from "@/content/guide";
-import { HERO_STATS_EN, LANDING_EN, ZONES_EN } from "@/content/landing.en";
+import type { GuideAnswer, GuideCategory } from "@/content/guide";
+import { PROGRAM_COUNT } from "@/content/landing";
+import { FREE_EN, LANDING_EN, ZONES_EN } from "@/content/landing.en";
 import { TELEPORT } from "@/content/teleport";
 import { ACCOUNTS_ENABLED } from "@/lib/authApi";
 import { BACKEND_ENABLED } from "@/lib/visitorApi";
@@ -14,8 +15,6 @@ import type { TeleportSpotId } from "@/scene/campus/layout";
  * dengan artinya, supaya pengunjung menemukannya.
  */
 const { tour, simulation, studentLife, majors, howItWorks } = LANDING_EN;
-const programCount = majors.schools.flatMap((school) => school.majors).length;
-const free = HERO_STATS_EN[2]!;
 
 /** Nama Inggris dan keterangan tempat di menu Teleport. */
 const SPOTS: Record<TeleportSpotId, readonly [name: string, desc: string]> = {
@@ -50,9 +49,6 @@ const storedData: GuideAnswer = {
   draft: true,
 };
 
-/** Menu fasilitas: ID-nya dibuat dari judul Indonesia di guide.ts. */
-const facilities = GUIDE.find(({ id }) => id === "fasilitas")!.options;
-
 export const GUIDE_EN: readonly GuideCategory[] = [
   {
     id: "tentang",
@@ -73,7 +69,7 @@ export const GUIDE_EN: readonly GuideCategory[] = [
         id: "akun",
         title: "Do I need an account, or have to pay?",
         answer: {
-          paragraphs: [`${free.value}, ${free.label}.`, howItWorks.steps[0].body],
+          paragraphs: [`${FREE_EN.value}, ${FREE_EN.label}.`, howItWorks.steps[0].body],
           source: "Main page, Home and How It Works",
         },
       },
@@ -91,7 +87,7 @@ export const GUIDE_EN: readonly GuideCategory[] = [
         answer: {
           paragraphs: [
             "BINUS @Alam Sutera is a BINUS University campus in Alam Sutera, Tangerang. It started operating in September 2014, for students from Tangerang and the surrounding area.",
-            `The building complex covers 18,410 m² and can hold at least 5,600 students. There are ${programCount} bachelor's (S1) study programs you can choose from here.`,
+            `The building complex covers 18,410 m² and can hold at least 5,600 students. There are ${PROGRAM_COUNT} bachelor's (S1) study programs you can choose from here.`,
             "Its facilities include a lobby and atrium, a library, classrooms, discussion rooms, an auditorium, and computer labs.",
           ],
           link: {
@@ -230,8 +226,8 @@ export const GUIDE_EN: readonly GuideCategory[] = [
     id: "fasilitas",
     title: "Campus facilities",
     description: "Places that will be part of your everyday life in Alam Sutera",
-    options: studentLife.items.map((item, i) => ({
-      id: facilities[i]!.id,
+    options: studentLife.items.map((item) => ({
+      id: item.id,
       title: item.title,
       answer: {
         paragraphs: [item.body],

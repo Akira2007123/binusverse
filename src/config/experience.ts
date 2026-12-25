@@ -40,18 +40,6 @@ export const MOVEMENT = {
   landingDip: 0.07,
 } as const;
 
-/** Guided tour (F-06). */
-export const TOUR = {
-  /** Jarak dalam meter untuk menganggap checkpoint tercapai (asumsi A-14). */
-  checkpointRadius: 2,
-} as const;
-
-/** Input sentuh (F-04). */
-export const INPUT = {
-  /** Sentuhan lebih singkat dari ini tanpa geser dianggap tap, dalam milidetik. */
-  tapMaxMs: 200,
-} as const;
-
 /**
  * Tingkat kualitas grafis (F-15). Default otomatis: HP Low, tablet Medium,
  * laptop/PC menurut GPU (lib/gpu.ts): GPU diskrit High, grafis bawaan

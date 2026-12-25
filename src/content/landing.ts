@@ -1,3 +1,4 @@
+import { EXPLORER } from "@/content/explorer";
 import { TELEPORT } from "@/content/teleport";
 import { ACCOUNTS_ENABLED, REGISTRATION_OPEN } from "@/lib/authApi";
 import type { Translated } from "@/lib/locale";
@@ -17,6 +18,69 @@ const SECTION = {
 
 /** Jumlah tempat di menu Teleport /explore, supaya angka di landing selalu sesuai isi kampus 3D. */
 export const SPOT_COUNT = TELEPORT.groups.reduce((n, g) => n + g.spots.length, 0);
+
+/** Fakultas dan program studi S1 di kampus Alam Sutera, untuk Explore Majors. */
+const SCHOOLS = [
+  {
+    name: "School of Computer Science",
+    short: "Computer Science",
+    majors: [
+      "Computer Science",
+      "Computer Science – Global Class",
+      "Artificial Intelligence",
+      "Cyber Security",
+    ],
+  },
+  {
+    name: "School of Information Systems",
+    short: "Information Systems",
+    majors: ["Information Systems"],
+  },
+  {
+    name: "School of Design",
+    short: "Design",
+    majors: [
+      "Visual Communication Design – Animation",
+      "Visual Communication Design – New Media",
+      "Film",
+      "Fashion",
+    ],
+  },
+  {
+    name: "Business School",
+    short: "Business",
+    majors: [
+      "Management",
+      "International Business Management",
+      "International Business Management – Global Class",
+      "Global Business Marketing",
+      "Business Creation",
+    ],
+  },
+  { name: "School of Accounting", short: "Accounting", majors: ["Accounting", "Finance"] },
+  {
+    name: "Faculty of Humanities",
+    short: "Humanities",
+    majors: ["International Relations – Global Class", "Global Business Chinese"],
+  },
+  {
+    name: "Faculty of Digital Communication and Hotel & Tourism",
+    short: "Communication & Tourism",
+    majors: [
+      "Communication – Marketing Communication",
+      "Communication – Mass Communication",
+      "Digital Media Communication",
+    ],
+  },
+  {
+    name: "Faculty of Engineering",
+    short: "Engineering",
+    majors: ["Food Technology", "Biotechnology"],
+  },
+] as const;
+
+/** Jumlah program studi, supaya angkanya di semua kalimat selalu sesuai daftar di atas. */
+export const PROGRAM_COUNT = SCHOOLS.reduce((n, school) => n + school.majors.length, 0);
 
 /** Cara masuk kampus 3D di langkah pertama How It Works, sesuai keadaan akun. */
 const ENTRY_STEP = REGISTRATION_OPEN
@@ -196,6 +260,7 @@ export const LANDING = {
     photosLabel: "foto",
     items: [
       {
+        id: "entrance-lobby",
         icon: "door",
         title: "Entrance & Lobby",
         body: "Ini tempat yang bakal kamu lewati tiap pagi. Sambil nunggu teman, kamu bisa duduk di sofa lobi, lalu jalan bareng sebelum masuk kelas.",
@@ -260,6 +325,7 @@ export const LANDING = {
         ],
       },
       {
+        id: "perpustakaan",
         icon: "book",
         title: "Perpustakaan",
         body: "Butuh tempat sepi buat belajar sendiri? Ada ruang baca yang tenang. Mau kerja kelompok? Pakai learning space. Kalau mau pinjam buku, tinggal ke meja peminjaman.",
@@ -299,6 +365,7 @@ export const LANDING = {
         ],
       },
       {
+        id: "ruang-kelas",
         icon: "class",
         title: "Ruang Kelas",
         body: "Di sinilah kamu bakal paling sering duduk. Dari kelas biasa buat belajar, ruang diskusi buat kerja kelompok, sampai auditorium. Absennya lewat aplikasi, cukup saat HP-mu tersambung ke WiFi kampus.",
@@ -343,6 +410,7 @@ export const LANDING = {
         ],
       },
       {
+        id: "lab-ruang-khusus",
         icon: "lab",
         title: "Lab & Ruang Khusus",
         body: "Tempat praktik sesuai jurusanmu. Kamu bisa ngoding di lab komputer atau lab Mac, sampai lab dapur dan kimia untuk melakukan penelitian.",
@@ -382,7 +450,7 @@ export const LANDING = {
   majors: {
     eyebrow: SECTION.majors,
     title: "Jurusan di BINUS @Alam Sutera",
-    body: "23 program studi di kampus Alam Sutera. Cari nama jurusan atau fakultas, atau pilih fakultas di bawah.",
+    body: `${PROGRAM_COUNT} program studi di kampus Alam Sutera. Cari nama jurusan atau fakultas, atau pilih fakultas di bawah.`,
     searchLabel: "Cari program studi",
     searchPlaceholder: "Cari jurusan atau fakultas, misalnya Design",
     filterLabel: "Filter fakultas",
@@ -401,64 +469,7 @@ export const LANDING = {
     degree: "S1",
     newTab: "(buka di tab baru)",
     count: ["program studi", "program studi"],
-    schools: [
-      {
-        name: "School of Computer Science",
-        short: "Computer Science",
-        majors: [
-          "Computer Science",
-          "Computer Science – Global Class",
-          "Artificial Intelligence",
-          "Cyber Security",
-        ],
-      },
-      {
-        name: "School of Information Systems",
-        short: "Information Systems",
-        majors: ["Information Systems"],
-      },
-      {
-        name: "School of Design",
-        short: "Design",
-        majors: [
-          "Visual Communication Design – Animation",
-          "Visual Communication Design – New Media",
-          "Film",
-          "Fashion",
-        ],
-      },
-      {
-        name: "Business School",
-        short: "Business",
-        majors: [
-          "Management",
-          "International Business Management",
-          "International Business Management – Global Class",
-          "Global Business Marketing",
-          "Business Creation",
-        ],
-      },
-      { name: "School of Accounting", short: "Accounting", majors: ["Accounting", "Finance"] },
-      {
-        name: "Faculty of Humanities",
-        short: "Humanities",
-        majors: ["International Relations – Global Class", "Global Business Chinese"],
-      },
-      {
-        name: "Faculty of Digital Communication and Hotel & Tourism",
-        short: "Communication & Tourism",
-        majors: [
-          "Communication – Marketing Communication",
-          "Communication – Mass Communication",
-          "Digital Media Communication",
-        ],
-      },
-      {
-        name: "Faculty of Engineering",
-        short: "Engineering",
-        majors: ["Food Technology", "Biotechnology"],
-      },
-    ],
+    schools: SCHOOLS,
     sourceLabel: "Lihat daftar lengkap di situs resmi BINUS",
     sourceHref: "https://binus.ac.id/program/",
     /**
@@ -569,26 +580,29 @@ export const LANDING = {
     versionLabel: "Versi",
   },
 
-  unsupported:
-    "Browser ini belum mendukung WebGL2, jadi kampus 3D tidak bisa dibuka. Coba Chrome, Edge, atau Safari versi terbaru.",
+  /** Sama dengan yang tampil di /explore. */
+  unsupported: EXPLORER.fallback.unsupportedBody,
   disclaimer:
     "Proyek independen mahasiswa BINUS Computer Science, tidak berafiliasi resmi dengan BINUS. Model 3D masih dalam pengembangan dan bersifat konseptual, bukan denah resmi.",
 } as const;
 
 export type LandingText = Translated<typeof LANDING>;
 
+/** Isi terakhir di hero, dipakai juga oleh jawaban Ariya tentang biaya. */
+export const FREE = {
+  value: "Gratis",
+  label: ACCOUNTS_ENABLED ? "tanpa instalasi" : "tanpa akun & instalasi",
+};
+
 /**
  * Angka di hero, dihitung dari isi halaman: hanya fitur yang sudah selesai
  * (Explore Majors, Student Life), bukan kampus 3D yang masih dikembangkan.
  */
 export const HERO_STATS = [
-  {
-    value: String(LANDING.majors.schools.reduce((n, s) => n + s.majors.length, 0)),
-    label: "program studi",
-  },
+  { value: String(PROGRAM_COUNT), label: "program studi" },
   {
     value: String(LANDING.studentLife.items.reduce((n, item) => n + item.photos.length, 0)),
     label: "foto kampus asli",
   },
-  { value: "Gratis", label: ACCOUNTS_ENABLED ? "tanpa instalasi" : "tanpa akun & instalasi" },
+  FREE,
 ];

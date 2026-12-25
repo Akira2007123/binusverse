@@ -41,7 +41,7 @@ export function storePerfStep(quality: QualityLevel, step: number) {
 }
 
 type ExplorerState = {
-  /** Zona tempat pemain berada sekarang (untuk HUD dan minimap). */
+  /** Zona tempat pemain berada sekarang (untuk nama zona di HUD). */
   currentZone: ZoneId;
   setCurrentZone: (zone: ZoneId) => void;
   /** Nama area di dalam zona (misalnya Taman BINUS), null bila tidak ada. */

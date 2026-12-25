@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { Place } from "@/content/phone";
+import type { ClassKind, Place } from "@/content/phone";
 
 export type PhoneScreen = "home" | "maya";
 export type MayaTab = "home" | "schedule" | "notifications" | "settings";
@@ -24,9 +24,6 @@ export type MayaSheet =
   | { kind: "courseAttendance"; code: string }
   | { kind: "assessment"; code?: string };
 
-/** Jenis kelas yang bisa disembunyikan lewat filter jadwal. */
-export type ClassType = "onsite" | "online" | "virtual";
-
 /**
  * HP di dalam game. Saat terbuka, gerak, lompat, dan lihat sekeliling berhenti
  * supaya pemain bisa memakai aplikasinya.
@@ -45,7 +42,7 @@ type PhoneState = {
   attended: Record<string, number>;
   notificationsRead: boolean;
   /** Jenis kelas yang tampil di jadwal (filter). */
-  shownTypes: Record<ClassType, boolean>;
+  shownTypes: Record<ClassKind, boolean>;
   setOpen: (open: boolean) => void;
   toggle: () => void;
   openApp: () => void;
@@ -57,7 +54,7 @@ type PhoneState = {
   showToast: (text: string) => void;
   markAttended: (key: string) => void;
   markAllRead: () => void;
-  setShownTypes: (types: Record<ClassType, boolean>) => void;
+  setShownTypes: (types: Record<ClassKind, boolean>) => void;
 };
 
 /** Tidak ada halaman atau lembar yang menutupi tab. */

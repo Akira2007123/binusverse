@@ -54,7 +54,6 @@ export function Classroom({ code, now }: { code: string; now: Date }) {
   }, [session]);
 
   const past = meeting ? meeting.end < now : false;
-  const live = meeting ? meeting.start <= now && now < meeting.end : false;
   const done = meeting ? attended[meeting.key] : undefined;
 
   const actions = [
@@ -175,7 +174,9 @@ export function Classroom({ code, now }: { code: string; now: Date }) {
             <div className="mt-2 flex flex-col gap-2 border-t border-white/50 pt-2">
               <button
                 type="button"
-                onClick={() => (live || !past ? tryAttendance(meeting) : undefined)}
+                onClick={() => {
+                  if (!past) tryAttendance(meeting);
+                }}
                 className="flex items-center gap-3 text-left"
               >
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-white text-slate-500">

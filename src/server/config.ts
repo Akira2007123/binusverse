@@ -1,6 +1,9 @@
 /** Angka pengaturan API dan sesi anonim, dikumpulkan di sini supaya mudah ditinjau. */
 
-/** Batas isi permintaan. Semua endpoint tulis hanya menerima beberapa kata kunci pendek. */
+/**
+ * Batas isi permintaan. Endpoint tulis hanya menerima kata kunci pendek; yang terpanjang,
+ * /assistant, menerima dua pertanyaan, masing-masing paling banyak 300 karakter.
+ */
 export const MAX_BODY_BYTES = 2_048;
 
 export const SESSION = {

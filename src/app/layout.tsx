@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import { HOME, LANG_KEY } from "@/lib/locale";
+import { THEME_KEY } from "@/lib/theme";
 import "./globals.css";
 
 /** Tema: pilihan user (localStorage) atau ikut pengaturan sistem. */
-const THEME_SCRIPT = `try{var t=localStorage.getItem("bv-theme");if(t==="light"||(!t&&matchMedia("(prefers-color-scheme: light)").matches))document.documentElement.classList.add("light")}catch(e){}`;
+const THEME_SCRIPT = `try{var t=localStorage.getItem("${THEME_KEY}");if(t==="light"||(!t&&matchMedia("(prefers-color-scheme: light)").matches))document.documentElement.classList.add("light")}catch(e){}`;
 
 /**
  * HP dengan mode "situs desktop": Chrome/Safari memaksa viewport 980px dan

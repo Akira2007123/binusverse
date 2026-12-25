@@ -76,7 +76,7 @@ const eslintConfig = defineConfig([
     },
   },
   {
-    // Satu-satunya pengecualian: dua skrip tetap (tema dan mode desktop), tanpa isian siapa pun.
+    // Satu-satunya pengecualian: tiga skrip tetap (tema, mode desktop, dan bahasa), tanpa isian siapa pun.
     files: ["src/app/layout.tsx"],
     rules: { "react/no-danger": "off" },
   },

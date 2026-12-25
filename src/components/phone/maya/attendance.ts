@@ -10,7 +10,7 @@ import type { ClassMeeting } from "./data";
  * kampus 3D, hanya bila berdiri di dalamnya. Ruangan yang belum ada di model
  * (lihat PLACES) dianggap tersambung di mana saja.
  */
-export function isAt(place: Place): boolean {
+function isAt(place: Place): boolean {
   const { area } = PLACES[place];
   return !area || useExplorerStore.getState().currentArea === area;
 }

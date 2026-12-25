@@ -60,7 +60,7 @@ function placePlayer(camera: Camera, x: number, z: number) {
  * WASD/panah + mouse look (pointer lock) di desktop, joystick + geser layar
  * di HP dan tablet. Spasi atau tombol Lompat untuk melompat. Kamera dibuat
  * menghadap -Z saat mulai. Selama HP di dalam game atau menu Teleport
- * terbuka, pemain diam. Memilih ruangan di menu Teleport memindahkan pemain.
+ * terbuka, pemain diam. Memilih tempat di menu Teleport memindahkan pemain.
  */
 export function PlayerController() {
   const canvas = useThree((s) => s.gl.domElement);
@@ -148,7 +148,7 @@ export function PlayerController() {
     };
   }, [getThree]);
 
-  // Teleport: pindah ke titik ruangan yang dipilih di menu, menghadap ke dalam ruangan.
+  // Teleport: pindah ke titik yang dipilih di menu, dengan arah pandang titik itu.
   useEffect(
     () =>
       useTeleportStore.subscribe((s, prev) => {

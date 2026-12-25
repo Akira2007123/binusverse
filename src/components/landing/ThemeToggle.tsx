@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { useLandingText } from "@/components/landing/LandingText";
+import { THEME_KEY } from "@/lib/theme";
 
 const listeners = new Set<() => void>();
 const subscribe = (cb: () => void) => {
@@ -19,7 +20,7 @@ export function ThemeToggle() {
     const next = !isLight();
     document.documentElement.classList.toggle("light", next);
     try {
-      localStorage.setItem("bv-theme", next ? "light" : "dark");
+      localStorage.setItem(THEME_KEY, next ? "light" : "dark");
     } catch {
       /* penyimpanan diblokir: tetap ganti untuk sesi ini */
     }

@@ -6,6 +6,7 @@ import { NewReplies } from "../NewReplies";
 import { AppGlyph, ClipboardIcon, ClockIcon, InfoIcon, PhoneCallIcon, PinIcon } from "../icons";
 import { tryAttendance } from "./attendance";
 import {
+  attendanceStatus,
   currentOrNextClass,
   duration,
   gmt,
@@ -83,9 +84,10 @@ function Row({ dot, n, label }: { dot: string; n: number; label: string }) {
 }
 
 function AttendanceSummary() {
-  const good = COURSES.filter((c) => c.attendance >= 90).length;
-  const attention = COURSES.filter((c) => c.attendance >= 75 && c.attendance < 90).length;
-  const exceeded = COURSES.length - good - attention;
+  const statuses = COURSES.map((c) => attendanceStatus(c.attendance));
+  const good = statuses.filter((s) => s === "good").length;
+  const attention = statuses.filter((s) => s === "attention").length;
+  const exceeded = statuses.filter((s) => s === "exceeded").length;
   return (
     <Card>
       <div className="flex items-center justify-between border-b border-slate-200 px-3.5 py-2">

@@ -18,7 +18,6 @@ export type ClassMeeting = {
   start: Date;
   end: Date;
   session: number;
-  totalSessions: number;
   /** Kunci unik untuk menyimpan status absen. */
   key: string;
 };
@@ -46,7 +45,7 @@ const mondayOf = (d: Date) => {
 };
 
 /** Senin pertama semester: beberapa pekan sebelum pekan ini, supaya selalu tengah semester. */
-export function semesterStart(now: Date) {
+function semesterStart(now: Date) {
   const m = mondayOf(now);
   m.setDate(m.getDate() - SEMESTER_WEEKS_BEFORE * 7);
   return m;
@@ -57,6 +56,10 @@ const weekly = (code: string) =>
   SCHEDULE.filter((s) => s.code === code).sort(
     (a, b) => a.day - b.day || a.start.localeCompare(b.start),
   );
+
+/** Status kehadiran: 90% ke atas baik, di bawah 75% melewati batas. */
+export const attendanceStatus = (percent: number) =>
+  percent >= 90 ? "good" : percent >= 75 ? "attention" : "exceeded";
 
 export const totalSessionsOf = (code: string) => weekly(code).length * (SEMESTER_WEEKS - 1);
 
@@ -78,7 +81,6 @@ export function classesOn(date: Date, now: Date): ClassMeeting[] {
         start: at(day, item.start),
         end: at(day, item.end),
         session: week * list.length + idx + 1,
-        totalSessions: list.length * (SEMESTER_WEEKS - 1),
         key: `${day.toDateString()}-${item.code}-${item.start}`,
       };
     });

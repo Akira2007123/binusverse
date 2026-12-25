@@ -30,8 +30,8 @@ const TABS: { id: MayaTab; label: string }[] = [
 /**
  * Aplikasi BinusMaya simulasi di HP game. Tata letak mengikuti aplikasi
  * aslinya (Home, Schedule, Notifications, Settings, Classroom), semua data
- * contoh. Take Attendance hanya berhasil bila pemain berada di ruang kelasnya
- * di kampus 3D. Hanya chat Support yang sungguhan.
+ * contoh. Selama kampus 3D belum punya ruang kelas, Take Attendance berhasil di
+ * mana saja (lihat PLACES). Hanya chat Support yang sungguhan.
  */
 export function MayaApp({ now }: { now: Date }) {
   const tab = usePhoneStore((s) => s.tab);

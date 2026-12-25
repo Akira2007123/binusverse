@@ -6,7 +6,7 @@ import { Icon, type IconName } from "@/components/landing/Icon";
 import { GALLERY, GALLERY_EN } from "@/content/gallery";
 import { useText } from "@/hooks/useLang";
 
-export type GalleryPhoto = { src: string; alt: string; caption: string };
+type GalleryPhoto = { src: string; alt: string; caption: string };
 
 export type Place = {
   icon: IconName;
