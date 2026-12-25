@@ -14,6 +14,8 @@ import { AssetProgressReporter, SceneReadySignal } from "@/scene/LoadingTracker"
 import { storedPerfStep, storePerfStep, useExplorerStore } from "@/stores/explorerStore";
 import { PlayerController } from "@/scene/player/PlayerController";
 
+export { forgetModel } from "@/scene/campus/CampusModel";
+
 type CampusSceneProps = {
   quality: QualityLevel;
   /** Mode Otomatis: pengatur FPS boleh menurunkan efek, bukan hanya resolusi. */

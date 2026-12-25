@@ -52,6 +52,7 @@ export class SceneErrorBoundary extends Component<Props, State> {
         <HomeLink className="text-sm font-semibold text-slate-200 underline-offset-4 hover:text-white hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-300">
           {EXPLORER.loading.exit}
         </HomeLink>
+        <p className="text-xs text-slate-300">{EXPLORER.independent}</p>
       </div>
     );
   }

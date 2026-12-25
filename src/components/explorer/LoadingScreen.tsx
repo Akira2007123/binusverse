@@ -188,10 +188,13 @@ export function LoadingScreen({ touch }: LoadingScreenProps) {
           dan versi 2D bila koneksi lambat. */}
       <div className="absolute inset-x-0 bottom-6 flex flex-col items-center gap-4 px-6 short:bottom-3 short:gap-2">
         {slow && <TwoDOptions />}
-        <HomeLink className="rounded-full px-4 py-2 text-sm font-semibold text-slate-200 ring-1 ring-white/25 transition hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-300">
-          <span aria-hidden>← </span>
-          {EXPLORER.loading.exit}
-        </HomeLink>
+        <div className="flex flex-col items-center gap-3 short:flex-row">
+          <HomeLink className="rounded-full px-4 py-2 text-sm font-semibold text-slate-200 ring-1 ring-white/25 transition hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-300">
+            <span aria-hidden>← </span>
+            {EXPLORER.loading.exit}
+          </HomeLink>
+          <p className="text-xs text-slate-300">{EXPLORER.independent}</p>
+        </div>
       </div>
     </div>
   );

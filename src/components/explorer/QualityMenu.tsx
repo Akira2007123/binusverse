@@ -29,7 +29,7 @@ export function QualityMenu({ choice, active }: { choice: QualityChoice; active:
         <ul
           role="menu"
           aria-label={t.label}
-          className="absolute right-0 z-20 mt-2 w-56 overflow-hidden rounded-xl bg-[#00284a]/95 p-1 shadow-xl ring-1 ring-white/15 backdrop-blur"
+          className="absolute right-0 z-20 mt-2 max-h-[calc(100dvh-8rem)] w-56 overflow-y-auto overscroll-contain rounded-xl bg-[#00284a]/95 p-1 shadow-xl ring-1 ring-white/15 backdrop-blur"
         >
           {CHOICES.map((c) => (
             <li key={c} role="none">

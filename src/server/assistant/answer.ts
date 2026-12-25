@@ -3,7 +3,7 @@ import type { Answer } from "@/lib/assistant";
 import { isEnglish } from "@/lib/language";
 import type { Lang } from "@/lib/locale";
 import { ASSISTANT_LIMITS as limits } from "../config";
-import { isGreeting, isThanks, needsHelp, withoutPersonalData } from "./fixed";
+import { isGreeting, isThanks, mayNeedHelp, needsHelp, withoutPersonalData } from "./fixed";
 import { closest, SOURCES, type Source } from "./knowledge";
 import { askModel, type ChatMessage } from "./model";
 
@@ -152,6 +152,8 @@ const prepared = (source: Source): Answer => ({
 /** Yang tampil untuk balasan ini. null = AI mati atau terlalu lama, jadi dari teks menunya. */
 export function decide(question: string, reply: string | null): Answer {
   const checked = reply === null ? null : readReply(reply);
+  const byAi = checked?.kind === "answer" && checked.by === "ai";
+  if (!byAi && mayNeedHelp(question)) return { kind: "help" };
   const source = checked ? null : closest(question);
   const result = checked ?? (source ? prepared(source) : { kind: "none" as const });
   // "Makasih, membantu banget" bukan pertanyaan yang tidak terjawab.
@@ -161,7 +163,10 @@ export function decide(question: string, reply: string | null): Answer {
 export async function answer(question: string, previous?: string, lang?: Lang): Promise<Answer> {
   if (needsHelp(question)) return { kind: "help" };
   if (isGreeting(question)) return { kind: "greeting" };
-  // Yang tadi dijawab dengan teks tetap juga tidak ikut terkirim sebagai pertanyaan sebelumnya.
-  const context = previous && !needsHelp(previous) && !isGreeting(previous) ? previous : undefined;
+  // Yang tadi (mungkin) dijawab dengan teks tetap juga tidak ikut terkirim sebagai pertanyaan sebelumnya.
+  const context =
+    previous && ![needsHelp, mayNeedHelp, isGreeting].some((fixed) => fixed(previous))
+      ? previous
+      : undefined;
   return decide(question, await askModel(prompt(question, context, lang)));
 }

@@ -11,10 +11,10 @@ Panelnya ada di halaman utama dan di kampus 3D. Kolom ketik hanya untuk yang sud
 
 Urutan menjawabnya (`src/server/assistant/answer.ts`):
 
-1. **Teks tetap.** Salam dijawab dengan sapaan, dan kalimat yang jelas tentang menyakiti diri atau disakiti orang dijawab dengan nomor bantuan. Keduanya tidak dikirim ke AI. Yang lebih samar dikenali AI-nya.
+1. **Teks tetap.** Salam dijawab dengan sapaan, dan kalimat yang jelas tentang menyakiti diri atau disakiti orang dijawab dengan nomor bantuan. Keduanya tidak dikirim ke AI. Nomor bantuannya tampil walaupun login, database, atau jatah pertanyaannya sedang bermasalah.
 2. **AI.** Semua jawaban menu yang bukan draf dikirim bersama pertanyaannya. AI harus menyebut sumber yang dipakainya, atau mengaku tidak tahu.
 3. **Diperiksa.** Jawaban AI yang tidak menyebut sumber yang ada, atau memuat angka, harga, email, atau tautan yang tidak tertulis di sumber itu, tidak ditampilkan. Penggantinya teks sumbernya sendiri. Kalimat yang salah tanpa semua itu tetap bisa lolos, jadi tiap jawaban AI diberi label dan tautan ke sumbernya.
-4. **Tanpa AI.** Kalau AI mati, jatahnya habis, atau dua kali tidak menjawab dalam 8 detik, yang tampil adalah jawaban menu yang paling cocok, dengan label yang berbeda.
+4. **Tanpa AI.** Kalau AI mati, jatahnya habis, atau dua kali tidak menjawab dalam 8 detik, yang tampil adalah jawaban menu yang paling cocok, dengan label yang berbeda. Kalimat yang samar tentang menyakiti diri atau kekerasan, yang biasanya dinilai AI, tetap mendapat nomor bantuan lewat daftar polanya di `src/server/assistant/fixed.ts`. Daftar yang sama dipakai kalau AI menyala tetapi tidak menemukan jawabannya. Daftar itu tidak mungkin lengkap, jadi teks "tidak menemukan jawabannya" selalu diakhiri nomor bantuan juga.
 5. **Live Agent.** Kalau tidak ada jawabannya, Ariya mengaku tidak tahu dan menawarkan Live Agent. Itu chat Support yang sama dengan di HP dalam kampus 3D, dan dibalas dari `/admin/pesan`. Pertanyaannya disalin ke kolom pesan, tetapi baru terkirim kalau pengunjungnya menekan Kirim.
 
 Pertanyaan berbahasa Inggris dijawab dalam bahasa Inggris, termasuk teks tetapnya. Di `/en` jawaban menu dan tampilan panelnya juga berbahasa Inggris (`src/content/guide.en.ts`). Di halaman lain keduanya tetap berbahasa Indonesia, jadi tanpa AI yang tampil teks Indonesia dengan keterangannya.
@@ -28,9 +28,9 @@ Mengubah jawaban menu di `src/content/guide.ts` otomatis mengubah sumber AI-nya 
 Setiap pertanyaan yang diketik dicatat di tabel `AssistantQuestion` di Supabase, dan dibaca di website admin, menu **Pertanyaan** (`/admin/pertanyaan`). Di sana bisa dicari, disaring menurut hasilnya, dan dihapus satu per satu. Yang paling berguna adalah **Tidak terjawab**: itu daftar jawaban yang perlu ditambahkan ke `src/content/guide.ts`.
 
 - **Yang disimpan:** pertanyaannya, waktunya, hasilnya (`ai`, `menu`, atau `none`), dan ID jawaban menu yang dipakai. Email dan nomor panjang sudah diganti `[email]` dan `[nomor]`; nama yang diketik sendiri tetap ikut.
-- **Yang tidak disimpan:** siapa yang bertanya (akun, sesi, atau IP) dan jawabannya. Sapaan juga tidak, begitu pula pertanyaan yang dijawab dengan nomor bantuan karena isinya terlalu pribadi. Kalimat yang samar hanya dikenali AI, jadi selama AI-nya tidak menjawab bisa saja ada yang ikut tercatat. Hapus kalau menemukannya.
+- **Yang tidak disimpan:** siapa yang bertanya (akun, sesi, atau IP) dan jawabannya. Sapaan juga tidak, begitu pula pertanyaan yang dijawab dengan nomor bantuan karena isinya terlalu pribadi. Kalimat yang samar bisa saja lolos dan ikut tercatat. Hapus kalau menemukannya.
 - **Lamanya:** 90 hari, lalu dihapus oleh pembersihan harian (`auth_service/questions.py`). Kalau diubah, ubah juga `src/content/privacy.ts`, `guide.ts`, `assistant.ts`, dan `admin.ts`.
-- Kalau hanya pencatatannya yang gagal (misalnya tabelnya belum dibuat dengan `npm run db:setup`) atau databasenya sudah berisi 300 MB, pertanyaannya tidak tercatat, tetapi Ariya tetap menjawab. Penyebabnya ada di log Vercel, dengan nama `catat pertanyaan Ariya`. Kalau databasenya mati, Ariya ikut tidak bisa menjawab, karena loginnya diperiksa di sana.
+- Kalau hanya pencatatannya yang gagal (misalnya tabelnya belum dibuat dengan `npm run db:setup`) atau databasenya sudah berisi 300 MB, pertanyaannya tidak tercatat, tetapi Ariya tetap menjawab. Penyebabnya ada di log Vercel, dengan nama `catat pertanyaan Ariya`. Kalau databasenya mati, Ariya ikut tidak bisa menjawab, karena loginnya diperiksa di sana. Hanya nomor bantuan yang tetap tampil.
 
 ### Memasang AI
 

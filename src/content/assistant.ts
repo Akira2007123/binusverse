@@ -40,7 +40,8 @@ export const ASSISTANT = {
   fixed: {
     greeting:
       "Halo! Tanya apa saja tentang BINUSVERSE atau kampus BINUS @Alam Sutera, misalnya program studi, fasilitas, atau cara memakai kampus 3D.",
-    none: "Maaf, saya tidak menemukan jawabannya di sumber yang boleh saya pakai, jadi saya tidak mau menebak. Kamu bisa bertanya ke Live Agent. Untuk info resmi seperti biaya dan pendaftaran kuliah, buka binus.ac.id.",
+    /** Kalimat terakhirnya untuk yang tidak dikenali daftar pola di server/assistant/fixed.ts. */
+    none: "Maaf, saya tidak menemukan jawabannya di sumber yang boleh saya pakai, jadi saya tidak mau menebak. Kamu bisa bertanya ke Live Agent. Untuk info resmi seperti biaya dan pendaftaran kuliah, buka binus.ac.id. Kalau kamu sedang mengalami hal yang berat atau merasa tidak aman, telepon Healing 119 (119 ekstensi 8, 24 jam) atau SAPA 129.",
     help: "Kamu tidak harus menghadapinya sendirian. Ceritakan ke orang dewasa yang kamu percaya sekarang juga. Untuk teman bicara, hubungi Healing 119 dari Kementerian Kesehatan, 24 jam: telepon 119 ekstensi 8, atau buka healing119.id. Kalau ada yang menyakitimu, hubungi SAPA 129, layanan pemerintah untuk perempuan dan anak: telepon 129 atau WhatsApp 08111-129-129. Kalau ada bahaya saat ini, telepon 112 atau datang ke IGD terdekat.",
   },
   /** Yang sama untuk pertanyaan berbahasa Inggris (lib/language.ts) di halaman berbahasa Indonesia. */
@@ -52,7 +53,7 @@ export const ASSISTANT = {
     fixed: {
       greeting:
         "Hi! Ask me anything about BINUSVERSE or the BINUS @Alam Sutera campus, such as study programs, facilities, or how to use the 3D campus.",
-      none: "Sorry, I couldn't find the answer in the sources I'm allowed to use, so I'd rather not guess. You can ask a Live Agent. For official information such as tuition and admission, visit binus.ac.id.",
+      none: "Sorry, I couldn't find the answer in the sources I'm allowed to use, so I'd rather not guess. You can ask a Live Agent. For official information such as tuition and admission, visit binus.ac.id. If you are going through something hard or don't feel safe, call Healing 119 (119 extension 8, 24 hours) or SAPA 129.",
       help: "You don't have to face this alone. Please tell an adult you trust right now. To talk to someone, contact Healing 119 from Indonesia's Ministry of Health, 24 hours a day: call 119 extension 8, or visit healing119.id. If someone is hurting you, contact SAPA 129, the government service for women and children: call 129 or WhatsApp 08111-129-129. If you are in danger now, call 112 or go to the nearest emergency room.",
     },
   },

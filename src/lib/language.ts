@@ -13,7 +13,9 @@ const ENGLISH = words(
     "want wanna please explain good morning afternoon evening major majors faculty faculties programs classes classrooms " +
     "rooms students courses tuition fee fees scholarship rector opening hours address location facilities " +
     // Supaya nomor bantuannya juga tampil dalam bahasa penulisnya (server/assistant/fixed.ts).
-    "kill die dead suicide suicidal harm hurt hurts hurting cutting bullied beaten abused raped",
+    "kill die dead suicide suicidal harm hurt hurts hurting cutting bullied beaten abused raped unalive overdose " +
+    "nobody everyone everything nothing cares matters anymore hope hopeless worthless depressed feeling crying cry " +
+    "every night goodbye parents dad mom abusive threats",
 );
 const INDONESIAN = words(
   "apa apakah ada adalah yang yg di ke dari dan atau untuk dengan ini itu gimana gmn bagaimana cara berapa brp siapa " +
@@ -24,7 +26,7 @@ const INDONESIAN = words(
     // Supaya nomor bantuannya tampil dalam bahasa penulisnya, juga di /en (server/assistant/fixed.ts).
     "bunuh bundir diri diriku mati hidup badan badanku tubuh tubuhku gua dipukul dipukuli dipukulin dibully dibullyin " +
     "dibuli dirundung diancam disiksa dianiaya dilecehkan dilecehin diperkosa disakiti diraba digrepe dipegang pegang " +
-    "makasih terima selamat pagi siang malam",
+    "makasih terima selamat pagi siang malam capek cape bgt pgn bndir",
 );
 
 /**

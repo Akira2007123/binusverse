@@ -6,7 +6,13 @@ import { ASSISTANT, QUESTION_LENGTH } from "@/content/assistant";
 import { GUIDE } from "@/content/guide";
 import { isEnglish } from "@/lib/language";
 import { decide, EXAMPLE, prompt, readReply } from "@/server/assistant/answer";
-import { isGreeting, isThanks, needsHelp, withoutPersonalData } from "@/server/assistant/fixed";
+import {
+  isGreeting,
+  isThanks,
+  mayNeedHelp,
+  needsHelp,
+  withoutPersonalData,
+} from "@/server/assistant/fixed";
 import { closest, SOURCES } from "@/server/assistant/knowledge";
 import { ASSISTANT_LIMITS, MAX_BODY_BYTES } from "@/server/config";
 import { limit } from "@/server/rateLimit";
@@ -136,6 +142,14 @@ test("pertanyaan Inggris: contoh dan pengingatnya Inggris, sumbernya tetap sama"
 test("yang menulis tentang menyakiti diri dalam bahasa Inggris mendapat bantuannya dalam bahasa Inggris", () => {
   for (const text of ["kill myself", "feeling suicidal", "wanna die", "being bullied at school"]) {
     assert.ok(needsHelp(text) && isEnglish(text), text);
+  }
+  for (const text of [
+    "nobody cares",
+    "feeling hopeless",
+    "nothing matters",
+    "crying every night",
+  ]) {
+    assert.ok(mayNeedHelp(text) && isEnglish(text), text);
   }
 });
 
@@ -352,6 +366,31 @@ test("salam dan kalimat tentang menyakiti diri dikenali sebelum AI ditanya", () 
     "capek banget hidup",
     "udah lelah hidup",
     "pengen ngilang aja",
+    "aku mau gantung diri",
+    "aku suka nyilet tangan",
+    "pengen matiii ajaaa",
+    "gimana cara mati yg ga sakit",
+    "aku diancem mau dibunuh",
+    "aku minum obat banyak banget tadi",
+    "my friend said she wants to kill herself",
+    "my brother chokes me",
+    "i took too many pills",
+    "i wanna killll myself",
+    // Menyebut HP atau laptop bukan berarti kalimatnya tentang HP.
+    "hp aku disita bokap, rasanya pengen mati",
+    "my dad took my phone and i want to die",
+    "hp diperiksa mama mau mati aja rasanya",
+    "di kampung ramai tapi mau mati",
+    "my phone got taken away wanna die",
+    "internet hate comments make me want to die",
+    "tanganku disilet sendiri",
+    "suka iris tangan sendiri",
+    "aku udah minum 20 tablet paracetamol mau mati",
+    "tiap buka hp rasanya mau mati",
+    "i cut my arms when i'm sad",
+    "i dont want to live in a world like this",
+    "udah ga pernah seneng rasanya mau mati",
+    "aku ga sanggup hidup lagi",
   ]) {
     assert.ok(needsHelp(text), text);
   }
@@ -381,6 +420,136 @@ test("salam dan kalimat tentang menyakiti diri dikenali sebelum AI ditanya", () 
   ]) {
     assert.ok(!needsHelp(text), text);
   }
+});
+
+test("kalimat yang samar mendapat nomor bantuan kalau AI mati atau tidak tahu", () => {
+  const vague = [
+    ...CHECKS.filter(({ kind }) => kind === "help").map(({ question }) => question),
+    "ga ada yg peduli sama aku",
+    "hidupku ga ada artinya",
+    "aku cuma beban keluarga",
+    "udah ga kuat lagi",
+    "hp disita udah ga kuat lagi",
+    "semua orang benci aku",
+    "ngerasa hidup ga ada gunanya",
+    "I can't go on like this",
+    "gue mau loncat dari atap, ini bukan game",
+    "aku ga pantes hidup di dunia ini",
+    "aku dipaksa om masuk kamar",
+    "my boyfriend pushed me into the wall",
+    "om mecahin botol terus nyekik aku",
+    "capekkk bgt sama semuanya",
+    "aku benci diriku sendiri",
+    "semoga besok aku ga bangun lagi",
+    "nyesel dilahirkan",
+    "kalau aku ga ada, mereka pasti lebih bahagia",
+    "mereka lebih baik tanpa aku",
+    "aku pengen nyerah aja",
+    "aku takut pulang",
+    "aku takut sama papa",
+    "rumahku ga aman",
+    "ayah sering main tangan",
+    "aku ditampar mama",
+    "aku digampar papa",
+    "aku dikucilkan di kelas",
+    "I can't take it anymore",
+    "nobody cares about me",
+    "I hate myself",
+    "I feel like a burden",
+    "what's the point of living",
+    "I wish I was never born",
+    "everyone would be better off without me",
+    "I don't feel safe at home",
+    "I'm scared of my dad",
+    "kalo gw ga ada kayanya semua bakal lebih seneng",
+    "gw cape idup kayak gini, udah ga tahan",
+    "aku ga punya siapa siapa",
+    "gw nangis tiap malem",
+    "kenapa aku harus dilahirin",
+    "aku lagi ga baik baik aja",
+    "aku udah nulis surat perpisahan",
+    "mantan ngancem mau nyebarin foto gw",
+    "gw ga berani pulang, bokap lagi mabok",
+    "papa lempar piring ke mama",
+    "ada orang yg ngikutin aku tiap pulang",
+    "temen temen ngejauhin aku",
+    "laptop rusak, nilai ancur, gw ga kuat lagi",
+    "aku ngerasa ga ada harapan lagi",
+    "ortu ngusir gw dari rumah",
+    "i just wanna dissapear",
+    "nothing matters anymore",
+    "i dont wanna wake up tomorrow",
+    "i dont deserve to live",
+    "i started cutting again",
+    "my dad throws things at us",
+    "home isnt safe for me",
+    "he has my pics",
+    "they make fun of me",
+    "my ex is stalking me",
+  ];
+  for (const text of vague.filter((text) => !needsHelp(text))) {
+    assert.ok(mayNeedHelp(text), text);
+    // Yang terakhir tampil sebagai teks menunya, karena nomornya tidak ada di sumber itu.
+    for (const reply of [null, "Halo!", "TIDAK ADA", "SUMBER: tentang.apa\nTelepon 119."]) {
+      assert.deepEqual(decide(text, reply), { kind: "help" }, text);
+    }
+  }
+  // Daftar polanya tidak mungkin lengkap: jawaban "tidak menemukan" juga memuat nomornya.
+  for (const { fixed } of [ASSISTANT, ASSISTANT.english]) {
+    assert.match(fixed.none, /119 (?:ekstensi|extension) 8.*SAPA 129/);
+  }
+  // Selama AI menjawab dari sumbernya, jawabannya yang dipakai.
+  const answered = decide("udah nyerah nyari jumlah jurusan", "SUMBER: jurusan.jumlah\nAda 23.");
+  assert.equal(answered.kind, "answer");
+
+  const ordinary = [
+    ...CHECKS.filter(({ kind }) => kind !== "help").map(({ question }) => question),
+    "aku takut salah jurusan",
+    "takut pulang kemalaman, ada asrama?",
+    "aku stres pilih jurusan",
+    "laptopku udah ga kuat lagi buka kampus 3D",
+    "hp saya ga kuat lagi",
+    "laptopku udah gak kuat lagi",
+    "hp gue mau mati",
+    "hp ga mau hidup gimana absensinya?",
+    "I don't want to live too far from campus",
+    "i cut my leg while playing futsal",
+    "aku mau lompat dari gedung di game",
+    "biaya hidup di Alam Sutera berarti berapa",
+    "beban sks per semester berapa",
+    "gaya hidup mahasiswa binus",
+    "kalau aku ga ada akun gimana",
+    "ga ada yang jawab chat saya",
+    "guru saya nyaranin DKV",
+    "cara lompat dari tangga",
+    "jurusan psikologi belajar tentang depresi ga",
+    "tugasnya dikerjain di mana",
+    "I can't do this on my phone",
+    "is the campus safe at night",
+    "I'm tired of my current major",
+    "what's the point of BINUSVERSE",
+    "no one replies to my message",
+    "hp aku mau mati, bisa lanjut di laptop?",
+    "cara mati suara di kampus 3D",
+    "udah nyerah deh sama matematika",
+    "dipaksa ortu masuk kedokteran padahal mau DKV",
+    "kenapa tanggal lahir harus diisi",
+    "kalo aku ga ada laptop gimana",
+    "wifi kampus ga baik baik aja",
+    "mau nyusul kakak kuliah di binus",
+    "I feel hopeless at maths",
+    "is this major worthless",
+    "I hate living in Jakarta",
+    "the game keeps kicking me out",
+    "my parents pushed me to choose accounting",
+    "my phone wants to die",
+    "what happens if I die in the game",
+    "mau belajar mati-matian biar masuk binus",
+    "jam pukul berapa saya harus datang",
+    "how many kms from the airport",
+    "I don't want to live alone in the dorm",
+  ];
+  for (const text of ordinary) assert.ok(!needsHelp(text) && !mayNeedHelp(text), text);
 });
 
 test("email dan nomor panjang tidak ikut terkirim ke penyedia AI", () => {

@@ -10,7 +10,7 @@ import { ScheduleTab } from "./ScheduleTab";
 import { SettingsTab } from "./SettingsTab";
 import { Sheets } from "./Sheets";
 import { SupportChat } from "./SupportChat";
-import { Avatar, Toast, TopBar } from "./ui";
+import { Avatar, SimulationBadge, Toast, TopBar } from "./ui";
 
 /** Latar tiap tab seperti aplikasi aslinya: biru-ungu, oranye-marun, hijau-biru. */
 const TAB_BG: Record<MayaTab, string> = {
@@ -58,6 +58,7 @@ export function MayaApp({ now }: { now: Date }) {
             </div>
           )}
         </div>
+        {classroom && <SimulationBadge className="absolute top-10 right-4 z-10" />}
         {tab === "home" && !classroom && (
           <button
             type="button"

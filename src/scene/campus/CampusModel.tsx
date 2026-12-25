@@ -17,6 +17,9 @@ function reportGlbBytes(e: ProgressEvent) {
   useExplorerStore.getState().setGlbProgress(Math.min(e.loaded / MODEL.bytes, 1));
 }
 
+/** useLoader juga mengingat unduhan yang gagal, jadi dilupakan dulu sebelum "Coba lagi" (F-02). */
+export const forgetModel = () => useLoader.clear(GLTFLoader, MODEL.url);
+
 /**
  * Gedung kampus dari file Blender (scripts/blend), satu mesh per material. Warna
  * dan bentuknya apa adanya dari Blender; cahaya dan bayangan dihitung di browser.

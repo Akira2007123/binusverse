@@ -3,6 +3,8 @@ export const EXPLORER = {
   metaTitle: "Campus Explorer · BINUSVERSE",
   metaDescription: "Jelajahi kampus BINUS Alam Sutera versi 3D langsung dari browser.",
   title: "Campus Explorer",
+  /** Selalu tampil di kampus 3D, supaya tidak dikira situs resmi. */
+  independent: "Bukan situs resmi BINUS",
   back: "Keluar",
   /** Disambung ke "Keluar" untuk pembaca layar. */
   backHint: "ke halaman utama",

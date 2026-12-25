@@ -35,6 +35,7 @@ export function RotateDeviceNotice() {
       <HomeLink className="rounded-full px-5 py-2 text-sm font-semibold text-slate-200 ring-1 ring-white/30 transition hover:bg-white/10">
         ← {EXPLORER.back}
       </HomeLink>
+      <p className="text-xs text-slate-300">{EXPLORER.independent}</p>
     </div>
   );
 }

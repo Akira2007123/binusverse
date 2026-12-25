@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, type ReactNode } from "react";
-import { CLASS_KIND_LABEL, MAYA, STUDENT, type ClassKind } from "@/content/phone";
+import { CLASS_KIND_LABEL, MAYA, PHONE, STUDENT, type ClassKind } from "@/content/phone";
 import { usePhoneStore } from "@/stores/phoneStore";
 import { BuildingIcon, ChevronDownIcon, ScanIcon, VideoIcon, WifiIcon } from "../icons";
 
@@ -12,6 +12,17 @@ export function Avatar({ className = "" }: { className?: string }) {
       className={`flex items-center justify-center rounded-full bg-gradient-to-br from-sky-400 to-blue-600 font-extrabold text-white ring-2 ring-white ${className}`}
     >
       {STUDENT.initials}
+    </span>
+  );
+}
+
+/** Penanda di layar yang tidak memuat baris atas, supaya tidak dikira aplikasi resminya. */
+export function SimulationBadge({ className = "" }: { className?: string }) {
+  return (
+    <span
+      className={`rounded-full bg-orange-100 px-2 py-0.5 text-[10px] font-bold tracking-wide text-orange-800 uppercase ring-1 ring-orange-300 ${className}`}
+    >
+      {PHONE.app.badge}
     </span>
   );
 }
@@ -99,7 +110,10 @@ export function Sheet({ title, children }: { title?: string; children: ReactNode
         aria-label={title}
         className="maya-sheet relative max-h-[85%] overflow-y-auto rounded-t-3xl bg-white px-4 pt-2 pb-7 text-slate-900 shadow-2xl"
       >
-        <span className="mx-auto mb-3 block h-1 w-12 rounded-full bg-slate-300" />
+        <div className="mb-2 flex justify-end">
+          <span className="absolute top-2 left-1/2 h-1 w-12 -translate-x-1/2 rounded-full bg-slate-300" />
+          <SimulationBadge />
+        </div>
         {title && <h3 className="mb-3 text-sm font-bold">{title}</h3>}
         {children}
       </div>

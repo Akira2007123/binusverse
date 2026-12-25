@@ -53,8 +53,9 @@ export function ExplorerFallback({
   onForce?: () => void;
 }) {
   return (
-    <div className="landing-bg absolute inset-0 z-20 flex items-center justify-center overflow-y-auto px-6 py-20 text-white short:py-14">
-      <div className="flex w-full max-w-lg flex-col items-center gap-6 text-center">
+    <div className="landing-bg absolute inset-0 z-20 flex justify-center overflow-y-auto px-6 py-20 text-white short:py-14">
+      {/* my-auto, bukan items-center: di layar pendek bagian atasnya tetap bisa digulir. */}
+      <div className="my-auto flex w-full max-w-lg flex-col items-center gap-6 text-center">
         <span className="flex h-12 w-12 items-center justify-center rounded-full bg-amber-400/15 text-amber-200 ring-1 ring-amber-300/40">
           <Icon name="info" className="h-6 w-6" />
         </span>
@@ -76,6 +77,7 @@ export function ExplorerFallback({
         <HomeLink className="text-sm font-semibold text-slate-200 underline-offset-4 hover:text-white hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-300">
           {EXPLORER.loading.exit}
         </HomeLink>
+        <p className="text-xs text-slate-300">{EXPLORER.independent}</p>
       </div>
     </div>
   );

@@ -39,9 +39,15 @@ function softwareAllowed(): boolean {
 }
 
 // Three.js membaca window saat diimpor, jadi kanvas dimuat hanya di browser.
-const CampusScene = dynamic(() => import("@/scene/CampusScene"), {
-  ssr: false,
-});
+let forgetModel = () => {};
+const CampusScene = dynamic(
+  () =>
+    import("@/scene/CampusScene").then((scene) => {
+      forgetModel = scene.forgetModel;
+      return scene;
+    }),
+  { ssr: false },
+);
 
 export function CampusExplorer() {
   const env = useClientEnvironment();
@@ -68,6 +74,10 @@ export function CampusExplorer() {
     resetLoading();
     setAttempt((n) => n + 1);
   };
+  const retryScene = () => {
+    forgetModel();
+    reloadScene();
+  };
   // Hanya HP yang wajib landscape; tablet boleh portrait.
   const mustRotate = env?.device === "mobile" && portrait;
   // WebGL tanpa kartu grafis: tanya dulu sebelum memuat kampus yang akan
@@ -87,7 +97,7 @@ export function CampusExplorer() {
     <main className="fixed inset-0 touch-none overflow-hidden overscroll-none bg-[#003a6b] text-white select-none">
       <div className="absolute inset-0">
         {!env ? null : run3d ? (
-          <SceneErrorBoundary onRetry={reloadScene}>
+          <SceneErrorBoundary onRetry={retryScene}>
             <CampusScene
               key={`${attempt}-${qualityChoice}-${quality}`}
               quality={quality}
@@ -134,6 +144,15 @@ export function CampusExplorer() {
 
       {mustRotate && <RotateDeviceNotice />}
 
+      {/* Sebelum HUD, supaya menu kualitas terbuka di atasnya. */}
+      {run3d && sceneReady && (
+        <p className="pointer-events-none absolute inset-x-0 top-28 flex justify-center px-4 short:hidden 2xl:top-5">
+          <span className="rounded-full bg-[#003a6b]/80 px-3 py-1 text-center text-xs leading-5 text-slate-100 ring-1 ring-white/15">
+            {EXPLORER.placeholderNote}
+          </span>
+        </p>
+      )}
+
       {/* HUD atas: tombol keluar, HP, Teleport, judul, zona aktif */}
       <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-3 p-3 sm:p-4">
         <div className="flex items-center gap-2">
@@ -179,17 +198,10 @@ export function CampusExplorer() {
             <span className="sr-only">{EXPLORER.zoneLabel}: </span>
             {zoneName}
           </p>
+          <p className="text-xs text-slate-200">{EXPLORER.independent}</p>
           {env && <QualityMenu choice={qualityChoice} active={quality} />}
         </div>
       </div>
-
-      {run3d && sceneReady && (
-        <p className="pointer-events-none absolute inset-x-0 top-20 flex justify-center px-4 xl:top-5 short:hidden">
-          <span className="rounded-full bg-[#003a6b]/80 px-3 py-1 text-center text-xs leading-5 text-slate-100 ring-1 ring-white/15">
-            {EXPLORER.placeholderNote}
-          </span>
-        </p>
-      )}
 
       {run3d && env && <TeleportMenu touch={env.touch} />}
       {run3d && env && <InGamePhone touch={env.touch} />}

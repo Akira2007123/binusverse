@@ -2,7 +2,7 @@ import { copyFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { parseEnv } from "node:util";
 import "./env";
 import { isEnglish } from "@/lib/language";
-import { decide, prompt } from "@/server/assistant/answer";
+import { decide, prompt, readReply } from "@/server/assistant/answer";
 import { ModelError, requestModel } from "@/server/assistant/model";
 import { envLines, withValues } from "../../prisma/setup/address";
 import { ask, askHidden, assertTerminal } from "../../prisma/setup/ask";
@@ -131,6 +131,8 @@ async function main() {
     const good =
       result.kind === kind &&
       !foreign &&
+      // Tanpa ini yang dinilai daftar pola di fixed.ts, bukan AI-nya.
+      (kind !== "help" || (reply !== null && readReply(reply)?.kind === "help")) &&
       (result.kind !== "answer" ||
         (result.by === "ai" && from!.some((id) => sources.includes(id))));
     if (good) passed += 1;

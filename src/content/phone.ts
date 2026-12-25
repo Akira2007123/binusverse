@@ -315,7 +315,8 @@ export const MAYA = {
     failBody: (where: string) =>
       `Di simulasi ini, "tersambung ke WiFi kampus" berarti berdiri di dalam ruangannya. Pergi ke ${where} di kampus 3D, lalu buka HP dan coba lagi.`,
     teleport: (room: string) => `Teleport ke ${room}`,
-    online: "Kelas online: kehadiran tercatat lewat video conference.",
+    online:
+      "Kelas online: kehadiran tercatat lewat video conference. Ini simulasi, bukan absensi resmi.",
     /** Absen dicoba sebelum kelasnya dimulai: tetap boleh, tetapi diberi tahu dengan jujur. */
     earlyTitle: "Latihan absen berhasil",
     earlyBody: (start: string) =>

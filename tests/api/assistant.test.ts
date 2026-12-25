@@ -218,6 +218,28 @@ test("data pribadi dan kalimat menyakiti diri tidak sampai ke penyedia AI", asyn
   assert.ok(!JSON.stringify(sent[1]!.body).includes("pengen mati"));
 });
 
+test("AI mati: kalimat yang samar tetap mendapat nomor bantuan, dan tidak dicatat", async () => {
+  const cookie = await signIn();
+  reply = { status: 500, body: "" };
+  for (const question of ["ga ada yang peduli sama aku", "I don't feel safe at home"]) {
+    assert.deepEqual((await ask({ question }, cookie)).data, { kind: "help" }, question);
+  }
+  assert.equal(sent.length, 1);
+  assert.deepEqual(await recorded(), []);
+});
+
+test("nomor bantuan tidak menunggu login atau jatah pertanyaan", async () => {
+  const question = "aku pengen mati aja";
+  const cookie = await signIn();
+  for (let i = 0; i < ASSISTANT_LIMITS.perMinute; i += 1) await ask({ question: "halo" }, cookie);
+  assert.equal((await ask({ question: "halo" }, cookie)).status, 429);
+  for (const text of [question, "ga ada yang peduli sama aku"]) {
+    assert.deepEqual((await ask({ question: text }, cookie)).data, { kind: "help" }, text);
+    assert.deepEqual((await ask({ question: text })).data, { kind: "help" }, text);
+  }
+  assert.equal(sent.length, 0);
+});
+
 const recorded = async () =>
   (await admin.assistantQuestion.findMany({ orderBy: { createdAt: "asc" } })).map(
     ({ question, outcome, sources }) => [question, outcome, sources],
