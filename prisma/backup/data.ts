@@ -84,6 +84,7 @@ export async function plan(prisma: PrismaClient, backup: Backup) {
   const ids = new Map(now.visitors.map((visitor) => [visitor.id, visitor.emailKey]));
   const emails = new Set(now.visitors.map((visitor) => visitor.emailKey));
   const names = new Set(now.admins.flatMap(({ id, username }) => [id, username]));
+  // Kedua kalimat di bawah ditulis auth_service/routes.py dan auth_service/__main__.py.
   const deleted = new Set(
     now.events
       .filter(({ kind, createdAt }) => kind === "visitor_deleted" && createdAt > backup.madeAt)

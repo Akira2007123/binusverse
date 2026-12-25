@@ -276,6 +276,9 @@ test("perintah akun: aturan kata sandi, ganti kata sandi, dan hapus", async () =
   command(["hapus", "editor"]);
   assert.equal(await findAdmin(again.token), null);
   assert.equal(await admin.adminCredential.count(), 1);
+  // Kalimatnya dibaca lagi oleh db:restore, supaya akun yang dihapus tidak ikut dipulihkan.
+  const where = { kind: "admin_account", detail: "editor dihapus" };
+  assert.equal(await admin.securityEvent.count({ where }), 1);
 });
 
 test("dua website: yang admin hanya melayani admin, yang publik sama sekali tidak", async () => {
@@ -429,6 +432,39 @@ test("akun database website tidak bisa membaca hash atau membuat sesi admin", as
     await web.$disconnect();
     await service.$disconnect();
   }
+});
+
+test("galat tak terduga: 500 dan log berisi tempatnya, tanpa isi galatnya", async () => {
+  const output = python(`
+import io, json, sys
+from wsgiref.util import setup_testing_defaults
+from auth_service import web
+
+def broken(request):
+    raise RuntimeError("isi rahasia")
+
+environ = {"REQUEST_METHOD": "GET"}
+setup_testing_defaults(environ)
+sys.stderr = io.StringIO()
+status = []
+app = web.make_app("account", 60, {"GET": broken})
+body = b"".join(app(environ, lambda line, headers: status.append(line)))
+print(json.dumps({"status": status, "body": body.decode(), "log": sys.stderr.getvalue()}))
+`);
+  const { status, body, log } = JSON.parse(output) as {
+    status: string[];
+    body: string;
+    log: string;
+  };
+  assert.deepEqual(status, ["500 Internal Server Error"]);
+  assert.equal((JSON.parse(body) as { error: { code: string } }).error.code, "INTERNAL");
+  assert.match(log, /"code": "INTERNAL", "type": "RuntimeError", "at": "web\.py:\d+"/);
+  assert.doesNotMatch(body + log, /rahasia/);
+  const events = await admin.securityEvent.findMany();
+  assert.deepEqual(
+    events.map(({ kind, detail }) => [kind, detail]),
+    [["server_error", "account"]],
+  );
 });
 
 test("database mati: 503 tanpa membocorkan alamat, dan log tidak memuat isian", async () => {

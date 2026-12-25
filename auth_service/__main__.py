@@ -98,6 +98,7 @@ def _manage(command: str, username: str | None) -> None:
         if command != "buat" and username not in names:
             sys.exit(f"Akun {username} tidak ada.")
     if command == "hapus":
+        # "nama dihapus" di catatannya dibaca lagi oleh prisma/backup/data.ts: jangan diubah.
         action, done = lambda cursor: admins.delete_admin(cursor, username), "dihapus"
     else:
         # Koneksi baru dibuka setelah kata sandi diketik, karena yang lama bisa sudah diputus.

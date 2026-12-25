@@ -2,12 +2,14 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { after, before, test } from "node:test";
 import { POST as selectOption } from "@/app/api/v1/ai-guide/selections/route";
+import { POST as ask } from "@/app/api/v1/assistant/route";
 import { POST as checkIn } from "@/app/api/v1/attendance-demo/check-in/route";
 import { GET as hotspots } from "@/app/api/v1/campus/hotspots/route";
 import { GET as zones } from "@/app/api/v1/campus/zones/route";
 import { POST as startSession } from "@/app/api/v1/sessions/route";
 import { POST as tourEvent } from "@/app/api/v1/tour/events/route";
 import { findAdmin } from "@/server/adminSession";
+import { recordQuestion } from "@/server/assistant/record";
 import { isSignedIn } from "@/server/visitorSession";
 import { listHotspots, openGuideOption } from "@/server/contentService";
 import { db } from "@/server/db";
@@ -78,6 +80,7 @@ test("semua masukan API menolak isian SQL sebelum sampai ke database", async () 
         post("tour/events", { checkpointId: "lobby", eventType: attack }, { cookie }),
       ),
       status: await checkIn(post("attendance-demo/check-in", { status: attack }, { cookie })),
+      lang: await ask(post("assistant", { question: "halo", lang: attack })),
       "nama field": await startSession(post("sessions", { [attack]: 1 }, { cookie })),
       "bentuk objek": await selectOption(
         post("ai-guide/selections", { optionId: { not: attack } }, { cookie }),
@@ -119,6 +122,19 @@ test("tanpa validasi pun isian hanya dicari sebagai teks biasa", async () => {
     const [row] = await db().$queryRaw<{ text: string }[]>`SELECT ${attack} AS text`;
     assert.equal(row!.text, attack);
   }
+  assert.deepEqual(await snapshot(), initial);
+});
+
+test("pertanyaan ke Ariya tersimpan sebagai teks biasa", async () => {
+  const initial = await snapshot();
+  const attacks = ATTACKS.filter((text) => !text.includes("\0"));
+  for (const attack of attacks) await recordQuestion(attack, { kind: "none" });
+  const saved = await admin.assistantQuestion.findMany({ orderBy: { id: "asc" } });
+  assert.deepEqual(
+    saved.map(({ question }) => question),
+    attacks,
+  );
+  await admin.assistantQuestion.deleteMany();
   assert.deepEqual(await snapshot(), initial);
 });
 

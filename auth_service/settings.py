@@ -3,6 +3,7 @@
 import os
 
 ADMIN_SESSION_HOURS = 8
+# Disalin ke src/lib/signedIn.ts, dan tertulis di pemberitahuan privasi.
 VISITOR_SESSION_HOURS = 7 * 24
 
 # Tebakan kata sandi per akun, dihitung di database, jadi berlaku di semua server.
@@ -12,7 +13,8 @@ LOGIN_WINDOW_MINUTES = 15
 # Pemiliknya bisa masuk lagi lewat Lupa kata sandi.
 VISITOR_LOGIN_LIMIT_PER_DAY = 100
 
-# Kode verifikasi lewat email.
+# Kode verifikasi lewat email. Dua yang pertama disalin ke src/components/account/CodeStep.tsx dan
+# src/lib/pendingCode.ts, dan tertulis di src/content/account.ts.
 CODE_DIGITS = 8
 CODE_MINUTES = 15
 CODE_TRIES = 5

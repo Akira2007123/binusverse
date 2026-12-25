@@ -129,6 +129,7 @@ def _delete_visitor(request: Request) -> Reply:
             deleted = visitors.delete(cursor, visitor_id)
             if deleted:
                 name = admins.username_of(cursor, admin_id)
+                # Dibaca lagi oleh prisma/backup/data.ts, jadi "ID nomor " di depan jangan diubah.
                 events.record(cursor, "visitor_deleted", f"ID {visitor_id} oleh {name}")
         return Reply(200, {"deleted": deleted})
 

@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { after, before, test } from "node:test";
 import { createPrisma } from "@/server/createPrisma";
 import { SEED } from "../../prisma/seed/content";
 import { ACCOUNTS, setUpAccount } from "../../prisma/accounts";
 import { syncContent } from "../../prisma/seed/sync";
-import { admin, closeDatabase, prepareDatabase, WEB, webUrl } from "./database";
+import { admin, adminUrl, closeDatabase, prepareDatabase, WEB, webUrl } from "./database";
 
 before(prepareDatabase);
 after(closeDatabase);
@@ -68,6 +69,19 @@ test("migrasi di database kosong membuat tepat 10 tabel ERD dan 12 tabel tambaha
   );
   for (const columns of Object.values(actual)) columns.sort();
   assert.deepEqual(actual, expected);
+});
+
+test("hasil migrasi sama dengan schema.prisma, sampai tipe kolom dan index", () => {
+  const { status, stdout, stderr } = spawnSync(
+    process.execPath,
+    [
+      ...["node_modules/prisma/build/index.js", "migrate", "diff", "--exit-code"],
+      ...["--from-config-datasource", "--to-schema", "prisma/schema.prisma"],
+    ],
+    { env: { ...process.env, DATABASE_ADMIN_URL: adminUrl() }, encoding: "utf8" },
+  );
+  // 0: sama persis. 2: ada yang berbeda, daftarnya di stdout.
+  assert.equal(status, 0, `${stdout}${stderr}`);
 });
 
 test("semua relasi punya foreign key", async () => {
