@@ -77,6 +77,8 @@ export function TeleportMenu({ touch }: { touch: boolean }) {
     }
     if (wasLocked.current) {
       wasLocked.current = false;
+      // Ditutup oleh HP yang baru dibuka: isinya diklik dengan mouse, jadi jangan dikunci.
+      if (usePhoneStore.getState().open) return;
       // Bisa ditolak browser (misalnya setelah Esc); pemain tinggal klik layar.
       document
         .querySelector("canvas")

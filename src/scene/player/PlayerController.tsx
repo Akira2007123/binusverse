@@ -183,6 +183,8 @@ export function PlayerController() {
       }
       const dir = KEYS[e.code];
       if (!dir) return;
+      // Ctrl+S, Ctrl+D, dan Alt+Kiri milik browser, kecuali arah itu memang sedang ditahan.
+      if (down && (e.ctrlKey || e.metaKey || e.altKey) && !pressed.current[dir]) return;
       pressed.current[dir] = down;
       e.preventDefault();
     };

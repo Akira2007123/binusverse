@@ -603,6 +603,37 @@ test("hanya admin yang sudah masuk bisa melihat dan menghapus pengunjung", async
   assert.equal((await profile(visitorToken)).status, 200);
 });
 
+test("penghapusan pendaftar langsung dikabarkan lewat email, dan emailnya boleh gagal", async () => {
+  const port = PORT + 3;
+  // Tidak ada yang mendengarkan di 127.0.0.1:465.
+  const log = await startService(port, [], {
+    ...{ MAIL_HOST: "127.0.0.1", MAIL_USER: "a@gmail.com", MAIL_PASSWORD: "abcd efgh" },
+  });
+  const { id } = await admin.visitor.create({
+    data: { name: "x", email: "x@gmail.com", emailKey: "x", phone: "x", school: "x" },
+  });
+  const { token } = await send("admin/session", "POST", ADMIN, { port });
+  /** Tiap percobaan kirim yang gagal meninggalkan satu baris log. Log dibaca lewat pipa. */
+  const attempts = async (expected: number) => {
+    const count = () => log().match(/"route": "notify".*"MAIL_UNAVAILABLE"/g)?.length ?? 0;
+    for (let wait = 0; count() < expected && wait < 200; wait += 1) {
+      await new Promise((resolve) => setTimeout(resolve, 10));
+    }
+    assert.equal(count(), expected);
+  };
+  const remove = (target: number) =>
+    send("admin/visitors", "DELETE", { id: `${target}` }, { ...cookie("bv_admin", token), port });
+  await attempts(1); // login adminnya
+  assert.deepEqual((await remove(id + 1)).data, { deleted: false }, "tidak ada yang dikabarkan");
+  const removed = await remove(id);
+  assert.deepEqual([removed.status, removed.data], [200, { deleted: true }]);
+  await attempts(2);
+  const { notifiedAt } = await admin.securityEvent.findFirstOrThrow({
+    where: { kind: "visitor_deleted" },
+  });
+  assert.equal(notifiedAt, null, "yang gagal terkirim dicoba lagi nanti");
+});
+
 test("admin bisa mencari dan menyaring pengunjung menurut sekolah dan tanggal daftar", async () => {
   const people = [
     // Jam di database UTC. 24 Desember 17.00 UTC sudah tanggal 25 di WIB.

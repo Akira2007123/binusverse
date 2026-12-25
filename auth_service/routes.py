@@ -131,7 +131,9 @@ def _delete_visitor(request: Request) -> Reply:
                 name = admins.username_of(cursor, admin_id)
                 # Dibaca lagi oleh prisma/backup/data.ts, jadi "ID nomor " di depan jangan diubah.
                 events.record(cursor, "visitor_deleted", f"ID {visitor_id} oleh {name}")
-        return Reply(200, {"deleted": deleted})
+    if deleted:
+        notify()
+    return Reply(200, {"deleted": deleted})
 
 
 def _inbox(cursor: Cursor, visitor_id: int | None) -> Reply:

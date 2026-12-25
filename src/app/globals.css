@@ -346,6 +346,7 @@ html.light .landing .bg-white\/50:not(.keep-dark, .keep-dark *) {
   background-color: rgba(0, 58, 107, 0.35);
 }
 html.light .landing .hover\:bg-white\/10:hover:not(.keep-dark, .keep-dark *),
+html.light .landing .hover\:bg-white\/12:hover:not(.keep-dark, .keep-dark *),
 html.light .landing .hover\:bg-white\/15:hover:not(.keep-dark, .keep-dark *),
 html.light .landing .hover\:bg-white\/5:hover:not(.keep-dark, .keep-dark *) {
   background-color: rgba(0, 58, 107, 0.1);

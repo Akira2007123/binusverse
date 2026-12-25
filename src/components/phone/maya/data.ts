@@ -64,7 +64,8 @@ export const totalSessionsOf = (code: string) => weekly(code).length * (SEMESTER
 export function classesOn(date: Date, now: Date): ClassMeeting[] {
   const start = semesterStart(now);
   const day = startOfDay(date);
-  const week = Math.floor((mondayOf(day).getTime() - start.getTime()) / (7 * DAY_MS));
+  // Dibulatkan, karena sepekan bisa lebih pendek satu jam di negara yang memakai jam musim panas.
+  const week = Math.round((mondayOf(day).getTime() - start.getTime()) / (7 * DAY_MS));
   if (week < 0 || week >= SEMESTER_WEEKS - 1) return [];
   return SCHEDULE.filter((s) => s.day === day.getDay())
     .sort((a, b) => a.start.localeCompare(b.start))

@@ -2,7 +2,7 @@
 
 import { Environment, Lightformer, PerformanceMonitor } from "@react-three/drei";
 import { Canvas } from "@react-three/fiber";
-import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { memo, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Object3D } from "three";
 import { CAMERA, PERFORMANCE, QUALITY, type QualityLevel } from "@/config/experience";
 import { EXPLORER } from "@/content/explorer";
@@ -67,10 +67,33 @@ const CENTER = [34, 0, 10] as const;
 /** Setengah lebar daerah berbayangan (meter): plaza 96 x 100 m dan menara 78 m. */
 const SHADOW_HALF = 85;
 
+/**
+ * Pantulan langit dan tanah di kaca gedung (tanpa unduhan HDR). Dibuat sekali per kualitas: tanpa
+ * `memo`, setiap render ulang (pindah area, buka HP) menggambar ulang pantulannya dari enam arah.
+ */
+const SkyReflection = memo(function SkyReflection({ resolution }: { resolution: number }) {
+  return (
+    <Environment frames={1} resolution={resolution} environmentIntensity={0.5}>
+      <color attach="background" args={["#b9d3ea"]} />
+      <Lightformer
+        form="rect"
+        intensity={0.6}
+        position={[0, -4, 0]}
+        rotation-x={-Math.PI / 2}
+        scale={[60, 60, 1]}
+        color="#a8a294"
+      />
+    </Environment>
+  );
+});
+
 /** Kanvas 3D Campus Explorer. Hanya dirender di browser. */
 export default function CampusScene({ quality, adaptive, touch, onContextLost }: CampusSceneProps) {
   const q = QUALITY[quality];
+  /** Kanvasnya sudah terpasang, modelnya mungkin masih diunduh. */
   const sceneBuilt = useRef(false);
+  /** Kampusnya sudah pernah tampil. */
+  const campusShown = useRef(false);
   // Sasaran matahari tidak dipasang di scene, jadi matriksnya dihitung di sini.
   const sunTarget = useMemo(() => {
     const target = new Object3D();
@@ -95,6 +118,7 @@ export default function CampusScene({ quality, adaptive, touch, onContextLost }:
   const [measuring, setMeasuring] = useState(false);
   useEffect(() => {
     if (!sceneReady) return;
+    campusShown.current = true;
     const t = setTimeout(() => setMeasuring(true), PERFORMANCE.startAfterMs);
     return () => clearTimeout(t);
   }, [sceneReady]);
@@ -105,6 +129,8 @@ export default function CampusScene({ quality, adaptive, touch, onContextLost }:
     if (!sceneBuilt.current) return;
     const store = useExplorerStore.getState();
     store.setEngineLoaded();
+    // Ditinggalkan saat modelnya masih diunduh: layar loading menunggu SceneReadySignal.
+    if (!campusShown.current) return;
     store.setAssetProgress(1);
     let second = 0;
     const first = requestAnimationFrame(() => {
@@ -136,7 +162,8 @@ export default function CampusScene({ quality, adaptive, touch, onContextLost }:
           "webglcontextlost",
           (e) => {
             e.preventDefault();
-            onContextLost();
+            // R3F juga melepas context kanvas lama saat scene diganti. Itu bukan gangguan.
+            if (gl.domElement.isConnected) onContextLost();
           },
           { once: true },
         );
@@ -147,18 +174,7 @@ export default function CampusScene({ quality, adaptive, touch, onContextLost }:
       {/* Langit siang dan kabut tipis untuk kesan jarak */}
       <SkyDome position={CENTER} />
       <fog attach="fog" args={[HORIZON, 90, 380]} />
-      {/* Pantulan langit dan tanah di kaca gedung (tanpa unduhan HDR) */}
-      <Environment frames={1} resolution={q.envResolution} environmentIntensity={0.5}>
-        <color attach="background" args={["#b9d3ea"]} />
-        <Lightformer
-          form="rect"
-          intensity={0.6}
-          position={[0, -4, 0]}
-          rotation-x={-Math.PI / 2}
-          scale={[60, 60, 1]}
-          color="#a8a294"
-        />
-      </Environment>
+      <SkyReflection resolution={q.envResolution} />
       <hemisphereLight args={["#e4efff", "#a39c8e", 0.75]} />
       <directionalLight
         position={[CENTER[0] + SUN[0], CENTER[1] + SUN[1], CENTER[2] + SUN[2]]}

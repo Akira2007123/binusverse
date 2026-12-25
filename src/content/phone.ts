@@ -124,7 +124,7 @@ export const COURSES: Course[] = [
       "Query Processing",
       "Indexing",
       "Transactions",
-      "Concurency Control",
+      "Concurrency Control",
       "Recovery",
       "NoSQL Databases",
     ],
