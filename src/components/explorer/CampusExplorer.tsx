@@ -22,7 +22,9 @@ import { PHONE } from "@/content/phone";
 import { usePhoneStore } from "@/stores/phoneStore";
 import { TeleportButton, TeleportMenu } from "./TeleportMenu";
 import { ExplorerFallback } from "./ExplorerFallback";
-import { GuideButton, GuidePanel } from "@/components/guide/GuidePanel";
+import { hudButton, hudKey } from "./styles";
+import { GuideButton } from "@/components/guide/GuideButton";
+import { GuidePanel } from "@/components/guide/GuidePanel";
 
 /** Pilihan "Tetap buka kampus 3D" di perangkat tanpa kartu grafis, berlaku selama tab terbuka. */
 const FORCE_KEY = "bv-paksa-3d";
@@ -158,7 +160,7 @@ export function CampusExplorer() {
       {/* HUD atas: tombol keluar, HP, Teleport, judul, zona aktif */}
       <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-3 p-3 sm:p-4">
         <div className="flex items-center gap-2">
-          <HomeLink className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full bg-[#003a6b]/85 px-4 py-2 text-sm font-semibold shadow-lg ring-1 ring-white/15 backdrop-blur transition hover:bg-[#004a87] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-300">
+          <HomeLink className={`${hudButton} px-4`}>
             <span aria-hidden>←</span>
             {EXPLORER.back}
             {/* Nama akses diawali teks yang terlihat (WCAG 2.5.3). */}
@@ -172,17 +174,14 @@ export function CampusExplorer() {
                 setPhoneOpen(true);
                 e.currentTarget.blur();
               }}
-              className="pointer-events-auto relative inline-flex items-center gap-1.5 rounded-full bg-[#003a6b]/85 py-2 pr-2.5 pl-3 text-sm font-semibold shadow-lg ring-1 ring-white/15 backdrop-blur transition hover:bg-[#004a87] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-300"
+              className={`${hudButton} relative pr-2.5 pl-3`}
             >
               <PhoneIcon className="h-4 w-4 text-orange-300" />
               {PHONE.button}
               <span className="sr-only">, {PHONE.open}</span>
               <NewReplies className="-top-1.5 -right-1" />
               {!env?.touch && (
-                <kbd
-                  aria-hidden
-                  className="ml-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded border border-white/25 border-b-2 bg-white/10 px-1 font-sans text-[10px] font-semibold"
-                >
+                <kbd aria-hidden className={hudKey}>
                   {PHONE.shortcut}
                 </kbd>
               )}

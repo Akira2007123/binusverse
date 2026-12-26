@@ -3,17 +3,16 @@
 import { useEffect, useRef, useState } from "react";
 import { PinIcon } from "@/components/phone/icons";
 import { TELEPORT } from "@/content/teleport";
+import { useGameOverlay } from "@/hooks/useGameOverlay";
 import { useExplorerStore } from "@/stores/explorerStore";
 import { useGuideStore } from "@/stores/guideStore";
 import { usePhoneStore } from "@/stores/phoneStore";
 import { useTeleportStore } from "@/stores/teleportStore";
+import { hudButton, hudKey } from "./styles";
 
 const ALL_SPOTS: readonly { id: string; name: string }[] = TELEPORT.groups.flatMap(
   (g): readonly { id: string; name: string }[] => g.spots,
 );
-
-const hudButton =
-  "pointer-events-auto inline-flex items-center gap-1.5 rounded-full bg-[#003a6b]/85 py-2 pr-2.5 pl-3 text-sm font-semibold shadow-lg ring-1 ring-white/15 backdrop-blur transition hover:bg-[#004a87] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-300";
 
 /** Tombol Teleport di HUD atas, di sebelah tombol HP. */
 export function TeleportButton({ touch }: { touch: boolean }) {
@@ -27,16 +26,13 @@ export function TeleportButton({ touch }: { touch: boolean }) {
         setOpen(true);
         e.currentTarget.blur();
       }}
-      className={hudButton}
+      className={`${hudButton} pr-2.5 pl-3`}
     >
       <PinIcon className="h-4 w-4 text-orange-300" />
       {TELEPORT.button}
       <span className="sr-only">, {TELEPORT.open}</span>
       {!touch && (
-        <kbd
-          aria-hidden
-          className="ml-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded border border-white/25 border-b-2 bg-white/10 px-1 font-sans text-[10px] font-semibold"
-        >
+        <kbd aria-hidden className={hudKey}>
           {TELEPORT.shortcut}
         </kbd>
       )}
@@ -55,37 +51,12 @@ export function TeleportMenu({ touch }: { touch: boolean }) {
   const teleport = useTeleportStore((s) => s.teleport);
   const request = useTeleportStore((s) => s.request);
   const dialog = useRef<HTMLDivElement>(null);
-  const wasLocked = useRef(false);
   // Teleport dari kunjungan sebelumnya tidak memunculkan kilasan lagi.
   const [firstSeq] = useState(() => useTeleportStore.getState().request?.seq ?? 0);
   const arrived = request && request.seq > firstSeq ? request : null;
   const arrivedName = arrived ? ALL_SPOTS.find((s) => s.id === arrived.id)?.name : null;
 
-  // Buka/tutup: lepas atau kunci lagi mouse, pindahkan fokus.
-  useEffect(() => {
-    if (open) {
-      wasLocked.current = document.pointerLockElement instanceof HTMLCanvasElement;
-      if (document.pointerLockElement) document.exitPointerLock();
-      dialog.current?.focus({ preventScroll: true });
-      return;
-    }
-    if (
-      document.activeElement instanceof HTMLElement &&
-      dialog.current?.contains(document.activeElement)
-    ) {
-      document.activeElement.blur();
-    }
-    if (wasLocked.current) {
-      wasLocked.current = false;
-      // Ditutup oleh HP yang baru dibuka: isinya diklik dengan mouse, jadi jangan dikunci.
-      if (usePhoneStore.getState().open) return;
-      // Bisa ditolak browser (misalnya setelah Esc); pemain tinggal klik layar.
-      document
-        .querySelector("canvas")
-        ?.requestPointerLock()
-        ?.catch?.(() => {});
-    }
-  }, [open]);
+  useGameOverlay(open, dialog);
 
   // T membuka/menutup menu, Esc menutup. HP yang dibuka menutup menu ini.
   useEffect(() => {

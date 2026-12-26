@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { PHONE } from "@/content/phone";
 import { SUPPORT } from "@/content/support";
+import { useGameOverlay } from "@/hooks/useGameOverlay";
 import { useExplorerStore } from "@/stores/explorerStore";
 import { useGuideStore } from "@/stores/guideStore";
 import { usePhoneStore } from "@/stores/phoneStore";
@@ -77,33 +78,9 @@ export function InGamePhone({ touch }: { touch: boolean }) {
   const goHome = usePhoneStore((s) => s.goHome);
   const now = useNow(open);
   const dialog = useRef<HTMLDivElement>(null);
-  /** Mouse terkunci di kanvas sebelum HP dibuka: kunci lagi setelah ditutup. */
-  const wasLocked = useRef(false);
-
-  // Buka/tutup: lepas atau kunci lagi mouse, pindahkan fokus.
-  useEffect(() => {
-    if (open) {
-      wasLocked.current = document.pointerLockElement instanceof HTMLCanvasElement;
-      if (document.pointerLockElement) document.exitPointerLock();
-      // Kotak chat Support sudah mengambil fokusnya sendiri.
-      if (!dialog.current?.contains(document.activeElement)) {
-        dialog.current?.focus({ preventScroll: true });
-      }
-      return;
-    }
-    if (
-      document.activeElement instanceof HTMLElement &&
-      dialog.current?.contains(document.activeElement)
-    ) {
-      document.activeElement.blur();
-    }
-    if (wasLocked.current) {
-      wasLocked.current = false;
-      const canvas = document.querySelector("canvas");
-      // Bisa ditolak browser (misalnya setelah Esc); pemain tinggal klik layar.
-      canvas?.requestPointerLock()?.catch?.(() => {});
-    }
-  }, [open]);
+  /** HP dan tombol Tutup di sampingnya. */
+  const area = useRef<HTMLDivElement>(null);
+  useGameOverlay(open, dialog, area);
 
   // Balasan Support dicek saat kampus dibuka dan setiap kali HP dibuka atau ditutup.
   const loadSupport = useSupportStore((s) => s.load);
@@ -134,6 +111,7 @@ export function InGamePhone({ touch }: { touch: boolean }) {
 
   return (
     <div
+      ref={area}
       className={`absolute inset-0 z-10 ${open ? "" : "pointer-events-none"}`}
       inert={!open}
       aria-hidden={!open}

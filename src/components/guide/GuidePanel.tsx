@@ -1,23 +1,22 @@
 "use client";
 
-import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Icon } from "@/components/landing/Icon";
-import { NewReplies } from "@/components/phone/NewReplies";
-import type { GuideCategory, GuideOption } from "@/content/guide";
-import { ASSISTANT, ASSISTANT_EN } from "@/content/assistant";
-import { GUIDE_UI, GUIDE_UI_EN } from "@/content/guideUi";
-import { SUPPORT, SUPPORT_EN } from "@/content/support";
-import { useLang, useText } from "@/hooks/useLang";
+import type { GuideCategory } from "@/content/guide";
+import { useLang } from "@/hooks/useLang";
 import { ACCOUNTS_ENABLED } from "@/lib/authApi";
 import type { Lang } from "@/lib/locale";
+import { lockMouse, releaseMouse } from "@/lib/pointerLock";
 import { useAccountMark, useSignedIn } from "@/lib/signedIn";
-import { recordGuideSelection } from "@/lib/visitorApi";
+import { trapTab } from "@/lib/trapTab";
 import { ownedBy, useAssistantStore } from "@/stores/assistantStore";
 import { useGuideStore } from "@/stores/guideStore";
 import { useSupportStore } from "@/stores/supportStore";
 import { AskBox, Talk } from "./AskAriya";
+import { AnswerView, CategoryView, HomeView } from "./GuideMenu";
 import { LiveAgent } from "./LiveAgent";
 import { toolButton } from "./styles";
+import { useAssistantText, useGuideText } from "./text";
 
 type Menu = readonly GuideCategory[];
 
@@ -39,53 +38,6 @@ function loadMenu(lang: Lang): Promise<Menu> {
   return loading[lang];
 }
 
-const usePanelText = () => ({
-  ui: useText(GUIDE_UI, GUIDE_UI_EN),
-  assistant: useText(ASSISTANT, ASSISTANT_EN),
-});
-
-const row =
-  "group flex w-full items-center gap-3 rounded-xl bg-white/[0.06] px-4 py-3.5 text-left ring-1 ring-white/10 transition hover:bg-white/[0.11] hover:ring-orange-300/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-300 active:scale-[0.99] motion-reduce:active:scale-100 short:py-2.5";
-
-/** Tombol pembuka panduan Ariya. Nama aksesnya diawali teks yang terlihat (WCAG 2.5.3). */
-export function GuideButton({ variant }: { variant: "header" | "hud" }) {
-  const open = useGuideStore((s) => s.open);
-  const setOpen = useGuideStore((s) => s.setOpen);
-  const unread = useSupportStore((s) => s.chat?.unread ?? 0);
-  const { ui } = usePanelText();
-  const support = useText<Pick<typeof SUPPORT_EN, "unread">>(SUPPORT, SUPPORT_EN);
-  const label = `${ui.name}, ${ui.buttonHint}`;
-  if (variant === "hud") {
-    return (
-      <button
-        type="button"
-        aria-label={label}
-        aria-expanded={open}
-        aria-haspopup="dialog"
-        onClick={() => setOpen(true)}
-        className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full bg-[#003a6b]/85 py-2 pr-3.5 pl-3 text-sm font-semibold shadow-lg ring-1 ring-white/15 backdrop-blur transition hover:bg-[#004a87] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-300"
-      >
-        <Icon name="guide" className="h-4 w-4 text-orange-300" />
-        {ui.name}
-      </button>
-    );
-  }
-  return (
-    <button
-      type="button"
-      aria-label={unread > 0 ? `${label}, ${support.unread(unread)}` : label}
-      aria-expanded={open}
-      aria-haspopup="dialog"
-      onClick={() => setOpen(true)}
-      className="relative flex h-10 items-center gap-2 rounded-full px-2.5 text-sm font-semibold ring-1 ring-white/25 transition hover:bg-white/10 active:scale-95 lp-sm:px-3.5"
-    >
-      <Icon name="guide" className="h-5 w-5 shrink-0" />
-      <span className="hidden lp-sm:inline">{ui.name}</span>
-      <NewReplies className="-top-1.5 -right-1" />
-    </button>
-  );
-}
-
 /**
  * Panduan Ariya (F-18): panel samping dengan menu bertingkat
  * Kategori -> Pertanyaan -> Jawaban yang sudah disiapkan, plus tombol Kembali
@@ -105,7 +57,8 @@ export function GuidePanel({ inGame = false }: { inGame?: boolean }) {
   const inMenu = view === "menu";
   const talked = useAssistantStore((s) => s.talk.length > 0 || s.pending !== null);
   const show = useAssistantStore((s) => s.show);
-  const { ui, assistant } = usePanelText();
+  const ui = useGuideText();
+  const assistant = useAssistantText();
   const lang = useLang();
   const [menu, setMenu] = useState<Menu | null>(null);
   const [failed, setFailed] = useState(false);
@@ -149,10 +102,7 @@ export function GuidePanel({ inGame = false }: { inGame?: boolean }) {
   // Buka/tutup: kembalikan fokus, lepas/kunci mouse, kunci gulir.
   useEffect(() => {
     if (!open) return;
-    if (inGame) {
-      wasLocked.current = document.pointerLockElement instanceof HTMLCanvasElement;
-      if (document.pointerLockElement) document.exitPointerLock();
-    }
+    if (inGame) wasLocked.current = releaseMouse();
     const overflow = document.body.style.overflow;
     if (!inGame) document.body.style.overflow = "hidden";
     const el = dialog.current;
@@ -162,24 +112,7 @@ export function GuidePanel({ inGame = false }: { inGame?: boolean }) {
         setOpen(false);
         return;
       }
-      // Jebakan fokus: Tab berputar di dalam panel.
-      if (e.key !== "Tab" || !el) return;
-      const items = Array.from(
-        el.querySelectorAll<HTMLElement>(
-          "a[href], button:not([disabled]), textarea, [tabindex='0']",
-        ),
-      );
-      const first = items[0];
-      const last = items[items.length - 1];
-      if (!first || !last) return;
-      const active = document.activeElement;
-      if (e.shiftKey && (active === first || !el.contains(active))) {
-        e.preventDefault();
-        last.focus();
-      } else if (!e.shiftKey && (active === last || !el.contains(active))) {
-        e.preventDefault();
-        first.focus();
-      }
+      trapTab(e, el);
     };
     window.addEventListener("keydown", onKey);
     return () => {
@@ -190,11 +123,7 @@ export function GuidePanel({ inGame = false }: { inGame?: boolean }) {
         wasLocked.current = false;
         if (focusInside && document.activeElement instanceof HTMLElement)
           document.activeElement.blur();
-        // Bisa ditolak browser (misalnya setelah Esc); pemain tinggal klik layar.
-        document
-          .querySelector("canvas")
-          ?.requestPointerLock()
-          ?.catch?.(() => {});
+        lockMouse();
       } else if (focusInside || document.activeElement === document.body) {
         opener.current?.focus({ preventScroll: true });
       }
@@ -393,178 +322,6 @@ export function GuidePanel({ inGame = false }: { inGame?: boolean }) {
           </>
         )}
       </div>
-    </div>
-  );
-}
-
-type HeadingRef = RefObject<HTMLHeadingElement | null>;
-
-function HomeView({ headingRef, categories }: { headingRef: HeadingRef; categories: Menu }) {
-  const openCategory = useGuideStore((s) => s.openCategory);
-  const chatted = useSupportStore((s) => !!s.chat?.messages.length);
-  const callAgent = useAssistantStore((s) => s.callAgent);
-  const { ui, assistant } = usePanelText();
-  return (
-    <div className="flex flex-col gap-4">
-      <h3 ref={headingRef} tabIndex={-1} className="font-heading text-xl font-bold outline-none">
-        {ui.home}
-      </h3>
-      <p className="text-sm leading-6 text-slate-200">{ui.intro}</p>
-      <ul className="flex flex-col gap-2">
-        {/* Setelah pernah menulis ke pengelola, supaya balasannya langsung terlihat. */}
-        {chatted && (
-          <li>
-            <button type="button" onClick={() => callAgent()} className={`relative ${row}`}>
-              <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <span className="font-semibold">{assistant.agent.name}</span>
-                <span className="text-xs leading-5 text-slate-300">{assistant.agent.hint}</span>
-              </span>
-              <NewReplies className="top-2 right-3" />
-              <Icon name="chevron" className="h-5 w-5 shrink-0 text-orange-300" />
-            </button>
-          </li>
-        )}
-        {categories.map((c) => (
-          <li key={c.id}>
-            <button type="button" onClick={() => openCategory(c.id)} className={row}>
-              <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <span className="font-semibold">{c.title}</span>
-                <span className="text-xs leading-5 text-slate-300">
-                  {c.description}. {ui.questions(c.options.length)}
-                </span>
-              </span>
-              <Icon
-                name="chevron"
-                className="h-5 w-5 shrink-0 text-orange-300 transition group-hover:translate-x-0.5 motion-reduce:transition-none"
-              />
-            </button>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
-function OptionList({ category, exclude }: { category: GuideCategory; exclude?: string }) {
-  const openOption = useGuideStore((s) => s.openOption);
-  const choose = (option: GuideOption) => {
-    openOption(option.id);
-    // Jawaban draf belum terbit di database, jadi tidak ikut dicatat.
-    if (!option.answer.draft) recordGuideSelection(category.id, option.id);
-  };
-  return (
-    <ul className="flex flex-col gap-2">
-      {category.options
-        .filter((o) => o.id !== exclude)
-        .map((o) => (
-          <li key={o.id}>
-            <button type="button" onClick={() => choose(o)} className={row}>
-              <span className="min-w-0 flex-1 text-sm leading-6 font-semibold">{o.title}</span>
-              <Icon name="chevron" className="h-5 w-5 shrink-0 text-orange-300" />
-            </button>
-          </li>
-        ))}
-    </ul>
-  );
-}
-
-function CategoryView({
-  headingRef,
-  category,
-}: {
-  headingRef: HeadingRef;
-  category: GuideCategory;
-}) {
-  return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-1">
-        <h3 ref={headingRef} tabIndex={-1} className="font-heading text-xl font-bold outline-none">
-          {category.title}
-        </h3>
-        <p className="text-sm leading-6 text-slate-300">{category.description}</p>
-      </div>
-      <OptionList category={category} />
-    </div>
-  );
-}
-
-function AnswerView({
-  headingRef,
-  category,
-  option,
-  onInternalLink,
-}: {
-  headingRef: HeadingRef;
-  category: GuideCategory;
-  option: GuideOption;
-  onInternalLink: () => void;
-}) {
-  const a = option.answer;
-  const { ui } = usePanelText();
-  const internal = a.link?.href.startsWith("/") ?? false;
-  return (
-    <div className="flex flex-col gap-6">
-      <article className="flex flex-col gap-4">
-        <h3
-          ref={headingRef}
-          tabIndex={-1}
-          className="font-heading text-xl leading-7 font-bold outline-none"
-        >
-          {option.title}
-        </h3>
-        {a.draft && (
-          <p className="w-fit rounded-md bg-amber-300/15 px-2 py-1 text-xs font-semibold text-amber-200 ring-1 ring-amber-300/40">
-            {ui.draft}
-          </p>
-        )}
-        {a.paragraphs.map((p) => (
-          <p key={p} className="text-[0.9375rem] leading-7 text-slate-100">
-            {p}
-          </p>
-        ))}
-        {a.list && (
-          <ul className="flex flex-col gap-2 text-sm leading-6 text-slate-100">
-            {a.list.map((item) => (
-              <li key={item} className="flex gap-2.5">
-                <span
-                  aria-hidden
-                  className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-orange-300"
-                />
-                {item}
-              </li>
-            ))}
-          </ul>
-        )}
-        {a.link && (
-          <a
-            href={a.link.href}
-            {...(internal
-              ? { onClick: onInternalLink }
-              : { target: "_blank", rel: "noopener noreferrer" })}
-            className="w-fit rounded-full bg-orange-500 px-4 py-2.5 text-sm font-bold text-[#00203f] transition hover:bg-orange-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-300"
-          >
-            {a.link.label}
-            {!internal && (
-              <>
-                {" "}
-                <span aria-hidden>↗</span>
-                <span className="sr-only"> {ui.external}</span>
-              </>
-            )}
-          </a>
-        )}
-        <p className="border-t border-white/10 pt-3 text-xs leading-5 text-slate-300">
-          {ui.source}: {a.source}
-        </p>
-      </article>
-      {category.options.length > 1 && (
-        <section className="flex flex-col gap-3" aria-labelledby="ariya-lainnya">
-          <h4 id="ariya-lainnya" className="text-sm font-semibold text-slate-200">
-            {ui.more(category.title)}
-          </h4>
-          <OptionList category={category} exclude={option.id} />
-        </section>
-      )}
     </div>
   );
 }

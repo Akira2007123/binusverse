@@ -5,7 +5,7 @@ import { useEffect, useRef, type RefObject } from "react";
 import { Composer } from "@/components/chat/Composer";
 import { ASSISTANT, ASSISTANT_EN, QUESTION_LENGTH } from "@/content/assistant";
 import type { GuideCategory } from "@/content/guide";
-import { useLang, useText } from "@/hooks/useLang";
+import { useLang } from "@/hooks/useLang";
 import { answerText } from "@/lib/answerText";
 import type { Answer } from "@/lib/assistant";
 import { isEnglish } from "@/lib/language";
@@ -14,14 +14,13 @@ import { useAssistantStore } from "@/stores/assistantStore";
 import { useGuideStore } from "@/stores/guideStore";
 import { AgentOffer } from "./LiveAgent";
 import { orangeButton, outlineButton } from "./styles";
-
-const usePanelText = () => useText(ASSISTANT, ASSISTANT_EN);
+import { useAssistantText } from "./text";
 
 /** Kotak tanya di bawah panel Ariya, tampil di semua tampilannya. `inGame`: /explore wajib login. */
 export function AskBox({ inGame }: { inGame: boolean }) {
   const signedIn = useSignedIn() || inGame;
   const { draft, pending, problem, setDraft, ask } = useAssistantStore();
-  const ui = usePanelText();
+  const ui = useAssistantText();
   const lang = useLang();
   const signIn = (
     <Link
@@ -71,7 +70,7 @@ export function Talk(props: {
 }) {
   const { headingRef, menu } = props;
   const { talk, pending } = useAssistantStore();
-  const ui = usePanelText();
+  const ui = useAssistantText();
   const lang = useLang();
   const last = useRef<HTMLLIElement>(null);
   useEffect(() => {
@@ -114,7 +113,7 @@ export function Talk(props: {
 }
 
 function Question({ text }: { text: string }) {
-  const ui = usePanelText();
+  const ui = useAssistantText();
   return (
     <p className="max-w-[85%] self-end rounded-2xl rounded-br-md bg-[#0b5fa8] px-3.5 py-2.5 text-[0.9375rem] leading-6 break-words whitespace-pre-wrap select-text">
       <span className="sr-only">{ui.you}: </span>
@@ -139,7 +138,7 @@ function Reply({
   answer: Answer;
   menu: readonly GuideCategory[];
 }) {
-  const ui = usePanelText();
+  const ui = useAssistantText();
   const { fixed } = english ? ASSISTANT.english : ASSISTANT;
   return (
     <div className="flex flex-col gap-3 rounded-2xl rounded-bl-md bg-white/[0.06] px-3.5 py-3 ring-1 ring-white/10">

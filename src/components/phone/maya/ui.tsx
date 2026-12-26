@@ -94,8 +94,11 @@ export function InfoRow({ icon, children }: { icon: ReactNode; children: ReactNo
   );
 }
 
+/** Judulnya tampil di atas isinya. `label`: hanya untuk pembaca layar, kalau judulnya tidak ada. */
+type SheetName = { title: string; label?: undefined } | { title?: undefined; label: string };
+
 /** Lembar bawah di dalam layar HP. */
-export function Sheet({ title, children }: { title?: string; children: ReactNode }) {
+export function Sheet({ title, label = title, children }: SheetName & { children: ReactNode }) {
   const openSheet = usePhoneStore((s) => s.openSheet);
   return (
     <div className="absolute inset-0 z-30 flex flex-col justify-end">
@@ -107,7 +110,7 @@ export function Sheet({ title, children }: { title?: string; children: ReactNode
       />
       <div
         role="dialog"
-        aria-label={title}
+        aria-label={label}
         className="maya-sheet relative max-h-[85%] overflow-y-auto rounded-t-3xl bg-white px-4 pt-2 pb-7 text-slate-900 shadow-2xl"
       >
         <div className="mb-2 flex justify-end">

@@ -4,7 +4,7 @@ import { create } from "zustand";
  * Panduan Ariya (F-18), dipakai di landing dan /explore. Posisi di menu
  * (kategori, pertanyaan) disimpan di sini supaya saat panel dibuka lagi
  * pengguna kembali ke jawaban terakhir. Store ini tidak mengirim apa pun; pilihan
- * dicatat anonim oleh GuidePanel lewat src/lib/visitorApi.ts.
+ * dicatat anonim oleh GuideMenu lewat src/lib/visitorApi.ts.
  */
 type GuideState = {
   open: boolean;

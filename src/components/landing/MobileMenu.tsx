@@ -8,6 +8,7 @@ import { LANDING_FONTS } from "@/components/landing/fonts";
 import { useLandingText } from "@/components/landing/LandingText";
 import { LanguageSwitch } from "@/components/landing/LanguageSwitch";
 import { useLang } from "@/hooks/useLang";
+import { trapTab } from "@/lib/trapTab";
 
 const noop = () => () => {};
 
@@ -42,20 +43,7 @@ export function MobileMenu() {
         setOpen(false);
         return;
       }
-      // Jebakan fokus: Tab dari elemen terakhir kembali ke yang pertama, dan sebaliknya.
-      if (e.key !== "Tab" || !el) return;
-      const items = el.querySelectorAll<HTMLElement>("a[href], button");
-      const first = items[0];
-      const last = items[items.length - 1];
-      if (!first || !last) return;
-      const active = document.activeElement;
-      if (e.shiftKey && (active === first || !el.contains(active))) {
-        e.preventDefault();
-        last.focus();
-      } else if (!e.shiftKey && (active === last || !el.contains(active))) {
-        e.preventDefault();
-        first.focus();
-      }
+      trapTab(e, el);
     };
     window.addEventListener("keydown", onKey);
     const overflow = document.body.style.overflow;
