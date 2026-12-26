@@ -1,6 +1,7 @@
 "use client";
 
 import { useLandingText } from "@/components/landing/LandingText";
+import { wrap } from "@/components/landing/styles";
 import { useSections } from "@/components/landing/useSections";
 
 /**
@@ -14,7 +15,9 @@ export function ScrollSpyNav() {
 
   return (
     <nav aria-label={menuNav} className="hidden border-t border-white/10 lp-desk:block">
-      <ul className="mx-auto flex max-w-6xl items-center justify-center gap-1 px-6 py-1.5 text-sm whitespace-nowrap lp-sm:px-16 lp-xl:px-10">
+      <ul
+        className={`${wrap} flex items-center justify-center gap-1 py-1.5 text-sm whitespace-nowrap`}
+      >
         {items.map((item, i) => {
           const on = i === active;
           return (

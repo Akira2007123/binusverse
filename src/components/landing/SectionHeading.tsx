@@ -1,6 +1,9 @@
+import { eyebrowStyle } from "@/components/landing/styles";
+import { LANDING } from "@/content/landing";
+
 type SectionHeadingProps = {
-  /** Nomor bagian ("01"), tampil di depan nama bagian. */
-  index?: string;
+  /** Tautan bagian ini di navbar. Urutannya di sana menjadi nomor di depan nama bagian ("01"). */
+  href: (typeof LANDING.nav)[number]["href"];
   eyebrow: string;
   title: string;
   body?: string;
@@ -11,16 +14,14 @@ type SectionHeadingProps = {
  * font label, judul besar, lalu satu paragraf pendek. Selalu rata kiri supaya
  * tepi kiri halaman membentuk satu garis yang rapi.
  */
-export function SectionHeading({ index, eyebrow, title, body }: SectionHeadingProps) {
+export function SectionHeading({ href, eyebrow, title, body }: SectionHeadingProps) {
+  const number = LANDING.nav.findIndex((item) => item.href === href) + 1;
+
   return (
     <div className="flex max-w-2xl flex-col gap-4">
-      <p className="flex items-center gap-3 font-label text-[0.8125rem] font-medium tracking-[0.12em] text-orange-300 uppercase">
-        {index && (
-          <>
-            <span>{index}</span>
-            <span aria-hidden className="h-px w-8 bg-current opacity-50" />
-          </>
-        )}
+      <p className={`flex items-center gap-3 ${eyebrowStyle}`}>
+        <span>{String(number).padStart(2, "0")}</span>
+        <span aria-hidden className="h-px w-8 bg-current opacity-50" />
         <span>{eyebrow}</span>
       </p>
       <h2 className="font-heading text-[1.75rem] leading-[1.2] font-bold tracking-[-0.02em] text-balance lp-sm:text-[2.25rem]">

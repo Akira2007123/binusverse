@@ -11,7 +11,7 @@ Kode dikelompokkan menurut bagian pengalaman di dokumen requirement MVP. Kode ID
 | `src/server/` | Kode yang hanya jalan di server: koneksi database, validasi, batas permintaan, sesi anonim dan admin | F-17 |
 | `api/`, `auth_service/` | Layanan akun dalam Python. `api/` hanya pintu masuk untuk Vercel | |
 | `ai-service/` | Asisten kampus: pengumpul sumber resmi BINUS, dalam Python dan dengan paketnya sendiri, lihat [asisten-kampus.md](asisten-kampus.md) | |
-| `src/components/landing/` | Bagian-bagian landing page | F-01 |
+| `src/components/landing/` | Landing page. `LandingPage.tsx` menyusun halamannya, isi tiap bagian ada di `sections/` | F-01 |
 | `src/components/guide/` | Panel Ariya: menu pertanyaan, pertanyaan yang diketik, dan Live Agent | F-18, F-19 |
 | `src/components/account/`, `src/components/admin/` | Formulir akun pengunjung dan isi halaman admin | |
 | `src/components/explorer/` | Halaman Campus Explorer di luar kanvas 3D: layar loading, nama zona, menu Teleport, pilihan kualitas grafis, dan halaman pengganti bila 3D tidak bisa dibuka | F-01, F-02, F-15, N-10 |
