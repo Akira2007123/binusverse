@@ -17,8 +17,12 @@ export function useAdminList<Data extends Page, F extends Filters>(path: AdminPa
   const [problem, setProblem] = useState<Problem | null>(null);
   /** Baris yang penghapusannya sedang dikonfirmasi. */
   const [confirming, setConfirming] = useState<number | string | null>(null);
-  /** Ditambah setelah menghapus, supaya daftarnya diambil ulang. */
-  const [version, setVersion] = useState(0);
+  /** Yang sedang dihapus. Yang berhasil tetap tercatat sampai barisnya hilang dari daftar. */
+  const [removing, setRemoving] = useState<(number | string)[]>([]);
+  /** Yang sudah terhapus. Setiap bertambah, daftarnya diambil ulang. */
+  const [removed, setRemoved] = useState<(number | string)[]>([]);
+  /** Penghapusan yang gagal. Terpisah, supaya tidak hilang saat daftarnya diambil ulang. */
+  const [removeProblem, setRemoveProblem] = useState<Problem | null>(null);
 
   useEffect(() => {
     let ignore = false;
@@ -27,7 +31,8 @@ export function useAdminList<Data extends Page, F extends Filters>(path: AdminPa
       const result = await callAuth<Data>(path, "POST", { ...filters, page: String(page) });
       if (ignore) return;
       setProblem(result.problem ?? null);
-      if (!result.data) return;
+      // Baris yang sudah terhapus masih tampil: tombolnya kembali, dan menekannya lagi memuat ulang.
+      if (!result.data) return setRemoving((ids) => ids.filter((id) => !removed.includes(id)));
       // Yang terakhir di halaman terakhir baru dihapus: mundur ke halaman yang masih ada isinya.
       const last = pageCount(result.data);
       if (page > last) setQuery({ filters, page: last, wait: 0 });
@@ -37,24 +42,30 @@ export function useAdminList<Data extends Page, F extends Filters>(path: AdminPa
       ignore = true;
       clearTimeout(timer);
     };
-  }, [path, query, version]);
+  }, [path, query, removed]);
 
   /** Konfirmasi hapus dibatalkan, supaya tidak masih terbuka saat barisnya muncul lagi. */
   function change(next: Partial<typeof query>) {
     setConfirming(null);
+    setRemoveProblem(null);
     setQuery({ ...query, ...next });
   }
   async function remove(id: number | string) {
     setConfirming(null);
+    setRemoveProblem(null);
+    setRemoving((ids) => [...ids, id]);
     const result = await callAuth(path, "DELETE", { id: String(id) });
-    if (result.problem) setProblem(result.problem);
-    else setVersion((v) => v + 1);
+    if (!result.problem) return setRemoved((ids) => [...ids, id]);
+    setRemoveProblem(result.problem);
+    setRemoving((ids) => ids.filter((other) => other !== id));
   }
   return {
-    ...{ data, problem },
+    data,
+    problem: removeProblem ?? problem,
     /** Untuk <RemoveButton> di baris itu. */
     removal: (id: number | string) => ({
       confirming: confirming === id,
+      removing: removing.includes(id),
       onAsk: () => setConfirming(id),
       onCancel: () => setConfirming(null),
       onConfirm: () => void remove(id),

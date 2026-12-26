@@ -72,26 +72,37 @@ type RemoveProps = {
   /** Nama tombolnya untuk pembaca layar. */
   label: string;
   confirming: boolean;
+  removing: boolean;
   onAsk: () => void;
   onCancel: () => void;
   onConfirm: () => void;
 };
 
-export const RemoveButton = ({ label, confirming, onAsk, onCancel, onConfirm }: RemoveProps) =>
-  confirming ? (
-    <>
-      <button type="button" onClick={onConfirm} className={`mr-4 ${textLink}`}>
-        {ADMIN.lists.confirm}
-      </button>
-      <button type="button" onClick={onCancel} className={textLink}>
-        {ADMIN.lists.cancel}
-      </button>
-    </>
-  ) : (
-    <button type="button" aria-label={label} onClick={onAsk} className={textLink}>
-      {ADMIN.lists.remove}
+export function RemoveButton(props: RemoveProps) {
+  const t = ADMIN.lists;
+  if (props.removing)
+    return (
+      <span role="status" className="inline-block py-1 text-sm text-slate-300">
+        {t.removing}
+      </span>
+    );
+  if (props.confirming)
+    return (
+      <>
+        <button type="button" onClick={props.onConfirm} className={`mr-4 ${textLink}`}>
+          {t.confirm}
+        </button>
+        <button type="button" onClick={props.onCancel} className={textLink}>
+          {t.cancel}
+        </button>
+      </>
+    );
+  return (
+    <button type="button" aria-label={props.label} onClick={props.onAsk} className={textLink}>
+      {t.remove}
     </button>
   );
+}
 
 type PagingProps = { page: number; pages: number; onPage: (page: number) => void };
 

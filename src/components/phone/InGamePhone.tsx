@@ -73,6 +73,8 @@ export function InGamePhone({ touch }: { touch: boolean }) {
     (s) => s.screen === "maya" && !s.classroom && !s.support && s.tab === "settings",
   );
   const chatting = usePhoneStore((s) => s.screen === "maya" && s.support);
+  /** Lembar BinusMaya menutupi seluruh layar HP, termasuk garis home. */
+  const covered = usePhoneStore((s) => s.sheet !== null);
   const railStatus = usePhoneStore((s) => s.screen === "maya" && !s.classroom && !s.support);
   const setOpen = usePhoneStore((s) => s.setOpen);
   const goHome = usePhoneStore((s) => s.goHome);
@@ -172,6 +174,7 @@ export function InGamePhone({ touch }: { touch: boolean }) {
           <button
             type="button"
             onClick={goHome}
+            inert={covered}
             aria-label={PHONE.homeLabel}
             className="absolute inset-x-0 bottom-0 z-10 flex h-5 items-center justify-center"
           >

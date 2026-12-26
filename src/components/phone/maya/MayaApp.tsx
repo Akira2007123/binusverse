@@ -39,12 +39,13 @@ export function MayaApp({ now }: { now: Date }) {
   const classroom = usePhoneStore((s) => s.classroom);
   const support = usePhoneStore((s) => s.support);
   const openSheet = usePhoneStore((s) => s.openSheet);
+  const covered = usePhoneStore((s) => s.sheet !== null);
   const unread = usePhoneStore((s) => !s.notificationsRead);
 
   if (support) return <SupportChat />;
   return (
     <div className="relative flex h-full flex-col bg-white text-slate-900 short:flex-row">
-      <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
+      <div inert={covered} className="relative flex min-h-0 min-w-0 flex-1 flex-col">
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain" key={classroom ?? tab}>
           {classroom ? (
             <Classroom code={classroom} now={now} />
@@ -74,6 +75,7 @@ export function MayaApp({ now }: { now: Date }) {
       {!classroom && (
         <nav
           aria-label="BinusMaya"
+          inert={covered}
           className="shrink-0 border-t border-slate-200 bg-white px-2 pt-2 pb-6 short:order-first short:flex short:w-16 short:items-center short:border-t-0 short:border-r short:pt-8 short:pb-2"
         >
           <ul className="grid grid-cols-4 short:w-full short:grid-cols-1 short:gap-3">

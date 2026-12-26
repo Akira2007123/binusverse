@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { CLASS_KIND_LABEL, MAYA, PHONE, STUDENT, type ClassKind } from "@/content/phone";
 import { usePhoneStore } from "@/stores/phoneStore";
 import { BuildingIcon, ChevronDownIcon, ScanIcon, VideoIcon, WifiIcon } from "../icons";
@@ -97,22 +97,37 @@ export function InfoRow({ icon, children }: { icon: ReactNode; children: ReactNo
 /** Judulnya tampil di atas isinya. `label`: hanya untuk pembaca layar, kalau judulnya tidak ada. */
 type SheetName = { title: string; label?: undefined } | { title?: undefined; label: string };
 
-/** Lembar bawah di dalam layar HP. */
+/**
+ * Lembar bawah di dalam layar HP. Selama terbuka, yang ditutupinya inert (MayaApp dan InGamePhone),
+ * jadi Tab langsung masuk ke lembar. Setelah ditutup, fokus kembali ke tempatnya semula.
+ */
 export function Sheet({ title, label = title, children }: SheetName & { children: ReactNode }) {
   const openSheet = usePhoneStore((s) => s.openSheet);
+  const dialog = useRef<HTMLDivElement>(null);
+  // Dicatat sebelum lembarnya tampil: tombol yang menjadi inert langsung kehilangan fokusnya.
+  const [opener] = useState(() => document.activeElement);
+  useEffect(() => {
+    dialog.current?.focus({ preventScroll: true });
+    return () => {
+      if (document.activeElement === document.body && opener instanceof HTMLElement)
+        opener.focus({ preventScroll: true });
+    };
+  }, [opener]);
   return (
-    <div className="absolute inset-0 z-30 flex flex-col justify-end">
+    <div
+      ref={dialog}
+      role="dialog"
+      aria-label={label}
+      tabIndex={-1}
+      className="absolute inset-0 z-30 flex flex-col justify-end outline-none"
+    >
       <button
         type="button"
         aria-label="Tutup"
         onClick={() => openSheet(null)}
         className="absolute inset-0 cursor-default bg-black/45"
       />
-      <div
-        role="dialog"
-        aria-label={label}
-        className="maya-sheet relative max-h-[85%] overflow-y-auto rounded-t-3xl bg-white px-4 pt-2 pb-7 text-slate-900 shadow-2xl"
-      >
+      <div className="maya-sheet relative max-h-[85%] overflow-y-auto rounded-t-3xl bg-white px-4 pt-2 pb-7 text-slate-900 shadow-2xl">
         <div className="mb-2 flex justify-end">
           <span className="absolute top-2 left-1/2 h-1 w-12 -translate-x-1/2 rounded-full bg-slate-300" />
           <SimulationBadge />

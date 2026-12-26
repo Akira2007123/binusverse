@@ -3,14 +3,15 @@ import { afterEach, beforeEach, test } from "node:test";
 import { trapTab } from "@/lib/trapTab";
 
 /** Tiruan DOM secukupnya: `at` adalah urutannya di halaman. */
-type Fake = { at: number; tabIndex: number; shown: boolean };
+type Fake = { at: number; tabIndex: number; shown: boolean; inert: boolean };
 const focus: { on: Fake | null } = { on: null };
-const element = (at: number, { tabIndex = 0, shown = true } = {}) => ({
-  ...{ at, tabIndex, shown },
+const element = (at: number, { tabIndex = 0, shown = true, inert = false } = {}) => ({
+  ...{ at, tabIndex, shown, inert },
   focus() {
     focus.on = this;
   },
   getClientRects: () => (shown ? [{}] : []),
+  closest: () => (inert ? {} : null),
   compareDocumentPosition: (other: Fake) => (other.at > at ? 4 : other.at < at ? 2 : 0),
 });
 
@@ -67,6 +68,15 @@ test("Tombol yang tersembunyi atau bertabIndex -1 dilewati", () => {
   const hidden = element(14, { shown: false });
   const skipped = element(15, { tabIndex: -1 });
   const items = area(first, middle, last, hidden, skipped);
+  assert.deepEqual(press(last, false, items), { taken: true, on: first });
+  assert.deepEqual(press(first, true, items), { taken: true, on: last });
+});
+
+test("Tombol yang tertutup lembar (inert) dilewati", () => {
+  const covered = element(10.5, { inert: true });
+  const below = element(14, { inert: true });
+  const items = area(covered, first, last, below);
+  assert.deepEqual(press(null, false, items), { taken: true, on: first });
   assert.deepEqual(press(last, false, items), { taken: true, on: first });
   assert.deepEqual(press(first, true, items), { taken: true, on: last });
 });

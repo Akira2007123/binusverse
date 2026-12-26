@@ -82,6 +82,7 @@ export const ADMIN = {
     remove: "Hapus",
     confirm: "Yakin hapus?",
     cancel: "Batal",
+    removing: "Menghapus…",
     previous: "Sebelumnya",
     next: "Berikutnya",
     page: (page: number, pages: number) => `Halaman ${page} dari ${pages}`,

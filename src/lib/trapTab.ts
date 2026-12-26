@@ -9,8 +9,8 @@ const TABBABLE =
 export function trapTab(event: KeyboardEvent, box: HTMLElement | null) {
   if (event.key !== "Tab" || !box) return;
   const items = Array.from(box.querySelectorAll<HTMLElement>(TABBABLE)).filter(
-    // getClientRects kosong: sedang disembunyikan (display: none).
-    (item) => item.tabIndex >= 0 && item.getClientRects().length > 0,
+    // getClientRects kosong: sedang disembunyikan (display: none). inert: tertutup lembar.
+    (item) => item.tabIndex >= 0 && item.getClientRects().length > 0 && !item.closest("[inert]"),
   );
   const next = event.shiftKey ? items.at(-1) : items[0];
   if (!next) return;
