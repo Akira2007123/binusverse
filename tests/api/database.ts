@@ -70,3 +70,7 @@ export async function closeDatabase() {
 
 /** Mengosongkan sesi dan kejadiannya di antara tes. */
 export const clearVisitors = () => admin.anonymousSession.deleteMany();
+
+/** Jenis catatan keamanan, dari yang paling lama. */
+export const eventKinds = async () =>
+  (await admin.securityEvent.findMany({ orderBy: { createdAt: "asc" } })).map(({ kind }) => kind);

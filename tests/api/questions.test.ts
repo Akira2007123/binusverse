@@ -1,13 +1,12 @@
 import assert from "node:assert/strict";
 import { after, afterEach, before, test } from "node:test";
-import { admin, closeDatabase, prepareDatabase } from "./database";
-import { command, request, startService, stopServices } from "./pythonService";
+import { admin } from "./database";
+import { adminCookie, sender, startWithAdmin, stopAll } from "./pythonService";
 
 /** /admin/pertanyaan lewat HTTP sungguhan: layanan Python (auth_service/) dan PostgreSQL. */
 
 const PORT = 8122;
 const PATH = "admin/visitors?view=questions";
-const PASSWORD = "kuda baterai staples benar";
 const ALL = { page: "1", search: "", outcome: "" };
 type Page = {
   total: number;
@@ -18,23 +17,13 @@ type Page = {
 let asAdmin: string;
 
 before(async () => {
-  await prepareDatabase();
-  command(["buat", "admin"], `${PASSWORD}\n${PASSWORD}\n`);
-  await startService(PORT);
-  const { token } = await send("admin/session", "POST", { username: "admin", password: PASSWORD });
-  asAdmin = `bv_admin=${token}`;
+  await startWithAdmin(PORT);
+  asAdmin = await adminCookie(PORT);
 });
-after(async () => {
-  try {
-    stopServices();
-  } finally {
-    await closeDatabase();
-  }
-});
+after(stopAll);
 afterEach(() => admin.assistantQuestion.deleteMany());
 
-const send = (path: string, method: string, body?: object, cookie?: string) =>
-  request(path, { port: PORT, method, headers: { cookie }, body: body && JSON.stringify(body) });
+const send = sender(PORT);
 async function find(filters: Partial<typeof ALL> = {}) {
   const { status, data, text } = await send(PATH, "POST", { ...ALL, ...filters }, asAdmin);
   assert.equal(status, 200, text);

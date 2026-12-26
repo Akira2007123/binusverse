@@ -3,13 +3,20 @@ import { randomUUID } from "node:crypto";
 import { after, afterEach, before, test } from "node:test";
 import { MESSAGE_LENGTH } from "@/content/support";
 import { createPrisma } from "@/server/createPrisma";
-import { admin, closeDatabase, loginUrl, prepareDatabase, webUrl } from "./database";
-import { command, python, request, startService, stopServices } from "./pythonService";
+import { admin, loginUrl, webUrl } from "./database";
+import {
+  adminCookie,
+  python,
+  request,
+  sender,
+  startService,
+  startWithAdmin,
+  stopAll,
+} from "./pythonService";
 
 /** Chat menu Support lewat HTTP sungguhan: layanan Python (auth_service/) dan PostgreSQL. */
 
 const PORT = 8121;
-const PASSWORD = "kuda baterai staples benar";
 type Message = { id: string; fromAdmin: boolean; text: string; createdAt: string };
 type Chat = { messages: Message[]; older: boolean; unread: number };
 type Inbox = {
@@ -21,30 +28,16 @@ let readLog: () => string;
 let asAdmin: string;
 
 before(async () => {
-  await prepareDatabase();
-  command(["buat", "admin"], `${PASSWORD}\n${PASSWORD}\n`);
-  readLog = await startService(PORT);
-  const { token } = await send("admin/session", "POST", { username: "admin", password: PASSWORD });
-  asAdmin = `bv_admin=${token}`;
+  readLog = await startWithAdmin(PORT);
+  asAdmin = await adminCookie(PORT);
 });
-after(async () => {
-  try {
-    stopServices();
-  } finally {
-    await closeDatabase();
-  }
-});
+after(stopAll);
 afterEach(async () => {
   await admin.visitor.deleteMany();
   await admin.authAttempt.deleteMany();
 });
 
-async function send(path: string, method: string, body?: object, cookie?: string) {
-  return request(path, {
-    ...{ port: PORT, method, headers: { cookie } },
-    body: body && JSON.stringify(body),
-  });
-}
+const send = sender(PORT);
 /** Pendaftar yang sudah login, tanpa melewati formulir dan kode emailnya. */
 async function signUp(name: string) {
   const output = python(`

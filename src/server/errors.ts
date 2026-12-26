@@ -13,7 +13,7 @@ const ERRORS = {
   DATABASE_UNAVAILABLE: [503, "Layanan data sedang tidak tersedia."],
 } as const satisfies Record<string, readonly [number, string]>;
 
-export type ErrorCode = keyof typeof ERRORS;
+type ErrorCode = keyof typeof ERRORS;
 
 export class ApiError extends Error {
   readonly status: number;

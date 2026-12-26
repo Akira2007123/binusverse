@@ -1,15 +1,15 @@
 import { spawnSync } from "node:child_process";
-import { copyFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
-import { parseEnv } from "node:util";
+import { readFileSync } from "node:fs";
 import type { PrismaClient } from "@/generated/prisma/client";
 import { errorCodes } from "@/server/errors";
 import { accountExists, ACCOUNTS, newPassword, setUpAccount } from "../accounts";
 import { DENIED, run, using } from "../run";
 import { SEED } from "../seed/content";
 import { syncContent } from "../seed/sync";
-import { envLines, findPooler, poolerUrl, savedPassword, withValues } from "./address";
+import { findPooler, poolerUrl, savedPassword } from "./address";
 import { SESSION, TRANSACTION, type Pooler } from "./address";
 import { ask, askHidden, assertTerminal } from "./ask";
+import { LOCAL, localEnv, saveLocalEnv, saveVercelEnv } from "./localEnv";
 
 /**
  * Menyambungkan BINUSVERSE ke proyek Supabase: tabel, isi kampus, dua akun database berhak
@@ -19,14 +19,12 @@ import { ask, askHidden, assertTerminal } from "./ask";
  *   npm run db:setup -- --sandi-baru     juga mengganti kata sandi bv_web dan bv_login, dan
  *                                        mengeluarkan semua yang sedang login
  */
-const LOCAL = ".env.local";
 const VERCEL = ".env.vercel";
 const NEW_PASSWORDS = process.argv.includes("--sandi-baru");
 const CONNECT = "https://supabase.com/dashboard/project/_?showConnect=true&method=session";
 
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
-const localText = existsSync(LOCAL) ? readFileSync(LOCAL, "utf8") : "";
-const saved = parseEnv(localText);
+const saved = localEnv();
 // Sertifikat resmi Supabase, bukan rahasia. Dibaca createPrisma() dan perintah migrasi.
 const ca = readFileSync("prisma/supabase-ca.crt", "utf8").trim().replace(/\r?\n/g, "\\n");
 process.env.DATABASE_CA_CERT = ca;
@@ -110,13 +108,6 @@ async function choosePassword(prisma: PrismaClient, pooler: Pooler, role: string
   );
 }
 
-function saveEnv(values: Record<string, string>) {
-  const text = withValues(localText, values);
-  if (text === localText) return;
-  if (localText) copyFileSync(LOCAL, `${LOCAL}.lama`);
-  writeFileSync(LOCAL, text, { mode: 0o600 });
-}
-
 /** Memeriksa lewat jalan yang sama dengan website, dengan kedua akun barunya. */
 async function check(web: string, login: string) {
   // Pooler bisa butuh beberapa detik sampai mengenal kata sandi baru.
@@ -191,8 +182,8 @@ async function main() {
       saved.DATABASE_URL === forVercel.DATABASE_URL &&
       saved.DATABASE_LOGIN_URL === forVercel.DATABASE_LOGIN_URL;
     // Disimpan sebelum dipasang: kalau perintah ini terputus, kata sandinya tidak hilang.
-    saveEnv({ DATABASE_ADMIN_URL: admin, ...forVercel });
-    writeFileSync(VERCEL, envLines(forVercel), { mode: 0o600 });
+    saveLocalEnv({ DATABASE_ADMIN_URL: admin, ...forVercel });
+    saveVercelEnv(VERCEL, forVercel);
     await setUpAccount(prisma, ACCOUNTS.web, web.install ? web.password : undefined);
     await setUpAccount(prisma, ACCOUNTS.login, login.install ? login.password : undefined);
     if (NEW_PASSWORDS) await signEveryoneOut(prisma);

@@ -4,13 +4,15 @@ import { readFileSync } from "node:fs";
 import { after, afterEach, before, test } from "node:test";
 import { ADMIN_COOKIE, findAdmin } from "@/server/adminSession";
 import { createPrisma } from "@/server/createPrisma";
-import { admin, clearVisitors, closeDatabase, loginUrl, prepareDatabase, webUrl } from "./database";
+import { admin, clearVisitors, eventKinds, loginUrl, webUrl } from "./database";
 import {
+  ADMIN,
   command,
   python,
   request,
   startService,
-  stopServices,
+  startWithAdmin,
+  stopAll,
   type Options,
 } from "./pythonService";
 
@@ -19,22 +21,14 @@ import {
  * dengan akun database berhak minimum, lalu sesinya dibaca kode Next.js.
  */
 
-const PASSWORD = "kuda baterai staples benar";
+const { password: PASSWORD } = ADMIN;
 const PORT = 8101;
 let readLog: () => string;
 
 before(async () => {
-  await prepareDatabase();
-  command(["buat", "admin"], `${PASSWORD}\n${PASSWORD}\n`);
-  readLog = await startService(PORT);
+  readLog = await startWithAdmin(PORT);
 });
-after(async () => {
-  try {
-    stopServices();
-  } finally {
-    await closeDatabase();
-  }
-});
+after(stopAll);
 afterEach(async () => {
   await admin.authAttempt.deleteMany();
   await admin.adminSession.deleteMany();
@@ -176,7 +170,7 @@ test("satu alamat IP paling banyak 20 permintaan per menit", async () => {
 });
 
 test("permintaan dari situs lain dan isi yang tidak sesuai ditolak sebelum menyentuh database", async () => {
-  const good = JSON.stringify({ username: "admin", password: PASSWORD });
+  const good = JSON.stringify(ADMIN);
   const cases: [string, number, Options][] = [
     ["FORBIDDEN_ORIGIN", 403, { body: good, headers: { origin: undefined } }],
     ["FORBIDDEN_ORIGIN", 403, { body: good, headers: { origin: "https://jahat.example" } }],
@@ -287,7 +281,7 @@ test("dua website: yang admin hanya melayani admin, yang publik sama sekali tida
     await startService(port, [], { SITE_MODE: mode });
     const signIn = await request("admin/session", {
       ...{ port, method: "POST" },
-      body: JSON.stringify({ username: "admin", password: PASSWORD }),
+      body: JSON.stringify(ADMIN),
     });
     const others = ["account", "account/session", "account/register", "account/password"];
     const codes = await Promise.all(
@@ -300,9 +294,6 @@ test("dua website: yang admin hanya melayani admin, yang publik sama sekali tida
     assert.deepEqual(codes, Array(others.length).fill(expected), mode);
   }
 });
-
-const eventKinds = async () =>
-  (await admin.securityEvent.findMany({ orderBy: { createdAt: "asc" } })).map(({ kind }) => kind);
 
 test("login admin tercatat, yang gagal tidak", async () => {
   assert.equal((await login("admin", "salah")).status, 401);
@@ -465,6 +456,37 @@ print(json.dumps({"status": status, "body": body.decode(), "log": sys.stderr.get
     events.map(({ kind, detail }) => [kind, detail]),
     [["server_error", "account"]],
   );
+});
+
+test("pemberitahuan yang gagal dicatat menurut penyebabnya, dan tidak menggagalkan yang lain", () => {
+  const output = python(`
+import io, sys
+import psycopg
+from smtplib import SMTPAuthenticationError
+from auth_service import web
+from auth_service.errors import ApiError
+
+sys.stderr = io.StringIO()
+for cause in (
+    SMTPAuthenticationError(535, b"rahasia"),
+    TimeoutError("rahasia"),
+    psycopg.OperationalError("rahasia"),
+    ApiError("DATABASE_UNAVAILABLE"),
+    KeyError("rahasia"),
+):
+    def deliver():
+        raise cause
+    web.notify(deliver)
+print(sys.stderr.getvalue())`);
+  const lines = output.trim().split("\n");
+  assert.deepEqual(
+    lines.map((line) => (JSON.parse(line) as { code: string }).code),
+    [
+      ...["MAIL_UNAVAILABLE", "MAIL_UNAVAILABLE"],
+      ...["DATABASE_UNAVAILABLE", "DATABASE_UNAVAILABLE", "INTERNAL"],
+    ],
+  );
+  assert.doesNotMatch(output, /rahasia/);
 });
 
 test("database mati: 503 tanpa membocorkan alamat, dan log tidak memuat isian", async () => {

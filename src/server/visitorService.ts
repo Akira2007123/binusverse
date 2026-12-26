@@ -1,14 +1,15 @@
 import "server-only";
-import { createHash, randomBytes } from "node:crypto";
+import { randomBytes } from "node:crypto";
 import type { z } from "zod";
 import { LIMITS, SESSION } from "./config";
 import { openGuideOption } from "./contentService";
+import { assertRoom } from "./databaseRoom";
 import { db } from "./db";
 import { ApiError } from "./errors";
 import { logError } from "./log";
 import { readCookie } from "./request";
 import type { checkInBody, guideSelectionBody, tourEventBody } from "./schemas";
-import { sessionKey } from "./sessionToken";
+import { hashToken, sessionKey } from "./sessionToken";
 
 /**
  * Sesi pengunjung anonim dan kejadiannya. Kepemilikan sesi dibuktikan dengan
@@ -20,26 +21,12 @@ const HOUR = 3_600_000;
 
 /** Awalan __Host- membuat browser hanya menerima cookie ini lewat HTTPS dari situs ini sendiri. */
 const SECURE = process.env.NODE_ENV === "production";
-export const SESSION_COOKIE = SECURE ? "__Host-bv_sesi" : "bv_sesi";
-
-const sessionId = (token: string) => createHash("sha256").update(token).digest("hex");
+const SESSION_COOKIE = SECURE ? "__Host-bv_sesi" : "bv_sesi";
 
 async function findSession(headers: Headers) {
   const id = sessionKey(readCookie(headers, SESSION_COOKIE));
   if (!id) return null;
   return db().anonymousSession.findFirst({ where: { id, expiresAt: { gt: new Date() } } });
-}
-
-let size = { bytes: 0, checkedAt: -Infinity };
-
-/** Menolak catatan anonim baru bila databasenya hampir penuh. Ukurannya dicek sekali semenit. */
-export async function assertRoom() {
-  if (Date.now() - size.checkedAt > LIMITS.windowMs) {
-    const [row] = await db().$queryRaw<[{ bytes: bigint }]>`
-      SELECT pg_database_size(current_database()) AS bytes`;
-    size = { bytes: Number(row.bytes), checkedAt: Date.now() };
-  }
-  if (size.bytes > LIMITS.databaseBytes) throw new ApiError("RATE_LIMITED");
 }
 
 /** Sesi yang masih berlaku dipakai lagi, supaya memuat ulang halaman tidak menambah baris. */
@@ -57,7 +44,7 @@ export async function startSession(headers: Headers) {
 
   const token = randomBytes(32).toString("base64url");
   const expiresAt = new Date(now + SESSION.hours * HOUR);
-  await db().anonymousSession.create({ data: { id: sessionId(token), expiresAt } });
+  await db().anonymousSession.create({ data: { id: hashToken(token), expiresAt } });
   const cookie = [
     `${SESSION_COOKIE}=${token}`,
     "Path=/",

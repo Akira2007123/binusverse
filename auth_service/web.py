@@ -200,6 +200,17 @@ def _log(level: str, route: str, request_id: str, code: str, cause: Exception | 
         traceback.print_exception(cause)
 
 
+def _code_for(cause: Exception) -> str:
+    """Kode galat untuk log dan pengunjung, menurut asal kegagalannya."""
+    if isinstance(cause, ApiError):
+        return cause.code
+    if isinstance(cause, psycopg.Error):
+        return "DATABASE_UNAVAILABLE"
+    if isinstance(cause, smtplib.SMTPException | OSError):
+        return "MAIL_UNAVAILABLE"
+    return "INTERNAL"
+
+
 # Dicatat supaya percobaan pembobolan terlihat di log Vercel.
 _WATCHED = {
     *("INVALID_CREDENTIALS", "ACCOUNT_LOCKED", "ACCOUNT_LOCKED_TODAY", "INVALID_CODE"),
@@ -217,7 +228,7 @@ def notify(deliver: Callable[[], None] = events.deliver) -> None:
     except mailer.MailSettingsError:
         pass  # website admin boleh tanpa akun email: dikirim oleh pembersihan harian situs publik
     except Exception as cause:
-        _log("error", "notify", "", "MAIL_UNAVAILABLE", cause)
+        _log("error", "notify", "", _code_for(cause), cause)
 
 
 def _report(route: str, code: str) -> None:
@@ -252,13 +263,9 @@ def make_app(route: str, per_minute: int, handlers: dict[str, Handler]) -> App:
             return handlers[method](Request(environ))
         except ApiError:
             raise
-        except psycopg.Error as cause:
-            code, error = "DATABASE_UNAVAILABLE", cause
-        except (smtplib.SMTPException, OSError) as cause:
-            code, error = "MAIL_UNAVAILABLE", cause
         except Exception as cause:
-            code, error = "INTERNAL", cause
-        _log("error", route, request_id, code, error)
+            code = _code_for(cause)
+            _log("error", route, request_id, code, cause)
         raise ApiError(code)
 
     def app(environ: Environ, start_response: Callable) -> Iterable[bytes]:

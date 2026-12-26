@@ -4,13 +4,14 @@ import { after, afterEach, before, test } from "node:test";
 import { PRIVACY_VERSION } from "@/content/privacy";
 import { createPrisma } from "@/server/createPrisma";
 import { isSignedIn } from "@/server/visitorSession";
-import { admin, closeDatabase, loginUrl, prepareDatabase, webUrl } from "./database";
+import { admin, eventKinds, loginUrl, webUrl } from "./database";
 import {
-  command,
+  ADMIN,
   python,
   request,
   startService,
-  stopServices,
+  startWithAdmin,
+  stopAll,
   type Options,
 } from "./pythonService";
 
@@ -19,22 +20,12 @@ import {
 const PORT = 8111;
 // Memuat nama pendaftarnya, dan itu boleh.
 const PASSWORD = "Budi Santoso-2026";
-const ADMIN_PASSWORD = "kuda baterai staples benar";
-const ADMIN = { username: "admin", password: ADMIN_PASSWORD };
 let readLog: () => string;
 
 before(async () => {
-  await prepareDatabase();
-  command(["buat", "admin"], `${ADMIN_PASSWORD}\n${ADMIN_PASSWORD}\n`);
-  readLog = await startService(PORT);
+  readLog = await startWithAdmin(PORT);
 });
-after(async () => {
-  try {
-    stopServices();
-  } finally {
-    await closeDatabase();
-  }
-});
+after(stopAll);
 afterEach(async () => {
   await admin.visitor.deleteMany();
   await admin.visitorCode.deleteMany();
@@ -99,8 +90,6 @@ const restartIds = () =>
 const NO_FILTER = { page: "1", search: "", school: "", since: "", until: "" };
 const listVisitors = (changes: Partial<typeof NO_FILTER>, options?: Options) =>
   send("admin/visitors", "POST", { ...NO_FILTER, ...changes }, options);
-const eventKinds = async () =>
-  (await admin.securityEvent.findMany({ orderBy: { createdAt: "asc" } })).map(({ kind }) => kind);
 const wrongCode = (code: string) => (code === "00000000" ? "11111111" : "00000000");
 
 test("mendaftar: akun baru ada setelah kode dari email dimasukkan, lalu langsung masuk", async () => {

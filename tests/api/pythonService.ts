@@ -1,5 +1,5 @@
 import { execFileSync, spawn, type ChildProcess } from "node:child_process";
-import { adminUrl, loginUrl } from "./database";
+import { adminUrl, closeDatabase, loginUrl, prepareDatabase } from "./database";
 
 /** Layanan Python (auth_service/) sungguhan, dengan akun database berhak minimum. */
 
@@ -47,11 +47,28 @@ export async function startService(
   return () => log;
 }
 
-export function stopServices() {
+function stopServices() {
   // `uv run` menjalankan Python sebagai proses anak, jadi keduanya dihentikan.
   for (const { pid } of services) {
     if (process.platform === "win32") execFileSync("taskkill", ["/pid", `${pid}`, "/T", "/F"]);
     else process.kill(-pid!);
+  }
+}
+
+export const ADMIN = { username: "admin", password: "kuda baterai staples benar" };
+
+/** Database baru berisi satu admin, lalu layanannya di `port`. Mengembalikan pembaca log-nya. */
+export async function startWithAdmin(port: number) {
+  await prepareDatabase();
+  command(["buat", ADMIN.username], `${ADMIN.password}\n${ADMIN.password}\n`);
+  return startService(port);
+}
+
+export async function stopAll() {
+  try {
+    stopServices();
+  } finally {
+    await closeDatabase();
   }
 }
 
@@ -93,4 +110,15 @@ export async function request(
     ...{ status: response.status, code, field, data: json.data, text },
     ...{ cookie, cookies, token, response },
   };
+}
+
+/** Permintaan ke layanan di `port`, dengan isi header Cookie bila perlu. */
+export const sender =
+  (port: number) => (path: string, method: string, body?: object, cookie?: string) =>
+    request(path, { port, method, headers: { cookie }, body: body && JSON.stringify(body) });
+
+/** Isi header Cookie admin yang baru login. */
+export async function adminCookie(port: number): Promise<string> {
+  const { token } = await sender(port)("admin/session", "POST", ADMIN);
+  return `bv_admin=${token}`;
 }

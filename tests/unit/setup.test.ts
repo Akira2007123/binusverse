@@ -1,8 +1,11 @@
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { test } from "node:test";
 import { parseEnv } from "node:util";
 import { findPooler, poolerUrl, savedPassword, withValues } from "../../prisma/setup/address";
+import { localEnv, saveLocalEnv, saveVercelEnv } from "../../prisma/setup/localEnv";
 
 const REF = "abcdefghijklmnopqrst";
 const HOST = "aws-1-ap-southeast-1.pooler.supabase.com";
@@ -58,6 +61,34 @@ test("file env: nilai lama diganti, baris lain tetap, diulang tidak mengubah apa
       'DATABASE_URL="baru"\nDATABASE_CA_CERT="x\\ny"\n',
   );
   assert.equal(withValues(after, values), after);
+});
+
+test("menyimpan .env.local: isi lama disalin dulu, dan hanya kalau ada yang berubah", (t) => {
+  const repo = process.cwd();
+  const folder = mkdtempSync(join(tmpdir(), "bv-env-"));
+  process.chdir(folder);
+  t.after(() => {
+    process.chdir(repo);
+    rmSync(folder, { recursive: true });
+  });
+  assert.deepEqual({ ...localEnv() }, {});
+  saveLocalEnv({ KUNCI: "satu" });
+  assert.deepEqual(readdirSync("."), [".env.local"], "belum ada isi lama untuk disalin");
+
+  writeFileSync(".env.local", 'MAIL_USER="a@gmail.com"\nKUNCI="satu"\n');
+  saveLocalEnv({ KUNCI: "satu", MODEL: "x" });
+  assert.deepEqual({ ...localEnv() }, { MAIL_USER: "a@gmail.com", KUNCI: "satu", MODEL: "x" });
+  const old = readFileSync(".env.local.lama", "utf8");
+  assert.equal(old, 'MAIL_USER="a@gmail.com"\nKUNCI="satu"\n');
+
+  saveLocalEnv({ KUNCI: "satu", MODEL: "x" });
+  assert.equal(readFileSync(".env.local.lama", "utf8"), old, "tidak tertimpa oleh isi yang sama");
+  saveVercelEnv(".env.vercel", { KUNCI: "satu" });
+  assert.equal(readFileSync(".env.vercel", "utf8"), 'KUNCI="satu"\n');
+  if (process.platform === "win32") return;
+  for (const file of readdirSync(".")) {
+    assert.equal(statSync(file).mode & 0o777, 0o600, `${file} hanya boleh dibaca pemiliknya`);
+  }
 });
 
 test("setiap migrasi satu transaksi, jadi yang terputus bisa diulang", () => {

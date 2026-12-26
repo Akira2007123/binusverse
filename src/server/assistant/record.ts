@@ -2,9 +2,9 @@ import "server-only";
 import { QUESTION_LENGTH } from "@/content/assistant";
 import { guideOptionId } from "@/lib/guideOptionId";
 import type { Answer } from "@/lib/assistant";
+import { assertRoom } from "../databaseRoom";
 import { db } from "../db";
 import { logError } from "../log";
-import { assertRoom } from "../visitorService";
 import { withoutPersonalData } from "./fixed";
 
 /**

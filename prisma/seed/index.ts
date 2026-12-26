@@ -1,5 +1,5 @@
-import { createPrisma } from "@/server/createPrisma";
 import { adminDatabaseUrl } from "../env";
+import { run, using } from "../run";
 import { SEED } from "./content";
 import { syncContent } from "./sync";
 
@@ -16,8 +16,7 @@ async function main() {
   const overwrite = process.argv.includes("--perbarui");
   const { host, pathname } = new URL(adminDatabaseUrl);
   console.log(`Database: ${host}${pathname}\n`);
-  const prisma = createPrisma(adminDatabaseUrl);
-  try {
+  await using(adminDatabaseUrl, async (prisma) => {
     const reports = await syncContent(prisma, SEED, { overwrite });
     for (const { table, added, changed, extra, same } of reports) {
       console.log(
@@ -33,12 +32,7 @@ async function main() {
     if (!overwrite && reports.some((r) => r.changed.length > 0 || r.extra.length > 0)) {
       console.log("\nYang berbeda dibiarkan. Untuk menyamakannya: npm run db:seed -- --perbarui");
     }
-  } finally {
-    await prisma.$disconnect();
-  }
+  });
 }
 
-main().catch((error: unknown) => {
-  console.error(error instanceof Error ? error.message : error);
-  process.exitCode = 1;
-});
+void run(main);

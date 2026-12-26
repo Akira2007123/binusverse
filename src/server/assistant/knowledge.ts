@@ -136,8 +136,8 @@ const byId = (id: string) => SOURCES.find((source) => source.id === id) ?? null;
 function aboutCampus(question: string): Source | null {
   const named = question.search(CAMPUS_NAME) >= 0;
   if (!CAMPUS.test(question) && !/\bfasilitas|\bfacilit/i.test(question)) return null;
-  const id = WHERE.test(question) ? "alamat" : named || ABOUT.test(question) ? "apa" : null;
-  return byId(`kampus.${id}`);
+  if (WHERE.test(question)) return byId("kampus.alamat");
+  return named || ABOUT.test(question) ? byId("kampus.apa") : null;
 }
 
 /**

@@ -1,11 +1,10 @@
-import { copyFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
-import { parseEnv } from "node:util";
 import "./env";
+import { guideOptionId } from "@/lib/guideOptionId";
 import { isEnglish } from "@/lib/language";
 import { decide, prompt, readReply } from "@/server/assistant/answer";
 import { ModelError, requestModel } from "@/server/assistant/model";
-import { envLines, withValues } from "../../prisma/setup/address";
 import { ask, askHidden, assertTerminal } from "../../prisma/setup/ask";
+import { LOCAL, localEnv, saveLocalEnv, saveVercelEnv } from "../../prisma/setup/localEnv";
 import { run } from "../../prisma/run";
 import { accountId, apiUrl, isToken, MODEL } from "./cloudflare";
 import { CHECKS } from "./questions";
@@ -17,12 +16,10 @@ import { CHECKS } from "./questions";
  *   npm run ai:setup
  *   npm run ai:setup -- --ganti-kunci
  */
-const LOCAL = ".env.local";
 const VERCEL = ".env.vercel-ai";
 const REPLACE = process.argv.includes("--ganti-kunci");
 
-const localText = existsSync(LOCAL) ? readFileSync(LOCAL, "utf8") : "";
-const saved = parseEnv(localText);
+const saved = localEnv();
 
 async function settings(): Promise<Record<string, string>> {
   const { ASSISTANT_API_URL: url, ASSISTANT_API_KEY: key, ASSISTANT_MODEL: model } = saved;
@@ -49,15 +46,6 @@ async function settings(): Promise<Record<string, string>> {
     ASSISTANT_API_KEY: token,
     ASSISTANT_MODEL: MODEL,
   };
-}
-
-function save(values: Record<string, string>) {
-  const text = withValues(localText, values);
-  if (text !== localText) {
-    if (localText) copyFileSync(LOCAL, `${LOCAL}.lama`);
-    writeFileSync(LOCAL, text, { mode: 0o600 });
-  }
-  writeFileSync(VERCEL, envLines(values), { mode: 0o600 });
 }
 
 /** Penolakan yang akan terulang di semua pertanyaan, dengan cara memperbaikinya. */
@@ -93,8 +81,6 @@ const isTimeout = (error: unknown) =>
     ? error.status === 408
     : error instanceof Error && error.name === "TimeoutError";
 const indent = (text: string) => text.trim().replace(/\n+/g, "\n      ");
-const idOf = ({ category, option }: { category: string; option: string }) =>
-  `${category}.${option}`;
 
 async function main() {
   assertTerminal();
@@ -106,7 +92,9 @@ async function main() {
   let passed = 0;
   let stored = false;
   const keep = () => {
-    if (!stored) save(values);
+    if (stored) return;
+    saveLocalEnv(values);
+    saveVercelEnv(VERCEL, values);
     stored = true;
   };
   for (const { question, previous, kind, from } of CHECKS) {
@@ -125,7 +113,10 @@ async function main() {
 
     // Sama dengan yang tampil di situs.
     const result = decide(question, reply);
-    const sources = result.kind === "answer" ? result.sources.map(idOf) : [];
+    const sources =
+      result.kind === "answer"
+        ? result.sources.map((source) => guideOptionId(source.category, source.option))
+        : [];
     const foreign =
       result.kind === "answer" && isEnglish(question, previous) !== isEnglish(result.text);
     const good =
